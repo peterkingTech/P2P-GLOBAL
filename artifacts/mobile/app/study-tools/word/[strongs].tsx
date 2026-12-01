@@ -12,11 +12,17 @@ import { listen, useListenOwner } from "@/lib/listen";
 import { lexiconSections } from "@/lib/listen/studyContent";
 import { dictionaryRecord, languageName, lexiconEntry, type DictRecordDetail, type LexiconEntry } from "@/lib/deepStudyApi";
 import { bookByCode } from "@/lib/bibleReaderApi";
+import { HighlightBarHost, useResourceHighlighter, type HighlightSource } from "@/components/study/ResourceHighlighter";
+import { lexiconKey } from "@/lib/resourceHighlights";
 
 // One lexicon entry (STEPBible brief lexicons) — the SAME record whether it was opened from a word in
 // Deep Study or from Study Tools. Every sense is shown; which one a verse uses is for the reader to weigh.
 // Opened from a passage (?book&chapter&t), it also lists where the word occurs in that chapter.
 export default function WordScreen() {
+  return <HighlightBarHost><Word /></HighlightBarHost>;
+}
+
+function Word() {
   const p = useLocalSearchParams<{ strongs: string; book?: string; chapter?: string; t?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -50,6 +56,14 @@ export default function WordScreen() {
   const open = (strongs: string) => router.push({ pathname: "/study-tools/word/[strongs]", params: { strongs, ...(at ? { book: at.book, chapter: String(at.chapter), t: p.t ?? "" } : {}) } } as any);
   const book = at ? bookByCode(at.book) : null;
 
+  // Highlighting (2026-12-01): each meaning's definition, with the person's own highlights (same colours as the Bible).
+  const cleanDef = (x: string) => x.replace(/\n{3,}/g, "\n\n").trim();
+  const hlKey = lexiconKey(String(p.strongs));
+  const sources = useMemo<HighlightSource[]>(() => (d ? [{
+    key: hlKey, label: `Lexicon · ${String(p.strongs).toUpperCase()}`,
+    blocks: d.entry.senses.map((sense, i) => ({ no: i, text: sense.definition ? cleanDef(sense.definition) : "" })).filter((b) => b.text),
+  }] : []), [d, hlKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const hl = useResourceHighlighter(sources);
   return (
     <View style={[s.screen, { paddingTop: insets.top + 4 }]}>
       <View style={s.header}>
@@ -66,7 +80,7 @@ export default function WordScreen() {
               <Text style={s.badge}>{d.entry.senses.length} {d.entry.senses.length === 1 ? t("deepStudy.sense", { defaultValue: "sense" }) : t("deepStudy.senses", { defaultValue: "senses" })}</Text>
             </View>
             <AppButton label={t("deepStudy.listenEntry", { defaultValue: "Listen to this entry" })} icon="headset-outline" variant="secondary" size="sm" onPress={listenEntry} />
-            {d.entry.senses.map((sense) => (
+            {d.entry.senses.map((sense, senseNo) => (
               <View key={sense.id} style={[s.card, d.requestedSense === sense.id && s.cardOn]}>
                 <View style={s.senseHead}>
                   <View style={{ flex: 1 }}>
@@ -78,7 +92,7 @@ export default function WordScreen() {
                 {sense.lemma ? <PronounceButton text={sense.lemma} language={sense.language ?? d.entry.language ?? ""} transliteration={sense.transliteration} /> : null}
                 {sense.gloss ? <Text style={s.gloss}>“{sense.gloss}”</Text> : null}
                 {sense.partOfSpeech ? <Text style={s.meta}>{t("deepStudy.partOfSpeech", { defaultValue: "Part of speech" })}: {sense.partOfSpeech}</Text> : null}
-                {sense.definition ? <Text style={s.definition}>{sense.definition.replace(/\n{3,}/g, "\n\n").trim()}</Text> : null}
+                {sense.definition ? hl.renderBlock(hlKey, senseNo, s.definition) : null}
               </View>
             ))}
             {d.entry.relatedStrongs.length ? (

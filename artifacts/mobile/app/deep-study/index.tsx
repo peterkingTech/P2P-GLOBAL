@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { HighlightBarHost, useResourceHighlighter, type HighlightSource } from "@/components/study/ResourceHighlighter";
+import { commentaryBlockNo, commentaryKey } from "@/lib/resourceHighlights";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -63,7 +65,7 @@ export default function DeepStudyScreen() {
     router.push({ pathname: "/deep-study", params: { book: next.book, chapter: String(next.chapter), ...(next.v ? { v: String(next.v), ve: String(next.ve ?? next.v) } : {}), ...(translation ? { t: translation } : {}), tab } } as any);
 
   return (
-    <>
+    <HighlightBarHost>
     <IntroVideoGate id="06" context="deep_study" />
     <View style={[s.screen, { paddingTop: insets.top + 4 }]}>
       <View style={s.header}>
@@ -98,7 +100,7 @@ export default function DeepStudyScreen() {
       </ScrollView>
       <ListenPlayer owner={LISTEN_OWNER} bottomInset={insets.bottom} />
     </View>
-    </>
+    </HighlightBarHost>
   );
 }
 
@@ -229,6 +231,30 @@ function CommentariesTab({ book, chapter, from, to }: { book: string; chapter: n
   const passage = { book, chapter, from, to };
   const sectionsOf = (r: CompareResult) => commentarySections({ id: r.id, name: r.name, chapter, attribution: r.credit?.attribution, introduction: r.introduction, sections: r.sections });
   const ready = ordered.filter((r) => r.status === "ok");
+  return <CommentariesList d={d} ordered={ordered} ready={ready} open={open} setOpen={setOpen} label={label} sectionsOf={sectionsOf} passage={passage} book={book} chapter={chapter} from={from} to={to} />;
+}
+
+// Highlighting (2026-12-01): each commentary's paragraphs carry the person's highlights, shared with the commentary
+// reader (same key per commentary and chapter, same block numbers — introduction paragraphs as there, no empty ones).
+const introParas = (txt: string | null | undefined) => (txt ?? "").split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
+function CommentariesList({ d, ordered, ready, open, setOpen, label, sectionsOf, passage, book, chapter, from, to }: {
+  d: { commentaries: CompareResult[]; offline?: boolean }; ordered: CompareResult[]; ready: CompareResult[]; open: string[]; setOpen: React.Dispatch<React.SetStateAction<string[]>>;
+  label: (r: CompareResult) => string | null; sectionsOf: (r: CompareResult) => ListenSection[]; passage: { book: string; chapter: number; from: number | null; to: number | null };
+  book: string; chapter: number; from: number | null; to: number | null;
+}) {
+  const router = useRouter();
+  const { colors: c } = useTheme();
+  const { t } = useTranslation();
+  const s = useMemo(() => makeStyles(c), [c]);
+  const bookName = bookByCode(book)?.name ?? book;
+  const sources = useMemo<HighlightSource[]>(() => ready.map((r) => ({
+    key: commentaryKey(r.id, book, chapter), label: `${r.name} · ${bookName} ${chapter}`, partial: true,   // Deep Study shows part of the chapter
+    blocks: [
+      ...introParas(r.introduction).map((text, i) => ({ no: commentaryBlockNo(null, i), text })),
+      ...r.sections.flatMap((sec) => sec.paragraphs.map((text, i) => ({ no: commentaryBlockNo(sec.start, i), text }))),
+    ],
+  })), [ready, book, bookName, chapter]);
+  const hl = useResourceHighlighter(sources);
   return (
     <View style={{ gap: 10 }}>
       <StudyState offline={d.offline} />
@@ -255,13 +281,13 @@ function CommentariesTab({ book, chapter, from, to }: { book: string; chapter: n
                 {r.introduction ? (
                   <View style={{ gap: 4 }}>
                     <SectionTitle>{t("deepStudy.chapterIntro", { defaultValue: "Chapter introduction" })}</SectionTitle>
-                    {r.introduction.split(/\n{2,}/).map((para, i) => para.trim() ? <Text key={i} style={[s.cText, { writingDirection: r.direction }]}>{para.trim()}</Text> : null)}
+                    {introParas(r.introduction).map((_p, i) => <React.Fragment key={i}>{hl.renderBlock(commentaryKey(r.id, book, chapter), commentaryBlockNo(null, i), [s.cText, { writingDirection: r.direction }])}</React.Fragment>)}
                   </View>
                 ) : null}
                 {r.sections.map((sec) => (
                   <View key={sec.start} style={{ gap: 4 }}>
                     <SectionTitle>{chapter}:{sec.start}{sec.end && sec.end > sec.start ? `–${sec.end}` : ""}</SectionTitle>
-                    {sec.paragraphs.map((para, i) => <Text key={i} style={[s.cText, { writingDirection: r.direction }]}>{para}</Text>)}
+                    {sec.paragraphs.map((_p, i) => <React.Fragment key={i}>{hl.renderBlock(commentaryKey(r.id, book, chapter), commentaryBlockNo(sec.start, i), [s.cText, { writingDirection: r.direction }])}</React.Fragment>)}
                   </View>
                 ))}
                 <View style={s.rowButtons}>

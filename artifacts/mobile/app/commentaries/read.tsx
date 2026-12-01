@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,10 +12,16 @@ import { commentaryChapter, commentaryIntroduction, studyResources, type Comment
 import ListenPlayer from "@/components/listen/ListenPlayer";
 import { listen, useListenOwner } from "@/lib/listen";
 import { commentarySections } from "@/lib/listen/studyContent";
+import { HighlightBarHost, useResourceHighlighter, type HighlightSource } from "@/components/study/ResourceHighlighter";
+import { commentaryBlockNo, commentaryKey } from "@/lib/resourceHighlights";
 
 // Reading one commentary on one chapter (or its introduction to a book) — the same records Deep Study shows.
 // Each section names the verses it covers and can open them in Deep Study.
 export default function CommentaryReadScreen() {
+  return <HighlightBarHost><CommentaryRead /></HighlightBarHost>;
+}
+
+function CommentaryRead() {
   const p = useLocalSearchParams<{ id: string; book: string; chapter?: string; intro?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -48,6 +54,24 @@ export default function CommentaryReadScreen() {
       route: { pathname: "/commentaries/read", params: { id: String(p.id), book: String(p.book), ...(intro ? { intro: "1" } : { chapter: String(chapter) }) } } }, "saved");
   };
   const paras = (txt: string) => txt.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
+  // Highlighting (2026-12-01): the same personal highlights as the Bible, on this commentary's paragraphs. Block numbers
+  // are shared with Deep Study's Commentaries tab (commentaryBlockNo), so a highlight shows in both places.
+  const hlKey = commentaryKey(String(p.id), String(p.book), intro ? "intro" : chapter);
+  const source = useMemo<HighlightSource | null>(() => {
+    if (!d) return null;
+    const blocks = [
+      ...(d.introduction ? paras(d.introduction).map((text, i) => ({ no: commentaryBlockNo(null, i), text })) : []),
+      ...("sections" in d && d.sections ? d.sections.flatMap((sec) => sec.paragraphs.map((text, i) => ({ no: commentaryBlockNo(sec.start, i), text }))) : []),
+    ];
+    return { key: hlKey, label: `${name || String(p.id)} · ${book?.name ?? p.book}${intro ? "" : ` ${chapter}`}`, blocks };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d, hlKey, name]);
+  const scrollRef = useRef<ScrollView>(null);
+  const cardY = useRef(new Map<number, number>());   // section start verse (0 = introduction) -> its card's position
+  const sources = useMemo(() => (source ? [source] : []), [source]);
+  const hl = useResourceHighlighter(sources, {
+    onJump: (_k, block) => { const y = cardY.current.get(Math.floor(block / 1000)); if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); },
+  });
   return (
     <View style={[s.screen, { paddingTop: insets.top + 4 }]}>
       <View style={s.header}>
@@ -59,7 +83,7 @@ export default function CommentaryReadScreen() {
         {!intro ? <IconButton icon="layers-outline" accessibilityLabel={t("deepStudy.studyChapter", { defaultValue: "Study this chapter in Deep Study" })}
           onPress={() => router.push({ pathname: "/deep-study", params: { book: String(p.book), chapter: String(chapter), tab: "commentaries" } } as any)} color={c.textDark} /> : null}
       </View>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: insets.bottom + 40 }}>
+      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: insets.bottom + 40 }}>
         {!d || error ? <StudyState loading={!d && !error} error={error} onRetry={load} /> : (
           <>
             <StudyState offline={(d as { offline?: boolean }).offline} />
@@ -68,15 +92,15 @@ export default function CommentaryReadScreen() {
             ) : null}
             {"covered" in d && d.covered === false ? <StudyState empty={t("deepStudy.notCovered", { defaultValue: "Doesn't cover this book or chapter." })} /> : null}
             {d.introduction ? (
-              <View style={s.card}>
+              <View style={s.card} onLayout={(e) => cardY.current.set(0, e.nativeEvent.layout.y)}>
                 {!intro ? <SectionTitle>{t("deepStudy.chapterIntro", { defaultValue: "Chapter introduction" })}</SectionTitle> : null}
-                {paras(d.introduction).map((x, i) => <Text key={i} style={[s.text, { writingDirection: direction }]}>{x}</Text>)}
+                {paras(d.introduction).map((_x, i) => <React.Fragment key={i}>{hl.renderBlock(hlKey, commentaryBlockNo(null, i), [s.text, { writingDirection: direction }])}</React.Fragment>)}
               </View>
             ) : intro ? <StudyState empty={t("deepStudy.noIntro", { defaultValue: "This commentary has no introduction to this book." })} /> : null}
             {"sections" in d && d.sections?.map((sec) => (
-              <View key={sec.start} style={s.card}>
+              <View key={sec.start} style={s.card} onLayout={(e) => cardY.current.set(sec.start, e.nativeEvent.layout.y)}>
                 <SectionTitle>{chapter}:{sec.start}{sec.end && sec.end > sec.start ? `–${sec.end}` : ""}</SectionTitle>
-                {sec.paragraphs.map((x, i) => <Text key={i} style={[s.text, { writingDirection: direction }]}>{x}</Text>)}
+                {sec.paragraphs.map((_x, i) => <React.Fragment key={i}>{hl.renderBlock(hlKey, commentaryBlockNo(sec.start, i), [s.text, { writingDirection: direction }])}</React.Fragment>)}
                 <AppButton label={t("deepStudy.studyVerses", { defaultValue: "Study these verses" })} variant="tertiary" size="sm"
                   onPress={() => router.push({ pathname: "/deep-study", params: { book: String(p.book), chapter: String(chapter), v: String(sec.start), ve: String(sec.end ?? sec.start) } } as any)} />
               </View>

@@ -33,6 +33,10 @@ export interface StudyResource {
   mayTranslate: false;
   /** Reviewed and allowed to be shown. */
   eligible: boolean;
+  /** Personal, private highlighting of this resource's text (2026-12-01). Omitted = allowed: every resource here is
+   *  public domain or CC BY / BY-SA, and a private highlight is the reader's own note, not a copy or an edit.
+   *  Set false for any future resource whose terms forbid annotation — highlighting is then switched off for it. */
+  mayAnnotate?: boolean;
   /** Where the licence was verified at its PRIMARY source (not only the provider's catalogue), and when. */
   verified: { on: string; at: string; finding: string };
   note?: string;
@@ -118,6 +122,17 @@ export const STUDY_RESOURCES: Record<string, StudyResource> = {
 export const P2P_CHANGES = "Re-formatted for display in P2P Global; wording unchanged.";
 
 export const isEligible = (id: string) => STUDY_RESOURCES[id]?.eligible === true;
+/** May this resource's text be highlighted privately? (eligible, and its terms don't forbid annotation) */
+export const mayAnnotate = (id: string) => isEligible(id) && STUDY_RESOURCES[id]?.mayAnnotate !== false;
+/** Which resource a study highlight key belongs to (null = not a study resource key). Keys:
+ *  cmt:<commentary id>:<BOOK>:<chapter|intro> · lex:<Strong's> (STEPBible lexicon) · dict:<article> (Easton). */
+export function resourceOfHighlightKey(key: string): string | null {
+  const m = /^(cmt|lex|dict):([A-Za-z0-9_.-]{1,60})(?::([1-3A-Z][A-Z0-9]{2}):(intro|\d{1,3}))?$/.exec(key);
+  if (!m) return null;
+  if (m[1] === "cmt") return m[3] && STUDY_RESOURCES[m[2]]?.kind === "commentary" ? m[2] : null;
+  if (m[3]) return null;
+  return m[1] === "lex" ? "stepbible-lexicon" : "easton";
+}
 
 /** Languages actually written right to left (ISO 639-3 and common 639-1 codes). */
 const RTL_LANGS = new Set(["heb", "he", "arb", "ara", "ar", "pes", "fas", "fa", "urd", "ur", "syr", "arc", "yid", "yi", "pus", "ps", "snd", "sd", "uig", "ug", "div", "dv"]);

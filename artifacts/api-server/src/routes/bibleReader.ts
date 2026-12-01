@@ -5,6 +5,7 @@ import {
   subtractRange, rangesOverlap, type HlRange,
 } from "../lib/bibleReader";
 import { BibleAudioError, chapterAudio } from "../lib/bibleAudio";
+import { mayAnnotate, resourceOfHighlightKey } from "../lib/studyResources";
 
 // The Bible reader API (mounted at /bible). Every route needs a signed-in
 // caller. Reading routes serve licensed Scripture through lib/bibleReader.ts.
@@ -231,6 +232,57 @@ router.delete("/me/highlights/:id", async (req, res) => {
   if (error) return err(res, "Couldn't remove the highlight", 500);
   if (!data?.length) return err(res, "Not found", 404);
   return ok(res, { removed: true });
+});
+
+// ── Highlights in commentaries and Deep Study (2026-12-01) ───────────────────
+// The SAME table and colours as Bible highlights, private to the caller. A study row has no book_code (so the Bible
+// routes above never see it); its resource is a stable key in translation_code (lib/studyResources.ts
+// resourceOfHighlightKey: cmt:<id>:<BOOK>:<chapter|intro> · lex:<Strong's> · dict:<article>), its position is
+// block number (start_verse/end_verse) + character offsets, and `quote` keeps the exact highlighted words as the
+// text anchor, so the app can re-find a highlight after the resource's text changes — or hide it, never misplace it.
+const RHL_COLS = "id,color,start_verse,end_verse,start_offset,end_offset,quote";
+const mapRhl = (r: Record<string, unknown>) => ({ id: r.id, color: r.color, startBlock: r.start_verse, endBlock: r.end_verse,
+  startOffset: r.start_offset, endOffset: r.end_offset, quote: (r.quote as string | null) ?? "" });
+function readResourceKey(v: unknown): { key: string; annotatable: boolean } | null {
+  const key = typeof v === "string" ? v : "";
+  const res = resourceOfHighlightKey(key);
+  return res ? { key, annotatable: mayAnnotate(res) } : null;
+}
+router.get("/me/resource-highlights", async (req, res) => {
+  const userId = await caller(req, res); if (!userId) return;
+  const k = readResourceKey(req.query.key);
+  if (!k) return err(res, "Unknown resource");
+  if (!k.annotatable) return ok(res, { available: true, annotatable: false, highlights: [] });
+  const { data, error } = await db.from("p2p_user_highlights").select(RHL_COLS).eq("user_id", userId).is("book_code", null).eq("translation_code", k.key);
+  if (notReady(error)) return ok(res, { available: false, annotatable: true, highlights: [] });
+  if (error) return err(res, "Couldn't load your highlights", 500);
+  return ok(res, { available: true, annotatable: true, highlights: (data ?? []).map((r) => mapRhl(r as Record<string, unknown>)) });
+});
+// One change = remove these (own, same resource) and add those — highlight, recolour, erase and Undo all use it.
+router.post("/me/resource-highlights/apply", async (req, res) => {
+  const userId = await caller(req, res); if (!userId) return;
+  const k = readResourceKey(req.body?.key);
+  if (!k) return err(res, "Unknown resource");
+  if (!k.annotatable) return err(res, "This resource can't be highlighted.", 403);
+  const label = String(req.body?.label ?? "").trim().slice(0, 200) || k.key;
+  const remove = Array.isArray(req.body?.remove) ? (req.body.remove as unknown[]).filter(isUuid).slice(0, 200) : [];
+  const add: Record<string, unknown>[] = [];
+  for (const a of (Array.isArray(req.body?.add) ? (req.body.add as Record<string, unknown>[]) : []).slice(0, 200)) {
+    const sb = Number(a.startBlock), eb = Number(a.endBlock), so = Number(a.startOffset), eo = Number(a.endOffset);
+    const color = String(a.color ?? ""), quote = String(a.quote ?? "").slice(0, 4000);
+    const okNums = [sb, eb, so, eo].every((n) => Number.isInteger(n) && n >= 0 && n <= 10_000_000) && (sb < eb || (sb === eb && so < eo));
+    if (!okNums || !(HIGHLIGHT_COLORS as readonly string[]).includes(color) || !quote.trim()) return err(res, "Choose some text and a highlight colour");
+    add.push({ user_id: userId, reference: label, quote, color, translation_code: k.key, book_code: null, chapter: null,
+      start_verse: sb, end_verse: eb, start_offset: so, end_offset: eo, updated_at: new Date().toISOString() });
+  }
+  if (remove.length) {
+    const del = await db.from("p2p_user_highlights").delete().eq("user_id", userId).is("book_code", null).eq("translation_code", k.key).in("id", remove);
+    if (del.error) return notReady(del.error) ? err(res, "Highlights aren't available yet", 503) : err(res, "Couldn't change the highlight", 500);
+  }
+  if (!add.length) return ok(res, { created: [] });
+  const { data, error } = await db.from("p2p_user_highlights").insert(add).select(RHL_COLS);
+  if (error) return notReady(error) ? err(res, "Highlights aren't available yet", 503) : err(res, "Couldn't save the highlight", 500);
+  return ok(res, { created: (data ?? []).map((r) => mapRhl(r as Record<string, unknown>)) });
 });
 
 // ── Notes ────────────────────────────────────────────────────────────────────

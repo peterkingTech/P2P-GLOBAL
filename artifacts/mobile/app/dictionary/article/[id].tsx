@@ -12,6 +12,8 @@ import { listen, useListenOwner } from "@/lib/listen";
 import { articleSections } from "@/lib/listen/studyContent";
 import { dictionaryArticle, type DictArticle, type DictArticleSegment, type DictScriptureRef } from "@/lib/deepStudyApi";
 import { dictLanguageLabel } from "@/lib/dictionaryLabels";
+import { HighlightBarHost, useResourceHighlighter, type HighlightSource, type TextPart } from "@/components/study/ResourceHighlighter";
+import { dictionaryKey } from "@/lib/resourceHighlights";
 
 // One REFERENCE ARTICLE (Pharisees, Sanhedrin, Covenant …) from Easton's Bible Dictionary (1897) — a
 // separate entry type from the Hebrew/Greek/Aramaic lexical records. The text is shown exactly as
@@ -21,6 +23,10 @@ import { dictLanguageLabel } from "@/lib/dictionaryLabels";
 const OWNER = "dictionary-article";
 
 export default function DictionaryArticleScreen() {
+  return <HighlightBarHost><DictionaryArticle /></HighlightBarHost>;
+}
+
+function DictionaryArticle() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -45,16 +51,20 @@ export default function DictionaryArticleScreen() {
       route: { pathname: "/dictionary/article/[id]", params: { id: a.id } } }, "start");
   };
 
-  const segment = (seg: DictArticleSegment, i: number) => {
-    if (typeof seg === "string") return seg;
-    if (seg[0] === "i") return <Text key={i} style={s.foreign}>{seg[1]}</Text>;
-    const [kind, target, label] = seg;
-    if (!target) return label;   // a passage outside the 66 books, or a see-also the edition doesn't have
-    return kind === "r"
-      ? <Text key={i} style={s.link} onPress={() => readRef(target)} accessibilityRole="link">{label}</Text>
-      : <Text key={i} style={s.link} onPress={() => openArticle(target)} accessibilityRole="link">{label}</Text>;
-  };
 
+  // Highlighting (2026-12-01): each paragraph's plain text is a block; its links and italics stay as they are.
+  const segText = (seg: DictArticleSegment) => (typeof seg === "string" ? seg : seg[0] === "i" ? seg[1] : seg[2]);
+  const segPart = (seg: DictArticleSegment): TextPart => {
+    if (typeof seg === "string") return { text: seg };
+    if (seg[0] === "i") return { text: seg[1], style: s.foreign };
+    const [kind, target, label] = seg;
+    if (!target) return { text: label };
+    return { text: label, style: s.link, accessibilityRole: "link", onPress: () => (kind === "r" ? readRef(target) : openArticle(target)) };
+  };
+  const hlKey = a ? dictionaryKey(a.id) : "";
+  const sources = useMemo<HighlightSource[]>(() => (a ? [{ key: dictionaryKey(a.id), label: `${a.title} · Easton's Bible Dictionary`,
+    blocks: a.paragraphs.map((para, i) => ({ no: i, text: para.map(segText).join("") })) }] : []), [a]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const hl = useResourceHighlighter(sources);
   return (
     <View style={[s.screen, { paddingTop: insets.top + 4 }]}>
       <View style={s.header}>
@@ -71,7 +81,7 @@ export default function DictionaryArticleScreen() {
               <AppButton label={t("dictionary.listenArticle", { defaultValue: "Listen to this article" })} icon="headset-outline" variant="secondary" onPress={onListen} />
             </View>
             <View style={s.card}>
-              {a.paragraphs.map((p, i) => <Text key={i} style={s.para}>{p.map(segment)}</Text>)}
+              {a.paragraphs.map((p, i) => <React.Fragment key={i}>{hl.renderBlock(hlKey, i, s.para, p.map(segPart))}</React.Fragment>)}
             </View>
             {a.seeAlso.length ? (
               <View style={{ gap: 8 }}>
