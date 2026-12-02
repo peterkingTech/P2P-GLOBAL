@@ -24,6 +24,8 @@ export const PLAN_CATEGORIES: PlanCategoryMeta[] = [
   { key: "holy_spirit", label: "Holy Spirit", color: "#4A90D9", icon: "🕊️", order: 8 },
   { key: "healing_freedom", label: "Healing & Freedom", color: "#C0392B", icon: "🩹", order: 9 },
   { key: "church_community", label: "Church & Community", color: "#2E7D32", icon: "⛪", order: 10 },
+  // 2026-12-02: a collection of sub-categories (Religion, Family, Education, Government, Business, …).
+  { key: "kingdom_influence", label: "Kingdom Influence", color: "#0E6E73", icon: "🌍", order: 11 },
 ];
 
 export function getPlanCategoryMeta(slug: string | null | undefined): PlanCategoryMeta | undefined {
