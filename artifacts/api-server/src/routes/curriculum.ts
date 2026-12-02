@@ -395,8 +395,10 @@ router.get("/plans", async (_req, res) => {
 // below follow this file's existing camelCase convention (mapPlan etc.), not
 // the snake_case originally sketched for this feature.
 
-// GET /plans/categories — the 10 top-level category collections
-router.get("/plans/categories", async (_req, res) => {
+// Plan categories can hold SUB-CATEGORIES (2026-12-02, Kingdom Influence → Religion, Family, Education, …): a
+// sub-category is a plan_category row whose parent_category_id is another category. Only published, visible
+// categories count; a category's numbers include its sub-categories' published plans.
+async function publishedCategoryTree() {
   const { data: categories, error } = await supabaseRead
     .from("p2p_curriculums")
     .select("*")
@@ -408,14 +410,19 @@ router.get("/plans/categories", async (_req, res) => {
     // which the `neq` filter would incorrectly exclude, so OR in "is null".
     .or("is_visible.eq.true,is_visible.is.null")
     .order("display_order", { ascending: true, nullsFirst: false });
-  if (error) return res.status(500).json({ error: error.message });
+  if (error) throw new Error(error.message);
+  const all = (categories ?? []) as Record<string, unknown>[];
+  const byId = new Map(all.map((c) => [c.id as string, c]));
+  // A sub-category shows only while its parent is shown too.
+  const cats = all.filter((c) => !c.parent_category_id || byId.has(c.parent_category_id as string));
+  const categoryIds = cats.map((c) => c.id as string);
 
-  const categoryIds = (categories ?? []).map((c) => c.id as string);
   const { data: plans } = categoryIds.length
     ? await supabaseRead
         .from("p2p_curriculums")
         .select("id,parent_category_id")
         .eq("type", "plan")
+        .eq("status", "published")   // drafts (imports, duplicates, generated electives) never count for learners
         .in("parent_category_id", categoryIds)
     : { data: [] as { id: string; parent_category_id: string | null }[] };
 
@@ -442,19 +449,58 @@ router.get("/plans/categories", async (_req, res) => {
     if (catId) totalLessonsByCategory.set(catId, (totalLessonsByCategory.get(catId) ?? 0) + 1);
   }
 
-  return res.json(
-    (categories ?? []).map((c) => ({
-      id: c.id,
-      title: c.title,
-      description: c.description ?? null,
-      category: (c.tags as string[] | null)?.[0] ?? null,
-      colorTheme: c.color_theme ?? "#1D9E75",
-      coverImage: c.cover_image ?? null,
-      displayOrder: c.display_order ?? null,
-      planCount: planCountByCategory.get(c.id as string) ?? 0,
-      totalLessons: totalLessonsByCategory.get(c.id as string) ?? 0,
-    }))
-  );
+  const subsOf = (id: string) => cats.filter((c) => c.parent_category_id === id);
+  const own = (c: Record<string, unknown>) => ({
+    id: c.id as string,
+    title: c.title as string,
+    description: (c.description as string | null) ?? null,
+    category: (c.tags as string[] | null)?.[0] ?? null,
+    colorTheme: (c.color_theme as string | null) ?? "#1D9E75",
+    coverImage: (c.cover_image as string | null) ?? null,
+    displayOrder: (c.display_order as number | null) ?? null,
+    planCount: planCountByCategory.get(c.id as string) ?? 0,
+    totalLessons: totalLessonsByCategory.get(c.id as string) ?? 0,
+  });
+  /** A category with its sub-categories' plans and lessons rolled into its numbers. */
+  const summary = (c: Record<string, unknown>) => {
+    const subs = subsOf(c.id as string).map(own);
+    const base = own(c);
+    return {
+      ...base,
+      planCount: base.planCount + subs.reduce((n, s) => n + s.planCount, 0),
+      totalLessons: base.totalLessons + subs.reduce((n, s) => n + s.totalLessons, 0),
+      subcategoryCount: subs.length,
+      subcategories: subs,
+    };
+  };
+  return { cats, byId: new Map(cats.map((c) => [c.id as string, c])), subsOf, summary };
+}
+
+// GET /plans/categories — the top-level category collections (sub-categories are inside their category)
+router.get("/plans/categories", async (_req, res) => {
+  try {
+    const tree = await publishedCategoryTree();
+    return res.json(tree.cats.filter((c) => !c.parent_category_id).map((c) => {
+      const { subcategories: _s, ...rest } = tree.summary(c);
+      return rest;
+    }));
+  } catch (e) {
+    return res.status(500).json({ error: e instanceof Error ? e.message : "Failed" });
+  }
+});
+
+// GET /plans/categories/:categoryId — one category (top-level or a sub-category): its numbers, its parent, and its
+// sub-categories. Only published, visible categories; 404 otherwise.
+router.get("/plans/categories/:categoryId", async (req, res) => {
+  try {
+    const tree = await publishedCategoryTree();
+    const c = tree.byId.get(req.params.categoryId);
+    if (!c) return res.status(404).json({ error: "Category not found" });
+    const parent = c.parent_category_id ? tree.byId.get(c.parent_category_id as string) : null;
+    return res.json({ ...tree.summary(c), parent: parent ? { id: parent.id, title: parent.title, colorTheme: parent.color_theme ?? "#1D9E75" } : null });
+  } catch (e) {
+    return res.status(500).json({ error: e instanceof Error ? e.message : "Failed" });
+  }
 });
 
 // ── Sequential plan locking ──────────────────────────────────────────────────
@@ -577,18 +623,31 @@ router.get("/plans/search", async (req, res) => {
   return res.json(results.slice(0, 50));
 });
 
-// GET /plans/categories/:categoryId/plans — topic plans inside a category, ordered by topic_number
+// GET /plans/categories/:categoryId/plans — topic plans inside a category, ordered by topic_number. A category with
+// sub-categories also lists its published sub-categories' plans after its own (each marked with subcategoryId), so
+// app versions without sub-category screens still reach every plan; newer versions show the sub-categories.
 router.get("/plans/categories/:categoryId/plans", async (req, res) => {
   const { categoryId } = req.params;
   const userId = req.query.userId as string | undefined;
-  const { data: plans, error } = await supabaseRead
+  const { data: subRows } = await supabaseRead
+    .from("p2p_curriculums")
+    .select("id,display_order")
+    .eq("type", "plan_category")
+    .eq("status", "published")
+    .eq("parent_category_id", categoryId)
+    .or("is_visible.eq.true,is_visible.is.null");
+  const subOrder = new Map(((subRows ?? []) as Record<string, unknown>[]).map((s, i) => [s.id as string, (s.display_order as number | null) ?? 1000 + i]));
+  const { data: rawPlans, error } = await supabaseRead
     .from("p2p_curriculums")
     .select("*")
     .eq("type", "plan")
     .eq("status", "published")
-    .eq("parent_category_id", categoryId)
+    .in("parent_category_id", [categoryId, ...subOrder.keys()])
     .order("topic_number", { ascending: true, nullsFirst: false });
   if (error) return res.status(500).json({ error: error.message });
+  // Its own plans first, then each sub-category's in order (the query already orders by topic_number).
+  const rank = (p: Record<string, unknown>) => (p.parent_category_id === categoryId ? -1 : subOrder.get(p.parent_category_id as string) ?? 0);
+  const plans = [...((rawPlans ?? []) as Record<string, unknown>[])].sort((a, b) => rank(a) - rank(b));
 
   const planIds = (plans ?? []).map((p) => p.id as string);
   const counts = await getPlanModuleLessonCounts(planIds);
@@ -612,6 +671,7 @@ router.get("/plans/categories/:categoryId/plans", async (req, res) => {
         locked,
         unlockMessage,
         progressPercent: progress?.percent ?? 0,
+        subcategoryId: p.parent_category_id === categoryId ? null : (p.parent_category_id as string),
       };
     })
   );

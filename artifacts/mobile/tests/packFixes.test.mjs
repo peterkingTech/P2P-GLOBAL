@@ -161,7 +161,7 @@ const AsyncStorage = { __esModule: true, default: { getItem: async (k) => store.
   let many = {}; for (let d = 1; d <= 40; d++) many = T.addStudyMs(many, `2026-09-${String(d).padStart(2, "0")}`, 1000);
   ok("P9: only the last 30 days are kept", Object.keys(many).length === 30);
   ok("P9: day key is the phone's local date", /^\d{4}-\d{2}-\d{2}$/.test(T.localDayKey(new Date(2026, 9, 21, 23, 59))) && T.localDayKey(new Date(2026, 9, 21, 23, 59)) === "2026-10-21");
-  ok("P9: time counted only while lesson/Bible is focused", /useStudyTimeTracker\(user\?\.id, lessonFocused\)/.test(src("app/lesson/[id].tsx")) && /useStudyTimeTracker\(profile\?\.id, screenFocused\)/.test(src("app/bible/index.tsx")));
+  ok("P9: time counted only while lesson/Bible is focused", /useStudyTimeTracker\(user\?\.id, lessonFocused( && !pv\.preview)?\)/.test(src("app/lesson/[id].tsx")) && /useStudyTimeTracker\(profile\?\.id, screenFocused\)/.test(src("app/bible/index.tsx")));
   ok("P9: the old no-op 'Reminder Day' is replaced by the real reminders screen", !/REMINDER_DAYS\.map/.test(src("app/settings/kingdom-school.tsx")) && /\/settings\/study-reminders/.test(src("app/settings/kingdom-school.tsx")));
 }
 

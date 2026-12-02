@@ -30,6 +30,8 @@ import { AttachmentTray, AttachmentList, clearTray } from "@/components/handwrit
 import AudioRecorder from "@/components/AudioRecorder";
 import VideoRecorder from "@/components/VideoRecorder";
 import { useTheme } from "@/contexts/ThemeContext";
+import { previewState, useContainerStatus } from "@/lib/contentPreview";
+import { NotAvailableYet, PreviewBanner } from "@/components/learning/PreviewBanner";
 import { AppColors } from "@/constants/themes";
 import { useTranslation } from "react-i18next";
 import { fetchBatchVerseText, VerseResult } from "@/lib/bibleClient";
@@ -622,6 +624,17 @@ function HighlightableParagraph({
 }
 
 // ── Main screen ───────────────────────────────────────────────────────────────
+// Preview (unpublished plan/curriculum): each question as learners will read it — nothing to answer or submit.
+function PreviewQuestion({ n, text }: { n: number; text: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flexDirection: "row", gap: 10, paddingVertical: 8 }}>
+      <Text style={{ width: 22, fontSize: 13.5, fontFamily: "Inter_700Bold", color: colors.accentGreen }}>{n}.</Text>
+      <Text style={{ flex: 1, fontSize: 14.5, lineHeight: 21, fontFamily: "Inter_400Regular", color: colors.textDark }}>{text}</Text>
+    </View>
+  );
+}
+
 export default function LessonScreen() {
   const { colors } = useTheme();
   const { t } = useTranslation();
@@ -655,7 +668,10 @@ export default function LessonScreen() {
   // Daily study goal: count time while this lesson is focused and on screen.
   const [lessonFocused, setLessonFocused] = useState(false);
   useFocusEffect(useCallback(() => { setLessonFocused(true); return () => setLessonFocused(false); }, []));
-  useStudyTimeTracker(user?.id, lessonFocused);
+  // A lesson of a plan / curriculum that isn't published yet: a preview for content editors — read-only, nothing
+  // recorded (no answers, completion, study time, sharing); "not available" for everyone else (lib/contentPreview).
+  const pv = previewState(useContainerStatus({ lessonId: id }), authProfile?.role);
+  useStudyTimeTracker(user?.id, lessonFocused && !pv.preview);
   const {
     lessons, markLessonComplete,
     getAssignmentForLesson, getQuestionSubmissionsForLesson,
@@ -816,7 +832,7 @@ export default function LessonScreen() {
   // Load lesson content
   useEffect(() => {
     let cancelled = false;
-    async function load() {
+    async function load(attempt = 1) {
       if (!id) return;
       setIsLoading(!peekCached(qk.lessonContent(id)));
       try {
@@ -842,6 +858,9 @@ export default function LessonScreen() {
         // A translation (below) may already have replaced the English on screen: keep it.
         if (!cancelled) setContent((prev) => (prev?.language && prev.language !== "en" ? prev : loaded));
       } catch {
+        // Opened cold (a link, a web reload): signing back in clears the shared cache, which cancels this first
+        // load — try once more before showing the lesson as empty.
+        if (attempt === 1 && !cancelled) { await new Promise((r) => setTimeout(r, 600)); if (!cancelled) return await load(2); }
         if (!cancelled) setContent({ title: lessonMeta?.title ?? "Lesson", sections: [], scriptures: [], questions: [] });
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -1020,6 +1039,8 @@ export default function LessonScreen() {
     }
   }
 
+  if (pv.blocked) return <NotAvailableYet onBack={() => router.back()} topInset={insets.top} />;
+
   if (lockChecked && isLessonLocked) {
     return (
       <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === "web" ? 67 : 0) }]}>
@@ -1062,7 +1083,7 @@ export default function LessonScreen() {
             <Text style={styles.completedTagText}>{t("lesson.done")}</Text>
           </View>
         )}
-        {content && (
+        {content && !pv.preview && (
           <TouchableOpacity accessibilityLabel="Share" accessibilityRole="button"
             onPress={() => id && shareLesson({ id, title: content.title }, authProfile?.username)}
             style={styles.shareBtn}
@@ -1072,6 +1093,8 @@ export default function LessonScreen() {
           </TouchableOpacity>
         )}
       </View>
+
+      {pv.preview ? <PreviewBanner status={pv.status} what="lesson" /> : null}
 
       {isLoading || !content ? (
         <View style={styles.loadingContainer}><ActivityIndicator color={colors.accentGreen} /></View>
@@ -1108,7 +1131,7 @@ export default function LessonScreen() {
                 style={styles.verseCard}
                 activeOpacity={0.8}
                 onPress={() => {
-                  if (user) {
+                  if (user && !pv.preview) {
                     void supabase.from("p2p_user_activity_events").insert({
                       user_id: user.id,
                       event_type: "scripture_opened",
@@ -1158,7 +1181,7 @@ export default function LessonScreen() {
                 <Ionicons name="people" size={16} color={colors.accentGreen} />
                 <Text style={styles.questionsTitle}>{t("lesson.discussionQuestions")}</Text>
               </View>
-              {content.questions.map((q, idx) => (
+              {content.questions.map((q, idx) => (pv.preview ? <PreviewQuestion key={q.id} n={idx + 1} text={q.question} /> : (
                 <QuestionResponseCard
                   key={q.id}
                   question={q}
@@ -1166,7 +1189,7 @@ export default function LessonScreen() {
                   lessonId={id ?? ""}
                   existingSub={questionSubs.get(q.id)}
                 />
-              ))}
+              )))}
             </View>
           )}
 
@@ -1176,7 +1199,7 @@ export default function LessonScreen() {
                 <Ionicons name="create" size={16} color={colors.accentGreen} />
                 <Text style={styles.questionsTitle}>{checkTitle(assignment.title)}</Text>
               </View>
-              {assignmentQuestions.map((q, idx) => (
+              {assignmentQuestions.map((q, idx) => (pv.preview ? <PreviewQuestion key={q.id} n={idx + 1} text={q.question} /> : (
                 <QuestionResponseCard
                   key={q.id}
                   question={q}
@@ -1188,11 +1211,11 @@ export default function LessonScreen() {
                   onSubmitted={loadSubmissions}
                   shareContext={{ storyTitle: content.title, source: COMPREHENSIVE_CHECK }}
                 />
-              ))}
+              )))}
             </View>
           )}
 
-          {(!assignment || assignmentQuestions.length === 0) && (
+          {!pv.preview && (!assignment || assignmentQuestions.length === 0) && (
             !completed ? (
               <AppButton label={t("lesson.markComplete")} onPress={handleComplete} size="lg" icon="checkmark-circle" disabled={completing} loading={completing} />
             ) : (
@@ -1203,7 +1226,7 @@ export default function LessonScreen() {
             )
           )}
 
-          {lessonMeta && !activeGathering && (
+          {lessonMeta && !activeGathering && !pv.preview && (
             <TouchableOpacity accessibilityRole="button"
               style={styles.studyTogetherCard}
               onPress={() => setStudyPickerOpen(true)}
@@ -1225,7 +1248,7 @@ export default function LessonScreen() {
 
           {/* Shared study at your own pace (no call needed) — same Study
               Together, asynchronous: a peer or a group you lead. */}
-          {lessonMeta && !activeGathering && content?.title ? (
+          {lessonMeta && !activeGathering && !pv.preview && content?.title ? (
             <TouchableOpacity style={styles.sharedStudyLink} onPress={() => setSharedStudyOpen(true)} accessibilityRole="button"
               accessibilityLabel="Study together at your own pace" accessibilityHint="Invite a peer or start a study with a group you lead">
               <Ionicons name="people-outline" size={16} color={colors.accentGreen} />

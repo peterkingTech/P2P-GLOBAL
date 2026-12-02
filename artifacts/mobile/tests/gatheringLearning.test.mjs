@@ -49,7 +49,7 @@ ok("Return goes BACK to the mounted Gathering (dismissTo), not a new one", /rout
 ok("return bar: same mic toggle, labelled", /onPress=\{gathering\.toggleMic\}/.test(bar) && /Unmute microphone/.test(bar) && /Return to the Gathering/.test(bar));
 const central = src("app/lesson/[id].tsx");
 ok("central lesson: return bar on both views", (central.match(/<GatheringReturnBar \/>/g) ?? []).length === 2);
-ok("central lesson: no 'Study Together' (a second call) while a Gathering runs", /\{lessonMeta && !activeGathering && \(/.test(central));
+ok("central lesson: no 'Study Together' (a second call) while a Gathering runs", /\{lessonMeta && !activeGathering && (?:!pv\.preview && )?\(/.test(central));   // also hidden in a draft preview (2026-12-02)
 ok("family lesson: return bar (shared lesson screen)", /<GatheringReturnBar \/>/.test(src("components/community/CommunityLessonScreen.tsx")) && src("app/family/studies/lesson/[lessonId].tsx").includes('<CommunityLessonScreen scope="family" />'));
 
 // ── Choosing a lesson ────────────────────────────────────────────────────

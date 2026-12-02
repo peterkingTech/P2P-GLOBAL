@@ -25,6 +25,8 @@ import ListenPlayer, { ListenButton } from "@/components/listen/ListenPlayer";
 import { listen, spokenLabels, useListenOwner, useListenState } from "@/lib/listen";
 import { usePerfVisit } from "@/lib/perf";
 import { loadCached, peekCached, qk } from "@/lib/query";
+import { canPreviewDrafts, isUnpublished } from "@/lib/contentPreview";
+import { NotAvailableYet, PreviewBanner } from "@/components/learning/PreviewBanner";
 
 const COVER_HEIGHT = 200;
 
@@ -42,6 +44,8 @@ type PlanDetail = {
   teachingCreditLocation: string | null; teachingCreditYoutube: string | null; teachingCreditInstagram: string | null;
   topicNumber: number | null; category: PlanCategoryRef | null;
   modules: PlanModuleDetail[];
+  /** "published", or draft / under review / archived — then only a preview for content editors (lib/contentPreview). */
+  status?: string;
   /** Language the overview is showing in (client-side): "en" until a translation replaces it. */
   textLanguage?: string;
 };
@@ -91,7 +95,7 @@ export default function PlanDetailScreen() {
       if (loaded.kind === "missing") { setPlan(null); return; }
       const data = loaded.data;
       setPlan(data);
-      if (data.category) void checkCategoryCompletion(data.category.id);
+      if (data.category && !isUnpublished(data.status)) void checkCategoryCompletion(data.category.id);
 
       // On-demand translation, English already showing — this silently
       // upgrades title/description/subtitle and module titles in place once
@@ -219,6 +223,10 @@ export default function PlanDetailScreen() {
     );
   }
 
+  // Not published yet: a preview for content editors (no sharing); "not available" for everyone else.
+  const preview = isUnpublished(plan.status);
+  if (preview && !canPreviewDrafts(profile?.role)) return <NotAvailableYet onBack={goBack} topInset={insets.top} />;
+
   const progress = getPlanProgress(plan.id);
   const totalLessons = plan.modules.reduce((a, m) => a + m.lessons.length, 0);
   const hasStarted = totalLessons > 0 && progress > 0;
@@ -231,13 +239,16 @@ export default function PlanDetailScreen() {
           <Ionicons name="arrow-back" size={22} color={colors.textDark} />
         </TouchableOpacity>
         <Text style={styles.headerBarTitle} numberOfLines={1}>{plan.title}</Text>
-        <TouchableOpacity accessibilityLabel="Share" accessibilityRole="button"
-          onPress={() => sharePlan({ id: plan.id, title: plan.title, categoryTitle: plan.category?.title ?? null }, profile?.username)}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <Ionicons name="share-outline" size={20} color={colors.textDark} />
-        </TouchableOpacity>
+        {preview ? <View style={{ width: 20 }} /> : (
+          <TouchableOpacity accessibilityLabel="Share" accessibilityRole="button"
+            onPress={() => sharePlan({ id: plan.id, title: plan.title, categoryTitle: plan.category?.title ?? null }, profile?.username)}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Ionicons name="share-outline" size={20} color={colors.textDark} />
+          </TouchableOpacity>
+        )}
       </View>
+      {preview ? <PreviewBanner status={plan.status ?? null} what="plan" /> : null}
 
       {plan.category && (
         <View style={styles.breadcrumbRow}>
@@ -301,7 +312,7 @@ export default function PlanDetailScreen() {
             </View>
           ) : null}
 
-          <AppButton label="Share this Plan" onPress={() => sharePlan({ id: plan.id, title: plan.title, categoryTitle: plan.category?.title ?? null }, profile?.username)} icon="share-social-outline" style={{ marginTop: 20, marginBottom: 4 }} />
+          {preview ? null : <AppButton label="Share this Plan" onPress={() => sharePlan({ id: plan.id, title: plan.title, categoryTitle: plan.category?.title ?? null }, profile?.username)} icon="share-social-outline" style={{ marginTop: 20, marginBottom: 4 }} />}
 
           <View style={styles.lessonsBlock}>
             <Text style={styles.sectionHeading}>Modules</Text>

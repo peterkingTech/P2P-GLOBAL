@@ -24,6 +24,8 @@ import { previewMoveToBin, moveToBin, moveToBinMessage, type DeletePreview, type
 import { AppButton } from "@/components/ui";
 import { showAlert, confirmAction } from "@/lib/alerts";
 import { useAdminContentWidth } from "@/lib/adminLayout";
+import { router } from "expo-router";
+import { previewPath } from "@/lib/contentPreview";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -152,9 +154,13 @@ export default function CurriculumManagerScreen() {
 
   const coreCurricula = curricula.filter((c) => c.type !== "plan" && c.type !== "plan_category");
   const planCurricula = curricula.filter((c) => c.type === "plan");
-  const planCategories = curricula
-    .filter((c) => c.type === "plan_category")
-    .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
+  // Each top-level category followed by its sub-categories (Kingdom Influence → Religion, Family, …), which are
+  // labelled "Parent › Sub" here.
+  const allPlanCategories = curricula.filter((c) => c.type === "plan_category").sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
+  const planCategories = allPlanCategories.filter((c) => !c.parent_category_id).flatMap((top) => [
+    top,
+    ...allPlanCategories.filter((s) => s.parent_category_id === top.id).map((s) => ({ ...s, title: `${top.title} › ${s.title}` })),
+  ]);
   const visibleCurricula = adminTab === "plans" ? planCurricula : coreCurricula;
 
   const UNCATEGORIZED_KEY = "__uncategorized__";
@@ -743,7 +749,10 @@ function CurriculumEditor({
 
   return (
     <View style={styles.editorForm}>
-      <EditorHeader icon={isPlan ? "radio" : "book"} label={isPlan ? "Plan" : "Curriculum"} onDelete={onDelete} />
+      <EditorHeader icon={isPlan ? "radio" : "book"} label={isPlan ? "Plan" : "Curriculum"} onDelete={onDelete}
+        // Opens it on the learner screens — a draft shows as a preview there (lib/contentPreview).
+        onPreview={() => router.push(previewPath({ id: curriculum.id, type: curriculum.type }) as any)}
+        previewLabel={curriculum.status === "published" ? "View as Learner" : "Preview"} />
       <EditorField label="Title *">
         <TextInput style={styles.edInput} value={title} onChangeText={setTitle} placeholder={isPlan ? "Plan title" : "Curriculum title"} placeholderTextColor={colors.textMuted} />
       </EditorField>
@@ -940,14 +949,17 @@ function ModuleEditor({
 
 // ── Shared editor bits ─────────────────────────────────────────────────────────
 
-function EditorHeader({ icon, label, onDelete }: { icon: string; label: string; onDelete: () => void }) {
+function EditorHeader({ icon, label, onDelete, onPreview, previewLabel = "Preview" }: { icon: string; label: string; onDelete: () => void; onPreview?: () => void; previewLabel?: string }) {
   return (
     <View style={styles.editorHeader}>
       <View style={styles.editorHeaderLeft}>
         <Ionicons name={icon as any} size={16} color={colors.primaryGreen} />
         <Text style={styles.editorHeaderLabel}>{label}</Text>
       </View>
-      <AppButton label="Delete" onPress={onDelete} variant="destructive" icon="trash-outline" palette="fixedLight" />
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        {onPreview ? <AppButton label={previewLabel} onPress={onPreview} variant="secondary" icon="eye-outline" palette="fixedLight" /> : null}
+        <AppButton label="Delete" onPress={onDelete} variant="destructive" icon="trash-outline" palette="fixedLight" />
+      </View>
     </View>
   );
 }

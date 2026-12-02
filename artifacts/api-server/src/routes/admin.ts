@@ -835,6 +835,8 @@ function mapAdminCategory(c: Record<string, unknown>, planCount: number) {
     planCount,
     status: c.status,
     isVisible: c.is_visible ?? true,
+    /** Set for a sub-category (e.g. Kingdom Influence → Education). */
+    parentCategoryId: c.parent_category_id ?? null,
   };
 }
 
@@ -901,19 +903,30 @@ router.get("/plan-categories", requireContentAdmin, async (_req, res) => {
   return ok(res, (categories ?? []).map((c) => mapAdminCategory(c as Record<string, unknown>, planCountByCategory.get(c.id as string) ?? 0)));
 });
 
-// POST /admin/plan-categories — create a new category
+// POST /admin/plan-categories — create a new category, or (with parent_category_id) a sub-category inside a
+// top-level category, e.g. Kingdom Influence → Education. One level only: a sub-category has no sub-categories.
 router.post("/plan-categories", requireContentAdmin, async (req, res) => {
-  const { title, description, color_theme, icon } = req.body as { title?: string; description?: string; color_theme?: string; icon?: string };
+  const { title, description, color_theme, icon, parent_category_id } = req.body as { title?: string; description?: string; color_theme?: string; icon?: string; parent_category_id?: string | null };
   if (!title?.trim()) return err(res, "title is required", 400);
-  const slug = slugifyCategoryTitle(title);
+  let slug = slugifyCategoryTitle(title);
   if (!slug) return err(res, "title must contain at least one letter or number", 400);
+
+  let parent: Record<string, unknown> | null = null;
+  if (parent_category_id) {
+    const { data: p } = await supabaseWrite.from("p2p_curriculums").select("id,tags,color_theme,parent_category_id").eq("id", parent_category_id).eq("type", "plan_category").maybeSingle();
+    if (!p) return err(res, "That parent category doesn't exist", 404);
+    if (p.parent_category_id) return err(res, "A sub-category can't have its own sub-categories", 400);
+    parent = p as Record<string, unknown>;
+    slug = `${(parent.tags as string[] | null)?.[0] ?? "category"}_${slug}`;
+  }
 
   const { data: existing } = await supabaseWrite.from("p2p_curriculums").select("id").eq("type", "plan_category").contains("tags", [slug]).maybeSingle();
   if (existing) return err(res, `A category for "${title.trim()}" (slug "${slug}") already exists`, 409);
 
-  const { data: maxRow } = await supabaseWrite
-    .from("p2p_curriculums").select("display_order").eq("type", "plan_category")
-    .order("display_order", { ascending: false }).limit(1).maybeSingle();
+  // Ordered among its siblings: the top-level categories, or the parent's sub-categories.
+  let orderQ = supabaseWrite.from("p2p_curriculums").select("display_order").eq("type", "plan_category");
+  orderQ = parent ? orderQ.eq("parent_category_id", parent.id as string) : orderQ.is("parent_category_id", null);
+  const { data: maxRow } = await orderQ.order("display_order", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
   const nextOrder = ((maxRow?.display_order as number) ?? 0) + 1;
 
   const { data, error } = await supabaseWrite
@@ -924,9 +937,10 @@ router.post("/plan-categories", requireContentAdmin, async (req, res) => {
       type: "plan_category",
       status: "published",
       tags: [slug],
-      color_theme: color_theme || "#1D9E75",
+      color_theme: color_theme || (parent?.color_theme as string | undefined) || "#1D9E75",
       icon: icon || null,
       display_order: nextOrder,
+      parent_category_id: parent ? (parent.id as string) : null,
     })
     .select()
     .single();
@@ -961,6 +975,10 @@ router.delete("/plan-categories/:categoryId", requireContentAdmin, async (req, r
   const { count } = await supabaseWrite.from("p2p_curriculums").select("id", { count: "exact", head: true }).eq("type", "plan").eq("parent_category_id", categoryId);
   if (count && count > 0) {
     return err(res, `This category contains ${count} plan${count === 1 ? "" : "s"}. Move or delete them before removing the category.`, 400);
+  }
+  const { count: subCount } = await supabaseWrite.from("p2p_curriculums").select("id", { count: "exact", head: true }).eq("type", "plan_category").eq("parent_category_id", categoryId);
+  if (subCount && subCount > 0) {
+    return err(res, `This category has ${subCount} sub-categor${subCount === 1 ? "y" : "ies"}. Move or delete them before removing the category.`, 400);
   }
   const { data: cat } = await supabaseWrite.from("p2p_curriculums").select("id").eq("id", categoryId).eq("type", "plan_category").maybeSingle();
   if (!cat) return err(res, "Category not found", 404);

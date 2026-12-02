@@ -21,6 +21,8 @@ import { explainLessonLock, nextAction, progressSummary, type LockExplanation, t
 import { AppButton } from "@/components/ui";
 import { useFullScreenPhotoHeight } from "@/hooks/useLayout";
 import ContentImage from "@/components/media/ContentImage";
+import { previewState, useContainerStatus } from "@/lib/contentPreview";
+import { NotAvailableYet, PreviewBanner } from "@/components/learning/PreviewBanner";
 
 const HERO_HEIGHT = 230;
 
@@ -101,6 +103,9 @@ export default function ModuleDetailScreen() {
   const topOffset = insets.top + (Platform.OS === "web" ? 67 : 0);
   // The hero photo fills the device screen (it starts at the very top).
   const heroHeight = useFullScreenPhotoHeight();
+  // Its curriculum isn't published yet: a preview for content editors; "not available" for everyone else.
+  const pv = previewState(useContainerStatus({ moduleId: id }), profile?.role);
+  if (pv.blocked) return <NotAvailableYet onBack={() => router.back()} topInset={topOffset} />;
 
   if (!coreModule && fallbackLoading) {
     return (
@@ -141,6 +146,8 @@ export default function ModuleDetailScreen() {
             </Text>
           </View>
         </View>
+
+        {pv.preview ? <PreviewBanner status={pv.status} what="module" /> : null}
 
         {/* ── Progress / locked banner ── */}
         <View style={styles.metaBlock}>

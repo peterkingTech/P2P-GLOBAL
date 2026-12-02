@@ -55,7 +55,8 @@ export async function listPlanCategories(): Promise<AdminPlanCategory[]> {
   return request<AdminPlanCategory[]>("/plan-categories");
 }
 
-export async function createPlanCategory(input: { title: string; description?: string; color_theme?: string; icon?: string }): Promise<AdminPlanCategory> {
+/** With parent_category_id: a sub-category inside that (top-level) category, e.g. Kingdom Influence → Education. */
+export async function createPlanCategory(input: { title: string; description?: string; color_theme?: string; icon?: string; parent_category_id?: string | null }): Promise<AdminPlanCategory> {
   return request<AdminPlanCategory>("/plan-categories", { method: "POST", body: JSON.stringify(input) });
 }
 

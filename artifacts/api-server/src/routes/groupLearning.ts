@@ -78,8 +78,14 @@ router.get("/library", async (req, res) => {
   const byOrder = (a: Record<string, unknown>, b: Record<string, unknown>) =>
     ((a.display_order as number | null) ?? 9999) - ((b.display_order as number | null) ?? 9999) || String(a.title).localeCompare(String(b.title));
   const core = visible.filter((r) => r.type === "core").sort(byOrder).map(card).filter((c) => c.lessonCount > 0);
-  const categories = visible.filter((r) => r.type === "plan_category").sort(byOrder).map((cat) => ({
-    id: cat.id, title: cat.title,
+  // A sub-category (e.g. Kingdom Influence → Education) is listed as "Kingdom Influence · Education", after its
+  // parent, and only while its parent is shown.
+  const catById = new Map(visible.filter((r) => r.type === "plan_category").map((r) => [r.id as string, r]));
+  const parentOf = (cat: Record<string, unknown>) => (cat.parent_category_id ? catById.get(cat.parent_category_id as string) : undefined);
+  const catOrder = (a: Record<string, unknown>, b: Record<string, unknown>) =>
+    byOrder(parentOf(a) ?? a, parentOf(b) ?? b) || (parentOf(a) ? 1 : 0) - (parentOf(b) ? 1 : 0) || byOrder(a, b);
+  const categories = visible.filter((r) => r.type === "plan_category" && (!r.parent_category_id || parentOf(r))).sort(catOrder).map((cat) => ({
+    id: cat.id, title: parentOf(cat) ? `${parentOf(cat)!.title} · ${cat.title}` : cat.title,
     plans: visible.filter((p) => p.type === "plan" && p.parent_category_id === cat.id).sort(byOrder).map(card).filter((c) => c.lessonCount > 0),
   })).filter((c) => c.plans.length > 0);
   return ok(res, { core, categories });

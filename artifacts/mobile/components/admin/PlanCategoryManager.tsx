@@ -13,6 +13,11 @@ import {
 } from "@/lib/adminPlanCategories";
 import { AppButton } from "@/components/ui";
 import { confirmAction, showAlert } from "@/lib/alerts";
+import { router } from "expo-router";
+import { previewPath } from "@/lib/contentPreview";
+
+/** Opens the plan on the learner screen — a draft shows as a preview (lib/contentPreview). */
+const openPreview = (plan: Curriculum) => router.push(previewPath({ id: plan.id, type: plan.type ?? "plan" }) as any);
 
 // Full admin management surface for plan categories + the plans inside them
 // (STEP 2-9 of the Plan Category Management build). Category/lock/move/
@@ -68,12 +73,12 @@ const pillStyles = StyleSheet.create({
 // ── Category form (create + edit) ──────────────────────────────────────────
 
 function CategoryFormModal({
-  category, onClose, onSaved,
-}: { category: Curriculum | null; onClose: () => void; onSaved: () => void }) {
+  category, onClose, onSaved, parent,
+}: { category: Curriculum | null; onClose: () => void; onSaved: () => void; /** Creating a sub-category inside this category. */ parent?: Curriculum | null }) {
   const isEdit = !!category;
   const [title, setTitle] = useState(category?.title ?? "");
   const [description, setDescription] = useState(category?.description ?? "");
-  const [colorTheme, setColorTheme] = useState(category?.color_theme ?? COLOR_PRESETS[0]);
+  const [colorTheme, setColorTheme] = useState(category?.color_theme ?? parent?.color_theme ?? COLOR_PRESETS[0]);
   const [icon, setIcon] = useState(category?.icon ?? ICON_PRESETS[0]);
   const [status, setStatus] = useState(category?.status ?? "draft");
   const [isVisible, setIsVisible] = useState(category?.is_visible ?? true);
@@ -90,7 +95,7 @@ function CategoryFormModal({
           title: title.trim(), description: description.trim(), color_theme: colorTheme, icon, status, is_visible: isVisible,
         } as any);
       } else {
-        await createPlanCategory({ title: title.trim(), description: description.trim(), color_theme: colorTheme, icon });
+        await createPlanCategory({ title: title.trim(), description: description.trim(), color_theme: colorTheme, icon, parent_category_id: parent?.id ?? null });
       }
       onSaved();
       onClose();
@@ -121,7 +126,7 @@ function CategoryFormModal({
         <View style={styles.box}>
           <ScrollView contentContainerStyle={{ gap: 14 }}>
             <View style={styles.header}>
-              <Text style={styles.headerTitle}>{isEdit ? "Edit Category" : "New Category"}</Text>
+              <Text style={styles.headerTitle}>{isEdit ? (category?.parent_category_id ? "Edit Sub-category" : "Edit Category") : parent ? `New Sub-category in ${parent.title}` : "New Category"}</Text>
               <TouchableOpacity accessibilityLabel="Close" accessibilityRole="button" hitSlop={10} onPress={onClose}><Ionicons name="close" size={22} color={colors.textMid} /></TouchableOpacity>
             </View>
 
@@ -436,6 +441,9 @@ function PlanRow({
       {plan.is_visible === false && <Ionicons name="eye-off-outline" size={13} color={colors.textMuted} />}
       {categoryTitle && <Text style={styles.planRowCategory} numberOfLines={1}>{categoryTitle}</Text>}
       <StatusPill status={plan.status} />
+      <TouchableOpacity accessibilityLabel={`Preview ${plan.title}`} accessibilityRole="button" hitSlop={10} onPress={() => openPreview(plan)} style={{ padding: 4 }}>
+        <Ionicons name="eye-outline" size={16} color={colors.accentGreen} />
+      </TouchableOpacity>
       <TouchableOpacity accessibilityLabel="More options" accessibilityRole="button" hitSlop={10} onPress={onOpenActions} style={{ padding: 4 }}>
         <Ionicons name="ellipsis-vertical" size={15} color={colors.textMuted} />
       </TouchableOpacity>
@@ -447,21 +455,27 @@ function PlanRow({
 
 function CategoryRow({
   category, plans, isFirst, isLast, isExpanded, stats, statsLoading,
-  onToggleExpand, onMove, onOpenActions, onOpenPlanActions,
+  onToggleExpand, onMove, onOpenActions, onOpenPlanActions, subcategories, totalPlans,
 }: {
   category: Curriculum; plans: Curriculum[]; isFirst: boolean; isLast: boolean; isExpanded: boolean;
   stats: CategoryStats | null; statsLoading: boolean;
   onToggleExpand: () => void; onMove: (dir: "up" | "down") => void;
   onOpenActions: () => void; onOpenPlanActions: (plan: Curriculum) => void;
+  /** Its sub-categories' rows (Kingdom Influence → Religion, Family, …), shown inside it when expanded. */
+  subcategories?: React.ReactNode[];
+  /** Plans in it and its sub-categories. */
+  totalPlans?: number;
 }) {
+  const hasSubs = !!subcategories?.length;
   return (
     <View style={styles.categoryCard}>
       <TouchableOpacity accessibilityRole="button" style={[styles.categoryHeader, { borderLeftColor: category.color_theme || colors.primaryGreen }]} onPress={onToggleExpand}>
         <Ionicons name={isExpanded ? "chevron-down" : "chevron-forward"} size={15} color={colors.textMid} />
-        <Text style={{ fontSize: 17 }}>{category.icon ?? "📁"}</Text>
+        <Text style={{ fontSize: 17 }}>{category.icon ?? (category.parent_category_id ? "📂" : "📁")}</Text>
         <Text style={styles.categoryTitle} numberOfLines={1}>{category.title}</Text>
+        {hasSubs ? <Text style={styles.subCountText}>{subcategories!.length} sub-categories</Text> : null}
         {category.is_visible === false && <Ionicons name="eye-off-outline" size={14} color={colors.textMuted} />}
-        <View style={styles.categoryCountBadge}><Text style={styles.categoryCountText}>{plans.length}</Text></View>
+        <View style={styles.categoryCountBadge}><Text style={styles.categoryCountText}>{totalPlans ?? plans.length}</Text></View>
         <StatusPill status={category.status} />
         <View style={styles.reorderBtns}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Move up" hitSlop={10} disabled={isFirst} onPress={() => onMove("up")}>
@@ -489,8 +503,9 @@ function CategoryRow({
             </View>
           ) : null}
 
+          {hasSubs ? <View style={{ gap: 8 }}>{subcategories}</View> : null}
           {plans.length === 0 ? (
-            <Text style={styles.emptyText}>No plans in this category yet.</Text>
+            hasSubs ? null : <Text style={styles.emptyText}>No plans in this category yet.</Text>
           ) : (
             plans.map((p) => <PlanRow key={p.id} plan={p} onOpenActions={() => onOpenPlanActions(p)} />)
           )}
@@ -553,7 +568,22 @@ export default function PlanCategoryManager({
     return m;
   }, [plans]);
   const uncategorizedPlans = useMemo(() => plans.filter((p) => !p.parent_category_id), [plans]);
-  const categoryTitleById = useMemo(() => new Map(categories.map((c) => [c.id, c.title])), [categories]);
+  // Sub-categories (2026-12-02): a category whose parent_category_id is another category (Kingdom Influence →
+  // Religion, Family, Education, …). Shown inside their parent; labelled "Parent › Sub" wherever one is picked.
+  const topCategories = useMemo(() => categories.filter((c) => !c.parent_category_id), [categories]);
+  const subsByParent = useMemo(() => {
+    const m = new Map<string, Curriculum[]>();
+    for (const c of categories) if (c.parent_category_id) (m.get(c.parent_category_id) ?? m.set(c.parent_category_id, []).get(c.parent_category_id)!).push(c);
+    return m;
+  }, [categories]);
+  const categoryTitleById = useMemo(() => {
+    const byId = new Map(categories.map((c) => [c.id, c]));
+    return new Map(categories.map((c) => [c.id, c.parent_category_id && byId.get(c.parent_category_id) ? `${byId.get(c.parent_category_id)!.title} › ${c.title}` : c.title]));
+  }, [categories]);
+  /** Every category in display order — each top-level one followed by its sub-categories — with full labels. */
+  const pickableCategories = useMemo(() => topCategories.flatMap((c) => [c, ...(subsByParent.get(c.id) ?? [])])
+    .map((c) => ({ ...c, title: categoryTitleById.get(c.id) ?? c.title })), [topCategories, subsByParent, categoryTitleById]);
+  const [subParent, setSubParent] = useState<Curriculum | null>(null);
 
   async function reload() { await onReload(); }
 
@@ -582,10 +612,12 @@ export default function PlanCategoryManager({
   }
 
   async function moveCategoryOrder(cat: Curriculum, dir: "up" | "down") {
-    const idx = categories.findIndex((c) => c.id === cat.id);
+    // Reordered among its siblings: the top-level categories, or its parent's sub-categories.
+    const siblings = cat.parent_category_id ? subsByParent.get(cat.parent_category_id) ?? [] : topCategories;
+    const idx = siblings.findIndex((c) => c.id === cat.id);
     const swapIdx = dir === "up" ? idx - 1 : idx + 1;
-    if (swapIdx < 0 || swapIdx >= categories.length) return;
-    const other = categories[swapIdx];
+    if (swapIdx < 0 || swapIdx >= siblings.length) return;
+    const other = siblings[swapIdx];
     try {
       await reorderPlanCategories([
         { id: cat.id, display_order: other.display_order ?? swapIdx },
@@ -633,6 +665,7 @@ export default function PlanCategoryManager({
     const catPlans = plan.parent_category_id ? (plansByCategory.get(plan.parent_category_id) ?? []) : [];
     return [
       { label: "Edit", icon: "create-outline", onPress: () => onEditPlan(plan.id) },
+      { label: plan.status === "published" ? "View as Learner" : "Preview", icon: "eye-outline", onPress: () => openPreview(plan) },
       { label: "Duplicate Plan", icon: "copy-outline", onPress: () => handleDuplicate(plan) },
       { label: "Move to Category", icon: "swap-horizontal-outline", onPress: () => setMoveModal(plan) },
       { label: "Change Position", icon: "reorder-three-outline", onPress: () => setPositionModal(plan), disabled: !plan.parent_category_id || catPlans.length < 2 },
@@ -648,7 +681,11 @@ export default function PlanCategoryManager({
     return [
       { label: "Edit", icon: "create-outline", onPress: () => setCategoryModal(cat) },
       { label: "Add Plan", icon: "add-circle-outline", onPress: () => onCreatePlanInCategory(cat.id) },
-      { label: "View Plans", icon: "eye-outline", onPress: () => { if (!expanded.has(cat.id)) toggleExpand(cat.id); } },
+      // One level of sub-categories (e.g. Kingdom Influence → Education): only a top-level category gets them.
+      ...(cat.parent_category_id ? [] : [{ label: "Add Sub-category", icon: "folder-open-outline", onPress: () => setSubParent(cat) } as ActionItem]),
+      { label: "View Plans", icon: "list-outline", onPress: () => { if (!expanded.has(cat.id)) toggleExpand(cat.id); } },
+      // The learner screen — a draft category opens there as a preview (drafts included).
+      { label: cat.status === "published" ? "View as Learner" : "Preview", icon: "eye-outline", onPress: () => router.push(`/plans/category/${cat.id}` as any) },
       { label: "Delete", icon: "trash-outline", danger: true, onPress: () => confirmAction("Delete category?", `Move "${cat.title}" to the Recycle Bin? This only works if it has no plans inside it. It can be restored from Admin → Recycle Bin.`, async () => {
         try { await deletePlanCategory(cat.id); await reload(); } catch (e: any) { showAlert("Can't delete category", e.message ?? "Unknown error"); }
       }, { destructive: true }) },
@@ -693,22 +730,42 @@ export default function PlanCategoryManager({
               <Text style={styles.emptyText}>No categories yet. Create one to organize your plans.</Text>
             </View>
           ) : (
-            categories.map((cat, i) => (
-              <CategoryRow
-                key={cat.id}
-                category={cat}
-                plans={plansByCategory.get(cat.id) ?? []}
-                isFirst={i === 0}
-                isLast={i === categories.length - 1}
-                isExpanded={expanded.has(cat.id)}
-                stats={statsById[cat.id] ?? null}
-                statsLoading={statsLoadingId === cat.id}
-                onToggleExpand={() => toggleExpand(cat.id)}
-                onMove={(dir) => moveCategoryOrder(cat, dir)}
-                onOpenActions={() => setCategorySheet(cat)}
-                onOpenPlanActions={(p) => setPlanSheet(p)}
-              />
-            ))
+            topCategories.map((cat, i) => {
+              const subs = subsByParent.get(cat.id) ?? [];
+              return (
+                <CategoryRow
+                  key={cat.id}
+                  category={cat}
+                  plans={plansByCategory.get(cat.id) ?? []}
+                  totalPlans={(plansByCategory.get(cat.id) ?? []).length + subs.reduce((n, s) => n + (plansByCategory.get(s.id) ?? []).length, 0)}
+                  isFirst={i === 0}
+                  isLast={i === topCategories.length - 1}
+                  isExpanded={expanded.has(cat.id)}
+                  stats={statsById[cat.id] ?? null}
+                  statsLoading={statsLoadingId === cat.id}
+                  onToggleExpand={() => toggleExpand(cat.id)}
+                  onMove={(dir) => moveCategoryOrder(cat, dir)}
+                  onOpenActions={() => setCategorySheet(cat)}
+                  onOpenPlanActions={(p) => setPlanSheet(p)}
+                  subcategories={subs.map((s, j) => (
+                    <CategoryRow
+                      key={s.id}
+                      category={s}
+                      plans={plansByCategory.get(s.id) ?? []}
+                      isFirst={j === 0}
+                      isLast={j === subs.length - 1}
+                      isExpanded={expanded.has(s.id)}
+                      stats={statsById[s.id] ?? null}
+                      statsLoading={statsLoadingId === s.id}
+                      onToggleExpand={() => toggleExpand(s.id)}
+                      onMove={(dir) => moveCategoryOrder(s, dir)}
+                      onOpenActions={() => setCategorySheet(s)}
+                      onOpenPlanActions={(p) => setPlanSheet(p)}
+                    />
+                  ))}
+                />
+              );
+            })
           )}
         </ScrollView>
       )}
@@ -724,7 +781,7 @@ export default function PlanCategoryManager({
               <TouchableOpacity accessibilityRole="button" style={[styles.filterChip, !filterCategoryId && styles.filterChipActive]} onPress={() => setFilterCategoryId(null)}>
                 <Text style={[styles.filterChipText, !filterCategoryId && styles.filterChipTextActive]}>All</Text>
               </TouchableOpacity>
-              {categories.map((c) => (
+              {pickableCategories.map((c) => (
                 <TouchableOpacity accessibilityRole="button" key={c.id} style={[styles.filterChip, filterCategoryId === c.id && styles.filterChipActive]} onPress={() => setFilterCategoryId(c.id)}>
                   <Text style={[styles.filterChipText, filterCategoryId === c.id && styles.filterChipTextActive]}>{c.icon} {c.title}</Text>
                 </TouchableOpacity>
@@ -780,8 +837,12 @@ export default function PlanCategoryManager({
           onSaved={reload}
         />
       )}
+      {subParent && (
+        <CategoryFormModal category={null} parent={subParent} onClose={() => setSubParent(null)}
+          onSaved={async () => { await reload(); setExpanded((prev) => new Set(prev).add(subParent.id)); }} />
+      )}
       {moveModal && (
-        <MovePlanModal plan={moveModal} categories={categories} plansByCategory={plansByCategory} onClose={() => setMoveModal(null)} onMoved={reload} />
+        <MovePlanModal plan={moveModal} categories={pickableCategories} plansByCategory={plansByCategory} onClose={() => setMoveModal(null)} onMoved={reload} />
       )}
       {positionModal && (
         <PositionModal plan={positionModal} maxPosition={(plansByCategory.get(positionModal.parent_category_id ?? "") ?? []).length} onClose={() => setPositionModal(null)} onMoved={reload} />
@@ -812,6 +873,7 @@ const styles = StyleSheet.create({
   categoryTitle: { flex: 1, fontSize: 14, fontFamily: "Inter_700Bold", color: colors.textDark },
   categoryCountBadge: { backgroundColor: colors.cardBeige, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
   categoryCountText: { fontSize: 11, color: colors.textMid, fontFamily: "Inter_600SemiBold" },
+  subCountText: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_500Medium" },
   categoryBody: { padding: 12, paddingTop: 8, gap: 6, borderTopWidth: 1, borderTopColor: colors.borderBeige, backgroundColor: colors.lightCream },
 
   reorderBtns: { flexDirection: "column", gap: 1 },

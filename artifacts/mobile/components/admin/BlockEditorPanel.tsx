@@ -25,6 +25,7 @@ import BlockRenderer from "./BlockRenderer";
 import { moveToBin } from "@/lib/recycleBinApi";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
+import { router } from "expo-router";
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 type Tab = "content" | "settings" | "preview";
@@ -356,8 +357,11 @@ export default function BlockEditorPanel({ lessonId, onLessonChanged }: { lesson
         <Text style={styles.metaText}>{lesson.estimated_minutes} min</Text>
         <Ionicons name="cube-outline" size={13} color={colors.textMuted} />
         <Text style={styles.metaText}>{blocks.length} block{blocks.length === 1 ? "" : "s"}</Text>
-        <View style={{ marginLeft: "auto" }}>
+        <View style={{ marginLeft: "auto", flexDirection: "row", alignItems: "center", gap: 10 }}>
           <SaveIndicator state={saveState} />
+          {/* The real learner lesson screen (sections, Scripture, questions, assignment) — an unpublished
+              plan/curriculum opens there as a read-only preview (lib/contentPreview). */}
+          <AppButton label="Preview as learner" onPress={() => router.push(`/lesson/${lessonId}` as any)} variant="secondary" size="sm" icon="eye-outline" palette="fixedLight" />
         </View>
       </View>
 

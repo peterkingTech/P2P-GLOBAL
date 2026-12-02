@@ -9,6 +9,8 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { AppColors } from "@/constants/themes";
 import { getApiUrl } from "@/lib/apiUrl";
 import { shareCategory } from "@/lib/sharing";
+import { canPreviewDrafts } from "@/lib/contentPreview";
+import { PreviewBanner } from "@/components/learning/PreviewBanner";
 
 type PlanCategory = {
   id: string;
@@ -19,7 +21,55 @@ type PlanCategory = {
   displayOrder: number | null;
   planCount: number;
   totalLessons: number;
+  /** Sub-categories (Kingdom Influence → Religion, Family, Education, …), each opening its own plans. */
+  subcategories?: PlanCategory[];
+  /** Set when this is a sub-category. */
+  parent?: { id: string; title: string; colorTheme: string } | null;
+  /** Preview only: the status of an unpublished category (lib/contentPreview). */
+  status?: string;
 };
+type CategoryPlan = PlanWithLockStatus & { subcategoryId?: string | null; status?: string };
+
+/**
+ * An unpublished category (or sub-category) for a content editor: read straight from the tables (any signed-in
+ * account can read them; only editors are offered this) — its sub-categories and plans, drafts included.
+ */
+async function loadPreviewCategory(categoryId: string): Promise<{ category: PlanCategory; plans: CategoryPlan[] } | null> {
+  const { data: cat } = await supabase.from("p2p_curriculums").select("id,title,description,tags,color_theme,display_order,status,parent_category_id").eq("id", categoryId).eq("type", "plan_category").maybeSingle();
+  if (!cat) return null;
+  const { data: subs } = await supabase.from("p2p_curriculums").select("id,title,description,tags,color_theme,display_order,status").eq("type", "plan_category").eq("parent_category_id", categoryId).order("display_order", { ascending: true, nullsFirst: false });
+  const ids = [categoryId, ...((subs ?? []).map((s) => s.id as string))];
+  const { data: plans } = await supabase.from("p2p_curriculums").select("id,title,description,subtitle,topic_number,estimated_weeks,difficulty_level,parent_category_id,status").eq("type", "plan").in("parent_category_id", ids).order("topic_number", { ascending: true, nullsFirst: false });
+  const planIds = (plans ?? []).map((p) => p.id as string);
+  const { data: mods } = planIds.length ? await supabase.from("p2p_modules").select("id,curriculum_id").in("curriculum_id", planIds) : { data: [] };
+  const modToPlan = new Map((mods ?? []).map((m) => [m.id as string, m.curriculum_id as string]));
+  const lessonsByPlan = new Map<string, number>(), modulesByPlan = new Map<string, number>();
+  for (const m of mods ?? []) modulesByPlan.set(m.curriculum_id as string, (modulesByPlan.get(m.curriculum_id as string) ?? 0) + 1);
+  const modIds = [...modToPlan.keys()];
+  for (let i = 0; i < modIds.length; i += 150) {
+    const { data: les } = await supabase.from("p2p_lessons").select("module_id").in("module_id", modIds.slice(i, i + 150));
+    for (const l of les ?? []) { const p = modToPlan.get(l.module_id as string); if (p) lessonsByPlan.set(p, (lessonsByPlan.get(p) ?? 0) + 1); }
+  }
+  const { data: parent } = cat.parent_category_id ? await supabase.from("p2p_curriculums").select("id,title,color_theme").eq("id", cat.parent_category_id).maybeSingle() : { data: null };
+  const mapped: CategoryPlan[] = (plans ?? []).map((p) => ({
+    id: p.id as string, title: p.title as string, description: (p.description as string) ?? null, subtitle: (p.subtitle as string) ?? null,
+    topicNumber: (p.topic_number as number) ?? null, moduleCount: modulesByPlan.get(p.id as string) ?? 0, lessonCount: lessonsByPlan.get(p.id as string) ?? 0,
+    difficultyLevel: (p.difficulty_level as string) ?? "beginner", estimatedWeeks: (p.estimated_weeks as number) ?? null, locked: false, unlockMessage: null,
+    progressPercent: 0, subcategoryId: p.parent_category_id === categoryId ? null : (p.parent_category_id as string), status: p.status as string,
+  } as CategoryPlan));
+  const summary = (c: Record<string, unknown>): PlanCategory => {
+    const own = mapped.filter((p) => (p.subcategoryId ?? categoryId) === c.id);
+    return { id: c.id as string, title: c.title as string, description: (c.description as string) ?? null, category: ((c.tags as string[]) ?? [])[0] ?? null,
+      colorTheme: (c.color_theme as string) ?? "#1D9E75", displayOrder: (c.display_order as number) ?? null, planCount: own.length,
+      totalLessons: own.reduce((n, p) => n + p.lessonCount, 0), status: c.status as string };
+  };
+  const subcategories = (subs ?? []).map((s) => summary(s as Record<string, unknown>));
+  return {
+    category: { ...summary(cat as Record<string, unknown>), planCount: mapped.length, totalLessons: mapped.reduce((n, p) => n + p.lessonCount, 0), subcategories,
+      parent: parent ? { id: parent.id as string, title: parent.title as string, colorTheme: (parent.color_theme as string) ?? "#1D9E75" } : null },
+    plans: mapped,
+  };
+}
 
 export default function CategoryDetailScreen() {
   const { categoryId } = useLocalSearchParams<{ categoryId: string }>();
@@ -31,21 +81,33 @@ export default function CategoryDetailScreen() {
   const styles = makeStyles(colors);
 
   const [category, setCategory] = useState<PlanCategory | null>(null);
-  const [plans, setPlans] = useState<PlanWithLockStatus[]>([]);
+  const [plans, setPlans] = useState<CategoryPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [celebration, setCelebration] = useState<string | null>(null);
+  // An unpublished category opened by a content editor: shown as a preview (drafts included); others: not found.
+  const [preview, setPreview] = useState(false);
   const previouslyLockedIds = useRef<Set<string> | null>(null);
+  const editor = canPreviewDrafts(profile?.role);
 
   const load = useCallback(async () => {
     if (!categoryId) return;
     setLoading(true);
     try {
-      const [categoriesRes, planData] = await Promise.all([
-        fetch(`${getApiUrl()}/plans/categories`),
-        getCategoryPlans(categoryId),
+      const [detailRes, planData] = await Promise.all([
+        fetch(`${getApiUrl()}/plans/categories/${categoryId}`),
+        getCategoryPlans(categoryId) as Promise<CategoryPlan[]>,
       ]);
-      const categories = (await categoriesRes.json()) as PlanCategory[];
-      const match = Array.isArray(categories) ? categories.find((c) => c.id === categoryId) : null;
+      let match: PlanCategory | null = null;
+      if (detailRes.ok) match = (await detailRes.json()) as PlanCategory;
+      else if (detailRes.status === 404 && editor) {
+        const pv = await loadPreviewCategory(categoryId);
+        if (pv) { setPreview(true); setCategory(pv.category); setPlans(pv.plans); return; }
+      } else if (detailRes.status !== 404) {
+        // A server from before sub-categories: the list of categories still has this one.
+        const categories = (await (await fetch(`${getApiUrl()}/plans/categories`)).json()) as PlanCategory[];
+        match = Array.isArray(categories) ? categories.find((c) => c.id === categoryId) ?? null : null;
+      }
+      setPreview(false);
       setCategory(match ?? null);
 
       // A plan that was locked on the previous load and is unlocked now —
@@ -65,7 +127,7 @@ export default function CategoryDetailScreen() {
     } finally {
       setLoading(false);
     }
-  }, [categoryId, getCategoryPlans]);
+  }, [categoryId, getCategoryPlans, editor]);
 
   // Refetch on focus — enrollment/completion status can change after
   // returning from a lesson, which is exactly when a new plan may unlock.
@@ -105,6 +167,11 @@ export default function CategoryDetailScreen() {
     );
   }
 
+  // A category with sub-categories shows them; its plan list then holds only the plans directly in it (the server
+  // also lists the sub-categories' plans, for app versions without sub-category screens).
+  const subcategories = category.subcategories ?? [];
+  const shownPlans = subcategories.length ? plans.filter((p) => !p.subcategoryId) : plans;
+
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <Stack.Screen options={{ headerShown: false }} />
@@ -113,19 +180,28 @@ export default function CategoryDetailScreen() {
           <TouchableOpacity accessibilityLabel="Back" accessibilityRole="button" onPress={() => router.back()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Ionicons name="arrow-back" size={22} color="#fff" />
           </TouchableOpacity>
-          <TouchableOpacity accessibilityLabel="Share" accessibilityRole="button"
-            onPress={() => shareCategory({ id: category.id, title: category.title, planCount: category.planCount })}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Ionicons name="share-outline" size={20} color="#fff" />
-          </TouchableOpacity>
+          {preview ? null : (
+            <TouchableOpacity accessibilityLabel="Share" accessibilityRole="button"
+              onPress={() => shareCategory({ id: category.id, title: category.title, planCount: category.planCount })}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons name="share-outline" size={20} color="#fff" />
+            </TouchableOpacity>
+          )}
         </View>
+        {category.parent ? (
+          <TouchableOpacity accessibilityRole="link" accessibilityLabel={`Back to ${category.parent.title}`} onPress={() => router.push(`/plans/category/${category.parent!.id}` as any)} style={styles.parentLink}>
+            <Text style={styles.parentLinkText}>{category.parent.title}</Text>
+            <Ionicons name="chevron-forward" size={12} color="rgba(255,255,255,0.85)" />
+          </TouchableOpacity>
+        ) : null}
         <Text style={styles.headerTitle}>{category.title}</Text>
         {category.description ? <Text style={styles.headerDescription}>{category.description}</Text> : null}
         <Text style={styles.headerCount}>
-          {category.planCount} plan{category.planCount === 1 ? "" : "s"}
+          {subcategories.length ? `${subcategories.length} areas · ` : ""}{category.planCount} plan{category.planCount === 1 ? "" : "s"}
         </Text>
       </View>
+      {preview ? <PreviewBanner status={category.status ?? null} what="plan" recordsNothing={false} /> : null}
 
       {celebration && (
         <TouchableOpacity accessibilityRole="button" style={styles.celebrationBanner} onPress={() => setCelebration(null)} activeOpacity={0.85}>
@@ -135,13 +211,31 @@ export default function CategoryDetailScreen() {
       )}
 
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}>
-        {plans.length === 0 ? (
+        {/* Sub-categories (Kingdom Influence → Religion, Family, Education, …): each opens its own plans. */}
+        {subcategories.map((s) => (
+          <TouchableOpacity key={s.id} accessibilityRole="button" activeOpacity={0.88}
+            accessibilityLabel={`${s.title}. ${s.planCount} plan${s.planCount === 1 ? "" : "s"}.`}
+            style={[styles.subCard, { borderLeftColor: s.colorTheme || category.colorTheme }]}
+            onPress={() => router.push(`/plans/category/${s.id}` as any)}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={styles.subTitle}>{s.title}</Text>
+              {s.description ? <Text style={styles.planDesc} numberOfLines={2}>{s.description}</Text> : null}
+              <Text style={styles.planMetaText}>
+                {s.planCount} plan{s.planCount === 1 ? "" : "s"} · {s.totalLessons} lesson{s.totalLessons === 1 ? "" : "s"}
+                {preview && s.status && s.status !== "published" ? ` · ${s.status.charAt(0).toUpperCase()}${s.status.slice(1)}` : ""}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </TouchableOpacity>
+        ))}
+        {subcategories.length > 0 && shownPlans.length > 0 ? <Text style={styles.sectionLabel}>More plans</Text> : null}
+        {subcategories.length > 0 && shownPlans.length === 0 ? null : shownPlans.length === 0 ? (
           <View style={styles.emptyState}>
             <Ionicons name="albums-outline" size={32} color={colors.textMuted} />
             <Text style={styles.emptyStateText}>No plans in this category yet.</Text>
           </View>
         ) : (
-          plans.map((p) => {
+          shownPlans.map((p) => {
             const isCompleted = p.progressPercent === 100;
             const isInProgress = !isCompleted && p.progressPercent > 0;
             const firstLine = (p.description ?? "").split("\n")[0];
@@ -202,9 +296,10 @@ export default function CategoryDetailScreen() {
                 ) : (
                   <TouchableOpacity accessibilityRole="button"
                     style={[styles.actionBtn, { backgroundColor: category.colorTheme }]}
-                    onPress={(e) => { e.stopPropagation?.(); goToPlanOrQuestions(p.id); }}
+                    // Preview never starts (enrols in) a plan: it opens the plan's own preview.
+                    onPress={(e) => { e.stopPropagation?.(); if (preview) router.push(`/plan/${p.id}` as any); else goToPlanOrQuestions(p.id); }}
                   >
-                    <Text style={styles.actionBtnText}>{isCompleted ? "Do Again" : isInProgress ? "Continue" : "Start Plan"}</Text>
+                    <Text style={styles.actionBtnText}>{preview ? (p.status && p.status !== "published" ? "Preview Plan · Draft" : "View Plan") : isCompleted ? "Do Again" : isInProgress ? "Continue" : "Start Plan"}</Text>
                   </TouchableOpacity>
                 )}
               </TouchableOpacity>
@@ -226,6 +321,11 @@ function makeStyles(c: AppColors) {
     headerTitle: { fontSize: 22, fontWeight: "700", color: "#fff", fontFamily: "Inter_700Bold", marginTop: 10 },
     headerDescription: { fontSize: 13, color: "rgba(255,255,255,0.88)", fontFamily: "Inter_400Regular", lineHeight: 19 },
     headerCount: { fontSize: 12, color: "rgba(255,255,255,0.75)", fontFamily: "Inter_500Medium", marginTop: 2 },
+    parentLink: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 8, alignSelf: "flex-start" },
+    parentLinkText: { fontSize: 12.5, color: "rgba(255,255,255,0.9)", fontFamily: "Inter_600SemiBold" },
+    subCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.borderBeige, borderLeftWidth: 5, padding: 16, marginBottom: 12 },
+    subTitle: { fontSize: 16.5, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
+    sectionLabel: { fontSize: 12, letterSpacing: 0.6, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", marginTop: 10, marginBottom: 10 },
 
     celebrationBanner: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#1D9E75", paddingHorizontal: 16, paddingVertical: 10 },
     celebrationText: { color: "#fff", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold", flex: 1 },

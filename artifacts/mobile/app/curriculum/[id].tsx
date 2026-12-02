@@ -21,6 +21,8 @@ import { useCardPhotoWidth, useFullScreenPhotoHeight } from "@/hooks/useLayout";
 import colors from "@/constants/colors";
 import { showAlert } from "@/lib/alerts";
 import ContentImage from "@/components/media/ContentImage";
+import { previewState, useContainerStatus } from "@/lib/contentPreview";
+import { NotAvailableYet, PreviewBanner } from "@/components/learning/PreviewBanner";
 
 type CurriculumDetailInfo = { id: string; title: string; description: string; coverImage: string | null; icon: string | null; colorTheme: string };
 
@@ -75,6 +77,9 @@ export default function CurriculumDetailScreen() {
   const lockIdx = lockFor && detail ? detail.modules.findIndex((m) => m.id === lockFor.id) : -1;
   const lockPrev = lockIdx > 0 && detail ? detail.modules[lockIdx - 1] : null;
   const lockExplanation = lockFor ? explainModuleLock(lockFor, lockPrev) : null;
+  // Not published yet: a preview for content editors; "not available" for everyone else (lib/contentPreview).
+  const pv = previewState(useContainerStatus({ curriculumId: id }), profile?.role);
+  if (pv.blocked) return <NotAvailableYet onBack={() => router.back()} topInset={insets.top} />;
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === "web" ? 67 : 0) }]}>
@@ -85,6 +90,7 @@ export default function CurriculumDetailScreen() {
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{detail?.curriculum.title ?? "Curriculum"}</Text>
       </View>
+      {pv.preview ? <PreviewBanner status={pv.status} what="curriculum" /> : null}
 
       {loading || !detail ? (
         <View style={styles.loadingContainer}><ActivityIndicator color={colors.accentGreen} /></View>
