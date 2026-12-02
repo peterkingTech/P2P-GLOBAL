@@ -33,6 +33,7 @@ import type { SubmissionType, Module, CurriculumCatalogItem, KingdomSchoolLockSt
 import { getMountainForPlan } from "./data/learningModel";
 import type { Lesson, PrayerRequest, PrayerWallPostType, PrayerWallVisibility, PrayerWallReactionType, PrayerWallPost, PrayerWallComment, HelpRequestTier, HelpRequestStatus, HelpRequest, UserChurchSummary, ConversationType, ConversationSummary, IncomingMessageBannerInfo, AdminFeedbackInput, AdminStats, AdminActivityEntry, AdminAccountEntry, ChurchRole, Church, ChurchSocialAccountData, ChurchSocialAccount, ChurchRegistrationData, ChurchUpdateData, LearningGoalTargetType, LearningGoal, LearningGoalCreateData, GroveData, ChurchMember, ChurchMemberProfile, ChurchCohort, ChurchCohortData, ChurchAnnouncementStatus, ChurchAnnouncement, ChurchAnnouncementCreateData, ContactDepartment, ContactMessageStatus, ContactPriority, ContactMessageListItem, ContactAdminInboxItem, ContactThread, ContactAdminMessageDetail, ContactMessageSendData, ContactMessageSendResult, ContactDeptStats, OfficialMessageSendData, OfficialMessageSendResult, OfficialMailDraft, OfficialMailDraftSaveData, OfficialMailDraftSaveResult, SentOfficialMessage, ComposeUserSearchResult, OfficialMailThread, ModerationFlagStatus, ModerationContentType, ModerationFlag, TeamProfile, DiscoveryConnectionStatus, DiscoverablePeer, DiscoverySearchOptions, DiscoverySearchResult, UsernameSearchResult, PublicUserProfile, VerificationStatus, BlockedUserEntry, PeerGroup, GroupMember, UserNote, UserHighlight, JournalReflection, AppNotification, JournalTimelineEntry, StudySession, ForestNode, MenteeBranchInfo, TreeData, FruitCatalogEntry, EarnedFruit, FruitProgressEntry, FruitCelebration, CategoryCompletion, PeerConfirmationType, PendingPeerConfirmation, CallType, IncomingCallInfo, CircleSessionInvite, FamilyWorshipInvite, Mission, Assignment, AssignmentQuestion, PendingEvaluation, SubmitterEvaluationContext, SubmissionStatus, QuestionSubmission, MySubmission, SubmitContentParams, GrowthEventType, GrowthEvent, ForestStats, GenerationalForestData } from "./data/types";
 import { buildTreeData } from "./data/types";
+import { reviewsUnlocked } from "@/lib/contentPreview";
 // Data shapes and pure helpers live in contexts/data/; re-exported so every
 // existing `import … from "@/contexts/DataContext"` keeps working.
 export * from "./data/learningModel";
@@ -412,6 +413,10 @@ async function selectInChunks<T = Record<string, unknown>>(
 
 export function DataProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, profile, isLoading: authLoading } = useAuth();
+  // Admins reviewing content see every module and lesson unlocked (lib/contentPreview reviewsUnlocked); learners —
+  // including peer guides and church leaders — keep the normal sequential locks.
+  const reviewerRef = useRef(false);
+  reviewerRef.current = reviewsUnlocked(profile?.role);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [conversationsLoading, setConversationsLoading] = useState(false);
   const [conversationsLoadError, setConversationsLoadError] = useState<string | null>(null);
@@ -632,7 +637,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const getCategoryPlans = useCallback(async (categoryId: string): Promise<PlanWithLockStatus[]> => {
     try {
       const params = profile?.id ? `?userId=${profile.id}` : "";
-      const res = await fetch(`${getApiUrl()}/plans/categories/${categoryId}/plans${params}`);
+      // With the sign-in token: an admin reviewing content gets every plan unlocked (server: callerReviewsUnlocked).
+      const res = await apiFetch(`/plans/categories/${categoryId}/plans${params}`);
       const data = (await res.json()) as PlanWithLockStatus[];
       return Array.isArray(data) ? data : [];
     } catch {
@@ -742,6 +748,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const empty: KingdomSchoolLockState = {
       lessonLocked: new Map(), moduleLocked: new Map(), curriculumLocked: new Map(), curriculumOrder: [],
     };
+    if (reviewerRef.current) return empty;   // admin review: everything open
     try {
       const { data: curriculumsRaw } = await supabase
         .from("p2p_curriculums")
@@ -1032,7 +1039,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           return st === "submitted" || st === "completed";
         }).length;
         const moduleComplete = lessonCount > 0 && completedLessons === lessonCount;
-        const moduleLocked = !previousModuleComplete;
+        const moduleLocked = !reviewerRef.current && !previousModuleComplete;
         builtModules.push({
           id: moduleId, curriculumId: activeCurriculumId,
           title: moduleTitleOverrides.get(moduleId) ?? (m.title as string), description: (m.description as string) ?? "",
@@ -1065,11 +1072,11 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           // what marks it. Modules without one (e.g. Module 0) have a normal
           // content lesson last, which must unlock like any other lesson.
           const isReviewLesson = (l.order_index as number) >= 999;
-          const isThisLocked = moduleLocked || (
+          const isThisLocked = !reviewerRef.current && (moduleLocked || (
             lessonIdx === 0 ? false
             : isReviewLesson ? !allPrevCompleted
             : !prevPassedForUnlock
-          );
+          ));
           builtLessons.push({
             id: l.id as string, moduleId,
             title: lessonTitleOverrides.get(l.id as string) ?? (l.title as string),
@@ -1234,9 +1241,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             : lessonStatus === "submitted" && !(freshStartLessons.has(l.id as string) && !evalStatusByLesson.has(l.id as string)) ? "pending" : undefined;
         const passedForUnlock = isCompleted || lessonStatus === "submitted";
         const isReviewLesson = (l.order_index as number) >= 999;
-        const isThisLocked = thisModuleLocked || (
+        const isThisLocked = !reviewerRef.current && (thisModuleLocked || (
           lessonIdx === 0 ? false : isReviewLesson ? !allPrevCompleted : !prevPassedForUnlock
-        );
+        ));
         builtLessons.push({
           id: l.id as string, moduleId: moduleId,
           title: l.title as string, content: (l.subtitle as string) ?? "",

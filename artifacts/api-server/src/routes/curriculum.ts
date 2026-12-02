@@ -395,6 +395,18 @@ router.get("/plans", async (_req, res) => {
 // below follow this file's existing camelCase convention (mapPlan etc.), not
 // the snake_case originally sketched for this feature.
 
+// Admins reviewing content (owner 2026-12-02): a signed-in super_admin or admin_content is never locked out of a
+// plan — they must be able to check every plan without completing the ones before it. Learners (peer guides and
+// church leaders included) keep the sequential locks. The app applies the same rule to lessons and modules
+// (lib/contentPreview reviewsUnlocked).
+async function callerReviewsUnlocked(req: import("express").Request): Promise<boolean> {
+  if (!req.headers.authorization?.startsWith("Bearer ")) return false;
+  const uid = await verifyCaller(req);
+  if (!uid) return false;
+  const { data } = await supabaseRead.from("p2p_profiles").select("role").eq("id", uid).maybeSingle();
+  return data?.role === "super_admin" || data?.role === "admin_content";
+}
+
 // Plan categories can hold SUB-CATEGORIES (2026-12-02, Kingdom Influence → Religion, Family, Education, …): a
 // sub-category is a plan_category row whose parent_category_id is another category. Only published, visible
 // categories count; a category's numbers include its sub-categories' published plans.
@@ -653,10 +665,11 @@ router.get("/plans/categories/:categoryId/plans", async (req, res) => {
   const counts = await getPlanModuleLessonCounts(planIds);
   const progressMap = userId ? await getUserPlanProgressMap(userId) : null;
   const titleById = new Map((plans ?? []).map((p) => [p.id as string, p.title as string]));
+  const reviewer = await callerReviewsUnlocked(req);
 
   return res.json(
     (plans ?? []).map((p) => {
-      const { locked, unlockMessage } = resolveLockStatus(p.unlock_after_plan_id as string | null, progressMap, titleById, p.manually_unlocked as boolean | undefined);
+      const { locked, unlockMessage } = reviewer ? { locked: false, unlockMessage: null } : resolveLockStatus(p.unlock_after_plan_id as string | null, progressMap, titleById, p.manually_unlocked as boolean | undefined);
       const progress = progressMap?.get(p.id as string);
       return {
         id: p.id,
@@ -693,7 +706,7 @@ router.get("/plans/:planId", async (req, res) => {
   if (!plan) return res.status(404).json({ error: "Plan not found" });
 
   const unlockAfterId = plan.unlock_after_plan_id as string | null;
-  if (unlockAfterId && !plan.manually_unlocked) {
+  if (unlockAfterId && !plan.manually_unlocked && !(await callerReviewsUnlocked(req))) {
     const progressMap = userId ? await getUserPlanProgressMap(userId) : null;
     const prereqComplete = progressMap ? planIsComplete(progressMap, unlockAfterId) : false;
     if (!prereqComplete) {

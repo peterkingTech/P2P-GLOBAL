@@ -17,6 +17,7 @@ import { useData } from "@/contexts/DataContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { AppColors } from "@/constants/themes";
 import { getApiUrl } from "@/lib/apiUrl";
+import { apiFetch } from "@/lib/apiClient";
 import { sharePlan } from "@/lib/sharing";
 import { useLayout, useCardPhotoWidth, centeredMaxWidth, useFullScreenPhotoHeight } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
@@ -82,7 +83,8 @@ export default function PlanDetailScreen() {
       // Reused for 30 s (coming back from a lesson within that time shows it at once; after
       // that it refreshes, so a newly unlocked plan or new progress shows straight away).
       const loaded = await loadCached<PlanLoad>(qk.plan(id, profile?.id), async () => {
-        const res = await fetch(`${apiUrl}/plans/${id}${params}`);
+        // With the sign-in token: an admin reviewing content is never locked out (server: callerReviewsUnlocked).
+        const res = await apiFetch(`/plans/${id}${params}`);
         if (res.status === 403) return { kind: "locked", body: (await res.json()) as LockedPlanInfo };
         if (!res.ok) return { kind: "missing" };
         return { kind: "ok", data: (await res.json()) as PlanDetail };

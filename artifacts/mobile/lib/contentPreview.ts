@@ -15,6 +15,15 @@ import { supabase } from "@/contexts/AuthContext";
 export const PREVIEW_ROLES: ReadonlySet<string> = new Set(["super_admin", "admin_content", "regional_admin", "church_leader", "peer_guide"]);
 export const canPreviewDrafts = (role: string | null | undefined) => !!role && PREVIEW_ROLES.has(role);
 
+/**
+ * Admins reviewing content (owner 2026-12-02): every plan, module and lesson is open to them — no sequential locks,
+ * so they can check anything without doing the assignments first. Only the real admin roles: peer guides and church
+ * leaders are learners too, and keep the normal locks. The server applies the same rule (curriculum.ts
+ * callerReviewsUnlocked).
+ */
+export const UNLOCKED_REVIEW_ROLES: ReadonlySet<string> = new Set(["super_admin", "admin_content"]);
+export const reviewsUnlocked = (role: string | null | undefined) => !!role && UNLOCKED_REVIEW_ROLES.has(role);
+
 /** Not published yet: shown only as a preview. A missing status is treated as published (older rows). */
 export const isUnpublished = (status: string | null | undefined) => !!status && status !== "published";
 
