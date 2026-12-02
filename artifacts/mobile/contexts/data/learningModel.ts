@@ -97,6 +97,8 @@ export interface PlanCategory {
   displayOrder: number | null;
   planCount: number;
   totalLessons: number;
+  /** Sub-categories inside it (Kingdom Influence → Religion, Family, …); its planCount includes theirs. */
+  subcategoryCount?: number;
 }
 
 export interface PlanWithLockStatus {

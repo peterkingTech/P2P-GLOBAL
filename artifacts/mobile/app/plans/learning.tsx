@@ -23,6 +23,7 @@ import { AppColors } from "@/constants/themes";
 import { getApiUrl } from "@/lib/apiUrl";
 import { apiFetch } from "@/lib/apiClient";
 import { getPlanCategoryMeta } from "@/lib/planCategories";
+import { CollectionCard, FeaturedCollectionCard, SubcategoryGrid } from "@/components/plans/CollectionCards";
 import { useLayout, centeredMaxWidth } from "@/hooks/useLayout";
 import { ResponsiveGrid } from "@/components/ResponsiveGrid";
 import { AppButton } from "@/components/ui";
@@ -39,45 +40,9 @@ const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 
-// The 10 top-level plan category collections (p2p_curriculums rows with
-// type='plan_category', see migration 054_plan_categories.sql) — id/
-// planCount/description are fetched live via DataContext's planCategories
-// (the database is authoritative for those); label/icon/color/order come
-// from the shared PLAN_CATEGORIES constant (lib/planCategories.ts) so
-// they're defined in exactly one place across the app.
-//
-// Restored two-column colored card (the original Plan Collections
-// presentation) — deliberately NOT the photo-split card pattern used by
-// Foundations/Curriculum: a solid category-color background, emoji, title,
-// and plan count only. No image/photo column, no aspect-ratio or percentage-
-// height container, nothing that depends on useCardPhotoWidth() — the card's
-// size is fully determined by its own fixed layout (width: "48%" of the
-// grid row below, minHeight for consistent row heights), so there is no
-// path back to the blank-card/narrow-media-strip failure mode that pattern
-// produced.
-function CategoryCard({ category, colors, onPress }: { category: PlanCategory; colors: AppColors; onPress: () => void }) {
-  const styles = makeStyles(colors);
-  const meta = getPlanCategoryMeta(category.category);
-  const color = meta?.color ?? category.colorTheme;
-  const emoji = meta?.icon ?? "📖";
-  const title = meta?.label ?? category.title;
-  const countLabel = `${category.planCount} plan${category.planCount === 1 ? "" : "s"}`;
-  return (
-    <TouchableOpacity
-      style={[styles.categoryCard, { backgroundColor: color }]}
-      activeOpacity={0.85}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${title}. ${countLabel}. Tap to open.`}
-    >
-      <Text style={styles.categoryCardEmoji}>{emoji}</Text>
-      <View style={styles.categoryCardTextCol}>
-        <Text style={styles.categoryCardTitle} numberOfLines={2}>{title}</Text>
-        <Text style={styles.categoryCardCount}>{countLabel}</Text>
-      </View>
-    </TouchableOpacity>
-  );
-}
+// Plan Collections are drawn by components/plans/CollectionCards (owner mockup 2026-12-02): photo cards with a
+// FIXED height (never an aspect ratio or percentage height — the old photo-split pattern rendered blank cards),
+// the picture filling the card; a colour gradient + icon until a collection has its Creative Studios photo.
 
 // Shared row for the A-Z list and Search Results — both show a plan's
 // title, its category (colored dot + name), and lock status.
@@ -645,11 +610,21 @@ export default function PlansHubScreen() {
               ) : planCategories.length === 0 ? (
                 <EmptyState colors={colors} icon="albums-outline" text="Plan collections are not available yet." />
               ) : (
-                <View style={styles.categoryGrid}>
-                  {orderedCategories.map((c) => (
-                    <CategoryCard key={c.id} category={c} colors={colors} onPress={() => router.push(`/plans/category/${c.id}` as any)} />
+                <>
+                  {/* Photo cards (owner mockup 2026-12-02); a collection with sub-categories (Kingdom Influence)
+                      is a featured card followed by its sub-categories. */}
+                  <View style={styles.categoryGrid}>
+                    {orderedCategories.filter((c) => !c.subcategoryCount).map((c) => (
+                      <CollectionCard key={c.id} c={c} onPress={() => router.push(`/plans/category/${c.id}` as any)} />
+                    ))}
+                  </View>
+                  {orderedCategories.filter((c) => c.subcategoryCount).map((c) => (
+                    <View key={c.id}>
+                      <FeaturedCollectionCard c={c} onPress={() => router.push(`/plans/category/${c.id}` as any)} />
+                      <SubcategoryGrid parent={c} headingStyle={{ color: colors.textDark }} onOpen={(id) => router.push(`/plans/category/${id}` as any)} />
+                    </View>
                   ))}
-                </View>
+                </>
               )}
             </ScrollView>
           )}
