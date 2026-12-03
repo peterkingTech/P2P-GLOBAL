@@ -768,7 +768,7 @@ function makeStyles(c: AppColors) {
     tabBtnTextActive: { color: c.accentGreen },
 
     scroll: { padding: 20 },
-    sectionHeading: { fontSize: 13, fontWeight: "700", color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 12, marginTop: 8 },
+    sectionHeading: { fontSize: 13, fontWeight: "700", color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 16, marginTop: 12 },
 
     emptyState: { alignItems: "center", paddingVertical: 28, gap: 10 },
     emptyStateText: { fontSize: 13, color: c.textMuted, textAlign: "center", fontFamily: "Inter_400Regular", paddingHorizontal: 20, lineHeight: 19 },
