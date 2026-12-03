@@ -425,8 +425,18 @@ async function publishedCategoryTree() {
   if (error) throw new Error(error.message);
   const all = (categories ?? []) as Record<string, unknown>[];
   const byId = new Map(all.map((c) => [c.id as string, c]));
-  // A sub-category shows only while its parent is shown too.
-  const cats = all.filter((c) => !c.parent_category_id || byId.has(c.parent_category_id as string));
+  // A sub-category (any depth: Kingdom Influence → Sports & Athletes → Part 1 …) shows only while every category
+  // above it is shown too.
+  const shown = (c: Record<string, unknown>) => {
+    let cur: Record<string, unknown> | undefined = c;
+    for (let depth = 0; cur?.parent_category_id; depth++) {
+      if (depth > 5) return false;
+      cur = byId.get(cur.parent_category_id as string);
+      if (!cur) return false;
+    }
+    return true;
+  };
+  const cats = all.filter(shown);
   const categoryIds = cats.map((c) => c.id as string);
 
   const { data: plans } = categoryIds.length
@@ -473,19 +483,23 @@ async function publishedCategoryTree() {
     planCount: planCountByCategory.get(c.id as string) ?? 0,
     totalLessons: totalLessonsByCategory.get(c.id as string) ?? 0,
   });
-  /** A category with its sub-categories' plans and lessons rolled into its numbers. */
-  const summary = (c: Record<string, unknown>) => {
-    const subs = subsOf(c.id as string).map(own);
+  /** A category with everything beneath it (sub-categories at any depth) rolled into its numbers. */
+  const rolled = (c: Record<string, unknown>, depth = 0): ReturnType<typeof own> & { subcategoryCount: number } => {
     const base = own(c);
+    const subs = depth > 5 ? [] : subsOf(c.id as string).map((x) => rolled(x, depth + 1));
     return {
       ...base,
-      planCount: base.planCount + subs.reduce((n, s) => n + s.planCount, 0),
-      totalLessons: base.totalLessons + subs.reduce((n, s) => n + s.totalLessons, 0),
+      planCount: base.planCount + subs.reduce((n, x) => n + x.planCount, 0),
+      totalLessons: base.totalLessons + subs.reduce((n, x) => n + x.totalLessons, 0),
       subcategoryCount: subs.length,
-      subcategories: subs,
     };
   };
-  return { cats, byId: new Map(cats.map((c) => [c.id as string, c])), subsOf, summary };
+  /** A category's rolled-up numbers and its direct sub-categories (each with their own rolled-up numbers). */
+  const summary = (c: Record<string, unknown>) => ({ ...rolled(c), subcategories: subsOf(c.id as string).map((x) => rolled(x, 1)) });
+  /** Every shown category beneath this one, in display order (depth first). */
+  const descendants = (id: string, depth = 0): Record<string, unknown>[] =>
+    depth > 5 ? [] : subsOf(id).flatMap((x) => [x, ...descendants(x.id as string, depth + 1)]);
+  return { cats, byId: new Map(cats.map((c) => [c.id as string, c])), subsOf, summary, descendants };
 }
 
 // GET /plans/categories — the top-level category collections (sub-categories are inside their category)
@@ -641,14 +655,12 @@ router.get("/plans/search", async (req, res) => {
 router.get("/plans/categories/:categoryId/plans", async (req, res) => {
   const { categoryId } = req.params;
   const userId = req.query.userId as string | undefined;
-  const { data: subRows } = await supabaseRead
-    .from("p2p_curriculums")
-    .select("id,display_order")
-    .eq("type", "plan_category")
-    .eq("status", "published")
-    .eq("parent_category_id", categoryId)
-    .or("is_visible.eq.true,is_visible.is.null");
-  const subOrder = new Map(((subRows ?? []) as Record<string, unknown>[]).map((s, i) => [s.id as string, (s.display_order as number | null) ?? 1000 + i]));
+  // Every published category beneath it (sub-categories and their parts), in display order.
+  let subOrder = new Map<string, number>();
+  try {
+    const tree = await publishedCategoryTree();
+    subOrder = new Map(tree.descendants(categoryId).map((c, i) => [c.id as string, i]));
+  } catch { /* its own plans only */ }
   const { data: rawPlans, error } = await supabaseRead
     .from("p2p_curriculums")
     .select("*")

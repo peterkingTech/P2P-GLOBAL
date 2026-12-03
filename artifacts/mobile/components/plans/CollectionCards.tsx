@@ -1,7 +1,7 @@
 // Plan collection cards (owner mockup 2026-12-02): a photo fills each card (P2P Global | Creative Studios images,
 // p2p_curriculums.cover_image), darkened behind the title; until a collection has its photo, a rich gradient in
 // its colour with its icon. A collection with sub-categories (Kingdom Influence) is a wide, gold-bordered
-// featured card, followed by its sub-categories' cards.
+// featured card, followed by all its sub-categories' cards.
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ImageBackground, ActivityIndicator } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -94,10 +94,9 @@ export function FeaturedCollectionCard({ c, onPress }: { c: CollectionInfo; onPr
   );
 }
 
-/** A collection's sub-categories (Kingdom Influence → Religion, Family, …): six, then "View More". */
+/** A collection's sub-categories (Kingdom Influence → Religion, Family, …), all of them. */
 export function SubcategoryGrid({ parent, onOpen, headingStyle }: { parent: CollectionInfo; onOpen: (id: string) => void; headingStyle?: object }) {
   const [subs, setSubs] = useState<CollectionInfo[] | null>(null);
-  const [all, setAll] = useState(false);
   useEffect(() => {
     let live = true;
     fetch(`${getApiUrl()}/plans/categories/${parent.id}`).then((r) => (r.ok ? r.json() : null))
@@ -108,19 +107,13 @@ export function SubcategoryGrid({ parent, onOpen, headingStyle }: { parent: Coll
   if (subs === null) return <ActivityIndicator color={GOLD} style={{ marginVertical: 12 }} />;
   if (!subs.length) return null;
   const title = getPlanCategoryMeta(parent.category)?.label ?? parent.title;
-  const shown = all ? subs : subs.slice(0, 6);
+  // Every sub-category is always shown (owner 2026-12-02: no "View More / Show Less").
   return (
     <View>
       <Text style={[s.subHeading, headingStyle]} accessibilityRole="header">{title} Categories</Text>
       <View style={s.grid}>
-        {shown.map((x) => <CollectionCard key={x.id} compact c={{ ...x, colorTheme: x.colorTheme || parent.colorTheme }} onPress={() => onOpen(x.id)} />)}
+        {subs.map((x) => <CollectionCard key={x.id} compact c={{ ...x, colorTheme: x.colorTheme || parent.colorTheme }} onPress={() => onOpen(x.id)} />)}
       </View>
-      {subs.length > 6 ? (
-        <TouchableOpacity accessibilityRole="button" onPress={() => setAll((v) => !v)} style={s.more}>
-          <Text style={s.moreText}>{all ? "Show Less" : "View More"}</Text>
-          <Ionicons name={all ? "chevron-up" : "chevron-down"} size={16} color="#fff" />
-        </TouchableOpacity>
-      ) : null}
     </View>
   );
 }
@@ -148,6 +141,4 @@ const s = StyleSheet.create({
   pillText: { color: "#3B2F06", fontSize: 12.5, fontFamily: "Inter_700Bold" },
   featuredArrow: { position: "absolute", right: 12, top: "50%", marginTop: -15, width: 30, height: 30, borderRadius: 15, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
   subHeading: { fontSize: 16, fontFamily: "Inter_700Bold", marginBottom: 10 },
-  more: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, alignSelf: "center", backgroundColor: "#1F2937", borderRadius: 20, paddingHorizontal: 22, paddingVertical: 10, marginTop: 4, marginBottom: 8 },
-  moreText: { color: "#fff", fontSize: 14, fontFamily: "Inter_600SemiBold" },
 });

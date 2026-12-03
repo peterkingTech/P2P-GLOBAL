@@ -126,7 +126,7 @@ function CategoryFormModal({
         <View style={styles.box}>
           <ScrollView contentContainerStyle={{ gap: 14 }}>
             <View style={styles.header}>
-              <Text style={styles.headerTitle}>{isEdit ? (category?.parent_category_id ? "Edit Sub-category" : "Edit Category") : parent ? `New Sub-category in ${parent.title}` : "New Category"}</Text>
+              <Text style={styles.headerTitle}>{isEdit ? (category?.parent_category_id ? "Edit Sub-category" : "Edit Category") : parent ? `New ${parent.parent_category_id ? "Part" : "Sub-category"} in ${parent.title}` : "New Category"}</Text>
               <TouchableOpacity accessibilityLabel="Close" accessibilityRole="button" hitSlop={10} onPress={onClose}><Ionicons name="close" size={22} color={colors.textMid} /></TouchableOpacity>
             </View>
 
@@ -473,7 +473,7 @@ function CategoryRow({
         <Ionicons name={isExpanded ? "chevron-down" : "chevron-forward"} size={15} color={colors.textMid} />
         <Text style={{ fontSize: 17 }}>{category.icon ?? (category.parent_category_id ? "📂" : "📁")}</Text>
         <Text style={styles.categoryTitle} numberOfLines={1}>{category.title}</Text>
-        {hasSubs ? <Text style={styles.subCountText}>{subcategories!.length} sub-categories</Text> : null}
+        {hasSubs ? <Text style={styles.subCountText}>{subcategories!.length} {category.parent_category_id ? "parts" : "sub-categories"}</Text> : null}
         {category.is_visible === false && <Ionicons name="eye-off-outline" size={14} color={colors.textMuted} />}
         <View style={styles.categoryCountBadge}><Text style={styles.categoryCountText}>{totalPlans ?? plans.length}</Text></View>
         <StatusPill status={category.status} />
@@ -576,13 +576,25 @@ export default function PlanCategoryManager({
     for (const c of categories) if (c.parent_category_id) (m.get(c.parent_category_id) ?? m.set(c.parent_category_id, []).get(c.parent_category_id)!).push(c);
     return m;
   }, [categories]);
+  // Full path labels at any depth: "Kingdom Influence › Sports & Athletes › Part 1: …".
   const categoryTitleById = useMemo(() => {
     const byId = new Map(categories.map((c) => [c.id, c]));
-    return new Map(categories.map((c) => [c.id, c.parent_category_id && byId.get(c.parent_category_id) ? `${byId.get(c.parent_category_id)!.title} › ${c.title}` : c.title]));
+    const path = (c: Curriculum): string => {
+      const up = c.parent_category_id ? byId.get(c.parent_category_id) : undefined;
+      return up && up.id !== c.id ? `${path(up)} › ${c.title}` : c.title;
+    };
+    return new Map(categories.map((c) => [c.id, path(c)]));
   }, [categories]);
-  /** Every category in display order — each top-level one followed by its sub-categories — with full labels. */
-  const pickableCategories = useMemo(() => topCategories.flatMap((c) => [c, ...(subsByParent.get(c.id) ?? [])])
-    .map((c) => ({ ...c, title: categoryTitleById.get(c.id) ?? c.title })), [topCategories, subsByParent, categoryTitleById]);
+  /** How deep a category sits: 0 top-level, 1 sub-category, 2 part. */
+  const depthOf = (c: Curriculum) => { let d = 0; let cur = c; while (cur.parent_category_id && d < 5) { const up = categories.find((x) => x.id === cur.parent_category_id); if (!up) break; cur = up; d++; } return d; };
+  /** Every category in display order — each one followed by everything beneath it — with full labels. */
+  const pickableCategories = useMemo(() => {
+    const walk = (c: Curriculum, depth = 0): Curriculum[] => [c, ...(depth > 4 ? [] : (subsByParent.get(c.id) ?? []).flatMap((x) => walk(x, depth + 1)))];
+    return topCategories.flatMap((c) => walk(c)).map((c) => ({ ...c, title: categoryTitleById.get(c.id) ?? c.title }));
+  }, [topCategories, subsByParent, categoryTitleById]);
+  /** Plans in a category and everything beneath it. */
+  const totalPlansIn = (id: string, depth = 0): number =>
+    (plansByCategory.get(id) ?? []).length + (depth > 4 ? 0 : (subsByParent.get(id) ?? []).reduce((n, x) => n + totalPlansIn(x.id, depth + 1), 0));
   const [subParent, setSubParent] = useState<Curriculum | null>(null);
 
   async function reload() { await onReload(); }
@@ -677,12 +689,36 @@ export default function PlanCategoryManager({
     ];
   }
 
+  /** A category row with everything beneath it nested inside (sub-categories, then their parts). */
+  function renderCategory(cat: Curriculum, i: number, count: number, depth: number): React.ReactElement {
+    const subs = depth > 4 ? [] : subsByParent.get(cat.id) ?? [];
+    return (
+      <CategoryRow
+        key={cat.id}
+        category={cat}
+        plans={plansByCategory.get(cat.id) ?? []}
+        totalPlans={totalPlansIn(cat.id)}
+        isFirst={i === 0}
+        isLast={i === count - 1}
+        isExpanded={expanded.has(cat.id)}
+        stats={statsById[cat.id] ?? null}
+        statsLoading={statsLoadingId === cat.id}
+        onToggleExpand={() => toggleExpand(cat.id)}
+        onMove={(dir) => moveCategoryOrder(cat, dir)}
+        onOpenActions={() => setCategorySheet(cat)}
+        onOpenPlanActions={(p) => setPlanSheet(p)}
+        subcategories={subs.length ? subs.map((x, j) => renderCategory(x, j, subs.length, depth + 1)) : undefined}
+      />
+    );
+  }
+
   function categoryActionItems(cat: Curriculum): ActionItem[] {
     return [
       { label: "Edit", icon: "create-outline", onPress: () => setCategoryModal(cat) },
       { label: "Add Plan", icon: "add-circle-outline", onPress: () => onCreatePlanInCategory(cat.id) },
       // One level of sub-categories (e.g. Kingdom Influence → Education): only a top-level category gets them.
-      ...(cat.parent_category_id ? [] : [{ label: "Add Sub-category", icon: "folder-open-outline", onPress: () => setSubParent(cat) } as ActionItem]),
+      // Three levels at most: category → sub-category → part.
+      ...(depthOf(cat) >= 2 ? [] : [{ label: depthOf(cat) === 0 ? "Add Sub-category" : "Add Part", icon: "folder-open-outline", onPress: () => setSubParent(cat) } as ActionItem]),
       { label: "View Plans", icon: "list-outline", onPress: () => { if (!expanded.has(cat.id)) toggleExpand(cat.id); } },
       // The learner screen — a draft category opens there as a preview (drafts included).
       { label: cat.status === "published" ? "View as Learner" : "Preview", icon: "eye-outline", onPress: () => router.push(`/plans/category/${cat.id}` as any) },
@@ -730,42 +766,7 @@ export default function PlanCategoryManager({
               <Text style={styles.emptyText}>No categories yet. Create one to organize your plans.</Text>
             </View>
           ) : (
-            topCategories.map((cat, i) => {
-              const subs = subsByParent.get(cat.id) ?? [];
-              return (
-                <CategoryRow
-                  key={cat.id}
-                  category={cat}
-                  plans={plansByCategory.get(cat.id) ?? []}
-                  totalPlans={(plansByCategory.get(cat.id) ?? []).length + subs.reduce((n, s) => n + (plansByCategory.get(s.id) ?? []).length, 0)}
-                  isFirst={i === 0}
-                  isLast={i === topCategories.length - 1}
-                  isExpanded={expanded.has(cat.id)}
-                  stats={statsById[cat.id] ?? null}
-                  statsLoading={statsLoadingId === cat.id}
-                  onToggleExpand={() => toggleExpand(cat.id)}
-                  onMove={(dir) => moveCategoryOrder(cat, dir)}
-                  onOpenActions={() => setCategorySheet(cat)}
-                  onOpenPlanActions={(p) => setPlanSheet(p)}
-                  subcategories={subs.map((s, j) => (
-                    <CategoryRow
-                      key={s.id}
-                      category={s}
-                      plans={plansByCategory.get(s.id) ?? []}
-                      isFirst={j === 0}
-                      isLast={j === subs.length - 1}
-                      isExpanded={expanded.has(s.id)}
-                      stats={statsById[s.id] ?? null}
-                      statsLoading={statsLoadingId === s.id}
-                      onToggleExpand={() => toggleExpand(s.id)}
-                      onMove={(dir) => moveCategoryOrder(s, dir)}
-                      onOpenActions={() => setCategorySheet(s)}
-                      onOpenPlanActions={(p) => setPlanSheet(p)}
-                    />
-                  ))}
-                />
-              );
-            })
+            topCategories.map((cat, i) => renderCategory(cat, i, topCategories.length, 0))
           )}
         </ScrollView>
       )}

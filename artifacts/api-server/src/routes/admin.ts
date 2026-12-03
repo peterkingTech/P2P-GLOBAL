@@ -903,8 +903,8 @@ router.get("/plan-categories", requireContentAdmin, async (_req, res) => {
   return ok(res, (categories ?? []).map((c) => mapAdminCategory(c as Record<string, unknown>, planCountByCategory.get(c.id as string) ?? 0)));
 });
 
-// POST /admin/plan-categories — create a new category, or (with parent_category_id) a sub-category inside a
-// top-level category, e.g. Kingdom Influence → Education. One level only: a sub-category has no sub-categories.
+// POST /admin/plan-categories — create a new category, or (with parent_category_id) a sub-category inside it,
+// e.g. Kingdom Influence → Education, or a part inside a sub-category (… → Sports & Athletes → Part 1). Three levels at most.
 router.post("/plan-categories", requireContentAdmin, async (req, res) => {
   const { title, description, color_theme, icon, parent_category_id } = req.body as { title?: string; description?: string; color_theme?: string; icon?: string; parent_category_id?: string | null };
   if (!title?.trim()) return err(res, "title is required", 400);
@@ -915,7 +915,11 @@ router.post("/plan-categories", requireContentAdmin, async (req, res) => {
   if (parent_category_id) {
     const { data: p } = await supabaseWrite.from("p2p_curriculums").select("id,tags,color_theme,parent_category_id").eq("id", parent_category_id).eq("type", "plan_category").maybeSingle();
     if (!p) return err(res, "That parent category doesn't exist", 404);
-    if (p.parent_category_id) return err(res, "A sub-category can't have its own sub-categories", 400);
+    // Three levels at most: category → sub-category → part (Kingdom Influence → Sports & Athletes → Part 1).
+    if (p.parent_category_id) {
+      const { data: gp } = await supabaseWrite.from("p2p_curriculums").select("parent_category_id").eq("id", p.parent_category_id as string).maybeSingle();
+      if (gp?.parent_category_id) return err(res, "Categories go three levels deep at most (category → sub-category → part)", 400);
+    }
     parent = p as Record<string, unknown>;
     slug = `${(parent.tags as string[] | null)?.[0] ?? "category"}_${slug}`;
   }

@@ -154,13 +154,14 @@ export default function CurriculumManagerScreen() {
 
   const coreCurricula = curricula.filter((c) => c.type !== "plan" && c.type !== "plan_category");
   const planCurricula = curricula.filter((c) => c.type === "plan");
-  // Each top-level category followed by its sub-categories (Kingdom Influence → Religion, Family, …), which are
-  // labelled "Parent › Sub" here.
+  // Each top-level category followed by everything beneath it (Kingdom Influence → Sports & Athletes → Part 1 …),
+  // labelled with its full path here.
   const allPlanCategories = curricula.filter((c) => c.type === "plan_category").sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
-  const planCategories = allPlanCategories.filter((c) => !c.parent_category_id).flatMap((top) => [
-    top,
-    ...allPlanCategories.filter((s) => s.parent_category_id === top.id).map((s) => ({ ...s, title: `${top.title} › ${s.title}` })),
-  ]);
+  const withChildren = (c: Curriculum, label: string, depth = 0): Curriculum[] => [
+    { ...c, title: label },
+    ...(depth > 4 ? [] : allPlanCategories.filter((s) => s.parent_category_id === c.id).flatMap((s) => withChildren(s, `${label} › ${s.title}`, depth + 1))),
+  ];
+  const planCategories = allPlanCategories.filter((c) => !c.parent_category_id).flatMap((top) => withChildren(top, top.title));
   const visibleCurricula = adminTab === "plans" ? planCurricula : coreCurricula;
 
   const UNCATEGORIZED_KEY = "__uncategorized__";
