@@ -30,8 +30,8 @@ import { AttachmentTray, AttachmentList, clearTray } from "@/components/handwrit
 import AudioRecorder from "@/components/AudioRecorder";
 import VideoRecorder from "@/components/VideoRecorder";
 import { useTheme } from "@/contexts/ThemeContext";
-import { previewState, useContainerStatus } from "@/lib/contentPreview";
-import { NotAvailableYet, PreviewBanner } from "@/components/learning/PreviewBanner";
+import { communityNames, previewState, useContainerStatus, useLeaderPreview } from "@/lib/contentPreview";
+import { LeaderPreviewBanner, NotAvailableYet, PreviewBanner } from "@/components/learning/PreviewBanner";
 import { AppColors } from "@/constants/themes";
 import { useTranslation } from "react-i18next";
 import { fetchBatchVerseText, VerseResult } from "@/lib/bibleClient";
@@ -639,7 +639,7 @@ export default function LessonScreen() {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const styles = makeStyles(colors);
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, mode } = useLocalSearchParams<{ id: string; mode?: string }>();
   // Opened from a live Family Gathering: its call keeps running underneath.
   // A second (1:1 "Study Together") call must not start on top of it.
   const activeGathering = useActiveGathering();
@@ -670,7 +670,12 @@ export default function LessonScreen() {
   useFocusEffect(useCallback(() => { setLessonFocused(true); return () => setLessonFocused(false); }, []));
   // A lesson of a plan / curriculum that isn't published yet: a preview for content editors — read-only, nothing
   // recorded (no answers, completion, study time, sharing); "not available" for everyone else (lib/contentPreview).
-  const pv = previewState(useContainerStatus({ lessonId: id }), authProfile?.role);
+  // Leader Preview (owner brief 2026-12-08 §1): opened with mode=leader by a leader of a community that uses this
+  // lesson's plan — confirmed by the server, never by the link alone. Read-only, like the content preview: no
+  // answers, completion, study time or sharing, and the participant locks don't apply.
+  const leader = useLeaderPreview({ lessonId: id }, mode === "leader" && !!user?.id);
+  const leaderOn = mode === "leader" && leader?.allowed === true;
+  const pv = previewState(useContainerStatus({ lessonId: id }), authProfile?.role, leaderOn);
   useStudyTimeTracker(user?.id, lessonFocused && !pv.preview);
   const {
     lessons, markLessonComplete,
@@ -813,6 +818,9 @@ export default function LessonScreen() {
     let cancelled = false;
     (async () => {
       if (!id) return;
+      // Leader Preview: wait for the server's answer; a confirmed leader reads every lesson without the locks.
+      if (mode === "leader" && user?.id && leader === undefined) return;
+      if (leaderOn) { if (!cancelled) { setIsLessonLocked(false); setLockChecked(true); } return; }
       const state = await getKingdomSchoolLockState(user?.id);
       let locked = state.lessonLocked.get(id) ?? false;
       // Plan-scoped elective (owner brief 2026-11-19 §5): a lesson that one of this person's organised Learning Plans
@@ -827,7 +835,7 @@ export default function LessonScreen() {
       }
     })();
     return () => { cancelled = true; };
-  }, [id, user?.id, getKingdomSchoolLockState]);
+  }, [id, user?.id, getKingdomSchoolLockState, mode, leader, leaderOn]);
 
   // Load lesson content
   useEffect(() => {
@@ -1010,7 +1018,8 @@ export default function LessonScreen() {
   }, [id, user, loadSubmissions]);
 
   async function handleComplete() {
-    if (!id || completing) return;
+    // Never in a preview (content preview or Leader Preview): previewing is not taking part.
+    if (!id || completing || pv.preview) return;
     setCompleting(true);
     try { await markLessonComplete(id); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); setJustCompleted(true); }
     finally { setCompleting(false); }
@@ -1094,7 +1103,8 @@ export default function LessonScreen() {
         )}
       </View>
 
-      {pv.preview ? <PreviewBanner status={pv.status} what="lesson" /> : null}
+      {pv.leader ? <LeaderPreviewBanner what="lesson" communities={communityNames(leader?.communities ?? [])} />
+        : pv.preview ? <PreviewBanner status={pv.status} what="lesson" /> : null}
 
       {isLoading || !content ? (
         <View style={styles.loadingContainer}><ActivityIndicator color={colors.accentGreen} /></View>

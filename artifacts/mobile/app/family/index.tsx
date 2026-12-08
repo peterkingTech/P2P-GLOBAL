@@ -11,6 +11,7 @@ import {
 } from "@/lib/familyApi";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
+import { EvaluationModePicker, type EvaluationMode } from "@/components/learning/EvaluationModePicker";
 import { IntroVideoGate } from "@/components/introVideo/useIntroVideo";
 
 
@@ -41,6 +42,8 @@ export default function MyFamiliesScreen() {
   const [data, setData] = useState<MyFamiliesResponse | null>(null);
   const [creating, setCreating] = useState(false);
   const [newFamilyName, setNewFamilyName] = useState("");
+  // Who evaluates participants in the new family (owner 2026-12-08) — leader-led is today's behaviour.
+  const [newEvaluationMode, setNewEvaluationMode] = useState<EvaluationMode>("leader");
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -70,7 +73,7 @@ export default function MyFamiliesScreen() {
     if (!newFamilyName.trim()) return;
     setCreating(true);
     try {
-      const family = await createFamily(newFamilyName.trim());
+      const family = await createFamily(newFamilyName.trim(), newEvaluationMode);
       setNewFamilyName("");
       setShowCreateForm(false);
       await load();
@@ -181,6 +184,9 @@ export default function MyFamiliesScreen() {
               value={newFamilyName}
               onChangeText={setNewFamilyName}
             />
+            <View style={{ marginTop: 12 }}>
+              <EvaluationModePicker mode={newEvaluationMode} canChange group="family" onChange={(m) => setNewEvaluationMode(m)} />
+            </View>
             <View style={{ flexDirection: "row", gap: 10, marginTop: 10 }}>
               <AppButton label="Cancel" onPress={() => { setShowCreateForm(false); setNewFamilyName(""); }} variant="outline" style={{ flex: 1 }} />
               <AppButton label="Create" onPress={handleCreateFamily} disabled={creating || !newFamilyName.trim()} loading={creating} />

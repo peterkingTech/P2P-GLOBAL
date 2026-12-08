@@ -736,8 +736,11 @@ async function computeModuleAndFruitCounts(userIds: string[]) {
   for (const id of userIds) { modulesCompletedByUser.set(id, 0); fruitCountByUser.set(id, 0); }
   if (userIds.length === 0) return { modulesCompletedByUser, fruitCountByUser };
 
+  // Published Foundation (Kingdom School) courses only (performance 2026-12-08): this used to take in the Kingdom
+  // Stories curriculum, drafts and archived courses too — ~200 modules / ~1,000 lessons, all sent in ONE request
+  // URL below (slow, and long enough to fail silently, which shows 0 modules). Now 3 courses / ~41 modules.
   const { data: foundationCurricula } = await supabaseRead
-    .from("p2p_curriculums").select("id").not("type", "in", "(plan,plan_category)");
+    .from("p2p_curriculums").select("id").eq("status", "published").not("type", "in", "(plan,plan_category,kingdom_story)");
   const curriculumIds = (foundationCurricula ?? []).map((c) => c.id as string);
 
   const { data: modules } = curriculumIds.length
@@ -755,12 +758,14 @@ async function computeModuleAndFruitCounts(userIds: string[]) {
 
   if (lessonIds.length > 0) {
     for (const userChunk of chunk(userIds)) {
-      const { data: progress } = await supabaseRead
+      // Lesson ids in batches too, so the request URL stays short (several batches run together).
+      const parts = await Promise.all(chunk(lessonIds).map((lessonChunk) => supabaseRead
         .from("p2p_lesson_progress")
         .select("user_id,lesson_id,completed")
         .eq("completed", true)
         .in("user_id", userChunk)
-        .in("lesson_id", lessonIds);
+        .in("lesson_id", lessonChunk)));
+      const progress = parts.flatMap((p) => (p.data ?? []) as { user_id: string; lesson_id: string; completed: boolean }[]);
 
       const completedByUserModule = new Map<string, Map<string, number>>();
       for (const row of (progress ?? []) as { user_id: string; lesson_id: string }[]) {

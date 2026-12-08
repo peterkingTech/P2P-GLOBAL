@@ -4,6 +4,7 @@ import React, {
   useEffect,
   useState,
   useCallback,
+  useRef,
 } from "react";
 import { createClient, SupabaseClient, Session, User } from "@supabase/supabase-js";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -377,7 +378,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // `profile` directly from the row it just wrote as a fast path; this retry
   // is what makes every OTHER caller (onAuthStateChange, refreshProfile,
   // updateUsername) robust against the same race instead of silently no-op'ing.
-  const fetchProfile = useCallback(async (userId: string, attempt = 1): Promise<void> => {
+  // Performance brief 2026-12-08: restoring a session asked for the profile, coordinates, private fields and
+  // account status TWICE (getSession() and the auth listener's start-up event both fire). A second request for
+  // the same person within 2 s now reuses the first; explicit refreshes later still load fresh data.
+  const profileInflight = useRef<{ userId: string; at: number; p: Promise<void> } | null>(null);
+  const fetchProfile = useCallback((userId: string, attempt = 1): Promise<void> => {
+    const hit = profileInflight.current;
+    if (attempt === 1 && hit && hit.userId === userId && Date.now() - hit.at < 2000) return hit.p;
+    const p = fetchProfileNow(userId, attempt);
+    if (attempt === 1) profileInflight.current = { userId, at: Date.now(), p };
+    return p;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const fetchProfileNow = async (userId: string, attempt = 1): Promise<void> => {
     try {
       // Named columns, never "*": owner-only fields (email, date of birth,
       // coordinates, read-receipt preference) aren't readable from the app
@@ -409,7 +422,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       if (error?.code === "PGRST116" && attempt < 5) {
         await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
-        return fetchProfile(userId, attempt + 1);
+        return fetchProfileNow(userId, attempt + 1);
       }
       // Anything else (e.g. a bad column list, permissions) leaves the user
       // signed in with no profile — never let that pass silently.
@@ -417,10 +430,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (e) {
       console.error("fetchProfile failed", e);
     }
-  }, []);
+  };
 
   const [accountStatus, setAccountStatus] = useState<AccountStatusInfo | null>(null);
+  const statusInflight = useRef<{ userId: string; at: number } | null>(null);
   const fetchAccountStatus = useCallback(async (userId: string) => {
+    const hit = statusInflight.current;
+    if (hit && hit.userId === userId && Date.now() - hit.at < 2000) return; // same restore, already asked
+    statusInflight.current = { userId, at: Date.now() };
     setAccountStatus(await loadAccountStatus(userId));
   }, []);
 

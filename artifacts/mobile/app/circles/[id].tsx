@@ -14,12 +14,16 @@ import { QrShareSheet } from "@/components/qr/QrShareSheet";
 import { circleQr } from "@/lib/qrLinks";
 import { AppButton } from "@/components/ui";
 import { showAlert, confirmAction } from "@/lib/alerts";
+import { EvaluationModePicker, type EvaluationMode } from "@/components/learning/EvaluationModePicker";
 
 interface CircleMember { id: string; userId: string; role: string; status: string; name: string; avatarUrl: string | null; username: string | null; isVerified: boolean }
 interface CircleSession { id: string; lessonId: string; scheduledAt: string | null; completedAt: string | null; sessionStatus: string; notes: string | null }
 interface CircleDetail {
   id: string; name: string; description: string | null; leaderId: string; currentLessonId: string | null;
   status: string; members: CircleMember[]; sessions: CircleSession[];
+  planId?: string | null; curriculumId?: string | null;
+  /** Who evaluates members' work (brief 2026-12-08 §2): "peer" (the original circle rule) or "leader". */
+  evaluationMode?: EvaluationMode;
 }
 interface JoinRequest { id: string; userId: string; userName: string; message: string | null; requestedAt: string }
 interface PendingEvaluation { submissionId: string; submitterId: string; submitterName: string; lessonId: string; content: string; evaluationsSoFar: number }
@@ -96,8 +100,9 @@ export default function CircleDetailScreen() {
         setJoinRequests(jrRes.ok ? await jrRes.json() : []);
       }
       if (profile?.id) {
-        const pendingRes = await fetch(`${apiUrl}/circles/${circleId}/evaluations/pending?userId=${profile.id}`);
-        setPendingEvals(await pendingRes.json());
+        // Signed in: the server checks who is asking (and, in a leader-led circle, only asks the leader).
+        const pendingRes = await apiFetch(`/circles/${circleId}/evaluations/pending?userId=${profile.id}`);
+        setPendingEvals(pendingRes.ok ? await pendingRes.json() : []);
       }
     } catch {
       setCircle(null);
@@ -170,7 +175,8 @@ export default function CircleDetailScreen() {
   async function submitEvaluation(evalItem: PendingEvaluation, decision: "approved" | "needs_revision") {
     if (!profile?.id) return;
     try {
-      await fetch(`${getApiUrl()}/circles/${circleId}/evaluations`, {
+      // Signed in: the server checks the evaluator is this person, a member, not the submitter, and allowed here.
+      const res = await apiFetch(`/circles/${circleId}/evaluations`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -182,6 +188,11 @@ export default function CircleDetailScreen() {
           feedback: feedbackDrafts[evalItem.submissionId] ?? null,
         }),
       });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        showAlert("Couldn't submit evaluation", body?.error ?? "Please try again.");
+        return;
+      }
       setPendingEvals((prev) => prev.filter((e) => e.submissionId !== evalItem.submissionId));
     } catch {
       showAlert("Couldn't submit evaluation", "Please try again.");
@@ -346,6 +357,27 @@ export default function CircleDetailScreen() {
         {isLeader && (
           <AppButton label="Start Session" onPress={startSession} icon="videocam" disabled={startingSession} loading={startingSession} style={{ marginBottom: 16 }} />
         )}
+        {/* Who evaluates members' work (brief 2026-12-08 §2): the leader chooses; members see it. */}
+        <View style={{ marginBottom: 16 }}>
+          <EvaluationModePicker mode={circle.evaluationMode ?? "peer"} canChange={isLeader} group="circle"
+            onChange={async (mode) => {
+              const res = await apiFetch(`/circles/${circleId}/evaluation-mode`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode }) });
+              const body = await res.json().catch(() => null);
+              if (!res.ok) throw new Error(body?.error ?? "Couldn't change it. Please try again.");
+              setCircle((prev) => (prev ? { ...prev, evaluationMode: mode } : prev));
+            }} />
+        </View>
+        {/* Leader Preview (owner brief 2026-12-08 §1): the circle's leader reads every lesson of its plan to prepare —
+            read-only; the server confirms the leader before anything opens unlocked. */}
+        {isLeader && (circle.planId || circle.curriculumId || circle.currentLessonId) ? (
+          <AppButton label="Leader Preview · read every lesson" icon="eye-outline" variant="secondary" style={{ marginBottom: 16 }}
+            accessibilityLabel="Leader Preview. Read every lesson of this circle's plan to prepare, read only."
+            onPress={() => {
+              const series = circle.planId ?? circle.curriculumId;
+              if (series) router.push({ pathname: "/learning/curriculum/[curriculumId]", params: { curriculumId: series, lp: "1" } } as any);
+              else router.push({ pathname: "/lesson/[id]", params: { id: circle.currentLessonId!, mode: "leader" } } as any);
+            }} />
+        ) : null}
 
         {isLeader && joinRequests.length > 0 && (
           <>

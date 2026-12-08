@@ -133,7 +133,7 @@ router.post("/churches", async (req, res) => {
   const {
     name, description, city, country, country_code, timezone,
     denomination, language_code, contact_email, contact_name, website,
-    church_type, church_type_other, location_hidden, logo_url, social_accounts,
+    church_type, church_type_other, location_hidden, logo_url, social_accounts, evaluation_mode,
   } = req.body as Record<string, unknown>;
   if (typeof name !== "string" || !name.trim() || typeof country !== "string" || !country.trim()) {
     return err(res, "name and country are required", 400);
@@ -183,6 +183,14 @@ router.post("/churches", async (req, res) => {
   // church the pastor just created, per the explicit product decision that
   // these are now the same "church" concept.
   await db.from("p2p_profiles").update({ church_id: church.id }).eq("id", requesterId);
+
+  // Who evaluates participants (owner 2026-12-08: chosen when the church is registered — leader-led or
+  // peer-to-peer; groups only, never individual learning). Before migration 262 the column doesn't exist: the
+  // church stays leader-led (today's behaviour) and leadership can choose later on its Learning screen.
+  if (evaluation_mode === "peer" || evaluation_mode === "leader") {
+    const { error: modeError } = await db.from("p2p_churches").update({ evaluation_mode }).eq("id", church.id as string);
+    if (!modeError) (church as Record<string, unknown>).evaluation_mode = evaluation_mode;
+  }
 
   if (socialAccounts.length) {
     await db.from("p2p_church_social_accounts").insert(

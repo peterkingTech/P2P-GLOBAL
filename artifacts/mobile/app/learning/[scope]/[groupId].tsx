@@ -5,9 +5,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/contexts/ThemeContext";
 import type { AppColors } from "@/constants/themes";
 import {
-  getLearningHome, startJourney, markCovered, customStudyPath, manageCustomPath, LearningApiError,
+  getLearningHome, startJourney, markCovered, customStudyPath, manageCustomPath, LearningApiError, setEvaluationMode,
   type GroupScope, type LearningHome,
 } from "@/lib/groupLearningApi";
+import { EvaluationModePicker } from "@/components/learning/EvaluationModePicker";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 
@@ -47,7 +48,7 @@ export default function LearningHomeScreen() {
 
   const libraryParams = { s: scope ?? "", g: groupId ?? "" };
   const openLibrary = () => router.push({ pathname: "/learning/library", params: libraryParams } as any);
-  const openOutline = (curriculumId: string) => router.push({ pathname: "/learning/curriculum/[curriculumId]", params: { curriculumId, ...libraryParams } } as any);
+  const openOutline = (curriculumId: string, leaderPreview = false) => router.push({ pathname: "/learning/curriculum/[curriculumId]", params: { curriculumId, ...libraryParams, ...(leaderPreview ? { lp: "1" } : {}) } } as any);
   const openLesson = (lessonId: string) => router.push({ pathname: "/lesson/[id]", params: { id: lessonId } } as any);
 
   async function handleCovered() {
@@ -117,6 +118,11 @@ export default function LearningHomeScreen() {
               <TouchableOpacity onPress={() => openOutline(j.curriculum.id)} accessibilityRole="button" style={styles.heroLink}>
                 <Text style={styles.heroLinkText}>{data.canManage ? "All lessons · change or revisit →" : "All lessons →"}</Text>
               </TouchableOpacity>
+              {/* Leader Preview (owner brief 2026-12-08 §1): read every lesson of this series to prepare — read-only. */}
+              {data.canManage && (
+                <AppButton label="Leader Preview · read every lesson" icon="eye-outline" onPress={() => openOutline(j.curriculum.id, true)} variant="tertiary"
+                  accessibilityLabel={`Leader Preview of ${j.curriculum.title}. Read every lesson to prepare, read only.`} style={{ marginTop: 4 }} />
+              )}
             </>
           ) : (
             <>
@@ -168,6 +174,13 @@ export default function LearningHomeScreen() {
           </View>
           <Ionicons name="chevron-forward" size={16} color={c.textMuted} />
         </TouchableOpacity>
+
+        {/* Who evaluates participants' work (brief 2026-12-08 §2): leaders choose; everyone sees it. */}
+        <EvaluationModePicker mode={data.evaluationMode ?? "leader"} canChange={data.canManage} group={scope === "family" ? "family" : "church"}
+          onChange={async (mode) => {
+            const r = await setEvaluationMode(scope, groupId, mode);
+            setData((d) => (d ? { ...d, evaluationMode: r.evaluationMode } : d));
+          }} />
 
         {/* 3. Our Custom Lessons */}
         <View style={styles.card}>

@@ -152,7 +152,7 @@ export async function canOpenTarget(kind: TargetKind, targetId: string, userId: 
   const { data: asg } = await db.from("p2p_group_assignments").select("*").eq("id", sub.assignment_id as string).maybeSingle();
   if (!asg) return false;
   const scope: GroupScope = asg.family_id ? "family" : "church";
-  return canReviewGroupAssignment(scope, asg as Record<string, unknown>, userId);
+  return canReviewGroupAssignment(scope, asg as Record<string, unknown>, userId, sub.user_id as string);
 }
 
 /** One attachment: a draft is its owner's alone; a frozen copy follows its submission (and its owner must be the answer's author). */

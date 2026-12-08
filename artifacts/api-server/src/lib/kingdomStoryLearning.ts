@@ -115,26 +115,42 @@ export async function chapterLearning(story: { id: string; status: string }, cha
 export async function storiesProgress(storyIds: string[], userId: string): Promise<Map<string, { totalChapters: number; doneChapters: number; completedChapters: number; started: boolean }>> {
   const out = new Map<string, { totalChapters: number; doneChapters: number; completedChapters: number; started: boolean }>();
   if (!storyIds.length) return out;
-  const { data: chs } = await db.from("p2p_kingdom_story_chapters").select("story_id,lesson_id").in("story_id", storyIds);
+  // Performance + correctness (2026-12-08): chapters in batches of 60 stories (one request was nearing the 1,000-row
+  // cap), and the person's OWN progress / submissions read by user — not ~700 chapter-lesson ids in one request URL,
+  // which was slow and, at that length, can silently return nothing.
+  const storyBatches: string[][] = [];
+  for (let i = 0; i < storyIds.length; i += 60) storyBatches.push(storyIds.slice(i, i + 60));
+  const ownRows = async <T,>(table: string, cols: string) => {
+    const rows: T[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await db.from(table).select(cols).eq("user_id", userId).order("lesson_id", { ascending: true }).range(from, from + 999);
+      if (error) break;
+      rows.push(...((data ?? []) as T[]));
+      if ((data ?? []).length < 1000) break;
+    }
+    return rows;
+  };
+  const [chapterParts, prog, subs] = await Promise.all([
+    Promise.all(storyBatches.map((b) => db.from("p2p_kingdom_story_chapters").select("story_id,lesson_id").in("story_id", b))),
+    ownRows<{ lesson_id: string; status: string | null; completed: boolean | null }>("p2p_lesson_progress", "lesson_id,status,completed"),
+    ownRows<{ lesson_id: string }>("p2p_submissions", "lesson_id"),
+  ]);
+  const chs = chapterParts.flatMap((p) => (p.data ?? []) as any[]);
   const lessonToStory = new Map<string, string>();
   for (const id of storyIds) out.set(id, { totalChapters: 0, doneChapters: 0, completedChapters: 0, started: false });
-  for (const c of (chs ?? []) as any[]) {
+  for (const c of chs) {
     out.get(c.story_id)!.totalChapters++;
     if (c.lesson_id) lessonToStory.set(c.lesson_id, c.story_id);
   }
   if (!lessonToStory.size) return out;
-  const lessonIds = [...lessonToStory.keys()];
-  const [{ data: prog }, { data: subs }] = await Promise.all([
-    db.from("p2p_lesson_progress").select("lesson_id,status,completed").eq("user_id", userId).in("lesson_id", lessonIds),
-    db.from("p2p_submissions").select("lesson_id").eq("user_id", userId).in("lesson_id", lessonIds),
-  ]);
-  for (const p of (prog ?? []) as any[]) {
+  for (const p of prog as any[]) {
+    if (!lessonToStory.has(p.lesson_id)) continue; // progress on lessons that aren't story chapters
     const s = out.get(lessonToStory.get(p.lesson_id)!)!;
     s.started = true;
     if (p.completed || p.status === "completed") { s.doneChapters++; s.completedChapters++; }
     else if (p.status === "submitted") s.doneChapters++;
   }
-  for (const r of (subs ?? []) as any[]) {
+  for (const r of subs as any[]) {
     const id = lessonToStory.get(r.lesson_id);
     if (id) out.get(id)!.started = true;
   }

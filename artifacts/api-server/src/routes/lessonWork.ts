@@ -285,8 +285,10 @@ router.post("/:scope/assignments/:assignmentId/submissions", async (req, res) =>
 // GET /learning/work/:scope/assignments/:assignmentId/submissions — reviewers: latest attempt per member.
 router.get("/:scope/assignments/:assignmentId/submissions", async (req, res) => {
   const a = await assignmentAccess(req, res); if (!a) return;
-  if (!(await canReview(a.scope, a.asg, a.userId))) return err(res, "Only the group's leaders or the Comprehensive Check's author can review submissions", 403);
-  const { data } = await db.from("p2p_group_assignment_submissions").select("*").eq("assignment_id", a.asg.id as string).order("attempt", { ascending: true });
+  if (!(await canReview(a.scope, a.asg, a.userId))) return err(res, "Only the people this group has chosen to evaluate can review submissions", 403);
+  // A peer reviewer (PEER groups) never sees or reviews their own submission here; leaders see everyone's.
+  const leaderView = await canManageGroupLearning(a.scope, a.asg[groupColumn(a.scope)] as string, a.userId) || a.asg.created_by === a.userId;
+  const { data } = await db.from("p2p_group_assignment_submissions").select("*").eq("assignment_id", a.asg.id as string).neq("user_id", leaderView ? "00000000-0000-0000-0000-000000000000" : a.userId).order("attempt", { ascending: true });
   const latest = new Map<string, Record<string, unknown>>();
   const attemptsBy = new Map<string, number>();
   for (const s of (data ?? []) as Record<string, unknown>[]) { latest.set(s.user_id as string, s); attemptsBy.set(s.user_id as string, (attemptsBy.get(s.user_id as string) ?? 0) + 1); }
@@ -304,7 +306,8 @@ router.post("/:scope/submissions/:submissionId/review", async (req, res) => {
   if (!scope || !isUuid(req.params.submissionId)) return err(res, "Not found", 404);
   const { data: sub } = await db.from("p2p_group_assignment_submissions").select("*").eq("id", req.params.submissionId).maybeSingle();
   const asg = sub ? await loadAssignment(scope, sub.assignment_id as string) : null;
-  if (!sub || !asg || !(await canReview(scope, asg, userId))) return err(res, "Not found", 404);
+  // Never one's own work (brief 2026-12-08 §2C); peers only in PEER groups (lib/groupLearning canReviewGroupAssignment).
+  if (!sub || !asg || sub.user_id === userId || !(await canReview(scope, asg, userId, sub.user_id as string))) return err(res, "Not found", 404);
   const { status, feedback } = (req.body ?? {}) as { status?: string; feedback?: string };
   if (status !== "reviewed" && status !== "returned") return err(res, "status must be reviewed or returned");
   const fb = typeof feedback === "string" ? feedback.trim() : "";

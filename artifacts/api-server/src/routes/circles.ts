@@ -73,6 +73,9 @@ function mapCircle(row: Record<string, unknown>, extra: Record<string, unknown> 
     status: row.status,
     churchId: row.church_id ?? null,
     isFeatured: row.is_featured ?? false,
+    // Who evaluates members' work (brief 2026-12-08 §2, migration 262): "peer" (members vote, leader's word final —
+    // the original circle rule, and the default) or "leader" (only the leader evaluates).
+    evaluationMode: row.evaluation_mode === "leader" ? "leader" : "peer",
     createdAt: row.created_at,
     ...extra,
   };
@@ -201,14 +204,18 @@ router.post("/", async (req, res) => {
   const body = req.body as {
     name?: string; description?: string; planId?: string; curriculumId?: string; moduleId?: string;
     circleType?: string; leaderId?: string; maxMembers?: number; minMembers?: number;
-    languageCode?: string; timezone?: string; meetingPreference?: string;
+    languageCode?: string; timezone?: string; meetingPreference?: string; evaluationMode?: string;
   };
   if (!body.name?.trim() || !body.leaderId) return res.status(400).json({ error: "name and leaderId are required" });
+  // Chosen when the circle is created (brief 2026-12-08 §2B); omitted → the column default ("peer").
+  const evaluationMode = body.evaluationMode === "leader" || body.evaluationMode === "peer" ? body.evaluationMode : null;
+  const circleName = body.name.trim();
 
-  const { data: circle, error } = await supabaseRead
+  const insertCircle = (withMode: boolean) => supabaseRead
     .from("p2p_peer_circles")
     .insert({
-      name: body.name.trim(),
+      ...(withMode && evaluationMode ? { evaluation_mode: evaluationMode } : {}),
+      name: circleName,
       description: body.description?.trim() || null,
       plan_id: body.planId ?? null,
       curriculum_id: body.curriculumId ?? null,
@@ -224,7 +231,10 @@ router.post("/", async (req, res) => {
     })
     .select()
     .single();
-  if (error) { const refusal = safeguardRefusal(error); return res.status(refusal ? 403 : 500).json({ error: refusal ?? error.message }); }
+  let { data: circle, error } = await insertCircle(true);
+  // Before migration 262 there is no evaluation_mode column: create the circle with today's rule instead.
+  if (error && evaluationMode && (error.code === "42703" || error.code === "PGRST204")) ({ data: circle, error } = await insertCircle(false));
+  if (error || !circle) { const refusal = error ? safeguardRefusal(error) : null; return res.status(refusal ? 403 : 500).json({ error: refusal ?? error?.message ?? "Couldn't create the circle" }); }
 
   await supabaseRead.from("p2p_peer_circle_members").insert({ circle_id: circle.id, user_id: body.leaderId, role: "leader", status: "active" });
 
@@ -527,6 +537,25 @@ router.post("/:circleId/evaluations", async (req, res) => {
   if (!submissionId || !evaluatorId || !submitterId || !lessonId || !decision) {
     return res.status(400).json({ error: "submissionId, evaluatorId, submitterId, lessonId and decision are required" });
   }
+  if (decision !== "approved" && decision !== "needs_revision") return res.status(400).json({ error: "decision must be approved or needs_revision" });
+  // Who may evaluate (brief 2026-12-08 §2C). A signed-in token must BE the evaluator (older builds without a token
+  // keep working until CIRCLES_REQUIRE_AUTH=true — the same staged switch as join requests). Never oneself; both
+  // people current members of THIS circle; the submission must really be the submitter's work on that lesson; and
+  // in a LEADER-LED circle only the leader may evaluate.
+  const who = await joinRequestCaller(req, res, evaluatorId);
+  if (!who) return;
+  if (evaluatorId === submitterId) return res.status(403).json({ error: "You can't evaluate your own work" });
+  const [{ data: circleRow }, { data: memberRows }, { data: subRow }] = await Promise.all([
+    supabaseRead.from("p2p_peer_circles").select("*").eq("id", circleId).maybeSingle(),
+    supabaseRead.from("p2p_peer_circle_members").select("user_id").eq("circle_id", circleId).eq("status", "active").in("user_id", [evaluatorId, submitterId]),
+    supabaseRead.from("p2p_submissions").select("id,user_id,lesson_id").eq("id", submissionId).maybeSingle(),
+  ]);
+  if (!circleRow) return res.status(404).json({ error: "Circle not found" });
+  const active = new Set(((memberRows ?? []) as { user_id: string }[]).map((m) => m.user_id));
+  const evaluatorIsLeader = circleRow.leader_id === evaluatorId;
+  if ((!active.has(evaluatorId) && !evaluatorIsLeader) || !active.has(submitterId)) return res.status(403).json({ error: "Only members of this circle can evaluate each other" });
+  if (!subRow || subRow.user_id !== submitterId || subRow.lesson_id !== lessonId) return res.status(404).json({ error: "Submission not found" });
+  if (circleRow.evaluation_mode === "leader" && !evaluatorIsLeader) return res.status(403).json({ error: "In this circle, the leader evaluates members' work" });
 
   const { error } = await supabaseRead.from("p2p_peer_circle_evaluations").upsert(
     { circle_id: circleId, submission_id: submissionId, evaluator_id: evaluatorId, submitter_id: submitterId, lesson_id: lessonId, decision, feedback: feedback?.trim() || null, evaluated_at: new Date().toISOString() },
@@ -540,15 +569,37 @@ router.post("/:circleId/evaluations", async (req, res) => {
   return res.json({ recorded: true });
 });
 
+// PUT /circles/:circleId/evaluation-mode — { mode: "leader" | "peer" } — the circle's leader chooses who evaluates
+// members' work (owner brief 2026-12-08 §2B). Signed-in leader only; applies to new evaluations.
+router.put("/:circleId/evaluation-mode", async (req, res) => {
+  const caller = await verifyCaller(req);
+  if (!caller) return res.status(401).json({ error: "Please sign in." });
+  const mode = (req.body as { mode?: string })?.mode;
+  if (mode !== "leader" && mode !== "peer") return res.status(400).json({ error: "Choose leader-led or peer evaluation" });
+  const { data: circle } = await supabaseRead.from("p2p_peer_circles").select("id,leader_id").eq("id", req.params.circleId).maybeSingle();
+  if (!circle) return res.status(404).json({ error: "Circle not found" });
+  if (circle.leader_id !== caller) return res.status(403).json({ error: "Only the circle's leader can choose how evaluation works" });
+  const { error } = await supabaseRead.from("p2p_peer_circles").update({ evaluation_mode: mode }).eq("id", circle.id);
+  if (error) {
+    if (error.code === "42703" || error.code === "PGRST204") return res.status(503).json({ error: "This setting isn't available yet." });
+    return res.status(500).json({ error: error.message });
+  }
+  return res.json({ evaluationMode: mode });
+});
+
 // GET /circles/:circleId/evaluations/pending?userId=... — submissions from other
 // circle members awaiting this user's evaluation
 router.get("/:circleId/evaluations/pending", async (req, res) => {
   const { circleId } = req.params;
-  const userId = req.query.userId as string;
+  const who = await joinRequestCaller(req, res, req.query.userId as string | undefined);
+  if (!who) return;
+  const userId = who.id;
   if (!userId) return res.status(400).json({ error: "userId is required" });
 
-  const { data: circle } = await supabaseRead.from("p2p_peer_circles").select("current_lesson_id,leader_id").eq("id", circleId).maybeSingle();
+  const { data: circle } = await supabaseRead.from("p2p_peer_circles").select("*").eq("id", circleId).maybeSingle();
   if (!circle?.current_lesson_id) return res.json([]);
+  // LEADER-LED circles (brief 2026-12-08 §2): only the leader is asked to evaluate.
+  if (circle.evaluation_mode === "leader" && circle.leader_id !== userId) return res.json([]);
 
   const { data: members } = await supabaseRead.from("p2p_peer_circle_members").select("user_id").eq("circle_id", circleId).eq("status", "active");
   const otherMemberIds = (members ?? []).map((m) => m.user_id as string).filter((id) => id !== userId);

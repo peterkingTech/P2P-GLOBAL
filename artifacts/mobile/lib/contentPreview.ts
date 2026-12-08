@@ -66,10 +66,57 @@ export function useContainerStatus(target: { lessonId?: string | null; moduleId?
 
 /**
  * For a screen: is this content a preview, and may this person see it?
- *   preview  — the curriculum/plan isn't published (and isn't a Kingdom Stories chapter)
+ *   preview  — the curriculum/plan isn't published (and isn't a Kingdom Stories chapter), or Leader Preview is on
  *   blocked  — a preview, but this person can't edit content: show "not available"
+ *   leader   — Leader Preview (read-only, confirmed by the server — see useLeaderPreview)
  */
-export function previewState(container: ContainerStatus | null | undefined, role: string | null | undefined) {
+export function previewState(container: ContainerStatus | null | undefined, role: string | null | undefined, leader = false) {
+  if (leader) return { preview: true, blocked: false, status: container?.status ?? null, leader: true };
   const preview = !!container && container.type !== "kingdom_story" && isUnpublished(container.status);
-  return { preview, blocked: preview && !canPreviewDrafts(role), status: container?.status ?? null };
+  return { preview, blocked: preview && !canPreviewDrafts(role), status: container?.status ?? null, leader: false };
+}
+
+// ── Leader Preview (owner brief 2026-12-08 §1) ────────────────────────────────────────────────────────────────
+// Shepherds, co-shepherds, church leaders, circle leaders and group-study hosts may READ the complete Learning
+// Plans their community uses — every lesson, in any order — to prepare. It reuses the preview mode above: nothing
+// is recorded (no answers, completion, study time or sharing) and nothing can be edited. The server decides who
+// may (GET /leader-preview/...); the app only asks when a screen was opened in Leader Preview.
+export interface LedCommunity { kind: "church" | "family" | "circle" | "group_study"; id: string; name: string }
+export type LeaderPreview = { allowed: boolean; communities: LedCommunity[] };
+
+const leaderCache = new Map<string, Promise<LeaderPreview>>();
+async function askLeaderPreview(path: string): Promise<LeaderPreview> {
+  const { apiFetch } = await import("@/lib/apiClient");
+  const res = await apiFetch(path);
+  if (!res.ok) return { allowed: false, communities: [] };
+  const d = (await res.json()) as { allowed?: boolean; communities?: LedCommunity[] };
+  return { allowed: !!d.allowed, communities: d.communities ?? [] };
+}
+
+/**
+ * May the signed-in person open this curriculum/plan or lesson in Leader Preview? `undefined` while asking (or when
+ * `enabled` is false — then nothing is requested). Answers are reused for a minute.
+ */
+export function useLeaderPreview(target: { curriculumId?: string | null; lessonId?: string | null }, enabled: boolean): LeaderPreview | undefined {
+  const path = target.lessonId ? `/leader-preview/lessons/${target.lessonId}` : target.curriculumId ? `/leader-preview/curricula/${target.curriculumId}` : null;
+  const [state, setState] = useState<LeaderPreview | undefined>(undefined);
+  useEffect(() => {
+    if (!enabled || !path) { setState(undefined); return; }
+    let live = true;
+    let p = leaderCache.get(path);
+    if (!p) {
+      p = askLeaderPreview(path).catch(() => ({ allowed: false, communities: [] }));
+      leaderCache.set(path, p);
+      setTimeout(() => leaderCache.delete(path), 60_000);
+    }
+    p.then((r) => { if (live) setState(r); });
+    return () => { live = false; };
+  }, [path, enabled]);
+  return state;
+}
+
+/** "the Grace Family", "Hope Church and Alpha Circle" — for the Leader Preview banner. */
+export function communityNames(list: LedCommunity[]): string {
+  const names = [...new Set(list.map((c) => c.name).filter(Boolean))];
+  return names.length <= 2 ? names.join(" and ") : `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
 }

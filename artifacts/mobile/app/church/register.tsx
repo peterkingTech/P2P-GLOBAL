@@ -16,6 +16,7 @@ import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 import { IntroVideoGate } from "@/components/introVideo/useIntroVideo";
+import { EvaluationModePicker, type EvaluationMode } from "@/components/learning/EvaluationModePicker";
 const CHURCH_TYPES = [
   { value: "local_church", label: "Local Church" },
   { value: "christian_fellowship", label: "Christian Fellowship" },
@@ -102,6 +103,8 @@ export default function RegisterChurchScreen() {
   const [country, setCountry] = useState("");
   const [locationHidden, setLocationHidden] = useState(false);
   const [website, setWebsite] = useState("");
+  // Who evaluates participants in this church (owner 2026-12-08) — leader-led is today's behaviour.
+  const [evaluationMode, setEvaluationMode] = useState<EvaluationMode>("leader");
 
   // Step 2 — General Overseer / Contact
   const [isPrimaryContact, setIsPrimaryContact] = useState<boolean | null>(null);
@@ -184,6 +187,7 @@ export default function RegisterChurchScreen() {
       locationHidden,
       logoUrl: logoUrl ?? undefined,
       socialAccounts: socialAccounts.filter((s) => s.handleOrUrl.trim()),
+      evaluationMode,
     });
     setSubmitting(false);
     if (error || !church) {
@@ -371,6 +375,10 @@ export default function RegisterChurchScreen() {
               ))}
             </ReviewSection>
           )}
+
+          <View style={{ marginTop: 12 }}>
+            <EvaluationModePicker mode={evaluationMode} canChange group="church" onChange={(m) => setEvaluationMode(m)} />
+          </View>
 
           <AppButton label="Submit Church Registration" onPress={handleSubmit} size="lg" disabled={submitting} loading={submitting} style={{ marginTop: 20 }} palette="fixedLight" />
         </View>

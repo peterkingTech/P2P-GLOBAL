@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { supabaseServiceRole as supabase, verifyCaller } from "../lib/supabase";
 import { requireAdmin } from "../middleware/adminAuth";
 import { getTranslation, translateAndStore, withTimeout, type StoredTranslation } from "../lib/translationEngine";
+import { leaderPreviewForCurriculum, leaderPreviewForLesson, leaderScope } from "../lib/leaderPreview";
 
 const router = Router();
 
@@ -42,14 +43,71 @@ async function selectInChunks<T = Record<string, unknown>>(
 ): Promise<T[]> {
   if (!ids.length) return [];
   const results: T[] = [];
-  for (const c of chunkIds(ids)) {
-    let query = supabaseRead.from(table).select(columns).in(column, c);
-    if (extraFilter) query = extraFilter(query);
-    const { data, error } = await query;
-    if (error) throw new Error(`${table}.${column} IN chunk failed: ${error.message}`);
-    results.push(...((data ?? []) as T[]));
+  // A few chunks at a time (performance brief 2026-12-08): with ~3,000 plan modules, one-after-another chunks
+  // cost dozens of sequential round trips. Six in flight keeps the database load modest.
+  const chunks = chunkIds(ids);
+  for (let i = 0; i < chunks.length; i += 6) {
+    const parts = await Promise.all(chunks.slice(i, i + 6).map(async (c) => {
+      let query = supabaseRead.from(table).select(columns).in(column, c);
+      if (extraFilter) query = extraFilter(query);
+      const { data, error } = await query;
+      if (error) throw new Error(`${table}.${column} IN chunk failed: ${error.message}`);
+      return (data ?? []) as T[];
+    }));
+    for (const p of parts) results.push(...p);
   }
   return results;
+}
+
+// ── Published plan structure index (performance brief 2026-12-08) ───────────────────────────────────────────────
+// Which modules and lessons belong to which published plan, with counts. Built once and shared for a minute by
+// every plan route (it used to be rebuilt — ~3,000 modules / ~10,000 lessons — on EVERY request, for every person).
+// Structure only, public content: a newly published plan appears within a minute. Personal progress is never
+// cached (getUserPlanProgressMap reads the person's own rows each time).
+interface PlanIndex {
+  publishedIds: Set<string>;
+  moduleCountByPlan: Map<string, number>;
+  lessonCountByPlan: Map<string, number>;
+  fallbackImageByPlan: Map<string, string>;
+  moduleToPlanId: Map<string, string>;
+  lessonToPlanId: Map<string, string>;
+}
+const PLAN_INDEX_TTL_MS = 60_000;
+let planIndexMemo: { at: number; index: Promise<PlanIndex> } | null = null;
+async function buildPlanIndex(): Promise<PlanIndex> {
+  const { data: plans, error } = await supabaseRead.from("p2p_curriculums").select("id").eq("type", "plan").eq("status", "published");
+  if (error) throw new Error(`plans: ${error.message}`);
+  const publishedIds = new Set(((plans ?? []) as { id: string }[]).map((p) => p.id));
+  const modules = await selectInChunks<{ id: string; curriculum_id: string; image_url: string | null; order_index: number }>(
+    "p2p_modules", "id,curriculum_id,image_url,order_index", "curriculum_id", [...publishedIds]);
+  modules.sort((a, b) => a.order_index - b.order_index);
+  const moduleCountByPlan = new Map<string, number>(), fallbackImageByPlan = new Map<string, string>(), moduleToPlanId = new Map<string, string>();
+  for (const m of modules) {
+    moduleCountByPlan.set(m.curriculum_id, (moduleCountByPlan.get(m.curriculum_id) ?? 0) + 1);
+    moduleToPlanId.set(m.id, m.curriculum_id);
+    if (!fallbackImageByPlan.has(m.curriculum_id) && m.image_url) fallbackImageByPlan.set(m.curriculum_id, m.image_url);
+  }
+  const lessons = await selectInChunks<{ id: string; module_id: string }>("p2p_lessons", "id,module_id", "module_id", [...moduleToPlanId.keys()]);
+  const lessonCountByPlan = new Map<string, number>(), lessonToPlanId = new Map<string, string>();
+  for (const l of lessons) {
+    const planId = moduleToPlanId.get(l.module_id);
+    if (!planId) continue;
+    lessonToPlanId.set(l.id, planId);
+    lessonCountByPlan.set(planId, (lessonCountByPlan.get(planId) ?? 0) + 1);
+  }
+  return { publishedIds, moduleCountByPlan, lessonCountByPlan, fallbackImageByPlan, moduleToPlanId, lessonToPlanId };
+}
+// Refreshed in the background (2026-12-08): after a minute the NEXT request still gets the previous index at once
+// while a fresh one is built — nobody waits ~2 s for the rebuild. Only the very first request after a restart waits.
+let planIndexReady: PlanIndex | null = null;
+function planIndex(): Promise<PlanIndex> {
+  // Older than a minute (or none yet): start a rebuild. Answer with the last FINISHED index whenever there is one.
+  if (!planIndexMemo || Date.now() - planIndexMemo.at >= PLAN_INDEX_TTL_MS) {
+    const index = buildPlanIndex();
+    planIndexMemo = { at: Date.now(), index };
+    index.then((ix) => { planIndexReady = ix; }, () => { if (planIndexMemo?.index === index) planIndexMemo = null; });
+  }
+  return planIndexReady ? Promise.resolve(planIndexReady) : planIndexMemo.index;
 }
 
 interface LessonContentBase {
@@ -353,30 +411,8 @@ router.get("/plans", async (_req, res) => {
     .order("created_at", { ascending: true });
   if (error) return res.status(500).json({ error: error.message });
 
-  const planIds = (plans ?? []).map((p) => p.id as string);
-  const modules = await selectInChunks<{ id: string; curriculum_id: string; image_url: string | null; order_index: number }>(
-    "p2p_modules", "id,curriculum_id,image_url,order_index", "curriculum_id", planIds
-  );
-  modules.sort((a, b) => a.order_index - b.order_index);
-  const moduleIds = modules.map((m) => m.id);
-  const lessons = await selectInChunks<{ id: string; module_id: string }>("p2p_lessons", "id,module_id", "module_id", moduleIds);
-
-  const moduleCountByPlan = new Map<string, number>();
-  const moduleToPlanId = new Map<string, string>();
-  const fallbackImageByPlan = new Map<string, string>();
-  for (const m of (modules ?? []) as Record<string, unknown>[]) {
-    const planId = m.curriculum_id as string;
-    moduleCountByPlan.set(planId, (moduleCountByPlan.get(planId) ?? 0) + 1);
-    moduleToPlanId.set(m.id as string, planId);
-    // Ordered ascending above, so the first module seen per plan is its
-    // earliest one — same "first module's image" fallback as the detail route.
-    if (!fallbackImageByPlan.has(planId) && m.image_url) fallbackImageByPlan.set(planId, m.image_url as string);
-  }
-  const lessonCountByPlan = new Map<string, number>();
-  for (const l of (lessons ?? []) as Record<string, unknown>[]) {
-    const planId = moduleToPlanId.get(l.module_id as string);
-    if (planId) lessonCountByPlan.set(planId, (lessonCountByPlan.get(planId) ?? 0) + 1);
-  }
+  // Counts and the first module's image (fallback cover) come from the shared plan index.
+  const { moduleCountByPlan, lessonCountByPlan, fallbackImageByPlan } = await getPlanModuleLessonCounts((plans ?? []).map((p) => p.id as string));
 
   return res.json(
     (plans ?? []).map((p) => mapPlan(
@@ -400,17 +436,86 @@ router.get("/plans", async (_req, res) => {
 // church leaders included) keep the sequential locks. The app applies the same rule to lessons and modules
 // (lib/contentPreview reviewsUnlocked).
 async function callerReviewsUnlocked(req: import("express").Request): Promise<boolean> {
-  if (!req.headers.authorization?.startsWith("Bearer ")) return false;
-  const uid = await verifyCaller(req);
-  if (!uid) return false;
-  const { data } = await supabaseRead.from("p2p_profiles").select("role").eq("id", uid).maybeSingle();
-  return data?.role === "super_admin" || data?.role === "admin_content";
+  return (await callerAccess(req)).admin;
 }
+
+/** Who is calling, and are they a content admin? (one token check per request, reused). */
+async function callerAccess(req: import("express").Request): Promise<{ userId: string | null; admin: boolean }> {
+  const memo = (req as unknown as { _p2pAccess?: Promise<{ userId: string | null; admin: boolean }> });
+  if (memo._p2pAccess) return memo._p2pAccess;
+  memo._p2pAccess = (async () => {
+    if (!req.headers.authorization?.startsWith("Bearer ")) return { userId: null, admin: false };
+    const uid = await verifyCaller(req);
+    if (!uid) return { userId: null, admin: false };
+    const { data } = await supabaseRead.from("p2p_profiles").select("role").eq("id", uid).maybeSingle();
+    return { userId: uid, admin: data?.role === "super_admin" || data?.role === "admin_content" };
+  })();
+  return memo._p2pAccess;
+}
+
+// Leader Preview (owner brief 2026-12-08 §1, lib/leaderPreview.ts): a plan used by a church, family, circle or
+// hosted group study the caller LEADS opens without the participant locks — READ-ONLY. "admin" = content admins'
+// own review access; "leader" = leader preview; null = a normal participant (locks apply).
+async function callerPlanAccess(req: import("express").Request, planId: string): Promise<"admin" | "leader" | null> {
+  const { userId, admin } = await callerAccess(req);
+  if (admin) return "admin";
+  if (!userId) return null;
+  try { return (await leaderPreviewForCurriculum(userId, planId)) ? "leader" : null; } catch { return null; }
+}
+
+// GET /leader-preview/curricula/:id and /leader-preview/lessons/:id — may the signed-in caller open this in
+// Leader Preview, and through which communities? Read-only answers; they never unlock anything for participants.
+router.get("/leader-preview/curricula/:curriculumId", async (req, res) => {
+  const { userId } = await callerAccess(req);
+  if (!userId) return res.status(401).json({ error: "Please sign in." });
+  try {
+    const communities = await leaderPreviewForCurriculum(userId, String(req.params.curriculumId));
+    return res.json(communities ? { allowed: true, communities } : { allowed: false });
+  } catch { return res.json({ allowed: false }); }
+});
+router.get("/leader-preview/lessons/:lessonId", async (req, res) => {
+  const { userId } = await callerAccess(req);
+  if (!userId) return res.status(401).json({ error: "Please sign in." });
+  try {
+    const communities = await leaderPreviewForLesson(userId, String(req.params.lessonId));
+    return res.json(communities ? { allowed: true, communities } : { allowed: false });
+  } catch { return res.json({ allowed: false }); }
+});
+// GET /leader-preview/mine — the curricula / plans this person may open in Leader Preview (for "Leader Preview" entries).
+router.get("/leader-preview/mine", async (req, res) => {
+  const { userId } = await callerAccess(req);
+  if (!userId) return res.status(401).json({ error: "Please sign in." });
+  try {
+    const scope = await leaderScope(userId);
+    const ids = [...scope.curricula.keys()];
+    const { data } = ids.length ? await supabaseRead.from("p2p_curriculums").select("id,title,type,status").in("id", ids) : { data: [] };
+    return res.json({
+      curricula: ((data ?? []) as { id: string; title: string; type: string; status: string }[])
+        .filter((c) => c.status === "published")
+        .map((c) => ({ id: c.id, title: c.title, type: c.type, communities: scope.curricula.get(c.id) ?? [] })),
+      lessonCount: scope.lessons.size,
+    });
+  } catch { return res.json({ curricula: [], lessonCount: 0 }); }
+});
 
 // Plan categories can hold SUB-CATEGORIES (2026-12-02, Kingdom Influence → Religion, Family, Education, …): a
 // sub-category is a plan_category row whose parent_category_id is another category. Only published, visible
 // categories count; a category's numbers include its sub-categories' published plans.
-async function publishedCategoryTree() {
+// Performance (owner 2026-12-08 "screens load very slow"): the collection tree is public, identical for everyone and
+// was rebuilt on every request (1.3–3.4 s each — the Find tab asks for it several times). Shared for a minute;
+// lesson totals come from the shared plan index instead of walking every plan's modules and lessons again.
+let categoryTreeMemo: { at: number; tree: ReturnType<typeof buildPublishedCategoryTree> } | null = null;
+let categoryTreeReady: Awaited<ReturnType<typeof buildPublishedCategoryTree>> | null = null;
+function publishedCategoryTree(): ReturnType<typeof buildPublishedCategoryTree> {
+  // Older than a minute (or none yet): rebuild in the background; answer with the last FINISHED tree meanwhile.
+  if (!categoryTreeMemo || Date.now() - categoryTreeMemo.at >= 60_000) {
+    const tree = buildPublishedCategoryTree();
+    categoryTreeMemo = { at: Date.now(), tree };
+    tree.then((t) => { categoryTreeReady = t; }, () => { if (categoryTreeMemo?.tree === tree) categoryTreeMemo = null; });
+  }
+  return categoryTreeReady ? Promise.resolve(categoryTreeReady) : categoryTreeMemo.tree;
+}
+async function buildPublishedCategoryTree() {
   const { data: categories, error } = await supabaseRead
     .from("p2p_curriculums")
     .select("*")
@@ -456,19 +561,11 @@ async function publishedCategoryTree() {
     planToCategory.set(p.id as string, catId);
     planCountByCategory.set(catId, (planCountByCategory.get(catId) ?? 0) + 1);
   }
-  const planIds = Array.from(planToCategory.keys());
-
-  const modules = await selectInChunks<{ id: string; curriculum_id: string }>("p2p_modules", "id,curriculum_id", "curriculum_id", planIds);
-  const moduleToPlan = new Map<string, string>();
-  for (const m of modules) moduleToPlan.set(m.id, m.curriculum_id);
-  const moduleIds = Array.from(moduleToPlan.keys());
-
-  const lessons = await selectInChunks<{ id: string; module_id: string }>("p2p_lessons", "id,module_id", "module_id", moduleIds);
+  // Lesson totals per category from the shared plan index (published plans only — the same plans counted above).
+  const idx = await planIndex();
   const totalLessonsByCategory = new Map<string, number>();
-  for (const l of (lessons ?? []) as Record<string, unknown>[]) {
-    const planId = moduleToPlan.get(l.module_id as string);
-    const catId = planId ? planToCategory.get(planId) : undefined;
-    if (catId) totalLessonsByCategory.set(catId, (totalLessonsByCategory.get(catId) ?? 0) + 1);
+  for (const [planId, catId] of planToCategory) {
+    totalLessonsByCategory.set(catId, (totalLessonsByCategory.get(catId) ?? 0) + (idx.lessonCountByPlan.get(planId) ?? 0));
   }
 
   const subsOf = (id: string) => cats.filter((c) => c.parent_category_id === id);
@@ -674,10 +771,13 @@ router.get("/plans/categories/:categoryId/plans", async (req, res) => {
   const plans = [...((rawPlans ?? []) as Record<string, unknown>[])].sort((a, b) => rank(a) - rank(b));
 
   const planIds = (plans ?? []).map((p) => p.id as string);
-  const counts = await getPlanModuleLessonCounts(planIds);
-  const progressMap = userId ? await getUserPlanProgressMap(userId) : null;
+  // Independent lookups together (performance 2026-12-08), not one after another.
+  const [counts, progressMap, reviewer] = await Promise.all([
+    getPlanModuleLessonCounts(planIds),
+    userId ? getUserPlanProgressMap(userId) : Promise.resolve(null),
+    callerReviewsUnlocked(req),
+  ]);
   const titleById = new Map((plans ?? []).map((p) => [p.id as string, p.title as string]));
-  const reviewer = await callerReviewsUnlocked(req);
 
   return res.json(
     (plans ?? []).map((p) => {
@@ -718,7 +818,9 @@ router.get("/plans/:planId", async (req, res) => {
   if (!plan) return res.status(404).json({ error: "Plan not found" });
 
   const unlockAfterId = plan.unlock_after_plan_id as string | null;
-  if (unlockAfterId && !plan.manually_unlocked && !(await callerReviewsUnlocked(req))) {
+  // Content admins and Leader Preview open every plan; participants keep the sequential lock.
+  const access = await callerPlanAccess(req, planId);
+  if (unlockAfterId && !plan.manually_unlocked && !access) {
     const progressMap = userId ? await getUserPlanProgressMap(userId) : null;
     const prereqComplete = progressMap ? planIsComplete(progressMap, unlockAfterId) : false;
     if (!prereqComplete) {
@@ -781,6 +883,8 @@ router.get("/plans/:planId", async (req, res) => {
     topicNumber: plan.topic_number ?? null,
     category: categoryInfo,
     modules: mappedModules,
+    // How the caller may use it: "admin" review, "leader" (Leader Preview, read-only) or null (participant).
+    access,
   });
 });
 
@@ -904,10 +1008,21 @@ router.get("/plans/saved/:userId", async (req, res) => {
 // a set of plan ids — same computation GET /plans (list) already does, pulled
 // out so the saved/active/completed endpoints below can reuse it.
 async function getPlanModuleLessonCounts(planIds: string[]) {
+  // Published plans: from the shared index (no per-request walk). Anything else (a draft in preview): counted here.
+  const idx = await planIndex();
   const moduleCountByPlan = new Map<string, number>();
   const lessonCountByPlan = new Map<string, number>();
   const fallbackImageByPlan = new Map<string, string>();
   const moduleToPlanId = new Map<string, string>();
+  const unindexed: string[] = [];
+  for (const id of planIds) {
+    if (!idx.publishedIds.has(id)) { unindexed.push(id); continue; }
+    moduleCountByPlan.set(id, idx.moduleCountByPlan.get(id) ?? 0);
+    lessonCountByPlan.set(id, idx.lessonCountByPlan.get(id) ?? 0);
+    const img = idx.fallbackImageByPlan.get(id); if (img) fallbackImageByPlan.set(id, img);
+  }
+  for (const [m, p] of idx.moduleToPlanId) if (moduleCountByPlan.has(p)) moduleToPlanId.set(m, p);
+  planIds = unindexed;
   if (!planIds.length) return { moduleCountByPlan, lessonCountByPlan, fallbackImageByPlan, moduleToPlanId };
 
   const modules = await selectInChunks<{ id: string; curriculum_id: string; image_url: string | null; order_index: number }>(
@@ -934,36 +1049,27 @@ async function getPlanModuleLessonCounts(planIds: string[]) {
 // math as GET /plans/:planId/progress/:userId, just computed across all plans
 // in one pass instead of one plan at a time.
 async function getUserPlanProgressMap(userId: string) {
-  const { data: plans } = await supabaseRead.from("p2p_curriculums").select("id").eq("type", "plan").eq("status", "published");
-  const planIds = (plans ?? []).map((p) => p.id as string);
+  // Structure from the shared index; progress = THIS person's own rows, read fresh every time (never cached).
+  // Before: every plan lesson (~10,000) was checked against the person's progress in ~100 chunked requests.
+  const idx = await planIndex();
+  const planIds = [...idx.publishedIds];
   const result = new Map<string, { percent: number; completedLessons: number; totalLessons: number; lastActivityAt: string | null }>();
   if (!planIds.length) return result;
-
-  const modules = await selectInChunks<{ id: string; curriculum_id: string }>("p2p_modules", "id,curriculum_id", "curriculum_id", planIds);
-  const moduleToPlanId = new Map<string, string>();
-  for (const m of modules) moduleToPlanId.set(m.id, m.curriculum_id);
-  const moduleIds = Array.from(moduleToPlanId.keys());
-
-  const lessons = await selectInChunks<{ id: string; module_id: string }>("p2p_lessons", "id,module_id", "module_id", moduleIds);
-  const lessonToPlanId = new Map<string, string>();
-  const totalLessonsByPlan = new Map<string, number>();
-  for (const l of lessons) {
-    const planId = moduleToPlanId.get(l.module_id);
-    if (!planId) continue;
-    lessonToPlanId.set(l.id, planId);
-    totalLessonsByPlan.set(planId, (totalLessonsByPlan.get(planId) ?? 0) + 1);
-  }
-  const lessonIds = Array.from(lessonToPlanId.keys());
+  const lessonToPlanId = idx.lessonToPlanId;
+  const totalLessonsByPlan = idx.lessonCountByPlan;
 
   const progress: { lesson_id: string; completed: boolean; updated_at: string | null }[] = [];
-  for (const c of chunkIds(lessonIds)) {
+  for (let from = 0; ; from += 1000) {
     const { data, error } = await supabaseRead
       .from("p2p_lesson_progress")
       .select("lesson_id,completed,updated_at")
       .eq("user_id", userId)
-      .in("lesson_id", c);
-    if (error) throw new Error(`p2p_lesson_progress IN chunk failed: ${error.message}`);
-    progress.push(...((data ?? []) as { lesson_id: string; completed: boolean; updated_at: string | null }[]));
+      .order("lesson_id", { ascending: true })
+      .range(from, from + 999);
+    if (error) throw new Error(`p2p_lesson_progress failed: ${error.message}`);
+    const rows = (data ?? []) as { lesson_id: string; completed: boolean; updated_at: string | null }[];
+    progress.push(...rows);
+    if (rows.length < 1000) break;
   }
 
   const completedByPlan = new Map<string, number>();
@@ -1291,5 +1397,9 @@ router.post("/admin/plans/:planId/modules/:moduleId/lessons", requireAdmin, asyn
   if (error) return res.status(500).json({ error: error.message });
   return res.json(mapPlanLesson(data as Record<string, unknown>));
 });
+
+// Warm both shared copies shortly after the server starts (2026-12-08), so the first visitor after a deploy
+// doesn't wait for them either.
+setTimeout(() => { planIndex().catch(() => {}); publishedCategoryTree().catch(() => {}); }, 3000).unref?.();
 
 export default router;

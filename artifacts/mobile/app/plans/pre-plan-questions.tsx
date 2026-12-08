@@ -195,7 +195,10 @@ export default function PrePlanQuestionsScreen() {
               style={styles.textInput}
               value={successVision}
               onChangeText={setSuccessVision}
-              placeholder="In a few words, what would you love to see change?"
+              // One clear question, and the field only guides the answer (owner brief 2026-12-08 §4B) — the old
+              // placeholder asked a second, near-identical question.
+              placeholder="In a few words..."
+              accessibilityLabel="What would success look like for you? Answer in a few words."
               placeholderTextColor={colors.textMuted}
               multiline
             />

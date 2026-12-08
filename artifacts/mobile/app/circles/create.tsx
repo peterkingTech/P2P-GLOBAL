@@ -10,6 +10,7 @@ import { AppColors } from "@/constants/themes";
 import { getApiUrl } from "@/lib/apiUrl";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
+import { EvaluationModePicker, type EvaluationMode } from "@/components/learning/EvaluationModePicker";
 
 const CIRCLE_TYPES: { value: string; label: string }[] = [
   { value: "open", label: "Open — anyone can request to join" },
@@ -41,6 +42,8 @@ export default function CreateCircleScreen() {
   const [language, setLanguage] = useState(profile?.contentLanguage ?? "en");
   const [timezone, setTimezone] = useState("");
   const [meetingPreference, setMeetingPreference] = useState("flexible");
+  // Who evaluates members' work (brief 2026-12-08 §2B) — "peer" is the original circle rule.
+  const [evaluationMode, setEvaluationModeChoice] = useState<EvaluationMode>("peer");
   const [saving, setSaving] = useState(false);
 
   async function handleCreate() {
@@ -65,6 +68,7 @@ export default function CreateCircleScreen() {
           languageCode: language,
           timezone: timezone.trim() || null,
           meetingPreference,
+          evaluationMode,
         }),
       });
       const data = await res.json();
@@ -151,6 +155,10 @@ export default function CreateCircleScreen() {
               <Text style={[styles.chipText, meetingPreference === m.value && styles.chipTextActive]}>{m.label}</Text>
             </TouchableOpacity>
           ))}
+        </View>
+
+        <View style={{ marginTop: 20 }}>
+          <EvaluationModePicker mode={evaluationMode} canChange group="circle" onChange={(m) => setEvaluationModeChoice(m)} />
         </View>
 
         <AppButton label="Create Circle" onPress={handleCreate} size="lg" disabled={saving} loading={saving} style={{ marginTop: 32 }} />

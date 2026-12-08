@@ -60,8 +60,8 @@ export function getMyFamilies(): Promise<MyFamiliesResponse> {
 export function getFamilyDetail(familyId: string): Promise<FamilyDetailResponse> {
   return authedFetch(`/family/${familyId}`);
 }
-export function createFamily(name: string): Promise<Family> {
-  return authedFetch("/family", { method: "POST", body: JSON.stringify({ name }) });
+export function createFamily(name: string, evaluationMode?: "leader" | "peer"): Promise<Family> {
+  return authedFetch("/family", { method: "POST", body: JSON.stringify({ name, ...(evaluationMode ? { evaluationMode } : {}) }) });
 }
 export function inviteToFamily(familyId: string, username: string, role?: FamilyRole) {
   return authedFetch(`/family/${familyId}/invite`, { method: "POST", body: JSON.stringify({ username, role }) });

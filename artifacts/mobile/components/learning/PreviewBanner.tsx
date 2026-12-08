@@ -23,6 +23,27 @@ export function PreviewBanner({ status, what, recordsNothing = true }: { status:
   );
 }
 
+/**
+ * Leader Preview (owner brief 2026-12-08 §1): a leader reading the complete plan their community uses. Read-only,
+ * every lesson open, nothing recorded — clearly different from content editing (Admin) and from taking part.
+ */
+export function LeaderPreviewBanner({ what, communities }: { what: "plan" | "curriculum" | "lesson"; communities?: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[s.banner, { borderColor: colors.accentGreen, backgroundColor: `${colors.accentGreen}14` }]} accessibilityRole="summary"
+      accessibilityLabel={`Leader Preview. Read only. You're reading this ${what} as a leader${communities ? ` of ${communities}` : ""}. Nothing is recorded as your progress and nothing can be changed.`}>
+      <Ionicons name="book-outline" size={18} color={colors.accentGreen} />
+      <View style={{ flex: 1 }}>
+        <Text style={[s.title, { color: colors.textDark }]}>Leader Preview · Read only</Text>
+        <Text style={[s.body, { color: colors.textMid }]}>
+          You're reading the complete {what}{communities ? ` used by ${communities}` : ""} to prepare. Every lesson is open.
+          Nothing here counts as your own progress, and the content can't be changed.
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 /** Instead of the content, for someone who can't edit content (a draft reached by a link). */
 export function NotAvailableYet({ onBack, topInset = 0 }: { onBack: () => void; topInset?: number }) {
   const { colors } = useTheme();

@@ -268,7 +268,9 @@ export default function PlansHubScreen() {
   const { colors } = useTheme();
   const styles = makeStyles(colors);
 
-  const initialTab: PlansTab = params.tab === "find" || params.tab === "saved" || params.tab === "completed" ? (params.tab as PlansTab) : "my";
+  // Owner 2026-12-08: Find Plans first (and what opens by default), then My Plans, Saved, Completed.
+  // A link that names a tab (?tab=my / saved / completed / find) still opens that tab.
+  const initialTab: PlansTab = params.tab === "my" || params.tab === "saved" || params.tab === "completed" || params.tab === "find" ? (params.tab as PlansTab) : "find";
   const [tab, setTab] = useState<PlansTab>(initialTab);
 
   // My Plans state
@@ -477,8 +479,8 @@ export default function PlansHubScreen() {
 
       <View style={styles.tabBar}>
         {([
-          { key: "my", label: "My Plans" },
           { key: "find", label: "Find Plans" },
+          { key: "my", label: "My Plans" },
           { key: "saved", label: "Saved" },
           { key: "completed", label: "Completed" },
         ] as { key: PlansTab; label: string }[]).map((t) => (

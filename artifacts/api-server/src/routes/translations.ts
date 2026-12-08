@@ -76,6 +76,27 @@ router.post("/batch", async (req, res) => {
   }
 });
 
+// ── Public: cached curriculum / plan translations for a LIST (performance brief 2026-12-08) ────────────────────
+// POST /translations/curricula/cached { ids: string[] (≤ 200), language } → { [id]: { title, description, subtitle } }
+// Only translations that already exist — the same ones GET /curriculum/:id serves from its cache. It never starts a
+// translation: the app used to call GET /curriculum/:id once PER PLAN at sign-in (~800 requests for a non-English
+// user, each starting an AI translation when none existed). Opening a plan still translates it on demand.
+router.post("/curricula/cached", async (req, res) => {
+  const { ids, language } = (req.body ?? {}) as { ids?: unknown; language?: unknown };
+  const lang = typeof language === "string" ? language.trim() : "";
+  if (!lang || lang === "en" || !Array.isArray(ids)) return ok(res, {});
+  const clean = [...new Set(ids.filter((x): x is string => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)))].slice(0, 200);
+  if (!clean.length) return ok(res, {});
+  try {
+    const map = await getBatchTranslations("curriculum", clean, lang, true);
+    const out: Record<string, { title: string | null; description: string | null; subtitle: string | null }> = {};
+    for (const [id, t] of map) out[id] = { title: (t.title as string | null) ?? null, description: (t.description as string | null) ?? null, subtitle: (t.subtitle as string | null) ?? null };
+    return ok(res, out);
+  } catch (e: any) {
+    return err(res, e.message ?? "Lookup failed");
+  }
+});
+
 // ── Public: on-demand plan translation (permanent cache) ──────────────────────
 // GET /translations/plan/:planId?language=xx
 //

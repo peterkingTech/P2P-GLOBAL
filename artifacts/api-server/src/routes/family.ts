@@ -170,7 +170,7 @@ router.post("/", async (req, res) => {
   const userId = await verifyCaller(req);
   if (!userId) return err(res, "Unauthorized", 401);
 
-  const { name } = req.body as { name?: string };
+  const { name, evaluationMode } = req.body as { name?: string; evaluationMode?: string };
   if (!name?.trim()) return err(res, "name is required");
 
   // A user may belong to (and lead) multiple families — no longer blocked
@@ -181,6 +181,14 @@ router.post("/", async (req, res) => {
   const { error: memberError } = await db
     .from("p2p_family_members").insert({ family_id: family.id, user_id: userId, role: "shepherd", status: "active" });
   if (memberError) return err(res, memberError.message, 500);
+
+  // Who evaluates participants (owner 2026-12-08: chosen when the family is created — leader-led or peer-to-peer;
+  // groups only, never individual learning). Before migration 262 the column doesn't exist: the family simply
+  // stays leader-led (today's behaviour) and the choice can be made later on its Learning screen.
+  if (evaluationMode === "peer" || evaluationMode === "leader") {
+    const { error: modeError } = await db.from("p2p_families").update({ evaluation_mode: evaluationMode }).eq("id", family.id as string);
+    if (!modeError) (family as Record<string, unknown>).evaluation_mode = evaluationMode;
+  }
 
   return ok(res, mapFamily(family as Record<string, unknown>));
 });

@@ -27,7 +27,7 @@ import { listen, spokenLabels, useListenOwner, useListenState } from "@/lib/list
 import { usePerfVisit } from "@/lib/perf";
 import { loadCached, peekCached, qk } from "@/lib/query";
 import { canPreviewDrafts, isUnpublished } from "@/lib/contentPreview";
-import { NotAvailableYet, PreviewBanner } from "@/components/learning/PreviewBanner";
+import { LeaderPreviewBanner, NotAvailableYet, PreviewBanner } from "@/components/learning/PreviewBanner";
 
 const COVER_HEIGHT = 200;
 
@@ -49,11 +49,13 @@ type PlanDetail = {
   status?: string;
   /** Language the overview is showing in (client-side): "en" until a translation replaces it. */
   textLanguage?: string;
+  /** From the server: "admin" review, "leader" (Leader Preview — read-only) or null (participant). */
+  access?: "admin" | "leader" | null;
 };
 type LockedPlanInfo = { locked: true; title: string; unlockMessage: string; previousPlanId: string | null; previousPlanTitle: string | null };
 
 export default function PlanDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, mode } = useLocalSearchParams<{ id: string; mode?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { readingMaxWidth } = useLayout();
@@ -229,9 +231,12 @@ export default function PlanDetailScreen() {
   const preview = isUnpublished(plan.status);
   if (preview && !canPreviewDrafts(profile?.role)) return <NotAvailableYet onBack={goBack} topInset={insets.top} />;
 
+  // Leader Preview (owner brief 2026-12-08 §1): opened with mode=leader AND confirmed by the server (access
+  // "leader"). Read-only: no sharing, no own progress shown, every lesson opens in Leader Preview.
+  const leaderOn = mode === "leader" && plan.access === "leader";
   const progress = getPlanProgress(plan.id);
   const totalLessons = plan.modules.reduce((a, m) => a + m.lessons.length, 0);
-  const hasStarted = totalLessons > 0 && progress > 0;
+  const hasStarted = !leaderOn && totalLessons > 0 && progress > 0;
   const hasTeachingCredit = !!plan.teachingCreditName;
 
   return (
@@ -241,7 +246,7 @@ export default function PlanDetailScreen() {
           <Ionicons name="arrow-back" size={22} color={colors.textDark} />
         </TouchableOpacity>
         <Text style={styles.headerBarTitle} numberOfLines={1}>{plan.title}</Text>
-        {preview ? <View style={{ width: 20 }} /> : (
+        {preview || leaderOn ? <View style={{ width: 20 }} /> : (
           <TouchableOpacity accessibilityLabel="Share" accessibilityRole="button"
             onPress={() => sharePlan({ id: plan.id, title: plan.title, categoryTitle: plan.category?.title ?? null }, profile?.username)}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -250,7 +255,7 @@ export default function PlanDetailScreen() {
           </TouchableOpacity>
         )}
       </View>
-      {preview ? <PreviewBanner status={plan.status ?? null} what="plan" /> : null}
+      {leaderOn ? <LeaderPreviewBanner what="plan" /> : preview ? <PreviewBanner status={plan.status ?? null} what="plan" /> : null}
 
       {plan.category && (
         <View style={styles.breadcrumbRow}>
@@ -314,7 +319,7 @@ export default function PlanDetailScreen() {
             </View>
           ) : null}
 
-          {preview ? null : <AppButton label="Share this Plan" onPress={() => sharePlan({ id: plan.id, title: plan.title, categoryTitle: plan.category?.title ?? null }, profile?.username)} icon="share-social-outline" style={{ marginTop: 20, marginBottom: 4 }} />}
+          {preview || leaderOn ? null : <AppButton label="Share this Plan" onPress={() => sharePlan({ id: plan.id, title: plan.title, categoryTitle: plan.category?.title ?? null }, profile?.username)} icon="share-social-outline" style={{ marginTop: 20, marginBottom: 4 }} />}
 
           <View style={styles.lessonsBlock}>
             <Text style={styles.sectionHeading}>Modules</Text>
@@ -341,7 +346,7 @@ export default function PlanDetailScreen() {
                   <TouchableOpacity accessibilityRole="button"
                     key={lesson.id}
                     style={styles.lessonRow}
-                    onPress={() => router.push(`/lesson/${lesson.id}` as any)}
+                    onPress={() => router.push((leaderOn ? `/lesson/${lesson.id}?mode=leader` : `/lesson/${lesson.id}`) as any)}
                     activeOpacity={0.82}
                   >
                     <Ionicons name="play-circle-outline" size={18} color={colors.textMuted} />

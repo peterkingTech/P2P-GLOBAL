@@ -395,16 +395,22 @@ async function selectInChunks<T = Record<string, unknown>>(
 ): Promise<T[]> {
   if (!ids.length) return [];
   const results: T[] = [];
-  for (const c of chunkIds(ids)) {
-    let query = supabase.from(table).select(columns).in(column, c);
-    if (extraFilter) query = extraFilter(query);
-    const { data, error } = await query;
-    if (error) {
-      console.error(`${table}.${column} chunked query failed:`, error.message);
-      onError?.({ message: error.message, code: (error as { code?: string }).code });
-      continue;
-    }
-    results.push(...((data ?? []) as T[]));
+  // Four chunks in flight at a time (performance brief 2026-12-08) — same results and error handling as before,
+  // without one round trip after another.
+  const chunks = chunkIds(ids);
+  for (let i = 0; i < chunks.length; i += 4) {
+    const parts = await Promise.all(chunks.slice(i, i + 4).map(async (c) => {
+      let query = supabase.from(table).select(columns).in(column, c);
+      if (extraFilter) query = extraFilter(query);
+      const { data, error } = await query;
+      if (error) {
+        console.error(`${table}.${column} chunked query failed:`, error.message);
+        onError?.({ message: error.message, code: (error as { code?: string }).code });
+        return [] as T[];
+      }
+      return (data ?? []) as T[];
+    }));
+    for (const p of parts) results.push(...p);
   }
   return results;
 }
@@ -521,39 +527,33 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       // p2p_lesson_progress tables core curriculum already reads this way.
       // No separate progress table exists for plans anymore.
       if (userId && builtPlans.length > 0) {
-        const planIds = builtPlans.map((p) => p.id);
-        const planModules = await selectInChunks<Record<string, unknown>>(
-          "p2p_modules", "id,curriculum_id", "curriculum_id", planIds
-        );
-        const moduleToPlanId = new Map<string, string>();
-        for (const m of planModules) {
-          moduleToPlanId.set(m.id as string, m.curriculum_id as string);
+        // Performance brief 2026-12-08: start from THIS person's completed lessons (usually a short list) instead of
+        // every plan's every lesson — that walked ~3,000 modules and ~10,000 lessons and then checked progress in
+        // ~66 chunked requests at every sign-in. Each plan's lesson total comes from GET /plans (lessonCount).
+        const completedLessonIds: string[] = [];
+        for (let from = 0; ; from += 1000) {
+          const { data, error } = await supabase.from("p2p_lesson_progress").select("lesson_id")
+            .eq("user_id", userId).eq("completed", true).order("lesson_id", { ascending: true }).range(from, from + 999);
+          if (error) throw error;
+          const rows = (data ?? []) as { lesson_id: string }[];
+          completedLessonIds.push(...rows.map((r) => r.lesson_id));
+          if (rows.length < 1000) break;
         }
-        const moduleIds = Array.from(moduleToPlanId.keys());
-        const planLessons = await selectInChunks<Record<string, unknown>>(
-          "p2p_lessons", "id,module_id", "module_id", moduleIds
-        );
-        const lessonIds = planLessons.map((l) => l.id as string);
-        const progressRows = await selectInChunks<Record<string, unknown>>(
-          "p2p_lesson_progress", "lesson_id,completed", "lesson_id", lessonIds,
-          (q) => q.eq("user_id", userId)
-        );
-        const completedSet = new Set(
-          progressRows.filter((p) => p.completed).map((p) => p.lesson_id as string)
-        );
-        const totalByPlan = new Map<string, number>();
+        const doneLessons = completedLessonIds.length
+          ? await selectInChunks<Record<string, unknown>>("p2p_lessons", "id,module_id", "id", completedLessonIds) : [];
+        const doneModules = doneLessons.length
+          ? await selectInChunks<Record<string, unknown>>("p2p_modules", "id,curriculum_id", "id", [...new Set(doneLessons.map((l) => l.module_id as string))]) : [];
+        const moduleToPlanId = new Map(doneModules.map((m) => [m.id as string, m.curriculum_id as string]));
         const completedByPlan = new Map<string, number>();
-        for (const l of planLessons) {
+        for (const l of doneLessons) {
           const planId = moduleToPlanId.get(l.module_id as string);
-          if (!planId) continue;
-          totalByPlan.set(planId, (totalByPlan.get(planId) ?? 0) + 1);
-          if (completedSet.has(l.id as string)) completedByPlan.set(planId, (completedByPlan.get(planId) ?? 0) + 1);
+          if (planId) completedByPlan.set(planId, (completedByPlan.get(planId) ?? 0) + 1);
         }
         const progressMap = new Map<string, number>();
         for (const p of builtPlans) {
-          const total = totalByPlan.get(p.id) ?? 0;
+          const total = p.lessonCount ?? 0;
           const done = completedByPlan.get(p.id) ?? 0;
-          progressMap.set(p.id, total > 0 ? Math.round((done / total) * 100) : 0);
+          progressMap.set(p.id, total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0);
         }
         setPlanProgress(progressMap);
 
@@ -592,23 +592,24 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       // On-demand title/description/subtitle translation, permanently cached
       // server-side — parallel via Promise.all, never sequential, English
       // fallback always (see translations.ts's GET /translations/curriculum/:id).
+      // Performance brief 2026-12-08: translations that already exist, a few hundred per request — not one
+      // request per plan (~800), each of which also started an AI translation when none existed. A plan is still
+      // translated on demand when it is opened (plan screen).
       if (languageCode && languageCode !== "en" && builtPlans.length > 0) {
-        const results = await Promise.all(
-          builtPlans.map((p) =>
-            fetch(`${apiUrl}/translations/curriculum/${p.id}?language=${languageCode}`)
-              .then((r) => r.json())
-              .catch(() => null)
+        const ids = builtPlans.map((p) => p.id);
+        const parts = await Promise.all(
+          Array.from({ length: Math.ceil(ids.length / 200) }, (_, i) => ids.slice(i * 200, i * 200 + 200)).map((chunk) =>
+            fetch(`${apiUrl}/translations/curricula/cached`, {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ids: chunk, language: languageCode }),
+            }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
           )
         );
-        builtPlans = builtPlans.map((p, i) => {
-          const t = results[i];
-          if (!t?.translation_available) return p;
-          return {
-            ...p,
-            title: t.title ?? p.title,
-            description: t.description ?? p.description,
-            subtitle: t.subtitle ?? p.subtitle,
-          };
+        const byId = Object.assign({}, ...parts) as Record<string, { title: string | null; description: string | null; subtitle: string | null }>;
+        builtPlans = builtPlans.map((p) => {
+          const t = byId[p.id];
+          if (!t) return p;
+          return { ...p, title: t.title ?? p.title, description: t.description ?? p.description, subtitle: t.subtitle ?? p.subtitle };
         });
       }
 
@@ -744,7 +745,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   // every earlier lesson in that same module to be fully approved) — just
   // extended in scope so "immediately preceding" can now cross a module or
   // curriculum boundary. Nothing about the unlock rule itself is new.
-  const getKingdomSchoolLockState = useCallback(async (userId?: string): Promise<KingdomSchoolLockState> => {
+  const computeKingdomSchoolLockState = useCallback(async (userId?: string): Promise<KingdomSchoolLockState> => {
     const empty: KingdomSchoolLockState = {
       lessonLocked: new Map(), moduleLocked: new Map(), curriculumLocked: new Map(), curriculumOrder: [],
     };
@@ -850,14 +851,35 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Performance brief 2026-12-08: the lock state was recomputed from scratch (curricula → modules → lessons →
+  // progress) by every screen and loader that asked, often several at the same moment. Callers within 20 s now
+  // share one computation; it is dropped the moment progress can change (curriculum reload after an evaluation,
+  // marking a lesson complete), so a newly unlocked lesson is never held back by the cache.
+  const lockStateCacheRef = useRef<{ key: string; at: number; state: Promise<KingdomSchoolLockState> } | null>(null);
+  const getKingdomSchoolLockState = useCallback((userId?: string): Promise<KingdomSchoolLockState> => {
+    const key = `${userId ?? ""}|${reviewerRef.current ? "review" : "learner"}`;
+    const hit = lockStateCacheRef.current;
+    if (hit && hit.key === key && Date.now() - hit.at < 20_000) return hit.state;
+    const state = computeKingdomSchoolLockState(userId);
+    lockStateCacheRef.current = { key, at: Date.now(), state };
+    return state;
+  }, [computeKingdomSchoolLockState]);
+
   const loadCurriculum = useCallback(async (userId?: string, languageCode?: string) => {
+    lockStateCacheRef.current = null; // progress may have changed
     try {
+      // Kingdom School courses only (owner 2026-12-08 "screens load very slow"): this used to download EVERY
+      // published row — ~550 plans and ~45 plan collections with all their text — to keep 3 courses. Plan
+      // collections also slipped through the old filter and, having no lessons, could be taken for the learner's
+      // "active" course. Same rule as the lock state above: no plans, no plan collections.
       const { data: allCurriculumsRaw } = await supabase
         .from("p2p_curriculums")
         .select("*")
-        .eq("status", "published");
+        .eq("status", "published")
+        .neq("type", "plan")
+        .neq("type", "plan_category");
       const curriculums = (allCurriculumsRaw ?? [])
-        .filter((c: Record<string, unknown>) => (c.type as string) !== "plan")
+        .filter((c: Record<string, unknown>) => (c.type as string) !== "plan" && (c.type as string) !== "plan_category")
         .sort((a: Record<string, unknown>, b: Record<string, unknown>) =>
           ((a.display_order as number) ?? 999) - ((b.display_order as number) ?? 999));
       if (!curriculums || curriculums.length === 0) {
@@ -1685,6 +1707,16 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         .lte("order_index", 12);
       const moduleIds = ((coreModules ?? []) as Record<string, unknown>[]).map((m) => m.id as string);
       if (moduleIds.length < 12) return;
+
+      // Performance (2026-12-08): a cheap pre-check before the 12 module checks that ran on EVERY app start —
+      // if this person hasn't even completed every lesson of these modules, the curriculum can't be complete yet.
+      const { data: coreLessons } = await supabase.from("p2p_lessons").select("id").in("module_id", moduleIds);
+      const coreLessonIds = ((coreLessons ?? []) as { id: string }[]).map((l) => l.id);
+      if (coreLessonIds.length) {
+        const { count: doneCount } = await supabase.from("p2p_lesson_progress").select("lesson_id", { count: "exact", head: true })
+          .eq("user_id", userId).eq("completed", true).in("lesson_id", coreLessonIds);
+        if ((doneCount ?? 0) < coreLessonIds.length) return;
+      }
 
       const results = await Promise.all(
         moduleIds.map((id) => supabase.rpc("p2p_module_fully_completed", { p_user_id: userId, p_module_id: id }))
@@ -3398,6 +3430,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   }, [profile, getMyNotes, getMyHighlights, getMyReflections]);
 
   const markLessonComplete = useCallback(async (lessonId: string) => {
+    lockStateCacheRef.current = null; // completing a lesson can unlock the next one
     // Optimistic update first so the UI reacts immediately regardless of DB latency.
     setLessons((prev) => prev.map((l) => l.id === lessonId ? { ...l, isCompleted: true } : l));
     try { await AsyncStorage.setItem(`lesson_complete_${lessonId}`, "true"); } catch {}
@@ -4203,6 +4236,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           contact_email: data.contactEmail, contact_name: data.contactName, website: data.website,
           church_type: data.churchType, church_type_other: data.churchTypeOther,
           location_hidden: data.locationHidden, logo_url: data.logoUrl, social_accounts: data.socialAccounts,
+          evaluation_mode: data.evaluationMode,
         }),
       });
       const body = await res.json();

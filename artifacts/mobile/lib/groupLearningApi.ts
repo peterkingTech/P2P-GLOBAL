@@ -44,6 +44,8 @@ export interface WorkStatus {
 export interface MemberProgress { total: number; hiddenCount: number; members: { userId: string; name: string; completed: number; submitted: number }[] }
 export interface LearningHome {
   scope: GroupScope; groupId: string; canManage: boolean;
+  /** Who evaluates participants' work here (brief 2026-12-08 §2): "leader" (leader-led) or "peer". */
+  evaluationMode?: "leader" | "peer";
   activeJourney: JourneySummary | null; history: JourneyHistoryItem[]; customLessons: CustomLessonSummary[];
   work?: WorkStatus;
   memberProgress?: MemberProgress | null;
@@ -58,6 +60,9 @@ export interface GatheringFollowUp {
 export const getLibrary = () => authedFetch<Library>("/learning/library");
 export const getCurriculumOutline = (curriculumId: string) => authedFetch<CurriculumOutline>(`/learning/curricula/${curriculumId}`);
 export const getLearningHome = (scope: GroupScope, groupId: string) => authedFetch<LearningHome>(`/learning/${scope}/${groupId}`);
+/** Leaders only: choose who evaluates participants (applies to new evaluations). */
+export const setEvaluationMode = (scope: GroupScope, groupId: string, mode: "leader" | "peer") =>
+  authedFetch<{ evaluationMode: "leader" | "peer" }>(`/learning/${scope}/${groupId}/evaluation-mode`, { method: "PUT", body: JSON.stringify({ mode }) });
 export const startJourney = (scope: GroupScope, groupId: string, curriculumId: string) =>
   authedFetch<{ journeyId: string; resumed: boolean }>(`/learning/${scope}/${groupId}/journeys`, { method: "POST", body: JSON.stringify({ curriculumId }) });
 export const pauseJourney = (scope: GroupScope, groupId: string, journeyId: string) =>

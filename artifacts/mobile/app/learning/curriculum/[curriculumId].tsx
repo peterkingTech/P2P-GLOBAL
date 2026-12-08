@@ -10,6 +10,9 @@ import {
 } from "@/lib/groupLearningApi";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
+import { useAuth } from "@/contexts/AuthContext";
+import { communityNames, useLeaderPreview } from "@/lib/contentPreview";
+import { LeaderPreviewBanner } from "@/components/learning/PreviewBanner";
 
 
 // One central series (Core Foundation curriculum or P2P Plan): its modules
@@ -17,11 +20,17 @@ import { showAlert } from "@/lib/alerts";
 // opened for a group (s/g params) a leader can choose it as what the group
 // studies together, set where the group is (revisit), and mark lessons
 // covered together — group progress only, never anyone's personal progress.
+// Leader Preview (owner brief 2026-12-08 §1): a leader of a community that uses this series (server-confirmed)
+// can switch to reading every lesson in any order, read-only — kept apart from their own participation.
 export default function CurriculumOutlineScreen() {
   const { colors: c } = useTheme();
   const styles = makeStyles(c);
   const router = useRouter();
-  const { curriculumId, s, g } = useLocalSearchParams<{ curriculumId: string; s?: string; g?: string }>();
+  const { curriculumId, s, g, lp } = useLocalSearchParams<{ curriculumId: string; s?: string; g?: string; lp?: string }>();
+  const { user } = useAuth();
+  const leader = useLeaderPreview({ curriculumId }, !!user?.id && !!curriculumId);
+  const [leaderMode, setLeaderMode] = useState(lp === "1");
+  const leaderOn = leaderMode && leader?.allowed === true;
   const scope: GroupScope | null = s === "family" || s === "church" ? s : null;
   const groupId = scope && g ? g : null;
   const [outline, setOutline] = useState<CurriculumOutline | null>(null);
@@ -66,6 +75,20 @@ export default function CurriculumOutlineScreen() {
         {outline.curriculum.subtitle ? <Text style={styles.sub}>{outline.curriculum.subtitle}</Text> : null}
         <Text style={styles.badge}>Official P2P {outline.curriculum.type === "plan" ? "Plan" : "curriculum"}</Text>
 
+        {leader?.allowed ? (
+          <TouchableOpacity onPress={() => setLeaderMode((v) => !v)} accessibilityRole="switch" accessibilityState={{ checked: leaderOn }}
+            accessibilityLabel="Leader Preview, read only. Open every lesson in any order without recording progress."
+            style={[styles.leaderToggle, leaderOn && { borderColor: c.accentGreen, backgroundColor: `${c.accentGreen}14` }]}>
+            <Ionicons name={leaderOn ? "eye" : "eye-outline"} size={18} color={c.accentGreen} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.leaderToggleTitle}>Leader Preview {leaderOn ? "· On" : ""}</Text>
+              <Text style={styles.muted}>{leaderOn ? "Lessons open read-only, in any order. Nothing counts as your progress." : "Read every lesson to prepare, without the participant locks."}</Text>
+            </View>
+            <Ionicons name={leaderOn ? "toggle" : "toggle-outline"} size={30} color={leaderOn ? c.accentGreen : c.textMuted} />
+          </TouchableOpacity>
+        ) : null}
+        {leaderOn ? <LeaderPreviewBanner what={outline.curriculum.type === "plan" ? "plan" : "curriculum"} communities={communityNames(leader?.communities ?? [])} /> : null}
+
         {canManage && !journey && (
           <AppButton label="Study this together" onPress={() => run("start", () => startJourney(scope!, groupId!, outline.curriculum.id), "Couldn't choose this series")} loading={busy === "start"} accessibilityLabel={`Study ${outline.curriculum.title} together`} />
         )}
@@ -81,7 +104,7 @@ export default function CurriculumOutlineScreen() {
                 <View key={l.id} style={styles.lessonRow}>
                   <Ionicons name={isCovered ? "checkmark-circle" : isCurrent ? "arrow-forward-circle" : "ellipse-outline"} size={18}
                     color={isCovered ? c.primaryGreen : isCurrent ? c.accentGreen : c.textMuted} />
-                  <TouchableOpacity style={{ flex: 1, minHeight: 44, justifyContent: "center" }} onPress={() => router.push({ pathname: "/lesson/[id]", params: { id: l.id } } as any)}
+                  <TouchableOpacity style={{ flex: 1, minHeight: 44, justifyContent: "center" }} onPress={() => router.push({ pathname: "/lesson/[id]", params: leaderOn ? { id: l.id, mode: "leader" } : { id: l.id } } as any)}
                     accessibilityRole="button" accessibilityLabel={`${l.title}${isCovered ? ", covered together" : ""}${isCurrent ? ", current lesson" : ""}`}>
                     <Text style={[styles.lessonTitle, isCurrent && { fontFamily: "Inter_700Bold" }]} numberOfLines={2}>{l.title}</Text>
                   </TouchableOpacity>
@@ -121,5 +144,7 @@ function makeStyles(c: AppColors) {
     lessonTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular" },
     smallText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
     muted: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
+    leaderToggle: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14, padding: 12, backgroundColor: c.card },
+    leaderToggleTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_700Bold" },
   });
 }

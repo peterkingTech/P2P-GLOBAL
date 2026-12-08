@@ -3,7 +3,7 @@ import { getWorkStatus, getMemberJourneyProgress } from "../lib/groupProgress";
 import { supabaseServiceRole as db, verifyCaller } from "../lib/supabase";
 import {
   GROUP_SCOPES, type GroupScope, type JourneyRow, isUuid, scopeColumn, isGroupMember, canManageGroupLearning,
-  getCurriculumOutline, getActiveJourney, summarizeJourney, getGroupCovered,
+  getCurriculumOutline, getActiveJourney, summarizeJourney, getGroupCovered, groupEvaluationMode,
 } from "../lib/groupLearning";
 
 // Unified group Learning for Family Circles and Churches (migration 199).
@@ -165,6 +165,8 @@ router.get("/:scope/:groupId", async (req, res) => {
 
   return ok(res, {
     scope: s.scope, groupId: s.groupId, canManage,
+    // Who evaluates participants' work here (brief 2026-12-08 §2) — shown to everyone so members know.
+    evaluationMode: await groupEvaluationMode(s.scope, s.groupId),
     activeJourney: activeSummary,
     history,
     customLessons: ((studies ?? []) as Record<string, unknown>[]).map((x) => ({ id: x.id, title: x.title, description: x.description ?? null, status: x.status, lessonCount: counts.get(x.id as string) ?? 0 })),
@@ -175,6 +177,25 @@ router.get("/:scope/:groupId", async (req, res) => {
     // members visible to leadership; null everywhere else (no such rule).
     memberProgress: await getMemberJourneyProgress(s.scope, s.groupId, canManage),
   });
+});
+
+// PUT /learning/:scope/:groupId/evaluation-mode — { mode: "leader" | "peer" } — the group's leaders choose who
+// evaluates participants (owner brief 2026-12-08 §2). Applies to new evaluations; history is never changed.
+router.put("/:scope/:groupId/evaluation-mode", async (req, res) => {
+  const userId = await verifyCaller(req);
+  if (!userId) return err(res, "Unauthorized", 401);
+  const s = parseScope(req);
+  if (!s) return err(res, "Not found", 404);
+  if (!(await canManageGroupLearning(s.scope, s.groupId, userId))) return err(res, "Only the group's leaders can choose how evaluation works", 403);
+  const mode = (req.body as { mode?: string })?.mode;
+  if (mode !== "leader" && mode !== "peer") return err(res, "Choose leader-led or peer evaluation");
+  const { error } = await db.from(s.scope === "family" ? "p2p_families" : "p2p_churches").update({ evaluation_mode: mode }).eq("id", s.groupId);
+  if (error) {
+    // Before migration 262 the column doesn't exist yet: say so plainly, change nothing.
+    if (error.code === "42703" || error.code === "PGRST204") return err(res, "This setting isn't available yet.", 503);
+    return err(res, error.message, 500);
+  }
+  return ok(res, { evaluationMode: mode });
 });
 
 // POST /learning/:scope/:groupId/journeys — { curriculumId } — start (or

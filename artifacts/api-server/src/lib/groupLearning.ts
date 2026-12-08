@@ -7,7 +7,7 @@ import { supabaseServiceRole as db } from "./supabase";
 
 export type GroupScope = "family" | "church";
 export const GROUP_SCOPES: readonly GroupScope[] = ["family", "church"];
-const CHURCH_LEADERSHIP = ["senior_pastor", "discipleship_pastor", "small_group_leader"];
+export const CHURCH_LEADERSHIP = ["senior_pastor", "discipleship_pastor", "small_group_leader"];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
 export const scopeColumn = (scope: GroupScope) => (scope === "family" ? "family_id" : "church_id");
@@ -34,11 +34,28 @@ export async function canManageGroupLearning(scope: GroupScope, groupId: string,
   return !!data && CHURCH_LEADERSHIP.includes(data.role as string);
 }
 
-/** May this person review a group Comprehensive Check's submissions: a group leader, or its creator while still a member. */
-export async function canReviewGroupAssignment(scope: GroupScope, a: Record<string, unknown>, userId: string): Promise<boolean> {
+// Evaluation arrangement (owner brief 2026-12-08 §2, migration 262): 'leader' = LEADER-LED (the group's leaders
+// evaluate; ordinary members can't), 'peer' = PEER (other current members may also evaluate — never their own work).
+// Until migration 262 is applied the column doesn't exist and every group stays leader-led (today's behaviour).
+export type EvaluationMode = "leader" | "peer";
+export async function groupEvaluationMode(scope: GroupScope, groupId: string): Promise<EvaluationMode> {
+  const { data, error } = await db.from(scope === "family" ? "p2p_families" : "p2p_churches").select("evaluation_mode").eq("id", groupId).maybeSingle();
+  if (error) return "leader";
+  return (data as { evaluation_mode?: string } | null)?.evaluation_mode === "peer" ? "peer" : "leader";
+}
+
+/**
+ * May this person review a group Comprehensive Check's submissions?
+ *   • always: a group leader, or the check's creator while still a member;
+ *   • PEER groups only: any other current member — never for their OWN submission (pass submitterId when known;
+ *     without it, callers must leave the person's own submission out, as the submissions list does).
+ */
+export async function canReviewGroupAssignment(scope: GroupScope, a: Record<string, unknown>, userId: string, submitterId?: string): Promise<boolean> {
   const groupId = a[scopeColumn(scope)] as string;
   if (await canManageGroupLearning(scope, groupId, userId)) return true;
-  return a.created_by === userId && (await isGroupMember(scope, groupId, userId));
+  if (a.created_by === userId && (await isGroupMember(scope, groupId, userId))) return true;
+  if (submitterId === userId) return false;
+  return (await groupEvaluationMode(scope, groupId)) === "peer" && (await isGroupMember(scope, groupId, userId));
 }
 
 export interface OutlineLesson { id: string; title: string; moduleId: string; moduleTitle: string }

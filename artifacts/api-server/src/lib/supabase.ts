@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 const SUPABASE_URL =
@@ -45,11 +46,24 @@ export function supabaseAsUser(accessToken: string) {
 // trusting request.body/params. C7 needs the same real-identity guarantee
 // for notification access, so this is promoted here to be shared rather
 // than re-duplicated a third time.
+//
+// Every request is checked with Supabase Auth — nothing is remembered afterwards, so a signed-out or revoked token
+// is refused at once (owner 2026-12-08: "remove the extra 1 minute"). The only sharing: requests that arrive with
+// the SAME token WHILE its check is still in flight wait for that one check instead of starting another (keyed by
+// a hash; the token itself is never stored). Once the check answers, the next request checks again.
+const verifyingTokens = new Map<string, Promise<string | null>>();
 export async function verifyCaller(req: import("express").Request): Promise<string | null> {
   const authHeader = req.headers.authorization;
   if (!authHeader?.startsWith("Bearer ")) return null;
   const token = authHeader.slice(7);
-  const { data, error } = await supabase.auth.getUser(token);
-  if (error || !data.user) return null;
-  return data.user.id;
+  const key = createHash("sha256").update(token).digest("base64");
+  const pending = verifyingTokens.get(key);
+  if (pending) return pending;
+  const check = (async () => {
+    const { data, error } = await supabase.auth.getUser(token);
+    if (error || !data.user) return null;
+    return data.user.id;
+  })().finally(() => verifyingTokens.delete(key));
+  verifyingTokens.set(key, check);
+  return check;
 }

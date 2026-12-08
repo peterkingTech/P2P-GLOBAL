@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, type ViewStyle, type StyleProp } from "react-native";
+import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, InteractionManager, type ViewStyle, type StyleProp } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { usePathname } from "expo-router";
 import colors from "@/constants/colors";
@@ -100,7 +100,18 @@ export default function LivingTreeView({ stageIndex, mode = "tree", compact = fa
   const bodyUrl = modularFileUrl(body);
   // A close-up copy loads only when zoomed in (large trees); never on a card.
   const closeUrl = compact ? null : modularCloseUrl(body);
-  const ready = !!bodyUrl && treeTried && anchorsTried;
+  // Performance (owner 2026-12-08 "screens load very slow"): a tree CARD (Home, Profile, celebrations) starts its
+  // 3D viewer only after the screen has finished drawing and settling — the web view, the 3D engine, decoding the
+  // model and preparing its graphics are heavy work that used to compete with the screen's own first load. The
+  // spinner shows meanwhile. Full-screen trees (My Tree, Living Tree) start at once: the tree IS that screen.
+  const [viewerAllowed, setViewerAllowed] = useState(!compact);
+  useEffect(() => {
+    if (!compact) { setViewerAllowed(true); return; }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const task = InteractionManager.runAfterInteractions(() => { timer = setTimeout(() => setViewerAllowed(true), 600); });
+    return () => { task.cancel(); if (timer) clearTimeout(timer); };
+  }, [compact]);
+  const ready = !!bodyUrl && treeTried && anchorsTried && viewerAllowed;
   const stageName = STAGES[Math.min(4, Math.max(0, stageIndex))]?.name ?? "";
   const fruitCount = plan ? plan.attachments.filter((x) => x.kind === "fruit").length + (plan.fruitCluster?.count ?? 0) : 0;
   const label = mode === "tree"

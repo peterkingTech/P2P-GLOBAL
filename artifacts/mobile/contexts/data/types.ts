@@ -181,6 +181,8 @@ export interface ChurchRegistrationData {
   contactEmail?: string; contactName?: string; website?: string;
   churchType?: string; churchTypeOther?: string; locationHidden?: boolean; logoUrl?: string;
   socialAccounts?: ChurchSocialAccountData[];
+  /** Who evaluates participants (2026-12-08): "leader" (leader-led, default) or "peer" (peer-to-peer). */
+  evaluationMode?: "leader" | "peer";
 }
 
 // Editable subset of a church's own fields — used by updateChurch(), which
