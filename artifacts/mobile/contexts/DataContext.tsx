@@ -23,6 +23,7 @@ import { STAGES, getStageFromPoints } from "@/constants/stages";
 import { getApiUrl } from "@/lib/apiUrl";
 import { linkToCoreAnswer, ATTACHED_ONLY } from "@/lib/learningAttachmentsApi";
 import { apiFetch, accessToken } from "@/lib/apiClient";
+import { loadCached, peekCached, qk } from "@/lib/query";
 import { dismissCallNotifications } from "@/lib/callNotifications";
 import { endSystemCall } from "@/lib/callSystem";
 import { Image as ExpoImage } from "expo-image";
@@ -54,7 +55,7 @@ interface DataContextValue {
   getPlanProgress: (planId: string) => number;
   planCategories: PlanCategory[];
   loadPlanCategories: () => Promise<void>;
-  getCategoryPlans: (categoryId: string) => Promise<PlanWithLockStatus[]>;
+  getCategoryPlans: (categoryId: string, opts?: { fresh?: boolean }) => Promise<PlanWithLockStatus[]>;
   searchPlans: (query: string) => Promise<PlanSearchResult[]>;
   getAllPlansAZ: () => Promise<PlanWithCategory[]>;
   prayers: PrayerRequest[];
@@ -625,25 +626,36 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const getPlanById = useCallback((planId: string) => plans.find((p) => p.id === planId), [plans]);
   const getPlanProgress = useCallback((planId: string) => planProgress.get(planId) ?? 0, [planProgress]);
 
+  // Instant screens (2026-12-08): the last collections shown appear at once (saved on the device), then refresh.
   const loadPlanCategories = useCallback(async () => {
+    const saved = peekCached<PlanCategory[]>(qk.planCategories());
+    if (saved?.length) setPlanCategories(saved);
     try {
-      const res = await fetch(`${getApiUrl()}/plans/categories`);
-      const data = (await res.json()) as PlanCategory[];
-      setPlanCategories(Array.isArray(data) ? data : []);
+      const data = await loadCached(qk.planCategories(), async () => {
+        const res = await fetch(`${getApiUrl()}/plans/categories`);
+        if (!res.ok) throw new Error(`plan categories ${res.status}`);
+        const body = (await res.json()) as PlanCategory[];
+        return Array.isArray(body) ? body : [];
+      }, { maxAgeMs: 30_000 });
+      setPlanCategories(data);
     } catch {
-      setPlanCategories([]);
+      if (!saved?.length) setPlanCategories([]);
     }
   }, []);
 
-  const getCategoryPlans = useCallback(async (categoryId: string): Promise<PlanWithLockStatus[]> => {
+  const getCategoryPlans = useCallback(async (categoryId: string, opts: { fresh?: boolean } = {}): Promise<PlanWithLockStatus[]> => {
     try {
       const params = profile?.id ? `?userId=${profile.id}` : "";
-      // With the sign-in token: an admin reviewing content gets every plan unlocked (server: callerReviewsUnlocked).
-      const res = await apiFetch(`/plans/categories/${categoryId}/plans${params}`);
-      const data = (await res.json()) as PlanWithLockStatus[];
-      return Array.isArray(data) ? data : [];
+      // Shared + saved (instant screens); locks and progress refresh every 15 s at most.
+      return await loadCached(qk.categoryPlans(categoryId, profile?.id), async () => {
+        // With the sign-in token: an admin reviewing content gets every plan unlocked (server: callerReviewsUnlocked).
+        const res = await apiFetch(`/plans/categories/${categoryId}/plans${params}`);
+        if (!res.ok) throw new Error(`category plans ${res.status}`);
+        const data = (await res.json()) as PlanWithLockStatus[];
+        return Array.isArray(data) ? data : [];
+      }, { maxAgeMs: 15_000, fresh: opts.fresh });
     } catch {
-      return [];
+      return peekCached<PlanWithLockStatus[]>(qk.categoryPlans(categoryId, profile?.id)) ?? [];
     }
   }, [profile?.id]);
 
@@ -1819,10 +1831,13 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         ]);
       }
       };
+      // Home appears as soon as its own data and the Kingdom School courses are in (performance 2026-12-08).
+      // The full plan list (~550 plans + progress) keeps loading in the background — Plans screens fill in as it
+      // arrives, and the plan screens themselves use their own saved copies (lib/query instant screens).
+      const plansLoaded = loadPlans(profile?.id, profile?.contentLanguage ?? "en");
       await Promise.all([
         loadHome(),
         loadCurriculum(profile?.id, profile?.contentLanguage ?? "en"),
-        loadPlans(profile?.id, profile?.contentLanguage ?? "en"),
       ]);
       // Screens can show their content now; everything below loads alongside, not before it.
       setIsLoading(false);
@@ -1908,6 +1923,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       }
       };
       await Promise.allSettled([
+        plansLoaded,
         profile?.id ? refreshPendingEvaluations(profile.id).then(() => checkGrowthEvents(profile.id)) : Promise.resolve(),
         loadFruitCatalog(),
         loadFruitsAndMissions(),

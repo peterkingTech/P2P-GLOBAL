@@ -3,6 +3,8 @@ import { supabaseServiceRole as db, verifyCaller } from "../lib/supabase";
 import { EDITORIAL_FLOW, isUuid, validatePassage, type Passage, type Resource } from "../lib/studyPlans";
 import { organise, resourceKeyOf, sessionsFrom, signElectives, type OrganiseInput } from "../lib/planOrganiser";
 import { aiOrganise, applyAiPlan } from "../lib/planOrganiserAI";
+import { adviseDuration, asPassage, cleanSelections, selectionLabel, type Selection } from "../lib/planSelections";
+import { passageDisplay } from "../lib/studyPlans";
 import { access as collectionAccess } from "./scriptureCollections";
 import { BOOK_BY_CODE } from "../lib/planDiscovery";
 import { discoveryIndex } from "./planDiscovery";
@@ -446,7 +448,10 @@ router.delete("/collections/items/:itemId/read", async (req, res) => {
 });
 
 // ── LEARNING PLAN ORGANISER (owner brief 2026-11-19) ─────────────────────────────────────────────────────────────
-//   POST /organise  { q, start?: { type: "bible_book" | "core_foundations" | "kingdom_school", key }, deeperOf?: planId, t? }
+//   POST /organise  { q, start?: { type: "bible_book" | "core_foundations" | "kingdom_school", key }, deeperOf?: planId, t?,
+//                     selections?: [{ kind: "passage", book, chapter, startVerse?, endVerse? } | { kind: "subject", label }] }
+// Selections (brief 2026-12-08): several Scriptures and subjects as ONE learning objective — each is searched, the
+// findings are merged into one journey, every chosen passage is kept, and the AI (when on) is told they belong together.
 // The participant's subject or question is searched across ALL authorised P2P resources (the Bible Study search,
 // published lessons of Core Foundations and Kingdom School, Kingdom Stories, Reference, Deep Study and their own
 // Scripture library), organised into a PROPOSED journey (lib/planOrganiser; the governed AI step only when the owner
@@ -458,6 +463,9 @@ router.post("/organise", async (req, res) => {
   try {
     const b = (req.body ?? {}) as Record<string, unknown>;
     let q = String(b.q ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
+    const selections: Selection[] = cleanSelections(b.selections);
+    // No question typed: the selections themselves are the subject.
+    if (q.length < 2 && selections.length) q = selections.map(selectionLabel).join("; ").slice(0, 200);
     // Study Deeper: the completed plan, its lineage and everything already studied in it.
     let lineage: { deeperOf: string; root: string; depth: number } | null = null;
     const exclude = new Set<string>();
@@ -490,6 +498,21 @@ router.post("/organise", async (req, res) => {
     const [search, ix] = await Promise.all([studySearch(userId, q, String(b.t ?? "")), discoveryIndex()]);
     // A starting book adds that book's own search (it widens the journey; nothing is restricted to it).
     let findings = search.findings;
+    // Each chosen Scripture and subject is searched too (a few at a time), and merged — one journey, not several.
+    if (selections.length) {
+      const extra: typeof findings = [];
+      for (let i = 0; i < selections.length; i += 4) {
+        // A passage's own search brings its Scripture, Deep Study and commentary — not dictionary entries for the
+        // book's name ("Matthew", "Romans"); a subject's search brings everything it finds.
+        const PASSAGE_KINDS = new Set(["bible_passage", "deep_study", "commentary"]);
+        const part = await Promise.all(selections.slice(i, i + 4).map((s) => studySearch(userId, selectionLabel(s).slice(0, 120), String(b.t ?? ""))
+          // A subject's search brings its Scripture, stories, articles and studies — but not one dictionary entry per
+          // word of the subject ("Old gate" from "Old Testament"); the main question's search already brings definitions.
+          .then((r) => (s.kind === "passage" ? r.findings.filter((f) => PASSAGE_KINDS.has(f.kind)) : r.findings.filter((f) => f.kind !== "dictionary_term")), () => [] as typeof findings)));
+        for (const f of part.flat()) extra.push(f);
+      }
+      findings = [...findings, ...extra.filter((f, i, all) => !findings.some((x) => x.key === f.key) && all.findIndex((y) => y.key === f.key) === i)];
+    }
     if (start?.type === "bible_book") {
       try {
         const more = await studySearch(userId, `${q} ${BOOK_BY_CODE.get(start.book)!.name}`.slice(0, 120), String(b.t ?? ""));
@@ -500,9 +523,41 @@ router.post("/organise", async (req, res) => {
     const names = [...(search.names?.matches ?? []), ...(search.names?.collection?.preview ?? [])].slice(0, 12)
       .map((n) => ({ id: n.id, name: n.name, primary: n.primary ? { display: n.primary.display, book: n.primary.book, chapter: n.primary.chapter, start: n.primary.start, end: n.primary.end } : null }));
     let journey = organise({ question: q, findings, ix, library, names, start, exclude, depth: lineage?.depth ?? 0 });
-    const ai = journey.stages.length ? await aiOrganise(journey) : null;
+    const ai = journey.stages.length ? await aiOrganise(journey, { selections: selections.map(selectionLabel) }) : null;
     if (ai) journey = applyAiPlan(journey, ai);
-    return res.json({ journey, sessions: sessionsFrom(journey), token: signElectives(userId, journey.electiveLessons), lineage, meaning: search.meaning ?? null });
+    journey = keepChosenPassages(journey, selections);
+    const sessions = sessionsFrom(journey);
+    const duration = adviseDuration({ question: q, selections, sessions: sessions.length, startBook: start?.type === "bible_book" ? start.book : null,
+      originalLanguage: journey.stages.some((s) => s.items.some((i) => i.resource.kind === "word_study" || i.resource.kind === "dictionary_term")) });
+    return res.json({ journey, sessions, token: signElectives(userId, journey.electiveLessons), lineage, meaning: search.meaning ?? null, selections, duration });
+  } catch (e) { return fail(res, e); }
+});
+
+// Every passage the participant chose stays in the journey (the search's own caps, or the AI, may have left one
+// out): missing ones are added at the start of the Scripture stage, in the order chosen.
+function keepChosenPassages(j: ReturnType<typeof organise>, selections: Selection[]): ReturnType<typeof organise> {
+  const chosen = selections.filter((s): s is Extract<Selection, { kind: "passage" }> => s.kind === "passage");
+  if (!chosen.length) return j;
+  const present = new Set(j.stages.flatMap((s) => s.items).map((i) => i.key));
+  const missing = chosen.map(asPassage).map((p) => ({ p, key: resourceKeyOf({ kind: "bible_passage", ...p }) })).filter((x) => !present.has(x.key));
+  if (!missing.length) return j;
+  const items = missing.map(({ p, key }) => ({ key, category: "bible" as const, origin: "bible" as const, stage: "scripture" as const, resource: { kind: "bible_passage", ...p } as Resource,
+    title: passageDisplay(p), subtitle: null, why: "A passage you chose for this study.", source: "Bible" }));
+  const stages = j.stages.some((s) => s.key === "scripture")
+    ? j.stages.map((s) => (s.key === "scripture" ? { ...s, items: [...items, ...s.items] } : s))
+    : [...j.stages.filter((s) => s.key === "foundations"), { key: "scripture" as const, title: "Scripture", items }, ...j.stages.filter((s) => s.key !== "foundations")];
+  return { ...j, stages, more: j.more.filter((m) => !missing.some((x) => x.key === m.key)), note: j.note === "empty" ? "small" : j.note };
+}
+
+// POST /study-workspace/duration-advice — { question?, selections?, sessions?, startBook? } → a realistic length for this
+// learning objective (lib/planSelections adviseDuration). Used by the plan builder for any plan (organised or own).
+router.post("/duration-advice", async (req, res) => {
+  const userId = await caller(req, res); if (!userId) return;
+  try {
+    const b = (req.body ?? {}) as Record<string, unknown>;
+    const startBook = typeof b.startBook === "string" && BOOK_BY_CODE.has(b.startBook) ? b.startBook : null;
+    return res.json(adviseDuration({ question: String(b.question ?? "").slice(0, 200), selections: cleanSelections(b.selections),
+      sessions: Number.isInteger(b.sessions) ? Math.min(400, b.sessions as number) : 0, startBook, originalLanguage: b.originalLanguage === true }));
   } catch (e) { return fail(res, e); }
 });
 

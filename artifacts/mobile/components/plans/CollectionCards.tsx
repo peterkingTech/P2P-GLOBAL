@@ -8,6 +8,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { getApiUrl } from "@/lib/apiUrl";
 import { getPlanCategoryMeta } from "@/lib/planCategories";
+import { loadCached, peekCached, qk } from "@/lib/query";
 
 export interface CollectionInfo {
   id: string; title: string; description?: string | null; category: string | null; colorTheme: string;
@@ -99,12 +100,18 @@ export function FeaturedCollectionCard({ c, onPress }: { c: CollectionInfo; onPr
 
 /** A collection's sub-categories (Kingdom Influence → Religion, Family, …), all of them. */
 export function SubcategoryGrid({ parent, onOpen, headingStyle }: { parent: CollectionInfo; onOpen: (id: string) => void; headingStyle?: object }) {
-  const [subs, setSubs] = useState<CollectionInfo[] | null>(null);
+  // Instant screens (2026-12-08): the last sub-collections shown appear at once, then refresh.
+  const [subs, setSubs] = useState<CollectionInfo[] | null>(() => peekCached<CollectionInfo[]>(qk.subcategories(parent.id)) ?? null);
   useEffect(() => {
     let live = true;
-    fetch(`${getApiUrl()}/plans/categories/${parent.id}`).then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (live) setSubs(((d?.subcategories ?? []) as CollectionInfo[]).filter((x) => x.planCount > 0)); })
-      .catch(() => { if (live) setSubs([]); });
+    loadCached(qk.subcategories(parent.id), async () => {
+      const r = await fetch(`${getApiUrl()}/plans/categories/${parent.id}`);
+      if (!r.ok) throw new Error(`sub-collections ${r.status}`);
+      const d = await r.json();
+      return ((d?.subcategories ?? []) as CollectionInfo[]).filter((x) => x.planCount > 0);
+    }, { maxAgeMs: 30_000 })
+      .then((list) => { if (live) setSubs(list); })
+      .catch(() => { if (live) setSubs((s) => s ?? []); });
     return () => { live = false; };
   }, [parent.id]);
   if (subs === null) return <ActivityIndicator color={GOLD} style={{ marginVertical: 12 }} />;

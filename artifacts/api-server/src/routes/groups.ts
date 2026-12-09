@@ -141,6 +141,9 @@ router.post("/", async (req, res) => {
     const g = must(await db.from("p2p_conversations").insert({ type: "group", conversation_type: "private_group", name, description: text(b.description, 1000) || null,
       created_by: userId, community_id: communityId, posting: b.posting === "admins" ? "admins" : "everyone", is_announcements: b.isAnnouncements === true && !!communityId }).select("id").single()) as { id: string };
     must(await db.from("p2p_conversation_members").insert({ conversation_id: g.id, user_id: userId, role: "admin" }));
+    // Who evaluates participants (brief 2026-12-08; migration 264): chosen while creating the group, like Families,
+    // Churches and Circles. Before 264 is applied the column doesn't exist: the group simply stays leader-led.
+    if (b.evaluationMode === "peer" || b.evaluationMode === "leader") await db.from("p2p_conversations").update({ evaluation_mode: b.evaluationMode }).eq("id", g.id);
     await event("group", g.id, userId, "created", null, { communityId });
     const added = await addGroupMembers(g.id, userId, members);
     await notify(added, "You were added to a group", name, "group_added", { kind: "group", conversationId: g.id });
@@ -371,6 +374,8 @@ router.get("/:id", async (req, res) => {
     return ok(res, {
       id: g.id, name: g.name, description: g.description, photoUrl: g.photo_url, createdAt: g.created_at, archived: !!g.archived_at, posting: g.posting,
       isAnnouncements: g.is_announcements, community, myRole: role,
+      // Who evaluates participants here (migration 264; "leader" until it is applied).
+      evaluationMode: (g as { evaluation_mode?: string }).evaluation_mode === "peer" ? "peer" : "leader",
       members: mem.map((m) => ({ id: m.user_id, role: m.role, name: nameOf.get(m.user_id)?.full_name || "P2P participant", photoUrl: nameOf.get(m.user_id)?.photo_url ?? null, isMe: m.user_id === userId }))
         .sort((a, b) => (a.role === b.role ? a.name.localeCompare(b.name) : a.role === "admin" ? -1 : 1)),
     });
@@ -387,7 +392,13 @@ router.patch("/:id", async (req, res) => {
     if (typeof b.photoUrl === "string" || b.photoUrl === null) patch.photo_url = b.photoUrl || null;
     if (b.posting === "admins" || b.posting === "everyone") patch.posting = b.posting;
     if (typeof b.archived === "boolean") patch.archived_at = b.archived ? new Date().toISOString() : null;
-    must(await db.from("p2p_conversations").update(patch).eq("id", req.params.id).eq("conversation_type", "private_group"));
+    if (Object.keys(patch).length) must(await db.from("p2p_conversations").update(patch).eq("id", req.params.id).eq("conversation_type", "private_group"));
+    // The evaluation arrangement on its own (admins only, like the rest): applies to new evaluations; history is kept.
+    if (b.evaluationMode === "leader" || b.evaluationMode === "peer") {
+      const { error } = await db.from("p2p_conversations").update({ evaluation_mode: b.evaluationMode }).eq("id", req.params.id).eq("conversation_type", "private_group");
+      if (error) throw new GroupError(error.code === "42703" || error.code === "PGRST204" ? "This setting isn't available yet." : error.message, error.code === "42703" || error.code === "PGRST204" ? 503 : 500);
+      patch.evaluation_mode = b.evaluationMode;
+    }
     await event("group", req.params.id, userId, "updated", null, { fields: Object.keys(patch) });
     return ok(res, { saved: true });
   } catch (e) { return fail(res, e); }

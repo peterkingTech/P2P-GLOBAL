@@ -9,6 +9,7 @@ import type { AppColors } from "@/constants/themes";
 import { AppButton, IconButton } from "@/components/ui";
 import { Avatar } from "@/components/Avatar";
 import PeoplePicker from "@/components/messages/PeoplePicker";
+import { EvaluationModePicker } from "@/components/learning/EvaluationModePicker";
 import type { MailPerson } from "@/lib/mailApi";
 import {
   addGroupMembers, createLink, decideRequest, getGroup, invite, joinRequests, listLinks, removeGroupMember, revokeLink, setGroupAdmin, updateGroup,
@@ -164,6 +165,8 @@ export default function GroupInfo() {
         ))}
       </View>
 
+      <EvaluationModePicker mode={g.evaluationMode ?? "leader"} canChange={admin} group="group"
+        onChange={async (mode) => { await updateGroup(g.id, { evaluationMode: mode }); setG((x) => (x ? { ...x, evaluationMode: mode } : x)); }} />
       {admin ? (
         <View style={s.card}>
           <Text style={s.cardTitle}>Settings</Text>

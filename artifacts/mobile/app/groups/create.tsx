@@ -9,18 +9,28 @@ import { AppButton, IconButton } from "@/components/ui";
 import PeoplePicker from "@/components/messages/PeoplePicker";
 import { createCommunity, createGroup } from "@/lib/groupsApi";
 import type { MailPerson } from "@/lib/mailApi";
+import { EvaluationModePicker, type EvaluationMode } from "@/components/learning/EvaluationModePicker";
+import { attachGroupPlan, startPlan, type GroupSchedule } from "@/lib/studyPlansApi";
+import { newClientKey, todayIso } from "@/lib/studyPlansUi";
 
 // New private group, a group inside a community (?communityId=…&communityName=…), or a new community
 // (?kind=community). Always private: only the people added (or who accept an invitation) can see it.
+// From a Learning Plan (?planId=…&planTitle=…&schedule=…&name=…&description=…, brief 2026-12-08 §4): the SAME screen
+// and choices as any new group — name, description, members, posting, evaluation — with the plan carried along. The
+// group is only created when the person confirms here; then the plan is attached and started together.
 export default function CreateGroup() {
-  const p = useLocalSearchParams<{ kind?: string; communityId?: string; communityName?: string }>();
+  const p = useLocalSearchParams<{ kind?: string; communityId?: string; communityName?: string; planId?: string; planTitle?: string; schedule?: string; name?: string; description?: string }>();
+  const planId = p.planId ? String(p.planId) : null;
+  const schedule = (() => { try { return p.schedule ? (JSON.parse(String(p.schedule)) as GroupSchedule) : null; } catch { return null; } })();
+  const [evaluationMode, setEvaluationMode] = useState<EvaluationMode>("leader");
+  const attachKey = React.useRef(newClientKey());
   const community = p.kind === "community";
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors: c } = useTheme();
   const s = useMemo(() => makeStyles(c), [c]);
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
+  const [name, setName] = useState(p.name ? String(p.name).slice(0, 80) : "");
+  const [description, setDescription] = useState(p.description ? String(p.description).slice(0, 1000) : "");
   const [people, setPeople] = useState<MailPerson[]>([]);
   const [adminsOnly, setAdminsOnly] = useState(false);
   const [announcements, setAnnouncements] = useState(true);
@@ -34,7 +44,14 @@ export default function CreateGroup() {
         const r = await createCommunity({ name: name.trim(), description: description.trim() || undefined, memberIds: people.map((x) => x.id), announcements });
         router.replace(`/groups/community/${r.id}` as any);
       } else {
-        const r = await createGroup({ name: name.trim(), description: description.trim() || undefined, memberIds: people.map((x) => x.id), communityId: p.communityId ? String(p.communityId) : null, posting: adminsOnly ? "admins" : "everyone" });
+        const r = await createGroup({ name: name.trim(), description: description.trim() || undefined, memberIds: people.map((x) => x.id), communityId: p.communityId ? String(p.communityId) : null, posting: adminsOnly ? "admins" : "everyone", evaluationMode });
+        if (planId && schedule) {
+          // Study Together from a Learning Plan: the group exists now — attach the plan and start it together.
+          const a = await attachGroupPlan("private_group", r.id, { planId, schedule, clientKey: attachKey.current });
+          await startPlan(planId, { mode: "together", sharedStudyId: a.studyId, ...schedule, startDate: schedule.startDate ?? todayIso() }).catch((e) => { if ((e as { status?: number }).status !== 409) throw e; });
+          router.replace({ pathname: "/plans/group", params: { type: "private_group", id: r.id, invite: "1" } } as any);
+          return;
+        }
         router.replace(`/messages/${r.id}` as any);
       }
     } catch (e: any) { setError(e?.message ?? "That didn't work. Please try again."); }
@@ -45,9 +62,19 @@ export default function CreateGroup() {
     <KeyboardAvoidingView style={[s.screen, { paddingTop: insets.top + 4 }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={s.header}>
         <IconButton icon="close" accessibilityLabel="Close" onPress={() => router.back()} color={c.textDark} />
-        <Text style={s.title}>{community ? "New community" : p.communityName ? `New group in ${p.communityName}` : "New group"}</Text>
+        <Text style={s.title}>{community ? "New community" : p.communityName ? `New group in ${p.communityName}` : planId ? "New Study Together group" : "New group"}</Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: insets.bottom + 110 }} keyboardShouldPersistTaps="handled">
+        {planId ? (
+          <View style={s.planBanner} accessibilityRole="summary">
+            <Ionicons name="calendar-outline" size={18} color={c.primaryGreen} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.planKicker}>Learning Plan for this group</Text>
+              <Text style={s.planTitle} numberOfLines={2}>{p.planTitle ? String(p.planTitle) : "Your Learning Plan"}</Text>
+              <Text style={s.hint}>It's attached when you create the group. Set the group up below, as with any group.</Text>
+            </View>
+          </View>
+        ) : null}
         <View style={s.privacy}>
           <Ionicons name="lock-closed" size={16} color={c.primaryGreen} />
           <Text style={s.privacyText}>{community
@@ -78,10 +105,14 @@ export default function CreateGroup() {
             <View style={{ flex: 1 }}><Text style={s.optionTitle}>Only administrators can post</Text><Text style={s.hint}>Members can read. You can change this later.</Text></View>
           </TouchableOpacity>
         )}
+        {!community ? (
+          // Who evaluates participants — the same choice as Families, Churches and Circles; changeable later.
+          <EvaluationModePicker mode={evaluationMode} canChange group="group" onChange={(m) => setEvaluationMode(m)} />
+        ) : null}
         {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
       </ScrollView>
       <View style={[s.footer, { paddingBottom: insets.bottom + 10 }]}>
-        <AppButton label={community ? "Create community" : "Create group"} onPress={create} loading={busy} disabled={!name.trim() || busy} />
+        <AppButton label={community ? "Create community" : planId ? "Create group and start the plan" : "Create group"} onPress={create} loading={busy} disabled={!name.trim() || busy} />
       </View>
     </KeyboardAvoidingView>
   );
@@ -100,6 +131,9 @@ function makeStyles(c: AppColors) {
     option: { flexDirection: "row", gap: 12, alignItems: "flex-start", paddingVertical: 4 },
     optionTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     error: { fontSize: 13, color: "#C0392B", fontFamily: "Inter_500Medium" },
+    planBanner: { flexDirection: "row", gap: 10, padding: 14, borderRadius: 14, backgroundColor: `${c.accentGreen}14`, borderLeftWidth: 3, borderLeftColor: c.amber },
+    planKicker: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    planTitle: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold", marginVertical: 2 },
     footer: { paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.borderBeige, backgroundColor: c.card },
   });
 }

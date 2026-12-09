@@ -8,7 +8,7 @@ import {
   useFonts,
 } from "@expo-google-fonts/inter";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { queryClient, clearContentCache } from "@/lib/query";
+import { queryClient, setContentCacheOwner } from "@/lib/query";
 import { Stack, useRouter, useSegments, usePathname, useGlobalSearchParams } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import SplashIntro, { splashIntroPending } from "@/components/SplashIntro";
@@ -675,15 +675,16 @@ function PresenceHost() {
 }
 
 // Private content (progress, answers, saves) lives in the shared cache only for
-// the person it was loaded for: a different user or signing out clears it all.
+// the person it was loaded for: a different user or signing out clears it all —
+// memory and the screens saved on the device (lib/query "instant screens").
+// Once the saved session has been checked, the signed-in person's saved screens
+// are loaded straight away so Plans, Learning, Kingdom School … open instantly.
 function ContentCacheGuard() {
-  const { user } = useAuth();
-  const last = React.useRef<string | null | undefined>(undefined);
+  const { user, isLoading } = useAuth();
   React.useEffect(() => {
-    const id = user?.id ?? null;
-    if (last.current !== undefined && last.current !== id) clearContentCache();
-    last.current = id;
-  }, [user?.id]);
+    if (isLoading) return; // still restoring the session: not "signed out" yet
+    void setContentCacheOwner(user?.id ?? null);
+  }, [user?.id, isLoading]);
   return null;
 }
 

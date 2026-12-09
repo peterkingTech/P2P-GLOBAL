@@ -51,13 +51,11 @@ export default function GroupChooser({ value, onChange, defaultName, defaultDesc
           );
         }) : <Text style={s.meta}>{error ?? t("p2pPlans.together.noneLed")}</Text>
       ) : value?.kind === "new" ? (
+        // Brief 2026-12-08 §4: a new group is created through the SAME group creation as anywhere else — after the
+        // review, that screen opens with this plan: name, description, members, posting and evaluation.
         <View style={s.card}>
-          <Text style={s.label}>{t("p2pPlans.together.groupName")}</Text>
-          <TextInput value={value.name} onChangeText={(v) => onChange({ ...value, name: v.slice(0, 80) })} style={s.input} accessibilityLabel={t("p2pPlans.together.groupName")} />
-          <Text style={s.label}>{t("p2pPlans.together.groupDescription")}</Text>
-          <TextInput value={value.description} onChangeText={(v) => onChange({ ...value, description: v.slice(0, 1000) })} style={[s.input, { minHeight: 64 }]} multiline accessibilityLabel={t("p2pPlans.together.groupDescription")} />
+          <View style={s.noteRow}><Ionicons name="people-circle-outline" size={18} color={c.accentGreen} /><Text style={[s.small, { flex: 1 }]}>{t("plansReview.newGroupHow", { defaultValue: "After the review you'll set up the new group like any group: its name, members, who can post and who evaluates. The plan is attached when you create it." })}</Text></View>
           <View style={s.noteRow}><Ionicons name="lock-closed-outline" size={14} color={c.textMid} /><Text style={s.small}>{t("p2pPlans.together.privateNote")}</Text></View>
-          <Text style={s.small}>{t("p2pPlans.together.prefilled")}</Text>
         </View>
       ) : null}
     </View>

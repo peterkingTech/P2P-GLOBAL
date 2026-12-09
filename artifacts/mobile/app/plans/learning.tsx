@@ -607,7 +607,8 @@ export default function PlansHubScreen() {
               )}
 
               <Text style={styles.sectionHeading}>Plan Collections</Text>
-              {categoriesLoading ? (
+              {/* Instant screens: saved collections show at once; the spinner only when there is nothing yet. */}
+              {categoriesLoading && planCategories.length === 0 ? (
                 <ActivityIndicator color={colors.accentGreen} style={{ marginTop: 20 }} />
               ) : planCategories.length === 0 ? (
                 <EmptyState colors={colors} icon="albums-outline" text="Plan collections are not available yet." />

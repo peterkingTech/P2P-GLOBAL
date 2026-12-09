@@ -19,7 +19,9 @@ import {
 import { DURATIONS, PACES, estimate, focusFor, journeySessions, move, newClientKey, parseReference, passageText, todayIso } from "@/lib/studyPlansUi";
 import { onPick, pickRoute, takePick } from "@/lib/passagePick";
 import JourneyReview from "@/components/plans/JourneyReview";
-import { organise, toPlanSession, type Organised, type ProposedSession } from "@/lib/planOrganiserApi";
+import { durationAdvice, organise, toPlanSession, type DurationAdvice, type DurationOption, type Organised, type ProposedSession, type Selection } from "@/lib/planOrganiserApi";
+import FocusSelections, { sameSelection, selectionText } from "@/components/plans/FocusSelections";
+import PlanReviewCard from "@/components/plans/PlanReviewCard";
 
 // P2P PLANS — THE PLAN BUILDER (brief §8): five calm steps, one thing at a time.
 //   1 Focus      — what to study (searchable, from the real records) and how: "Let P2P organise my study" or
@@ -54,6 +56,13 @@ function BuilderScreen() {
   const [customFocus, setCustomFocus] = useState(params.q ? String(params.q).slice(0, 200) : "");
   // Optional starting point: widens the search, never restricts it.
   const [startKind, setStartKind] = useState<"any" | "bible_book" | "core_foundations" | "kingdom_school">(preset?.type === "bible_book" || preset?.type === "kingdom_school" || preset?.type === "core_foundations" ? preset.type : "any");
+  // Several Scriptures and subjects as ONE objective (brief 2026-12-08 §2) — kept across steps and saved with the plan.
+  const [selections, setSelections] = useState<Selection[]>([]);
+  const selPickAt = useRef<number | "new" | null>(null);
+  // A realistic length for the whole objective (brief 2026-12-08 §3); the participant keeps the final choice.
+  const [advice, setAdvice] = useState<DurationAdvice | null>(null);
+  const [durationTouched, setDurationTouched] = useState(false);
+  const [allLengths, setAllLengths] = useState(false);
   const [organised, setOrganised] = useState<Organised | null>(null);
   const [proposal, setProposal] = useState<ProposedSession[]>([]);
   const [organisedFor, setOrganisedFor] = useState<string | null>(null);
@@ -92,6 +101,7 @@ function BuilderScreen() {
       const fr = (p as unknown as { focusRef?: Record<string, unknown> }).focusRef ?? {};
       const key = String(fr.book ?? fr.topicSlug ?? fr.subjectId ?? fr.curriculumId ?? (p.focusType === "core_foundations" ? "foundations" : ""));
       if (st && key) setSubject({ type: st, key, label: p.focusLabel }); else setCustomFocus(p.focusLabel);
+      if (Array.isArray(fr.selections)) setSelections(fr.selections as Selection[]);
       setTitle(p.title); setDescription(p.description ?? ""); setPace(p.suggestedPace); setIsDraft(!!p.draft); setApproach("own");
       if (p.draft) setDraftId(p.id);
       setJourneyFor("edit");
@@ -114,22 +124,32 @@ function BuilderScreen() {
   // "Let P2P organise my study" (owner brief 2026-11-19): the subject or question is searched across ALL authorised
   // P2P resources and organised into a PROPOSED journey — prepared once per question + starting point, then
   // reviewed and edited here. Nothing is saved until the participant confirms in the last step.
-  const question = customFocus.trim() || subject?.label || "";
+  const question = customFocus.trim() || subject?.label || selections.map(selectionText).join("; ").slice(0, 200);
+  const selectionsId = selections.map(selectionText).join("|");
   const startPoint = startKind === "core_foundations" ? { type: "core_foundations" as const, key: "foundations", label: "Core Foundations" }
     : subject && (startKind === "bible_book" || startKind === "kingdom_school") && subject.type === startKind ? { type: startKind, key: subject.key, label: subject.label } : null;
   useEffect(() => {
     if (step !== 2 || approach !== "p2p" || journeyFor === "edit") return;
     if (!deeperOf && question.length < 2) return;
-    const id = `${question}|${startPoint?.type ?? ""}:${startPoint?.key ?? ""}|${deeperOf ?? ""}`;
+    const id = `${question}|${startPoint?.type ?? ""}:${startPoint?.key ?? ""}|${deeperOf ?? ""}|${selectionsId}`;
     if (organisedFor === id) return;
     setLoadingJourney(true); setError(null);
-    organise({ q: question, start: startPoint, deeperOf }).then((r) => {
+    organise({ q: question, start: startPoint, deeperOf, selections }).then((r) => {
       setOrganisedFor(id); setOrganised(r); setProposal(r.sessions); setDerivedFrom(null);
+      if (r.duration) setAdvice(r.duration);
       if (!customFocus.trim() && r.journey.question) setCustomFocus(r.journey.question);
     }, (e) => setError(e?.message ?? t("p2pPlans.discover.loadError"))).finally(() => setLoadingJourney(false));
-  }, [step, approach, question, startPoint?.type, startPoint?.key, deeperOf, organisedFor, journeyFor, t]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [step, approach, question, startPoint?.type, startPoint?.key, deeperOf, organisedFor, journeyFor, selectionsId, t]); // eslint-disable-line react-hooks/exhaustive-deps
   // Scripture chosen in the Bible reader comes back here.
   const applyPick = useCallback((p: NonNullable<ReturnType<typeof takePick>>) => {
+    // A passage chosen for the plan's Scriptures (step 1): add it, or replace the one being changed; never twice.
+    const sel = selPickAt.current;
+    if (sel !== null) {
+      selPickAt.current = null;
+      const x: Selection = { kind: "passage", book: p.book, chapter: p.chapter, ...(p.startVerse ? { startVerse: p.startVerse, endVerse: p.endVerse ?? p.startVerse } : {}) };
+      setSelections((xs) => (sel === "new" ? (xs.some((y) => sameSelection(x, y)) ? xs : [...xs, x]).slice(0, 20) : xs.map((y, i) => (i === sel ? x : y)).filter((y, i, all) => all.findIndex((z) => sameSelection(y, z)) === i)));
+      return;
+    }
     const at = pickAt.current; pickAt.current = null;
     setSessions((xs) => (at !== null && xs[at] ? xs.map((x, i) => (i === at ? { ...x, title: x.title === passageText(x.passages[0] ?? p) ? passageText(p) : x.title, passages: [p] } : x)) : [...xs, { title: passageText(p), passages: [p] }]));
   }, []);
@@ -144,13 +164,31 @@ function BuilderScreen() {
   const supportingCount = sessions.reduce((n, x) => n + (x.supporting?.length ?? 0), 0);
   const withQuestions = sessions.filter((x) => (x.questions ?? []).length).length;
   const canNext: Record<Step, boolean> = {
-    1: organisedFlow ? question.length >= 2 || !!startPoint : !!subject || !!customFocus.trim(),
-    2: organisedFlow ? proposal.length > 0 : !!derivedFrom || sessions.length > 0, 3: true, 4: mode === "individual" || (!!group && (group.kind === "existing" || !!group.name.trim())), 5: true,
+    1: organisedFlow ? question.length >= 2 || !!startPoint || selections.length > 0 : !!subject || !!customFocus.trim() || selections.length > 0,
+    2: organisedFlow ? proposal.length > 0 : !!derivedFrom || sessions.length > 0, 3: true, 4: mode === "individual" || !!group, 5: true,
   };
+  // Step 4: a realistic length for the WHOLE objective (selections, breadth, the journey's size). Recomputed when the
+  // plan changes; applied as the starting choice only until the participant picks a length themselves.
+  const adviceFor = `${question}|${selectionsId}|${sessionCount}|${subject?.type === "bible_book" ? subject.key : ""}`;
+  const adviceRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (step !== 4 || derivedFrom || adviceRef.current === adviceFor) return;
+    adviceRef.current = adviceFor;
+    durationAdvice({ question, selections, sessions: sessionCount, startBook: subject?.type === "bible_book" ? subject.key : null }).then((a) => {
+      setAdvice(a);
+      if (!durationTouched) pickOption(a.recommended, setDuration, setCustomDays);
+    }, () => { /* the full list stays available */ });
+  }, [step, adviceFor, derivedFrom]); // eslint-disable-line react-hooks/exhaustive-deps
+
   /** Leaving the review: the reviewed journey becomes the plan's sessions (still nothing saved). */
   const goNext = () => {
     setNotice(null);
     if (step === 2 && organisedFlow) setSessions(proposal.map(toPlanSession));
+    if (step === 1 && !organisedFlow) {
+      const chosen = selections.filter((x): x is Extract<Selection, { kind: "passage" }> => x.kind === "passage");
+      setSessions((xs) => [...xs, ...chosen.filter((p) => !xs.some((x) => x.passages.some((y) => passageText(y) === passageText(p))))
+        .map(({ kind: _k, ...p }) => ({ title: passageText(p), passages: [p] }))]);
+    }
     setStep((step + 1) as Step);
   };
 
@@ -190,7 +228,7 @@ function BuilderScreen() {
     const label = organisedFlow ? question : focusLabel;
     const live = organisedFlow && step === 2 ? proposal.map(toPlanSession) : sessions;
     return { title: (title.trim() || label || t("p2pPlans.builder.untitled")).slice(0, 200), description: description.trim() || null, focusType: f.focusType, focusLabel: label || title.trim() || t("p2pPlans.builder.untitled"),
-      focusRef: f.focusRef, suggestedPace: pace, suggestedDays: est.days, sessions: derivedFrom ? [] : live, derivedFrom, draft,
+      focusRef: selections.length ? { ...f.focusRef, selections } : f.focusRef, suggestedPace: pace, suggestedDays: est.days, sessions: derivedFrom ? [] : live, derivedFrom, draft,
       ...(organisedFlow && organised ? { organiser: { token: organised.token, question: question || organised.journey.question, deeperOf } } : {}) };
   }
   const schedule = (): GroupSchedule => ({ durationKey: duration, pace, startDate, ...(duration === "custom" ? { customDays: Number(customDays) || 1 } : {}) });
@@ -217,17 +255,20 @@ function BuilderScreen() {
         router.replace({ pathname: "/study-plan/[id]", params: { id } } as any);
         return;
       }
-      // Study Together: attach the ACTUAL plan to an existing group, or create a private group from it.
-      let gType: string, gId: string, studyId: string, fresh = false;
-      if (group?.kind === "existing") {
-        const r = await attachGroupPlan(group.type, group.id, { planId: id, schedule: schedule(), clientKey: keys.current.attach });
-        gType = group.type; gId = group.id; studyId = r.studyId;
-      } else {
-        const r = await createGroupFromPlan(id, { name: (group as { name: string }).name.trim(), description: (group as { description: string }).description.trim() || null, schedule: schedule(), clientKey: keys.current.group });
-        gType = r.groupType; gId = r.groupId; studyId = r.studyId; fresh = !r.existing;
+      // Study Together with a NEW group (brief 2026-12-08 §4): the plan is saved, then the STANDARD group creation
+      // opens with it — name, description, members, posting and evaluation, like any new group. The group is only
+      // created (and the plan attached and started) when the participant confirms there.
+      if (group?.kind !== "existing") {
+        router.push({ pathname: "/groups/create", params: {
+          planId: id, planTitle: input(false).title, schedule: JSON.stringify({ ...schedule(), ...(acceptSchedule ? { acceptSchedule: true } : {}) }),
+          name: (group?.kind === "new" ? group.name : "").trim(), description: (group?.kind === "new" ? group.description : "").trim(),
+        } } as any);
+        return;
       }
-      await startPlan(id, { mode: "together", sharedStudyId: studyId, ...startBody }).catch((e) => { if ((e as { status?: number }).status !== 409) throw e; });
-      router.replace({ pathname: "/plans/group", params: { type: gType, id: gId, ...(fresh ? { invite: "1" } : {}) } } as any);
+      // Study Together with a group this person leads: attach the ACTUAL plan to it.
+      const r = await attachGroupPlan(group.type, group.id, { planId: id, schedule: schedule(), clientKey: keys.current.attach });
+      await startPlan(id, { mode: "together", sharedStudyId: r.studyId, ...startBody }).catch((e) => { if ((e as { status?: number }).status !== 409) throw e; });
+      router.replace({ pathname: "/plans/group", params: { type: group.type, id: group.id } } as any);
     } catch (e: any) {
       if (e?.status === 422) setProblem({ message: e.message, suggestion: e.suggestion ?? null });
       else setError(e?.message ?? t("p2pPlans.notAvailable"));
@@ -274,6 +315,8 @@ function BuilderScreen() {
             <Text style={s.label}>{t("plansOrganiser.focusLabel", { defaultValue: "What would you like to learn?" })}</Text>
             <TextInput value={customFocus} onChangeText={(v) => { setCustomFocus(v.slice(0, 200)); setOrganisedFor(null); }} placeholder={t("plansOrganiser.focusPlaceholder", { defaultValue: "A subject, a question, a person, a passage… e.g. “Who is the Holy Spirit?”" })}
               placeholderTextColor={c.textMuted} style={[s.input, s.bigInput]} multiline accessibilityLabel={t("plansOrganiser.focusLabel", { defaultValue: "What would you like to learn?" })} />
+            <FocusSelections value={selections} onChange={(xs) => { setSelections(xs); setOrganisedFor(null); }}
+              onPickPassage={(i) => { selPickAt.current = i === null ? "new" : i; const cur = i === null ? null : selections[i]; router.push(pickRoute(cur && cur.kind === "passage" ? cur : null) as any); }} />
             <Text style={s.label}>{t("plansOrganiser.startFrom", { defaultValue: "Starting point (optional)" })}</Text>
             <ChipRow accessibilityLabel={t("plansOrganiser.startFrom", { defaultValue: "Starting point (optional)" })} single>
               {(["any", "bible_book", "core_foundations", "kingdom_school"] as const).map((k) => (
@@ -411,10 +454,21 @@ function BuilderScreen() {
         {step === 4 ? (
           <>
             <Text style={s.label}>{t("p2pPlans.builder.duration")}</Text>
+            {advice ? (
+              <View style={s.adviceCard} accessibilityRole="summary">
+                <View style={s.row}><Ionicons name="hourglass-outline" size={18} color={c.amber} /><Text style={s.cardTitle}>{t("plansDuration.recommended", { defaultValue: "Recommended: {{length}}", length: optionLabel(advice.recommended, t) })}</Text></View>
+                <Text style={s.body}>{durationReason(advice, t)}</Text>
+              </View>
+            ) : null}
             <ChipRow accessibilityLabel={t("p2pPlans.builder.duration")} single>
-              {DURATIONS.map((k) => <FilterChip key={k} label={t(`p2pPlans.duration.${k}`)} selected={duration === k} selection="single" onPress={() => setDuration(k)} />)}
+              {(advice && !allLengths ? advice.options : DURATIONS.map((k) => ({ durationKey: k, days: 0 }) as DurationOption)).map((o) => (
+                <FilterChip key={`${o.durationKey}-${o.customDays ?? ""}`} label={optionLabel(o, t) + (advice && sameOption(o, advice.recommended) ? " ★" : "")}
+                  selected={isSelected(o, duration, customDays)} selection="single" onPress={() => { setDurationTouched(true); pickOption(o, setDuration, setCustomDays); }} />
+              ))}
             </ChipRow>
-            {duration === "custom" ? <TextInput value={customDays} onChangeText={(v) => setCustomDays(v.replace(/\D/g, ""))} keyboardType="number-pad" style={s.input} placeholder={t("p2pPlans.start.customDays")} placeholderTextColor={c.textMuted} accessibilityLabel={t("p2pPlans.start.customDays")} /> : null}
+            {advice ? <AppButton size="sm" variant="tertiary" label={allLengths ? t("plansDuration.suggestedOnly", { defaultValue: "Show the suggested lengths" }) : t("plansDuration.other", { defaultValue: "Choose another length" })} onPress={() => setAllLengths((v) => !v)} /> : null}
+            {/* The number box only for "Custom" itself — not for a suggested length like "Two months" (stored as custom days). */}
+            {duration === "custom" && !(advice && !allLengths && advice.options.some((o) => isSelected(o, duration, customDays))) ? <TextInput value={customDays} onChangeText={(v) => setCustomDays(v.replace(/\D/g, ""))} keyboardType="number-pad" style={s.input} placeholder={t("p2pPlans.start.customDays")} placeholderTextColor={c.textMuted} accessibilityLabel={t("p2pPlans.start.customDays")} /> : null}
             <Text style={s.label}>{t("p2pPlans.builder.pace")}</Text>
             <ChipRow accessibilityLabel={t("p2pPlans.builder.pace")} single>
               {PACES.map((k) => <FilterChip key={k} label={t(`p2pPlans.pace.${k}`)} selected={pace === k} selection="single" onPress={() => setPace(k)} />)}
@@ -443,17 +497,24 @@ function BuilderScreen() {
             <TextInput value={title} onChangeText={setTitle} style={s.input} placeholder={focusLabel} placeholderTextColor={c.textMuted} accessibilityLabel={t("p2pPlans.builder.planTitle")} />
             <Text style={s.label}>{t("p2pPlans.builder.description")}</Text>
             <TextInput value={description} onChangeText={setDescription} style={[s.input, { minHeight: 70 }]} multiline accessibilityLabel={t("p2pPlans.builder.description")} />
-            <View style={s.card}>
-              <Row k={t("p2pPlans.builder.r_focus")} v={`${subject ? t(`p2pPlans.subjectType.${subject.type}`) : t("p2pPlans.focus.theme")} · ${focusLabel}`} s={s} onEdit={() => setStep(1)} t={t} />
-              <Row k={t("p2pPlans.builder.r_content")} v={derivedFrom ? t("p2pPlans.builder.curriculumBody", { count: sessionCount }) : t("p2pPlans.builder.r_contentValue", { sessions: sessions.length, supporting: supportingCount })} s={s} onEdit={() => setStep(2)} t={t} />
-              {!derivedFrom ? sessions.slice(0, 8).map((x, i) => <Text key={i} style={s.small}>{i + 1}. {x.title} — {sessionKind(x)}{(x.supporting ?? []).length ? ` (+${x.supporting!.length})` : ""}</Text>) : null}
-              {!derivedFrom && sessions.length > 8 ? <Text style={s.small}>{t("p2pPlans.builder.andMore", { count: sessions.length - 8 })}</Text> : null}
-              <Row k={t("p2pPlans.builder.r_required")} v={derivedFrom ? t("p2pPlans.builder.r_requiredCurriculum") : t("p2pPlans.builder.r_requiredValue")} s={s} t={t} />
-              <Row k={t("p2pPlans.builder.r_schedule")} v={`${t(`p2pPlans.duration.${duration}`)}${duration === "custom" && customDays ? ` (${customDays})` : ""} · ${t(`p2pPlans.pace.${pace}`)} · ${t("p2pPlans.builder.r_from", { date: fmt(startDate) })}`} s={s} onEdit={() => setStep(4)} t={t} />
-              {est.perDay && pace !== "flexible" ? <Row k={t("p2pPlans.builder.r_workload")} v={t("p2pPlans.start.preview", { perDay: est.perDay, days: est.days })} s={s} t={t} /> : null}
-              <Row k={t("p2pPlans.builder.r_questions")} v={derivedFrom ? t("p2pPlans.builder.r_questionsCurriculum") : t("p2pPlans.builder.r_questionsValue", { count: withQuestions, total: sessions.length })} s={s} t={t} />
-              <Row k={t("p2pPlans.builder.r_mode")} v={mode === "individual" ? t("p2pPlans.mode.individual") : group?.kind === "existing" ? t("p2pPlans.builder.r_withGroup", { name: group.name ?? "" }) : t("p2pPlans.builder.r_newGroup", { name: group?.kind === "new" ? group.name : "" })} s={s} onEdit={() => setStep(4)} t={t} />
-            </View>
+            <PlanReviewCard
+              title={title.trim() || focusLabel || t("p2pPlans.builder.untitled")}
+              objective={question || focusLabel}
+              description={description.trim() || null}
+              startingPoint={subject ? `${t(`p2pPlans.subjectType.${subject.type}`)} · ${subject.label}` : null}
+              selections={selections}
+              sessions={derivedFrom ? [] : sessions}
+              followsCurriculum={derivedFrom ? t("p2pPlans.builder.curriculumBody", { count: sessionCount }) : null}
+              supportingCount={supportingCount}
+              questionsCount={withQuestions}
+              lengthLabel={duration === "custom" && customDays ? optionLabel({ durationKey: "custom", customDays: Number(customDays), days: Number(customDays) }, t) : t(`p2pPlans.duration.${duration}`)}
+              recommended={advice ? { label: optionLabel(advice.recommended, t), reason: durationReason(advice, t), matches: isSelected(advice.recommended, duration, customDays) } : null}
+              paceLabel={t(`p2pPlans.pace.${pace}`)}
+              startLabel={fmt(startDate)}
+              workload={est.perDay && pace !== "flexible" ? t("p2pPlans.start.preview", { perDay: est.perDay, days: est.days }) : null}
+              modeLabel={mode === "individual" ? t("p2pPlans.mode.individual") : group?.kind === "existing" ? t("p2pPlans.builder.r_withGroup", { name: group.name ?? "" }) : t("plansReview.newGroupNext", { defaultValue: "Study Together · you'll set up the new group next" })}
+              onEdit={(step) => setStep(step)}
+            />
             <Text style={s.small}>{t("p2pPlans.builder.privateNote")}</Text>
             {problem ? (
               <View style={[s.card, s.warn]} accessibilityRole="alert">
@@ -465,7 +526,7 @@ function BuilderScreen() {
               </View>
             ) : null}
             <View style={s.buttons}>
-              <AppButton icon="checkmark" label={editId && !isDraft ? t("p2pPlans.builder.save") : mode === "individual" ? t("p2pPlans.builder.createAndStart") : t("p2pPlans.builder.createTogether")} onPress={() => finish(false)} disabled={busy || !canNext[2] || !canNext[4]} loading={busy} />
+              <AppButton icon="checkmark" label={editId && !isDraft ? t("p2pPlans.builder.save") : mode === "individual" ? t("p2pPlans.builder.createAndStart") : group?.kind === "existing" ? t("p2pPlans.builder.createTogether") : t("plansReview.nextSetUpGroup", { defaultValue: "Save the plan and set up the group" })} onPress={() => finish(false)} disabled={busy || !canNext[2] || !canNext[4]} loading={busy} />
               {!editId || isDraft ? <AppButton variant="secondary" label={t("p2pPlans.builder.saveDraft")} onPress={saveDraft} disabled={busy} /> : null}
               <AppButton variant="tertiary" label={t("p2pPlans.builder.cancel")} onPress={() => router.back()} disabled={busy} />
             </View>
@@ -488,6 +549,43 @@ function Row({ k, v, s, onEdit, t }: { k: string; v: string; s: ReturnType<typeo
     </View>
   );
 }
+// ── Lengths (brief 2026-12-08 §3) ──
+type T = (k: string, o?: Record<string, unknown>) => string;
+/** "A few days", "Two weeks", "Two months" for the in-between lengths; the named ones keep their usual words. */
+function optionLabel(o: DurationOption, t: T): string {
+  if (o.durationKey !== "custom") return t(`p2pPlans.duration.${o.durationKey}`);
+  const d = o.customDays ?? o.days;
+  if (d <= 4) return t("plansDuration.fewDays", { defaultValue: "A few days" });
+  if (d === 14) return t("plansDuration.twoWeeks", { defaultValue: "Two weeks" });
+  if (d === 60) return t("plansDuration.twoMonths", { defaultValue: "Two months" });
+  return t("plansDuration.days", { defaultValue: "{{count}} days", count: d });
+}
+const sameOption = (a: DurationOption, b: DurationOption) => a.durationKey === b.durationKey && (a.durationKey !== "custom" || (a.customDays ?? a.days) === (b.customDays ?? b.days));
+function isSelected(o: DurationOption, duration: DurationKey, customDays: string): boolean {
+  return o.durationKey === duration && (o.durationKey !== "custom" || Number(customDays) === (o.customDays ?? o.days));
+}
+function pickOption(o: DurationOption, setDuration: (d: DurationKey) => void, setCustomDays: (v: string) => void) {
+  setDuration(o.durationKey as DurationKey);
+  if (o.durationKey === "custom") setCustomDays(String(o.customDays ?? o.days));
+}
+/** Why this length — in plain words, from what was chosen (never a fixed rule). */
+function durationReason(a: DurationAdvice, t: T): string {
+  const r = a.reason;
+  const parts: string[] = [];
+  if (r.verses && !r.chapters) parts.push(t("plansDuration.verses", { defaultValue: r.verses === 1 ? "one verse" : "{{count}} verses", count: r.verses }));
+  if (r.chapters) parts.push(t("plansDuration.chapters", { defaultValue: r.chapters === 1 ? "a whole chapter" : "{{count}} chapters", count: r.chapters }));
+  if (r.subjects) parts.push(t("plansDuration.subjects", { defaultValue: r.subjects === 1 ? "one subject" : "{{count}} connected subjects", count: r.subjects }));
+  if (r.sessions) parts.push(t("plansDuration.sessions", { defaultValue: "{{count}} sessions", count: r.sessions }));
+  const what = parts.length ? parts.join(", ") : t("plansDuration.yourQuestion", { defaultValue: "your question" });
+  const scope = {
+    focused: t("plansDuration.focused", { defaultValue: "A focused study: time to read it in context, look at its key words and live it out — without stretching it." }),
+    moderate: t("plansDuration.moderate", { defaultValue: "A moderate study: enough time to follow the thread through each passage and connect it all." }),
+    extended: t("plansDuration.extended", { defaultValue: "An extended study: this covers a broad subject across Scripture, so it needs more time to build understanding step by step." }),
+    comprehensive: t("plansDuration.comprehensive", { defaultValue: "A comprehensive study: a subject that runs through the whole Bible deserves a longer journey." }),
+  }[r.code];
+  return `${t("plansDuration.basedOn", { defaultValue: "Based on {{what}}.", what })} ${scope}${r.broad && (r.code === "focused" || r.code === "moderate") ? " " + t("plansDuration.broad", { defaultValue: "It's a broad subject, so a little more time helps." }) : ""} ${t("plansDuration.yourChoice", { defaultValue: "You can choose a shorter or longer length." })}`;
+}
+
 /** How many lessons a curriculum plan follows (from what discovery found for it). */
 function lessonsInCurriculum(d: Discovery | null): number {
   if (!d) return 0;
@@ -552,5 +650,6 @@ function makeStyles(c: AppColors) {
     n: { width: 24, textAlign: "center", fontSize: 13, color: c.textMuted, fontFamily: "Inter_700Bold" },
     reviewRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.borderBeige },
     reviewKey: { fontSize: 11.5, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.3 },
+    adviceCard: { padding: 14, gap: 6, borderRadius: 14, backgroundColor: `${c.amber}14`, borderLeftWidth: 3, borderLeftColor: c.amber },
   });
 }

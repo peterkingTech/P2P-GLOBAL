@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Platform, ActivityIndicator, FlatList } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Platform, ActivityIndicator, FlatList, InteractionManager } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -47,7 +47,7 @@ function LearnTab() {
   const { colors } = useTheme();
   const s = useMemo(() => makeStyles(colors), [colors]);
   const { contentMaxWidth, isTablet, isLargeTablet } = useLayout();
-  const { modules, pendingEvaluations } = useData();
+  const { modules, pendingEvaluations, loadPlanCategories, getCurriculumCatalog } = useData();
   const { profile } = useAuth();
 
   const [stories, setStories] = useState<DiscoverHome | null>(() => peekCached<DiscoverHome>(qk.storiesHome()) ?? null);
@@ -65,6 +65,15 @@ function LearnTab() {
     loadPosition().then(setBible).catch(() => {});
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
+  // Performance (2026-12-08): once this tab has drawn, quietly load what its tiles open next — Find Plans' collections
+  // and Kingdom School's catalogue — so tapping them shows content at once (shared + saved copies, lib/query).
+  React.useEffect(() => {
+    const task = InteractionManager.runAfterInteractions(() => {
+      void loadPlanCategories();
+      if (profile?.id) void loadCached(qk.curriculumCatalog(profile.id), () => getCurriculumCatalog()).catch(() => {});
+    });
+    return () => task.cancel();
+  }, [profile?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   usePerfVisit("learn", "Learning Centre", "learn", loaded.stories && loaded.studies);
 
   // Every story cover the discover home already returned, by story id — so a

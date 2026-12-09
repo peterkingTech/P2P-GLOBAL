@@ -10,6 +10,11 @@ import { AppColors } from "@/constants/themes";
 import { getApiUrl } from "@/lib/apiUrl";
 import { shareCategory } from "@/lib/sharing";
 import { canPreviewDrafts } from "@/lib/contentPreview";
+import { loadCached, peekCached, qk } from "@/lib/query";
+
+/** The saved copy of a collection's details (instant screens). */
+type SavedDetail = { ok: boolean; status: number; body: PlanCategory | null };
+const savedCategory = (id?: string) => (id ? peekCached<SavedDetail>(qk.planCategory(id))?.body ?? null : null);
 import { PreviewBanner } from "@/components/learning/PreviewBanner";
 
 type PlanCategory = {
@@ -80,9 +85,10 @@ export default function CategoryDetailScreen() {
   const { colors } = useTheme();
   const styles = makeStyles(colors);
 
-  const [category, setCategory] = useState<PlanCategory | null>(null);
-  const [plans, setPlans] = useState<CategoryPlan[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Instant screens (2026-12-08): the last copy of this collection shows at once, then refreshes.
+  const [category, setCategory] = useState<PlanCategory | null>(() => savedCategory(categoryId));
+  const [plans, setPlans] = useState<CategoryPlan[]>(() => (categoryId ? peekCached<CategoryPlan[]>(qk.categoryPlans(categoryId, profile?.id)) ?? [] : []));
+  const [loading, setLoading] = useState(() => !savedCategory(categoryId));
   const [celebration, setCelebration] = useState<string | null>(null);
   // An unpublished category opened by a content editor: shown as a preview (drafts included); others: not found.
   const [preview, setPreview] = useState(false);
@@ -91,14 +97,20 @@ export default function CategoryDetailScreen() {
 
   const load = useCallback(async () => {
     if (!categoryId) return;
-    setLoading(true);
+    // Spinner only when nothing is on screen yet (instant screens keep the last copy visible while refreshing).
+    if (!savedCategory(categoryId)) setLoading(true);
     try {
-      const [detailRes, planData] = await Promise.all([
-        fetch(`${getApiUrl()}/plans/categories/${categoryId}`),
-        getCategoryPlans(categoryId) as Promise<CategoryPlan[]>,
+      // Coming back from a lesson: locks / progress always re-checked (fresh), the collection's details shared.
+      const [detail, planData] = await Promise.all([
+        loadCached<SavedDetail>(qk.planCategory(categoryId), async () => {
+          const r = await fetch(`${getApiUrl()}/plans/categories/${categoryId}`);
+          return { ok: r.ok, status: r.status, body: r.ok ? ((await r.json()) as PlanCategory) : null };
+        }, { maxAgeMs: 30_000 }),
+        getCategoryPlans(categoryId, { fresh: previouslyLockedIds.current !== null }) as Promise<CategoryPlan[]>,
       ]);
+      const detailRes = detail;
       let match: PlanCategory | null = null;
-      if (detailRes.ok) match = (await detailRes.json()) as PlanCategory;
+      if (detailRes.ok) match = detailRes.body;
       else if (detailRes.status === 404 && editor) {
         const pv = await loadPreviewCategory(categoryId);
         if (pv) { setPreview(true); setCategory(pv.category); setPlans(pv.plans); return; }

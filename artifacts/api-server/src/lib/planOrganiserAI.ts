@@ -34,14 +34,15 @@ Choose the items that genuinely help with THIS subject, place each in one stage,
 Stages (use only these keys, leave a stage out if nothing fits): ${STAGES.map((k) => `${k} = ${STAGE_TITLES[k]}`).join("; ")}.
 Rules: use ONLY the keys you were given, each at most once; never invent a resource, title, passage or source. Do not merge different concepts that merely share a word (for example "Lord" as YHWH, Adonai, Kyrios, Jesus as Lord, human lords) — keep the ones that fit the question, and keep distinct meanings distinct.
 "gaps": short plain sentences naming what is MISSING for a complete understanding (e.g. "No lesson yet on the Holy Spirit's work in the early church"), never claims of fact, never advice about personal decisions.
+"chosenTogether" (when present) lists the Scriptures and subjects the participant chose: they are ONE connected learning objective, not separate plans — organise them into one coherent journey that shows how they relate, and keep every chosen passage.
 Return only JSON matching the schema.`;
 
 /** Asks the model to organise; null when off, failed, or the answer didn't pass governance and validation. */
-export async function aiOrganise(j: OrganisedJourney): Promise<AiPlan | null> {
+export async function aiOrganise(j: OrganisedJourney, opts: { selections?: string[] } = {}): Promise<AiPlan | null> {
   if (!aiOrganiserEnabled() && !client) return null;
   const candidates = [...j.stages.flatMap((s) => s.items), ...j.more].filter((i) => i.origin !== "activity");
   if (candidates.length < 3) return null;
-  const payload = { question: j.question, depth: j.depth, items: candidates.slice(0, 80).map((i) => ({ key: i.key, category: i.category, title: i.title, why: i.why })) };
+  const payload = { question: j.question, depth: j.depth, ...(opts.selections?.length ? { chosenTogether: opts.selections.slice(0, 20) } : {}), items: candidates.slice(0, 80).map((i) => ({ key: i.key, category: i.category, title: i.title, why: i.why })) };
   assertNoPrivateData(payload);
   const ck = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
   const hit = cache.get(ck);

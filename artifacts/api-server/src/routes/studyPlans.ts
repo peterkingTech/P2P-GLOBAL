@@ -4,6 +4,7 @@ import { canLeadDestination, destinationMemberIds, destinationName, displayName,
 import { getArticles } from "../lib/referenceArticles";
 import { invalidateDiscovery } from "./planDiscovery";
 import { readElectives } from "../lib/planOrganiser";
+import { cleanSelections } from "../lib/planSelections";
 import {
   COLLECTIONS, DURATIONS, EDITORIAL_FLOW, FOCUS_TYPES, PACES, addDays, durationDays, feasibility, isIsoDate, isUuid, passageDisplay,
   progressOf, resourceKinds, schedule, validateSession, type DurationKey, type Pace, type Passage, type Resource, type SessionInput,
@@ -362,7 +363,9 @@ function readPlanBody(b: Record<string, unknown>, opts: { allowEmpty?: boolean }
   const focusType = String(b.focusType ?? "");
   if (!(FOCUS_TYPES as readonly string[]).includes(focusType)) throw new PlanError(400, "Choose the plan's main focus.");
   const focusLabel = typeof b.focusLabel === "string" && b.focusLabel.trim() ? b.focusLabel.trim().slice(0, 200) : title;
-  const focusRef = b.focusRef && typeof b.focusRef === "object" && !Array.isArray(b.focusRef) ? b.focusRef as Record<string, unknown> : {};
+  const focusRef = b.focusRef && typeof b.focusRef === "object" && !Array.isArray(b.focusRef) ? { ...(b.focusRef as Record<string, unknown>) } : {};
+  // Several Scriptures and subjects as one objective (brief 2026-12-08): only well-formed selections are kept.
+  if ("selections" in focusRef) { const sel = cleanSelections(focusRef.selections); if (sel.length) focusRef.selections = sel; else delete focusRef.selections; }
   const description = typeof b.description === "string" && b.description.trim() ? b.description.trim().slice(0, 2000) : null;
   const pace = (PACES as readonly string[]).includes(String(b.suggestedPace)) ? b.suggestedPace as Pace : "daily";
   const days = Number.isInteger(b.suggestedDays) && (b.suggestedDays as number) > 0 && (b.suggestedDays as number) <= 3660 ? b.suggestedDays as number : null;

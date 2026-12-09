@@ -17,6 +17,8 @@ export interface GroupMember { id: string; role: string; name: string; photoUrl:
 export interface GroupDetail {
   id: string; name: string | null; description: string | null; photoUrl: string | null; createdAt: string; archived: boolean;
   posting: "everyone" | "admins"; isAnnouncements: boolean; community: { id: string; name: string } | null; myRole: "admin" | "member"; members: GroupMember[];
+  /** Who evaluates participants (brief 2026-12-08; migration 264): "leader" until chosen otherwise. */
+  evaluationMode?: "leader" | "peer";
 }
 export interface CommunityDetail {
   id: string; name: string; description: string | null; photoUrl: string | null; archived: boolean; myRole: "owner" | "admin" | "member";
@@ -31,9 +33,9 @@ const send = (method: string, body?: unknown): RequestInit => ({ method, body: b
 const typeQ = (type?: "group" | "community") => (type === "community" ? "?type=community" : "");
 
 export const myGroups = () => call<{ groups: MyGroup[]; communities: MyCommunity[] }>("");
-export const createGroup = (g: { name: string; description?: string; communityId?: string | null; memberIds?: string[]; posting?: "everyone" | "admins" }) => call<{ id: string }>("", send("POST", g));
+export const createGroup = (g: { name: string; description?: string; communityId?: string | null; memberIds?: string[]; posting?: "everyone" | "admins"; evaluationMode?: "leader" | "peer" }) => call<{ id: string }>("", send("POST", g));
 export const getGroup = (id: string) => call<GroupDetail>(`/${id}`);
-export const updateGroup = (id: string, p: { name?: string; description?: string; posting?: "everyone" | "admins"; archived?: boolean }) => call<{ saved: true }>(`/${id}`, send("PATCH", p));
+export const updateGroup = (id: string, p: { name?: string; description?: string; posting?: "everyone" | "admins"; archived?: boolean; evaluationMode?: "leader" | "peer" }) => call<{ saved: true }>(`/${id}`, send("PATCH", p));
 export const addGroupMembers = (id: string, userIds: string[]) => call<{ added: number }>(`/${id}/members`, send("POST", { userIds }));
 export const removeGroupMember = (id: string, userId: string) => call<{ removed: boolean }>(`/${id}/members/${userId}`, send("DELETE"));
 export const setGroupAdmin = (id: string, userId: string, admin: boolean) => call<{ role: string }>(`/${id}/admins`, send("POST", { userId, admin }));
