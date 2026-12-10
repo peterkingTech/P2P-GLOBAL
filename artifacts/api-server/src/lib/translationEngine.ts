@@ -694,10 +694,10 @@ export async function retryJob(jobId: string): Promise<StoredTranslation> {
   }
 }
 
-/** Errors that mean "try later" (speed limit, monthly allowance, provider not configured), not "this content fails". */
+/** Errors that mean "try later" (speed limit, monthly allowance, provider not configured or key refused), not "this content fails". */
 function isProviderPause(err: unknown): boolean {
   const code = (err as { code?: string } | null)?.code;
-  return code === "rate_limited" || code === "quota" || code === "not_configured";
+  return code === "rate_limited" || code === "quota" || code === "not_configured" || code === "auth";
 }
 const isLicenceProblem = (e: string | null) => /licen|copyright|rights/i.test(e ?? "");
 

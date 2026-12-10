@@ -84,6 +84,7 @@ export async function azureTranslate<T extends Record<string, unknown>>(source: 
     }
     if (res.status === 403) throw new TranslatorError("The free translation allowance for this month is used up (Azure F0). Translation continues next month.", "quota");
     if (res.status === 429) throw new TranslatorError("Azure Translator is busy (free-tier speed limit). Try again in a few minutes.", "rate_limited");
+    if (res.status === 401) throw new TranslatorError("Azure Translator refused the key (401). Check the translator resource and key in the Azure portal.", "auth");
     if (!res.ok) throw new TranslatorError(`Azure Translator error ${res.status}.`, "provider_error");
     const out = (await res.json()) as { translations: { text: string }[] }[];
     out.forEach((o, k) => { setAt(result as Record<string, unknown>, batch[k].path, unprotect(o.translations[0]?.text ?? batch[k].text)); });
