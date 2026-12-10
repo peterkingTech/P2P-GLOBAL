@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { colors, spacing, type } from "@/lib/togetherTheme";
 import type { VoicePhase } from "@/hooks/useVoiceSpace";
+import { themedStyles } from "@/lib/themedStyles";
 
 interface Props {
   phase: VoicePhase;
@@ -35,8 +36,8 @@ export default function ConnectionHealth({ phase, compact }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   dot: { width: 7, height: 7, borderRadius: 4 },
   label: { color: colors.textSecondary, ...type.caption },
-});
+}));

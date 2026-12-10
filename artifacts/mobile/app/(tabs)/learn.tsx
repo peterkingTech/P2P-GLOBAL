@@ -155,6 +155,7 @@ function LearnTab() {
         {/* Explore Learning */}
         <SectionHeading s={s} title="Explore Learning" />
         <LearningHub colors={colors} details={hub} columns={wide ? 4 : 2} />
+
       </ScrollView>
     </View>
     </>

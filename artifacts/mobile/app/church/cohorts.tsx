@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData, ChurchCohort } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 
 const STATUS_COLORS: Record<string, string> = {
@@ -37,7 +38,7 @@ export default function ChurchCohortsScreen() {
       </View>
 
       {isChurchLeader && (
-        <AppButton label="Create New Small Group" onPress={() => router.push("/church/create-cohort" as any)} icon="add" style={{ marginHorizontal: 16 }} palette="fixedLight" />
+        <AppButton label="Create New Small Group" onPress={() => router.push("/church/create-cohort" as any)} icon="add" style={{ marginHorizontal: 16 }} />
       )}
 
       {loading ? (
@@ -67,7 +68,7 @@ export default function ChurchCohortsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center" },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginBottom: 12 },
@@ -78,4 +79,4 @@ const styles = StyleSheet.create({
   cohortMeta: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular" },
   statusBadge: { alignSelf: "flex-start", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, marginTop: 6 },
   statusBadgeText: { fontSize: 11, fontWeight: "700", color: "#fff", textTransform: "capitalize", fontFamily: "Inter_700Bold" },
-});
+}));

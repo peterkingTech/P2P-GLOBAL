@@ -15,6 +15,7 @@ import {
 } from "@/lib/handwriting";
 import { createDrawing, saveDrawing, getDrawing } from "@/lib/learningAttachmentsApi";
 import { AppButton } from "@/components/ui";
+import TC from "@/constants/colors";
 
 // Handwriting Studio — full-screen drawing for Comprehensive Check answers.
 // Opens from an answer box ("Add drawing"); typing stays available there and
@@ -289,8 +290,8 @@ function makeStyles(c: AppColors) {
     iconBtn: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 10 },
     doneText: { color: "#fff", fontSize: 15, fontFamily: "Inter_700Bold" },
     meta: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    note: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold", paddingHorizontal: 12, paddingTop: 6 },
-    error: { fontSize: 13, color: "#B91C1C", fontFamily: "Inter_500Medium", paddingHorizontal: 12, paddingTop: 6 },
+    note: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold", paddingHorizontal: 12, paddingTop: 6 },
+    error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium", paddingHorizontal: 12, paddingTop: 6 },
     caption: { fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular", alignSelf: "stretch" },
     canvasWrap: { paddingVertical: 12, alignItems: "center" },
     bar: { borderTopWidth: 1, borderTopColor: c.borderBeige, backgroundColor: c.card, paddingHorizontal: 8, paddingTop: 4, paddingBottom: 8, gap: 4 },

@@ -163,7 +163,7 @@ function makeStyles(c: AppColors) {
     meta: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular" },
     definition: { fontSize: 13.5, color: c.textDark, fontFamily: "Inter_400Regular", lineHeight: 20 },
     chip: { minHeight: 36, justifyContent: "center", paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: c.accentGreen },
-    chipText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    chipText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     occ: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.borderBeige },
     occVerse: { width: 46, fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_600SemiBold" },
     occGloss: { maxWidth: 140, fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular" },

@@ -110,7 +110,7 @@ const db = {
     const q = {
       select(c, o) { if (!op) cols = c && c !== "*" ? c.split(",").map((x) => x.trim()) : null; if (o?.count) counting = true; return q; },
       order(c, o) { ord = { c, asc: o?.ascending !== false }; return q; }, limit(n) { lim = n; return q; },
-      eq(c, v) { f.push((r) => r[c] === v); return q; }, neq(c, v) { f.push((r) => r[c] !== v); return q; }, in(c, vs) { f.push((r) => vs.includes(r[c])); return q; },
+      eq(c, v) { f.push((r) => r[c] === v); return q; }, is(c, v) { f.push((r) => (r[c] ?? null) === v); return q; }, neq(c, v) { f.push((r) => r[c] !== v); return q; }, in(c, vs) { f.push((r) => vs.includes(r[c])); return q; },
       insert(v) { op = "insert"; payload = v; return q; }, update(v) { op = "update"; payload = v; return q; }, delete() { op = "delete"; return q; },
       async single() { const r = run(); return { data: r.data?.[0] ?? null, error: r.error }; },
       async maybeSingle() { const r = run(); return { data: r.data?.[0] ?? null, error: r.error }; },

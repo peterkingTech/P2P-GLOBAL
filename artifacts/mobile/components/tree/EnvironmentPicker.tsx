@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { EnvironmentSetting } from "./TreeEnvironment";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 const OPTIONS: { id: EnvironmentSetting; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { id: "auto", label: "Auto", icon: "partly-sunny-outline" },
@@ -43,7 +44,7 @@ export default function EnvironmentPicker({ value, onChange }: EnvironmentPicker
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   row: { flexDirection: "row", gap: 8, paddingHorizontal: 4 },
   chip: {
     flexDirection: "row", alignItems: "center", gap: 5,
@@ -53,4 +54,4 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: colors.accentGreen, borderColor: colors.accentGreen },
   chipText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_600SemiBold" },
   chipTextActive: { color: "#fff" },
-});
+}));

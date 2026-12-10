@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
 import { useAuth } from "@/contexts/AuthContext";
@@ -46,7 +47,7 @@ export function InviteCard({ label, buttonText }: InviteCardProps) {
 function makeStyles(c: AppColors) {
   return StyleSheet.create({
     card: {
-      backgroundColor: "rgba(224,164,65,0.08)", borderRadius: 16, borderWidth: 1, borderColor: "rgba(224,164,65,0.25)",
+      backgroundColor: withAlpha(c.amber, 0.08), borderRadius: 16, borderWidth: 1, borderColor: withAlpha(c.amber, 0.25),
       padding: 16, marginBottom: 16,
     },
     label: { fontSize: 14, fontWeight: "600", color: c.textDark, marginBottom: 12, fontFamily: "Inter_600SemiBold" },

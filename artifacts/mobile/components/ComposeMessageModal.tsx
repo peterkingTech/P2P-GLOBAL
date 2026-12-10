@@ -6,11 +6,13 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useData, ComposeUserSearchResult, ComposeDepartment, OfficialMailDraft } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { Avatar } from "@/components/Avatar";
 import { useMessagePlaceholder } from "@/lib/messagePrivacy";
+import TC from "@/constants/colors";
 const DEPARTMENT_OPTIONS: { value: ComposeDepartment; label: string }[] = [
   { value: "support_help", label: "Support & Help" },
   { value: "crisis_safeguarding", label: "Crisis & Safeguarding" },
@@ -152,8 +154,8 @@ export function ComposeMessageModal({ visible, onClose, onSent, initialDraft }: 
               <Ionicons name="checkmark-circle" size={44} color={colors.accentGreen} />
               <Text style={styles.confirmTitle}>Message sent</Text>
               <Text style={styles.confirmSub}>@{selectedUser.username} will see this in their Messages, clearly marked as coming from {fromIdentityForDepartment(department)}.</Text>
-              <AppButton label="Compose Another" onPress={resetForm} style={{ marginTop: 4 }} palette="fixedLight" />
-              <AppButton label="Done" onPress={onClose} variant="tertiary" style={{ marginTop: 6 }} palette="fixedLight" />
+              <AppButton label="Compose Another" onPress={resetForm} style={{ marginTop: 4 }} />
+              <AppButton label="Done" onPress={onClose} variant="tertiary" style={{ marginTop: 6 }} />
             </View>
           ) : (
             <FlatList
@@ -291,7 +293,7 @@ export function ComposeMessageModal({ visible, onClose, onSent, initialDraft }: 
 
 export default ComposeMessageModal;
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
   sheet: { backgroundColor: colors.lightCream, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: "90%", width: "100%", alignSelf: "center" },
   sheetHeader: {
@@ -307,7 +309,7 @@ const styles = StyleSheet.create({
   sectionLabel: { fontSize: 11, fontWeight: "700", color: colors.textMuted, fontFamily: "Inter_700Bold", letterSpacing: 0.5, marginBottom: 8 },
   fromRow: {
     flexDirection: "row", alignItems: "center", gap: 8,
-    backgroundColor: "rgba(29,158,117,0.08)", borderWidth: 1, borderColor: "rgba(29,158,117,0.25)",
+    backgroundColor: `${colors.accentGreen}14`, borderWidth: 1, borderColor: `${colors.accentGreen}40`,
     borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, alignSelf: "flex-start",
   },
   fromIconWrap: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.accentGreen, alignItems: "center", justifyContent: "center" },
@@ -326,7 +328,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card, borderWidth: 1, borderColor: colors.accentGreen, borderRadius: 12, padding: 10,
   },
   avatar: { width: 34, height: 34, borderRadius: 17 },
-  avatarFallback: { backgroundColor: "rgba(29,158,117,0.1)", alignItems: "center", justifyContent: "center" },
+  avatarFallback: { backgroundColor: `${colors.accentGreen}1a`, alignItems: "center", justifyContent: "center" },
   selectedUserName: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular" },
   selectedUserHandle: { fontSize: 13, fontWeight: "600", color: colors.textDark, fontFamily: "Inter_600SemiBold" },
   selectedUserEmail: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
@@ -349,9 +351,9 @@ const styles = StyleSheet.create({
   textarea: { minHeight: 100, textAlignVertical: "top" },
   messageLabelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   charCount: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", marginBottom: 8 },
-  errorText: { fontSize: 12, color: "#B91C1C", fontFamily: "Inter_500Medium", marginBottom: 10 },
+  errorText: { fontSize: 12, color: TC.error!, fontFamily: "Inter_500Medium", marginBottom: 10 },
   sendBtn: { backgroundColor: colors.primaryGreen, borderRadius: 12, alignItems: "center", paddingVertical: 14, marginTop: 4 },
   sendBtnDisabled: { opacity: 0.5 },
   sendBtnText: { color: "#fff", fontSize: 14, fontWeight: "700", fontFamily: "Inter_700Bold" },
   sendingRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-});
+}));

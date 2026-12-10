@@ -5,11 +5,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData, ChurchAnnouncement, ChurchAnnouncementType } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 import { useMessagePlaceholder } from "@/lib/messagePrivacy";
+import TC from "@/constants/colors";
 const TYPE_LABELS: Record<ChurchAnnouncementType, string> = {
   general: "General", bible_study: "Bible Study", discipleship: "Discipleship", prayer: "Prayer",
   learning_goal: "Learning Goal", study_plan: "Study Plan", event: "Event", important: "Important",
@@ -75,7 +77,7 @@ export default function ChurchAnnouncementsScreen() {
       </View>
 
       {isChurchLeader && (
-        <AppButton label="New Announcement" onPress={() => setComposerOpen(true)} icon="add" style={{ marginHorizontal: 16 }} palette="fixedLight" />
+        <AppButton label="New Announcement" onPress={() => setComposerOpen(true)} icon="add" style={{ marginHorizontal: 16 }} />
       )}
 
       {loading ? (
@@ -118,8 +120,8 @@ export default function ChurchAnnouncementsScreen() {
             <TextInput style={styles.input} value={title} onChangeText={setTitle} placeholder="Title" placeholderTextColor={colors.textMuted} />
             <TextInput style={[styles.input, styles.textArea]} value={body} onChangeText={setBody} placeholder={privacyPlaceholder} placeholderTextColor={colors.textMuted} multiline />
             <View style={styles.modalBtnRow}>
-              <AppButton label="Cancel" onPress={() => setComposerOpen(false)} variant="outline" style={{ flex: 1 }} palette="fixedLight" />
-              <AppButton label="Post" onPress={handlePost} disabled={posting || !title.trim() || !body.trim()} loading={posting} style={{ flex: 1 }} palette="fixedLight" />
+              <AppButton label="Cancel" onPress={() => setComposerOpen(false)} variant="outline" style={{ flex: 1 }} />
+              <AppButton label="Post" onPress={handlePost} disabled={posting || !title.trim() || !body.trim()} loading={posting} style={{ flex: 1 }} />
             </View>
           </View>
         </View>
@@ -128,7 +130,7 @@ export default function ChurchAnnouncementsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center" },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginBottom: 12 },
@@ -136,9 +138,9 @@ const styles = StyleSheet.create({
   emptyText: { textAlign: "center", color: colors.textMuted, marginTop: 40, fontFamily: "Inter_400Regular" },
   card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, padding: 14 },
   cardPinned: { borderColor: colors.accentGreen, borderWidth: 1.5 },
-  cardFeatured: { borderColor: "#D97706", borderWidth: 1.5 },
+  cardFeatured: { borderColor: TC.warning!, borderWidth: 1.5 },
   cardTopRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
-  featuredBadge: { fontSize: 10, fontWeight: "700", color: "#D97706", fontFamily: "Inter_700Bold" },
+  featuredBadge: { fontSize: 10, fontWeight: "700", color: TC.warning!, fontFamily: "Inter_700Bold" },
   typeTag: {
     fontSize: 10, fontWeight: "600", color: colors.textMid, fontFamily: "Inter_600SemiBold",
     backgroundColor: colors.lightCream, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2,
@@ -157,4 +159,4 @@ const styles = StyleSheet.create({
   },
   textArea: { minHeight: 90, textAlignVertical: "top" },
   modalBtnRow: { flexDirection: "row", gap: 10, marginTop: 10 },
-});
+}));

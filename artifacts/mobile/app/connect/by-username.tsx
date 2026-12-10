@@ -8,8 +8,10 @@ import { getApiUrl } from "@/lib/apiUrl";
 import { apiFetch } from "@/lib/apiClient";
 import { getFlagEmoji } from "@/lib/countryGeo";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 interface FoundProfile {
   userId: string; username: string; fullName: string | null; photoUrl: string | null;
@@ -189,8 +191,8 @@ export default function ConnectByUsernameScreen() {
             )}
 
             <View style={styles.actionsRow}>
-              <AppButton label="Cancel" onPress={() => setFound(null)} variant="outline" style={{ flex: 1 }} palette="fixedLight" />
-              <AppButton label="Send Request" onPress={handleSend} disabled={sending} loading={sending} style={{ flex: 1 }} palette="fixedLight" />
+              <AppButton label="Cancel" onPress={() => setFound(null)} variant="outline" style={{ flex: 1 }} />
+              <AppButton label="Send Request" onPress={handleSend} disabled={sending} loading={sending} style={{ flex: 1 }} />
             </View>
           </>
         )}
@@ -199,19 +201,19 @@ export default function ConnectByUsernameScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   headerBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige, gap: 12 },
   headerTitle: { flex: 1, fontSize: 16, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
   content: { padding: 20 },
-  searchRow: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#fff", borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, paddingHorizontal: 12 },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, paddingHorizontal: 12 },
   atPrefix: { color: colors.textMid, fontSize: 15, fontFamily: "Inter_600SemiBold" },
   searchInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: colors.textDark, fontFamily: "Inter_400Regular" },
   searchBtn: { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.accentGreen, alignItems: "center", justifyContent: "center" },
-  searchErrorText: { color: "#B91C1C", fontSize: 13, marginTop: 10, fontFamily: "Inter_400Regular" },
-  previewCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 14, borderWidth: 1, borderColor: colors.borderBeige, padding: 14, marginTop: 20 },
-  previewAvatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: "rgba(29,158,117,0.15)", alignItems: "center", justifyContent: "center" },
-  previewAvatarText: { fontSize: 17, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  searchErrorText: { color: TC.error!, fontSize: 13, marginTop: 10, fontFamily: "Inter_400Regular" },
+  previewCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.borderBeige, padding: 14, marginTop: 20 },
+  previewAvatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: `${colors.accentGreen}26`, alignItems: "center", justifyContent: "center" },
+  previewAvatarText: { fontSize: 17, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
   previewUsername: { fontSize: 15, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   previewMeta: { fontSize: 12, color: colors.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
   sectionLabel: { fontSize: 12, fontWeight: "600", color: colors.textMid, marginTop: 20, marginBottom: 10, fontFamily: "Inter_600SemiBold" },
@@ -224,7 +226,7 @@ const styles = StyleSheet.create({
   circleChipActive: { backgroundColor: colors.accentGreen, borderColor: colors.accentGreen },
   circleChipText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_500Medium" },
   circleChipTextActive: { color: "#fff", fontWeight: "700" },
-  messageInput: { backgroundColor: "#fff", borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, padding: 12, minHeight: 70, color: colors.textDark, fontSize: 14, fontFamily: "Inter_400Regular" },
+  messageInput: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, padding: 12, minHeight: 70, color: colors.textDark, fontSize: 14, fontFamily: "Inter_400Regular" },
   charCount: { fontSize: 11, color: colors.textMuted, textAlign: "right", marginTop: 4, fontFamily: "Inter_400Regular" },
   actionsRow: { flexDirection: "row", gap: 10, marginTop: 24 },
-});
+}));

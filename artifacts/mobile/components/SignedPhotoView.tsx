@@ -3,6 +3,7 @@ import { View, StyleSheet, ActivityIndicator, Image } from "react-native";
 import { useMediaBox } from "@/hooks/useLayout";
 import { supabase } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 // A small shared photo viewer for any private bucket that uses the
 // signed-URL pattern (mission-media, kingdom-wins-media, ...) — avoids
@@ -28,7 +29,7 @@ export default function SignedPhotoView({ bucket, path }: Props) {
   return <Image source={{ uri: url }} style={[styles.image, mediaBox]} resizeMode="cover" />;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   box: { borderRadius: 12, backgroundColor: colors.cardBeige, alignItems: "center", justifyContent: "center" },
   image: { width: "100%", borderRadius: 12, backgroundColor: colors.cardBeige },
-});
+}));

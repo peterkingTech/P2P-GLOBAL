@@ -6,6 +6,7 @@ import { AppColors } from "@/constants/themes";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
+import TC from "@/constants/colors";
 export type BadgeSize = "small" | "medium" | "large";
 
 interface VerificationBadgeProps {
@@ -106,7 +107,7 @@ function makeStyles(c: AppColors) {
     },
     sheetHeaderRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 },
     checkCircle: {
-      width: 28, height: 28, borderRadius: 14, backgroundColor: "#1D9E75",
+      width: 28, height: 28, borderRadius: 14, backgroundColor: TC.primaryGreen,
       alignItems: "center", justifyContent: "center",
     },
     sheetTitle: { fontSize: 18, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },

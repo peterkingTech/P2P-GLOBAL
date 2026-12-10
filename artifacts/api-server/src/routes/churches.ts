@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { titlesByMember } from "../lib/communityLeadership";
 import { createClient } from "@supabase/supabase-js";
 import { verifyCaller } from "../lib/supabase";
 
@@ -725,6 +726,7 @@ router.get("/churches/:churchId/members", async (req, res) => {
     selectInChunks<{ user_id: string }>("p2p_user_fruits", "user_id", "user_id", memberIds),
   ]);
   const hasGuideByUser = new Set(linksAsDisciple.filter((l) => l.active).map((l) => l.disciple_id));
+  const titles = await titlesByMember("church", churchId);
   const fruitCountByUser = new Map<string, number>();
   for (const f of fruitCounts) fruitCountByUser.set(f.user_id, (fruitCountByUser.get(f.user_id) ?? 0) + 1);
 
@@ -733,7 +735,7 @@ router.get("/churches/:churchId/members", async (req, res) => {
     .map((m) => {
       const p = profileById.get(m.user_id as string)!;
       if (!m.profile_visible_to_leadership) {
-        return { userId: m.user_id, role: m.role, visible: false, joinedAt: m.joined_at };
+        return { userId: m.user_id, role: m.role, visible: false, joinedAt: m.joined_at, titles: titles.get(m.user_id as string) ?? [] };
       }
       return {
         userId: m.user_id, role: m.role, visible: true, joinedAt: m.joined_at,
@@ -741,6 +743,7 @@ router.get("/churches/:churchId/members", async (req, res) => {
         country: p.country ?? null, treeStage: stageKeyForPoints((p.growth_level as number) ?? 0),
         lastActiveAt: p.last_active_at ?? null, hasPeerGuide: hasGuideByUser.has(m.user_id as string),
         fruitsCount: fruitCountByUser.get(m.user_id as string) ?? 0, grainCount: p.grain_count ?? 0,
+        titles: titles.get(m.user_id as string) ?? [],
       };
     }));
 });

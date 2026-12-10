@@ -83,7 +83,7 @@ function HowMyTreeGrowsScreen() {
   const treeView = (
     <View style={[s.hero, { height: wide ? 480 : Math.min(width, 400) }]}>
       <LivingTreeView stageIndex={stageIndex} mode="tree" showViewControls style={{ flex: 1 }} background={c.lightCream}
-        extraControls={<IconButton variant="tinted" palette="fixedLight" icon="expand-outline" accessibilityLabel={t("treeGrows.journey.openTree")}
+        extraControls={<IconButton variant="tinted" icon="expand-outline" accessibilityLabel={t("treeGrows.journey.openTree")}
           onPress={() => router.push({ pathname: "/tree-3d", params: { stage: String(stageIndex), mine: "1" } } as any)} />} />
     </View>
   );
@@ -294,7 +294,7 @@ function makeStyles(c: AppColors) {
     header: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingBottom: 6 },
     title: { flex: 1, fontSize: 18, color: c.textDark, fontFamily: "Inter_700Bold" },
     scroll: { padding: 16, gap: 14, width: "100%", maxWidth: 1180, alignSelf: "center" },
-    vision: { fontSize: 15, color: c.primaryGreen, fontFamily: "Inter_600SemiBold", fontStyle: "italic" },
+    vision: { fontSize: 15, color: c.primaryText!, fontFamily: "Inter_600SemiBold", fontStyle: "italic" },
     body: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 20 },
     meta: { fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 18 },
     small: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
@@ -305,7 +305,7 @@ function makeStyles(c: AppColors) {
     card: { padding: 14, gap: 6, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     cardTitle: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold" },
     sectionTitle: { fontSize: 18, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 6 },
-    kicker: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    kicker: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
     stageName: { fontSize: 20, color: c.textDark, fontFamily: "Inter_700Bold" },
     subhead: { fontSize: 14, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 6 },
     group: { fontSize: 13, letterSpacing: 0.6, fontFamily: "Inter_700Bold", color: c.textMuted, textTransform: "uppercase", marginTop: 8 },
@@ -328,7 +328,7 @@ function makeStyles(c: AppColors) {
     stepHead: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, padding: 12 },
     stepTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     stepBody: { paddingHorizontal: 14, paddingBottom: 14, gap: 4 },
-    label: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 6 },
+    label: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 6 },
     yours: { fontSize: 13.5, color: c.textDark, fontFamily: "Inter_500Medium", lineHeight: 19 },
   });
 }

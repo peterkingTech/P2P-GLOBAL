@@ -11,7 +11,7 @@ import { withScreenBoundary } from "@/components/ScreenErrorBoundary";
 import { attachGroupPlan, completeGroupPlan, getGroupPlans, getPlans, type DurationKey, type GroupPlanItem, type GroupPlans, type Pace, type PlanCard } from "@/lib/studyPlansApi";
 import { getStudyDestinations, type StudyPerson } from "@/lib/studyTogetherApi";
 import { invite } from "@/lib/groupsApi";
-import { DURATIONS, PACES, newClientKey } from "@/lib/studyPlansUi";
+import { DURATIONS, PACES, newClientKey, durationText } from "@/lib/studyPlansUi";
 import { confirmAction } from "@/lib/alerts";
 
 // P2P PLANS — A GROUP'S PLANS (brief §11–12). The group and its plans have separate lives: one ACTIVE plan,
@@ -72,7 +72,7 @@ function GroupPlansScreen() {
     <View style={[s.card, active && s.activeCard]}>
       <View style={s.rowBetween}>
         <Text style={s.kicker}>{active ? t("p2pPlans.group.activePlan") : t("p2pPlans.group.completedOn", { date: item.completedAt ? fmt(item.completedAt) : "" })}</Text>
-        {item.schedule ? <Text style={s.pill}>{t(`p2pPlans.duration.${item.schedule.durationKey}`)} · {t(`p2pPlans.pace.${item.schedule.pace}`)}</Text> : null}
+        {item.schedule ? <Text style={s.pill}>{durationText(item.schedule.durationKey, item.schedule.customDays, t)} · {t(`p2pPlans.pace.${item.schedule.pace}`)}</Text> : null}
       </View>
       <Text style={s.cardTitle}>{item.plan.title}</Text>
       {item.plan.focusLabel ? <Text style={s.small}>{t(`p2pPlans.focus.${item.plan.focusType}`)} · {item.plan.focusLabel}</Text> : null}
@@ -80,7 +80,7 @@ function GroupPlansScreen() {
       <Text style={s.mine}>{item.mine ? (item.mine.finished ? t("p2pPlans.group.youFinished") : t("p2pPlans.progress", { completed: item.mine.completed, total: item.mine.total })) : active ? t("p2pPlans.group.notJoined") : t("p2pPlans.group.notInThisPlan")}</Text>
       <View style={s.buttons}>
         {!item.plan.unavailable ? <AppButton size="sm" icon="open-outline" label={active ? (item.mine ? t("p2pPlans.group.continue") : t("p2pPlans.group.join")) : t("p2pPlans.group.revisit")} onPress={() => openPlan(item)} /> : <Text style={s.small}>{t("p2pPlans.group.planUnavailable")}</Text>}
-        {active && data?.canLead ? <AppButton size="sm" variant="secondary" icon="flag-outline" label={t("p2pPlans.group.complete")} disabled={busy}
+        {active && (data?.canChoosePlan ?? data?.canLead) ? <AppButton size="sm" variant="secondary" icon="flag-outline" label={t("p2pPlans.group.complete")} disabled={busy}
           onPress={() => confirm(t("p2pPlans.group.completeConfirm"), () => complete(item))} /> : null}
       </View>
     </View>
@@ -114,7 +114,7 @@ function GroupPlansScreen() {
             {data.active ? <PlanItem item={data.active} active /> : (
               <View style={s.card}>
                 <Text style={s.body}>{data.history.length ? t("p2pPlans.group.readyForNext") : t("p2pPlans.group.noPlanYet")}</Text>
-                {data.canLead ? (
+                {(data.canChoosePlan ?? data.canLead) ? (
                   <View style={s.buttons}>
                     <AppButton size="sm" icon="albums-outline" label={t("p2pPlans.group.choosePrepared")} onPress={openChoose} />
                     <AppButton size="sm" variant="secondary" icon="sparkles-outline" label={t("p2pPlans.group.discoverTopic")} onPress={() => router.push({ pathname: "/plans/discover", params: { group: `${type}:${id}` } } as any)} />
@@ -190,9 +190,9 @@ function makeStyles(c: AppColors) {
     small: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
     mine: { fontSize: 13.5, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     error: { fontSize: 13, color: c.amber, fontFamily: "Inter_600SemiBold" },
-    notice: { fontSize: 13, color: c.primaryGreen, fontFamily: "Inter_600SemiBold" },
-    kicker: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, flexShrink: 1 },
-    label: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 4 },
+    notice: { fontSize: 13, color: c.primaryText!, fontFamily: "Inter_600SemiBold" },
+    kicker: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, flexShrink: 1 },
+    label: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 4 },
     card: { padding: 14, gap: 8, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     activeCard: { borderColor: c.primaryGreen, borderWidth: 1.5 },
     cardTitle: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold" },

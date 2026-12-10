@@ -32,7 +32,7 @@ export default function CoreFoundationsScreen() {
   useFocusEffect(useCallback(() => {
     getCoreFoundations().then((d) => { setData(d); setError(null); }).catch((e: Error) => setError(e.message));
   }, []));
-  const tone = (st: CoreStatus) => (st === "passed" ? c.accentGreen : st === "returned" || st === "not_yet_passed" || st === "answer_again" ? c.amber : st === "not_started" ? c.textMuted : c.primaryGreen);
+  const tone = (st: CoreStatus) => (st === "passed" ? c.accentText! : st === "returned" || st === "not_yet_passed" || st === "answer_again" ? c.warning! : st === "not_started" ? c.textMuted : c.primaryText!);
   const sections = data ? (data.curricula?.length ? data.curricula : [{ id: "all", title: data.name, passed: data.passed, total: data.total, percent: data.percent, modules: data.modules }]) : [];
 
   return (
@@ -100,8 +100,8 @@ function makeStyles(c: AppColors) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.lightCream },
     content: { padding: 16, gap: 12, paddingBottom: 120 },
-    h1: { fontSize: 22, color: c.primaryGreen, fontFamily: "Inter_700Bold" },
-    big: { fontSize: 18, color: c.primaryGreen, fontFamily: "Inter_700Bold" },
+    h1: { fontSize: 22, color: c.primaryText!, fontFamily: "Inter_700Bold" },
+    big: { fontSize: 18, color: c.primaryText!, fontFamily: "Inter_700Bold" },
     title: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
     body: { fontSize: 14, lineHeight: 20, color: c.textDark, fontFamily: "Inter_400Regular" },
     meta: { fontSize: 12.5, lineHeight: 18, color: c.textMuted, fontFamily: "Inter_400Regular" },

@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
@@ -159,9 +160,9 @@ function makeStyles(c: AppColors) {
     topicChipsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     topicChip: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8 },
     topicChipText: { fontSize: 12, color: c.textDark, fontFamily: "Inter_500Medium" },
-    answeredCard: { backgroundColor: c.card, borderWidth: 1, borderColor: "rgba(29,158,117,0.25)", borderRadius: 12, padding: 12, marginBottom: 8, gap: 4 },
+    answeredCard: { backgroundColor: c.card, borderWidth: 1, borderColor: withAlpha(c.accentGreen, 0.25), borderRadius: 12, padding: 12, marginBottom: 8, gap: 4 },
     rowTopLine: { flexDirection: "row", alignItems: "center", gap: 6 },
     answeredDate: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    answerNotesText: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_400Regular", fontStyle: "italic", lineHeight: 17 },
+    answerNotesText: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_400Regular", fontStyle: "italic", lineHeight: 17 },
   });
 }

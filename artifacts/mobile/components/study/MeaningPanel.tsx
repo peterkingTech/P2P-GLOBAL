@@ -142,7 +142,7 @@ const makeStyles = (c: AppColors) => StyleSheet.create({
   origText: { color: c.textMid, fontSize: 14 },
   lemma: { color: c.textDark, fontSize: 17, fontWeight: "700" },
   verse: { paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, backgroundColor: c.lightCream, gap: 2, minHeight: 44 },
-  verseRef: { color: c.accentGreen, fontSize: 13, fontWeight: "700" },
+  verseRef: { color: c.accentText!, fontSize: 13, fontWeight: "700" },
   verseText: { color: c.textMid, fontSize: 14, lineHeight: 20 },
   quote: { borderLeftWidth: 3, borderLeftColor: c.accentGreen, paddingLeft: 10, gap: 2 },
   actions: { flexDirection: "row", gap: 8, flexWrap: "wrap" },

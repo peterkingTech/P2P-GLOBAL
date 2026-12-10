@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TextInput, ActivityIndicator } from "react-native";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { apiRequest } from "@/lib/apiClient";
 import { confirmAction } from "@/lib/alerts";
@@ -92,17 +93,17 @@ export default function AdminAccess() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.lightCream },
   content: { padding: 16, gap: 14, paddingBottom: 80 },
   h1: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.textDark },
   h2: { fontSize: 16, fontFamily: "Inter_700Bold", color: colors.textDark },
   name: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: colors.textDark },
   meta: { fontSize: 12, fontFamily: "Inter_400Regular", color: colors.textMuted, lineHeight: 18 },
-  notice: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.accentGreen },
+  notice: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.accentText! },
   card: { padding: 14, borderRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, gap: 8 },
   item: { gap: 4, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.borderBeige },
   input: { minHeight: 42, borderRadius: 10, borderWidth: 1, borderColor: colors.borderBeige, paddingHorizontal: 10, color: colors.textDark, fontFamily: "Inter_400Regular", backgroundColor: colors.card },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 6, alignItems: "center" },
   entry: { fontSize: 12, fontFamily: "Inter_400Regular", color: colors.textMid, lineHeight: 18 },
-});
+}));

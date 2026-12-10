@@ -4,6 +4,7 @@ import { Slot, useRouter, usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { STUDIO_TABS, STUDIO_VIEW_ROLES } from "@/lib/studioModel";
 import { StateView } from "@/components/studio/StudioUI";
 import { StudioApiError } from "@/lib/studioApi";
@@ -70,7 +71,7 @@ export default function StudioLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   header: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.borderBeige, gap: 8 },
   titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
@@ -83,4 +84,4 @@ const styles = StyleSheet.create({
   tabActive: { backgroundColor: colors.primaryGreen, borderColor: colors.primaryGreen },
   tabText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_500Medium" },
   tabTextActive: { color: "#fff", fontFamily: "Inter_600SemiBold" },
-});
+}));

@@ -206,6 +206,6 @@ function makeStyles(c: AppColors) {
     chip: { minHeight: 40, paddingHorizontal: 14, justifyContent: "center", borderRadius: 20, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card },
     chipText: { fontSize: 13, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     retry: { minHeight: 44, justifyContent: "center" },
-    retryText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    retryText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
   });
 }

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator }
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { getKingdomStoriesAdminList, type KingdomStory, type KingdomStoryStatus } from "@/lib/kingdomStoriesApi";
 import { AppButton } from "@/components/ui";
 
@@ -49,7 +50,7 @@ export default function KingdomStoriesAdminListScreen() {
             <Text style={[styles.filterChipText, statusFilter === f.value && styles.filterChipTextActive]}>{f.label}</Text>
           </TouchableOpacity>
         ))}
-        <AppButton label="New" onPress={() => router.push("/admin/kingdom-stories/create" as any)} size="sm" icon="add" style={{ marginLeft: "auto" }} palette="fixedLight" />
+        <AppButton label="New" onPress={() => router.push("/admin/kingdom-stories/create" as any)} size="sm" icon="add" style={{ marginLeft: "auto" }} />
       </View>
 
       {loading ? (
@@ -75,7 +76,7 @@ export default function KingdomStoriesAdminListScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   catalogueLink: { flexDirection: "row", alignItems: "center", gap: 10, margin: 14, marginBottom: 0, padding: 12, borderRadius: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige },
   catalogueTitle: { fontSize: 14, color: colors.textDark, fontFamily: "Inter_700Bold" },
@@ -91,4 +92,4 @@ const styles = StyleSheet.create({
   card: { flexDirection: "row", alignItems: "center", backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.borderBeige, padding: 14 },
   cardTitle: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   cardMeta: { fontSize: 11, color: colors.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
-});
+}));

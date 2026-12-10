@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Share, Alert, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -10,6 +11,7 @@ import { AppButton, IconButton } from "@/components/ui";
 import { Avatar } from "@/components/Avatar";
 import PeoplePicker from "@/components/messages/PeoplePicker";
 import type { MailPerson } from "@/lib/mailApi";
+import { LeadershipLink, TitleBadges } from "@/components/leadership/LeadershipBits";
 import { addCommunityMembers, createLink, getCommunity, removeCommunityMember, setCommunityAdmin, updateCommunity, type CommunityDetail } from "@/lib/groupsApi";
 
 // A Community: a private space holding several groups. Its members see the groups THEY belong to
@@ -108,6 +110,7 @@ export default function CommunityScreen() {
             <View style={{ flex: 1 }}>
               <Text style={s.memberName}>{m.name}</Text>
               {m.role !== "member" ? <Text style={s.role}>{m.role === "owner" ? "Owner" : "Administrator"}</Text> : null}
+              <TitleBadges titles={m.titles} />
             </View>
             {admin && m.role !== "owner" ? (
               <>
@@ -119,6 +122,7 @@ export default function CommunityScreen() {
           </View>
         ))}
       </View>
+      <LeadershipLink kind="community" id={d.id} name={d.name} manage={admin} />
       <View style={[s.card, { backgroundColor: "transparent", borderColor: "transparent" }]}>
         {admin ? (
           <AppButton label={d.archived ? "Reopen community" : "Close community"} variant="secondary"
@@ -139,7 +143,7 @@ function makeStyles(c: AppColors) {
     header: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingBottom: 6 },
     headerTitle: { flex: 1, fontSize: 17, color: c.textDark, fontFamily: "Inter_700Bold" },
     hero: { alignItems: "center", gap: 8, paddingHorizontal: 20, paddingVertical: 12 },
-    heroIcon: { width: 68, height: 68, borderRadius: 34, backgroundColor: "rgba(29,158,117,0.12)", alignItems: "center", justifyContent: "center" },
+    heroIcon: { width: 68, height: 68, borderRadius: 34, backgroundColor: withAlpha(c.accentGreen, 0.12), alignItems: "center", justifyContent: "center" },
     name: { fontSize: 22, color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
     desc: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 20 },
     badge: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
@@ -154,6 +158,6 @@ function makeStyles(c: AppColors) {
     groupName: { fontSize: 14.5, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     member: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 46 },
     memberName: { fontSize: 14.5, color: c.textDark, fontFamily: "Inter_600SemiBold" },
-    role: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    role: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
   });
 }

@@ -9,6 +9,7 @@ import {
   type StudyContentType, type StudyPerson, type LedGroup,
 } from "@/lib/studyTogetherApi";
 import { IconButton } from "@/components/ui";
+import TC from "@/constants/colors";
 
 // Study Together (shared, at your own pace): choose WHO — a peer (Peer
 // Guide, disciples, groupmates and P2P connections are one list, so the same
@@ -166,8 +167,8 @@ function makeStyles(c: AppColors) {
     title: { flex: 1, fontSize: 17, color: c.textDark, fontFamily: "Inter_700Bold" },
     sub: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", paddingHorizontal: 16, paddingBottom: 6 },
     errorBox: { paddingHorizontal: 16, paddingBottom: 6, gap: 4 },
-    error: { fontSize: 13, color: "#B91C1C", fontFamily: "Inter_500Medium" },
-    link: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold", paddingVertical: 6 },
+    error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium" },
+    link: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold", paddingVertical: 6 },
     group: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_700Bold", letterSpacing: 0.5, textTransform: "uppercase", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
     row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, minHeight: 56 },
     name: { fontSize: 15, color: c.textDark, fontFamily: "Inter_500Medium" },

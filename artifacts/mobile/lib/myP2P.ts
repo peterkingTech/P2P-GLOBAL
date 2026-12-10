@@ -16,16 +16,17 @@ export type WidgetId =
 export interface WidgetInfo { id: WidgetId; title: string; description: string; required?: boolean }
 
 // The two discipleship widgets are required: they can be moved but not hidden.
+// "growth" and "communities" are no longer listed (owner 2026-12-10: Growth lives in Learning -> My Growth and
+// communities have their own destination, so Profile -> My P2P does not duplicate them). Their ids stay in
+// WidgetId so saved layouts still parse; normalizeLayout drops them.
 export const WIDGETS: readonly WidgetInfo[] = [
   { id: "journey", title: "My Discipleship Journey", description: "Your stage, milestones and next step", required: true },
   { id: "journal", title: "My Discipleship Journal", description: "Your private reflections and entries", required: true },
   { id: "continue", title: "Continue Learning", description: "Your current lesson and story" },
   { id: "learning", title: "My Comprehensive Checks", description: "What to do, reviews and feedback" },
-  { id: "growth", title: "Daily Growth", description: "Today's study time toward your goal" },
   { id: "bible", title: "My Bible", description: "Pick up where you left off" },
   { id: "stories", title: "Kingdom Stories", description: "A story to read or continue" },
   { id: "together", title: "Study Together", description: "Invitations and shared studies" },
-  { id: "communities", title: "My Communities", description: "Family Circle, Church, Circles, messages" },
   { id: "prayer", title: "Prayer and Reflection", description: "Your prayer journal and reflections" },
   { id: "updates", title: "P2P Updates", description: "Recent notifications and new stories" },
 ];
@@ -34,7 +35,7 @@ export const widgetInfo = (id: WidgetId) => WIDGETS.find((w) => w.id === id)!;
 
 export interface Layout { order: WidgetId[]; hidden: WidgetId[]; journalPreview: boolean }
 export const DEFAULT_LAYOUT: Layout = {
-  order: ["journey", "continue", "learning", "journal", "growth", "bible", "stories", "together", "communities", "prayer", "updates"],
+  order: ["journey", "continue", "learning", "journal", "bible", "stories", "together", "prayer", "updates"],
   hidden: [],
   // Journal previews stay hidden until the person chooses to show them.
   journalPreview: false,

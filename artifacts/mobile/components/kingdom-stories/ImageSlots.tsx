@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, Scr
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import {
   addKingdomStoryMedia, updateKingdomStoryMedia, uploadKingdomStoryImage, getKingdomStoryMediaSignedUrl,
   type KingdomStory, type KingdomStoryMedia, type MediaRole,
@@ -169,19 +170,19 @@ function Action({ icon, label, onPress, busy }: { icon: React.ComponentProps<typ
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   note: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium", backgroundColor: "rgba(234,179,8,0.15)", padding: 10, borderRadius: 10 },
-  slot: { gap: 6, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: "#fff" },
+  slot: { gap: 6, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: colors.card },
   slotLabel: { fontSize: 12, color: colors.textDark, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.6 },
   slotWhere: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular" },
   slotFormat: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   warn: { fontSize: 12, color: "#8A5410", fontFamily: "Inter_500Medium" },
-  preview: { borderRadius: 10, overflow: "hidden", backgroundColor: colors.cardBeige ?? "#F4EFE4", alignItems: "center", justifyContent: "center", borderWidth: 1, borderStyle: "dashed", borderColor: colors.borderBeige },
+  preview: { borderRadius: 10, overflow: "hidden", backgroundColor: colors.cardBeige ?? colors.card, alignItems: "center", justifyContent: "center", borderWidth: 1, borderStyle: "dashed", borderColor: colors.borderBeige },
   placeholder: { alignItems: "center", gap: 4, padding: 8 },
   placeholderText: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_600SemiBold", textAlign: "center" },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   action: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.accentGreen },
-  actionText: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  actionText: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
   chapterRow: { flexDirection: "row", gap: 12, alignItems: "center", paddingVertical: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderBeige },
   chapterTitle: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_600SemiBold" },
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" },
@@ -190,4 +191,4 @@ const styles = StyleSheet.create({
   chooseGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingBottom: 16 },
   chooseCell: { width: 96, gap: 4 },
   chooseTag: { fontSize: 11, color: colors.textMid, fontFamily: "Inter_600SemiBold", textTransform: "capitalize", textAlign: "center" },
-});
+}));

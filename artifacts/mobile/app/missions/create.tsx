@@ -137,7 +137,7 @@ function makeStyles(c: AppColors) {
     screen: { flex: 1, backgroundColor: c.lightCream },
     centerFill: { alignItems: "center", justifyContent: "center", gap: 12, paddingHorizontal: 40 },
     emptyText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 19 },
-    linkText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    linkText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginBottom: 12 },
     title: { fontSize: 17, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     fieldLabel: { fontSize: 12, color: c.textMid, fontFamily: "Inter_600SemiBold", marginTop: 14, marginBottom: 6 },

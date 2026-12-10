@@ -170,7 +170,7 @@ function makeStyles(c: AppColors) {
     iconWrap: { alignItems: "center", marginTop: 12, marginBottom: 8 },
     headline: { fontSize: 16, color: c.textDark, fontFamily: "Inter_600SemiBold", textAlign: "center", lineHeight: 22, marginBottom: 20 },
     timeCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 16, padding: 18, alignItems: "center" },
-    timeDay: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 },
+    timeDay: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 },
     timeRow: { flexDirection: "row", width: "100%", gap: 12 },
     timeValue: { fontSize: 26, color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
     timeZoneLabel: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_500Medium", textAlign: "center", marginTop: 2 },

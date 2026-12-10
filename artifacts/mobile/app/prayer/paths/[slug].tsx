@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, ScrollView } from "react-native";
 import { Stack, useRouter, useLocalSearchParams } from "expo-router";
@@ -248,19 +249,19 @@ function makeStyles(c: AppColors) {
     metaText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_500Medium" },
     metaDot: { color: c.textMuted, marginHorizontal: 2 },
     stepCount: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_600SemiBold", marginBottom: 2 },
-    labelPill: { alignSelf: "flex-start", backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, marginTop: 6 },
-    labelPillText: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+    labelPill: { alignSelf: "flex-start", backgroundColor: withAlpha(c.accentGreen, 0.1), borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, marginTop: 6 },
+    labelPillText: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
     referenceText: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
     verseText: { fontSize: 15, color: c.textDark, fontFamily: "Inter_400Regular", lineHeight: 22, fontStyle: "italic" },
     verseUnavailable: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    inlineSaveText: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_500Medium" },
+    inlineSaveText: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_500Medium" },
     divider: { height: 1, backgroundColor: c.borderBeige, marginVertical: 4 },
     promptText: { fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold", lineHeight: 20 },
     textarea: {
       backgroundColor: c.lightCream, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 10,
       padding: 12, minHeight: 70, textAlignVertical: "top", color: c.textDark, fontSize: 13, fontFamily: "Inter_400Regular",
     },
-    savedNote: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_500Medium", textAlign: "center" },
+    savedNote: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_500Medium", textAlign: "center" },
     navRow: { flexDirection: "row", gap: 10, marginTop: 6 },
     completeEmoji: { fontSize: 40, textAlign: "center" },
     emptyText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },

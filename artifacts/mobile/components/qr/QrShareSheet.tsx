@@ -9,6 +9,7 @@ import type { AppColors } from "@/constants/themes";
 import { useSheetWidth } from "@/hooks/useLayout";
 import type { QrSpec } from "@/lib/qrLinks";
 import { AppButton, IconButton } from "@/components/ui";
+import TC from "@/constants/colors";
 
 interface Props {
   spec: QrSpec | null;

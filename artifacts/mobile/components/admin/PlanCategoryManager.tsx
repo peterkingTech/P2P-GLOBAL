@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, Activi
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { PLAN_CATEGORIES } from "@/lib/planCategories";
 import { previewMoveToBin, moveToBin, moveToBinMessage, type DeletePreview } from "@/lib/recycleBinApi";
 import type { Curriculum } from "@/app/admin/curriculum";
@@ -15,6 +16,7 @@ import { AppButton } from "@/components/ui";
 import { confirmAction, showAlert } from "@/lib/alerts";
 import { router } from "expo-router";
 import { previewPath } from "@/lib/contentPreview";
+import TC from "@/constants/colors";
 
 /** Opens the plan on the learner screen — a draft shows as a preview (lib/contentPreview). */
 const openPreview = (plan: Curriculum) => router.push(previewPath({ id: plan.id, type: plan.type ?? "plan" }) as any);
@@ -65,10 +67,10 @@ function StatusPill({ status }: { status: string }) {
     </View>
   );
 }
-const pillStyles = StyleSheet.create({
+const pillStyles = themedStyles(() => StyleSheet.create({
   wrap: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   text: { fontSize: 10, fontFamily: "Inter_600SemiBold", textTransform: "uppercase", letterSpacing: 0.3 },
-});
+}));
 
 // ── Category form (create + edit) ──────────────────────────────────────────
 
@@ -201,13 +203,13 @@ function CategoryFormModal({
                 <AppButton label="Archive Category" onPress={() => confirmAction("Archive category?", `"${category.title}" will be hidden from users but kept in admin.`, async () => {
                     try { await updatePlanCategory(category.id, { status: "archived" } as any); onSaved(); onClose(); }
                     catch (e: any) { showAlert("Error", e.message); }
-                  }, { destructive: false })} variant="outline" icon="archive-outline" palette="fixedLight" />
+                  }, { destructive: false })} variant="outline" icon="archive-outline" />
                 <TouchableOpacity accessibilityRole="button"
                   style={[styles.dangerBtn, deleting && { opacity: 0.7 }]}
                   disabled={deleting}
                   onPress={() => confirmAction("Delete category?", "It moves to the Recycle Bin (Admin → Recycle Bin), where it can be restored. Categories with plans inside them can't be deleted — move or delete the plans first.", handleDelete, { destructive: true })}
                 >
-                  {deleting ? <ActivityIndicator size="small" color="#B91C1C" /> : <><Ionicons name="trash-outline" size={15} color="#B91C1C" /><Text style={styles.dangerBtnText}>Delete Category</Text></>}
+                  {deleting ? <ActivityIndicator size="small" color={TC.error!} /> : <><Ionicons name="trash-outline" size={15} color={TC.error!} /><Text style={styles.dangerBtnText}>Delete Category</Text></>}
                 </TouchableOpacity>
               </View>
             )}
@@ -288,7 +290,7 @@ function MovePlanModal({
                 </TouchableOpacity>
               </View>
             ) : (
-              <AppButton label="Create New Category" onPress={() => setCreating(true)} variant="tertiary" size="sm" icon="add" palette="fixedLight" />
+              <AppButton label="Create New Category" onPress={() => setCreating(true)} variant="tertiary" size="sm" icon="add" />
             )}
           </ScrollView>
           {busy && <ActivityIndicator color={colors.accentGreen} style={{ marginTop: 10 }} />}
@@ -436,8 +438,8 @@ function PlanRow({
       {plan.topic_number != null && <View style={styles.topicBadge}><Text style={styles.topicBadgeText}>{plan.topic_number}</Text></View>}
       <Ionicons name={isLocked ? "lock-closed" : "lock-open-outline"} size={13} color={isLocked ? "#B45309" : colors.accentGreen} />
       <Text style={styles.planRowTitle} numberOfLines={1}>{plan.title}</Text>
-      {plan.is_featured_in_category && <Ionicons name="star" size={13} color="#B8860B" />}
-      {!!plan.admin_notes && <Ionicons name="document-text" size={13} color="#B8860B" />}
+      {plan.is_featured_in_category && <Ionicons name="star" size={13} color={TC.warning!} />}
+      {!!plan.admin_notes && <Ionicons name="document-text" size={13} color={TC.warning!} />}
       {plan.is_visible === false && <Ionicons name="eye-off-outline" size={13} color={colors.textMuted} />}
       {categoryTitle && <Text style={styles.planRowCategory} numberOfLines={1}>{categoryTitle}</Text>}
       <StatusPill status={plan.status} />
@@ -753,8 +755,8 @@ export default function PlanCategoryManager({
           ))}
         </View>
         <View style={{ flexDirection: "row", gap: 8 }}>
-          <AppButton label="Import from PDF" onPress={onOpenPdfImport} variant="secondary" size="sm" icon="document-attach-outline" palette="fixedLight" />
-          <AppButton label="New Category" onPress={() => setCategoryModal("create")} variant="secondary" size="sm" icon="add" palette="fixedLight" />
+          <AppButton label="Import from PDF" onPress={onOpenPdfImport} variant="secondary" size="sm" icon="document-attach-outline" />
+          <AppButton label="New Category" onPress={() => setCategoryModal("create")} variant="secondary" size="sm" icon="add" />
         </View>
       </View>
 
@@ -821,7 +823,7 @@ export default function PlanCategoryManager({
               <View key={p.id} style={styles.planRow}>
                 <Text style={styles.planRowTitle} numberOfLines={1}>{p.title}</Text>
                 <StatusPill status={p.status} />
-                <AppButton label="Assign Category" onPress={() => setMoveModal(p)} variant="secondary" size="sm" palette="fixedLight" />
+                <AppButton label="Assign Category" onPress={() => setMoveModal(p)} variant="secondary" size="sm" />
                 <TouchableOpacity accessibilityLabel="More options" accessibilityRole="button" hitSlop={10} onPress={() => setPlanSheet(p)} style={{ padding: 4 }}>
                   <Ionicons name="ellipsis-vertical" size={15} color={colors.textMuted} />
                 </TouchableOpacity>
@@ -858,8 +860,8 @@ export default function PlanCategoryManager({
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige, backgroundColor: "#fff", flexWrap: "wrap", gap: 10 },
+const styles = themedStyles(() => StyleSheet.create({
+  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige, backgroundColor: colors.card, flexWrap: "wrap", gap: 10 },
   tabRow: { flexDirection: "row", gap: 6, backgroundColor: colors.cardBeige, borderRadius: 10, padding: 4 },
   tabBtn: { paddingVertical: 7, paddingHorizontal: 12, borderRadius: 8 },
   tabBtnActive: { backgroundColor: colors.primaryGreen },
@@ -869,7 +871,7 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: "center", paddingTop: 40, gap: 10 },
   emptyText: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_400Regular", textAlign: "center" },
 
-  categoryCard: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige, overflow: "hidden" },
+  categoryCard: { backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige, overflow: "hidden" },
   categoryHeader: { flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderLeftWidth: 4 },
   categoryTitle: { flex: 1, fontSize: 14, fontFamily: "Inter_700Bold", color: colors.textDark },
   categoryCountBadge: { backgroundColor: colors.cardBeige, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
@@ -881,35 +883,35 @@ const styles = StyleSheet.create({
   moduleColorDot: { width: 8, height: 8, borderRadius: 4 },
 
   statsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 6 },
-  statChip: { backgroundColor: "#fff", borderRadius: 8, borderWidth: 1, borderColor: colors.borderBeige, paddingHorizontal: 10, paddingVertical: 6, minWidth: 84 },
+  statChip: { backgroundColor: colors.card, borderRadius: 8, borderWidth: 1, borderColor: colors.borderBeige, paddingHorizontal: 10, paddingVertical: 6, minWidth: 84 },
   statChipValue: { fontSize: 14, fontFamily: "Inter_700Bold", color: colors.textDark },
   statChipLabel: { fontSize: 10, color: colors.textMuted, fontFamily: "Inter_400Regular" },
 
-  planRow: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#fff", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, borderWidth: 1, borderColor: colors.borderBeige },
+  planRow: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.card, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, borderWidth: 1, borderColor: colors.borderBeige },
   topicBadge: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.cardBeige, alignItems: "center", justifyContent: "center" },
   topicBadgeText: { fontSize: 10, color: colors.textMid, fontFamily: "Inter_700Bold" },
   planRowTitle: { flex: 1, fontSize: 13, color: colors.textDark, fontFamily: "Inter_500Medium" },
   planRowCategory: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", maxWidth: 140 },
 
-  filterBar: { padding: 14, paddingBottom: 4, gap: 8, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
+  filterBar: { padding: 14, paddingBottom: 4, gap: 8, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   searchBox: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.lightCream, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8 },
   searchInput: { flex: 1, fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular" },
   filterChip: { borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
   filterChipActive: { backgroundColor: colors.primaryGreen, borderColor: colors.primaryGreen },
   filterChipText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium" },
   filterChipTextActive: { color: "#fff" },
-  addInTreeText: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_500Medium" },
+  addInTreeText: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_500Medium" },
 
   // Modals
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center", padding: 20 },
-  box: { width: "100%", maxWidth: 520, maxHeight: "88%", backgroundColor: "#fff", borderRadius: 18, padding: 20, gap: 14 },
+  box: { width: "100%", maxWidth: 520, maxHeight: "88%", backgroundColor: colors.card, borderRadius: 18, padding: 20, gap: 14 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerTitle: { fontSize: 17, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", flex: 1, marginRight: 10 },
 
   fieldLabel: { fontSize: 12, fontWeight: "600", color: colors.textMid, fontFamily: "Inter_600SemiBold" },
   hintText: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
   input: { backgroundColor: colors.lightCream, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, padding: 10, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular" },
-  errorText: { fontSize: 13, color: "#B91C1C", fontFamily: "Inter_400Regular", textAlign: "center" },
+  errorText: { fontSize: 13, color: TC.error!, fontFamily: "Inter_400Regular", textAlign: "center" },
 
   previewCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.lightCream, borderRadius: 12, padding: 12, borderLeftWidth: 4 },
   previewIcon: { fontSize: 24 },
@@ -920,7 +922,7 @@ const styles = StyleSheet.create({
   swatch: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "transparent" },
   swatchSelected: { borderColor: colors.textDark },
   iconOpt: { width: 32, height: 32, borderRadius: 8, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.borderBeige },
-  iconOptSelected: { borderColor: colors.accentGreen, backgroundColor: "rgba(29,158,117,0.1)" },
+  iconOptSelected: { borderColor: colors.accentGreen, backgroundColor: `${colors.accentGreen}1a` },
 
   statusRow: { flexDirection: "row", gap: 8 },
   statusOpt: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: colors.borderBeige },
@@ -929,26 +931,26 @@ const styles = StyleSheet.create({
   toggleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   toggleTrack: { width: 42, height: 24, borderRadius: 12, backgroundColor: colors.borderBeige, padding: 2, justifyContent: "center" },
   toggleTrackOn: { backgroundColor: colors.accentGreen },
-  toggleThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff" },
+  toggleThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.card },
   toggleThumbOn: { transform: [{ translateX: 18 }] },
 
   primaryBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: colors.accentGreen, borderRadius: 12, height: 46, paddingHorizontal: 20 },
   primaryBtnText: { fontSize: 14, fontWeight: "600", color: "#fff", fontFamily: "Inter_600SemiBold" },
 
   dangerZone: { gap: 8, marginTop: 4, paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.borderBeige },
-  dangerZoneTitle: { fontSize: 12, fontFamily: "Inter_700Bold", color: "#B91C1C", textTransform: "uppercase", letterSpacing: 0.5 },
+  dangerZoneTitle: { fontSize: 12, fontFamily: "Inter_700Bold", color: TC.error!, textTransform: "uppercase", letterSpacing: 0.5 },
   dangerBtn: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: "#F1B4B4" },
-  dangerBtnText: { fontSize: 13, color: "#B91C1C", fontFamily: "Inter_600SemiBold" },
+  dangerBtnText: { fontSize: 13, color: TC.error!, fontFamily: "Inter_600SemiBold" },
 
   moveRow: { flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: colors.borderBeige },
-  moveRowCurrent: { backgroundColor: "rgba(29,158,117,0.08)", borderColor: colors.accentGreen },
+  moveRowCurrent: { backgroundColor: `${colors.accentGreen}14`, borderColor: colors.accentGreen },
   moveRowText: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_500Medium" },
   moveRowCount: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
-  moveRowCurrentTag: { fontSize: 11, color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  moveRowCurrentTag: { fontSize: 11, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
 
   sheetOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center", padding: 20 },
-  sheetBox: { width: "100%", maxWidth: 340, backgroundColor: "#fff", borderRadius: 16, padding: 8, gap: 2 },
+  sheetBox: { width: "100%", maxWidth: 340, backgroundColor: colors.card, borderRadius: 16, padding: 8, gap: 2 },
   sheetTitle: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_600SemiBold", padding: 10, paddingBottom: 4 },
   sheetItem: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 8 },
   sheetItemText: { fontSize: 14, color: colors.textDark, fontFamily: "Inter_500Medium" },
-});
+}));

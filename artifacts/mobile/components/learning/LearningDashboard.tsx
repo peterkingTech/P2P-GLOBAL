@@ -30,7 +30,7 @@ export default function LearningDashboard({ overview, failed, colors }: { overvi
           </Text>
         </View>
         <View style={[s.lessons, { backgroundColor: colors.lightCream }]}>
-          <Text style={[s.lessonsN, { color: colors.accentGreen }]}>{lessonsCompleted}</Text>
+          <Text style={[s.lessonsN, { color: colors.accentText! }]}>{lessonsCompleted}</Text>
           <Text style={[s.lessonsLabel, { color: colors.textMuted }]}>{lessonsCompleted === 1 ? "lesson" : "lessons"}{"\n"}completed</Text>
         </View>
       </View>

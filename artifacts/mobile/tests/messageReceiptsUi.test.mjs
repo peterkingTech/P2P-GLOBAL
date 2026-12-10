@@ -42,6 +42,7 @@ function load(rel, extraMocks = {}) {
       // The shared button system renders as a labelled tappable (tests/helpers/buttonDouble.mjs).
       if (n === "@/components/ui") return buttonDouble(React, RN);
       if (n in extraMocks) return extraMocks[n];
+      if (n === "@/lib/themedStyles") return { themedStyles: (f) => { let v; return new Proxy({}, { get: (_t, k) => (v ??= f())[k] }); } };
       throw new Error("unexpected import " + n);
     },
   });

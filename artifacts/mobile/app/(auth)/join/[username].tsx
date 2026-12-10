@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getApiUrl } from "@/lib/apiUrl";
 import { getFlagEmoji } from "@/lib/countryGeo";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { Avatar } from "@/components/Avatar";
 
@@ -82,7 +83,7 @@ export default function JoinScreen() {
         </Text>
         <Text style={styles.verse}>"Go and make disciples of all nations." — Matthew 28:19</Text>
 
-        <AppButton label="Create Your Account" onPress={() => router.replace("/(auth)/register")} size="lg" icon="arrow-forward" iconPosition="trailing" style={{ width: "100%", marginTop: 28 }} palette="fixedLight" />
+        <AppButton label="Create Your Account" onPress={() => router.replace("/(auth)/register")} size="lg" icon="arrow-forward" iconPosition="trailing" style={{ width: "100%", marginTop: 28 }} />
         <TouchableOpacity accessibilityRole="button" style={styles.loginLink} onPress={() => router.replace("/(auth)/login")}>
           <Text style={styles.loginLinkText}>Already have an account? Log in</Text>
         </TouchableOpacity>
@@ -91,17 +92,17 @@ export default function JoinScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.darkBg, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
+const styles = themedStyles(() => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.lightCream, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
   card: { width: "100%", maxWidth: 420, alignItems: "center" },
   grain: { fontSize: 40, marginBottom: 12 },
   avatar: { width: 72, height: 72, borderRadius: 36, marginBottom: 14, borderWidth: 2, borderColor: colors.accentGreen },
-  avatarFallback: { backgroundColor: "rgba(29,158,117,0.15)", alignItems: "center", justifyContent: "center" },
-  avatarInitial: { fontSize: 28, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
-  title: { fontSize: 20, fontWeight: "700", color: colors.cream, textAlign: "center", fontFamily: "Inter_700Bold" },
+  avatarFallback: { backgroundColor: `${colors.accentGreen}26`, alignItems: "center", justifyContent: "center" },
+  avatarInitial: { fontSize: 28, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
+  title: { fontSize: 20, fontWeight: "700", color: colors.textDark, textAlign: "center", fontFamily: "Inter_700Bold" },
   subtitle: { fontSize: 13, color: "rgba(255,255,255,0.6)", marginTop: 4, fontFamily: "Inter_400Regular" },
   description: { fontSize: 14, color: "rgba(255,255,255,0.75)", textAlign: "center", lineHeight: 20, marginTop: 20, fontFamily: "Inter_400Regular" },
   verse: { fontSize: 12, color: "rgba(255,255,255,0.5)", textAlign: "center", fontStyle: "italic", marginTop: 12, fontFamily: "Inter_400Regular" },
   loginLink: { marginTop: 16, padding: 6 },
   loginLinkText: { fontSize: 13, color: "rgba(255,255,255,0.6)", fontFamily: "Inter_500Medium" },
-});
+}));

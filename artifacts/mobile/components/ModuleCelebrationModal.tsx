@@ -3,6 +3,7 @@ import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import LivingTreeView from "@/components/growth/LivingTreeView";
 import { STAGES, PERSONAL_STAGE_COUNT } from "@/constants/stages";
@@ -52,16 +53,16 @@ export function ModuleCelebrationModal({ label, onWatchGrowth, onDismiss, stage 
             </Text>
           )}
 
-          <AppButton label={stage ? "See your growth journey" : "Watch your growth"} onPress={onWatchGrowth} icon={stage ? "leaf" : "play"} style={{ marginBottom: 14 }} palette="fixedLight" />
+          <AppButton label={stage ? "See your growth journey" : "Watch your growth"} onPress={onWatchGrowth} icon={stage ? "leaf" : "play"} style={{ marginBottom: 14 }} />
 
-          <AppButton label="Maybe later" onPress={onDismiss} variant="tertiary" size="sm" palette="fixedLight" />
+          <AppButton label="Maybe later" onPress={onDismiss} variant="tertiary" size="sm" />
         </View>
       </View>
     </Modal>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: "rgba(11,58,46,0.94)",
@@ -100,4 +101,4 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
     color: colors.brightYellow,
   },
-});
+}));

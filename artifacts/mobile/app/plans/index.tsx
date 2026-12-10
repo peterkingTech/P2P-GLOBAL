@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
@@ -185,14 +186,14 @@ function makeStyles(c: AppColors) {
     tile: { flexGrow: 1, flexBasis: 150, minHeight: 56, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     tileText: { flex: 1, fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     cardTitle: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold" },
-    kicker: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, flexShrink: 1 },
+    kicker: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, flexShrink: 1 },
     progress: { fontSize: 13, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     bar: { height: 4, borderRadius: 2, backgroundColor: c.borderBeige, overflow: "hidden", marginTop: 4 },
     barFill: { height: 4, backgroundColor: c.primaryGreen },
     rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
     metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 2 },
     pill: { fontSize: 11.5, color: c.textDark, fontFamily: "Inter_600SemiBold", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: c.cardBeige, overflow: "hidden" },
-    pillOfficial: { backgroundColor: "rgba(29,158,117,0.14)", color: c.primaryGreen },
+    pillOfficial: { backgroundColor: withAlpha(c.accentGreen, 0.14), color: c.primaryText! },
     input: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card, paddingHorizontal: 12, color: c.textDark, fontFamily: "Inter_400Regular", fontSize: 14 },
   });
 }

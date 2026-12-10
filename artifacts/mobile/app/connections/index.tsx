@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useState } from "react";
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Platform } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
@@ -291,12 +292,12 @@ function makeStyles(c: AppColors) {
     name: { fontSize: 15, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     username: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
     dateText: { fontSize: 11, color: c.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
-    viewProfile: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
-    p2pLabel: { fontSize: 11, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold", marginTop: 10, textTransform: "uppercase", letterSpacing: 0.5 },
+    viewProfile: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
+    p2pLabel: { fontSize: 11, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold", marginTop: 10, textTransform: "uppercase", letterSpacing: 0.5 },
     btnRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 12 },
     pendingPill: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", backgroundColor: "rgba(0,0,0,0.05)", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4, marginTop: 10 },
     pendingPillText: { fontSize: 11, fontWeight: "700", color: c.textMuted, fontFamily: "Inter_700Bold" },
-    connectedPill: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4 },
-    connectedPillText: { fontSize: 11, fontWeight: "700", color: c.primaryGreen, fontFamily: "Inter_700Bold" },
+    connectedPill: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: withAlpha(c.accentGreen, 0.1), borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4 },
+    connectedPillText: { fontSize: 11, fontWeight: "700", color: c.primaryText!, fontFamily: "Inter_700Bold" },
   });
 }

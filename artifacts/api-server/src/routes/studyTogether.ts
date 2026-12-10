@@ -6,6 +6,7 @@ import {
   groupsUserLeads, destinationName, loadContent, notify, displayName, myGroupIds, profilesById,
   type ContentType, type Destination,
 } from "../lib/sharedStudy";
+import { canLeadOrGranted } from "../lib/communityLeadership";
 
 // Study Together — shared (asynchronous) studies (migration 216), mounted at
 // /study-together. The live in-call Study Together (calls.ts, migration 084)
@@ -210,7 +211,7 @@ router.post("/", async (req, res) => {
 
     const groupId = String(b.groupId ?? "");
     if (!isUuid(groupId)) throw new StudyError(400, "Choose a group.");
-    if (!(await canLeadDestination(dest, groupId, userId))) throw new StudyError(403, "Only the group's leaders can start a group study.");
+    if (!(await canLeadOrGranted(dest, groupId, userId))) throw new StudyError(403, "Only the group's leaders can start a group study.");
     const { data: existing } = await db.from("p2p_shared_studies").select("id").eq("destination_type", dest).eq("destination_id", groupId)
       .eq("content_type", type).eq("content_id", content.id).eq("status", "active").maybeSingle();
     if (existing) return res.json({ id: existing.id, existing: true });

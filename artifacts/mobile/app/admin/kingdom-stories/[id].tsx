@@ -4,6 +4,7 @@ import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import VideoRecorder from "@/components/VideoRecorder";
 import {
   getKingdomStory, updateKingdomStory, deleteKingdomStory,
@@ -25,6 +26,7 @@ import MediaDetailsEditor from "@/components/kingdom-stories/MediaDetailsEditor"
 import ImageSlots from "@/components/kingdom-stories/ImageSlots";
 import { AppButton } from "@/components/ui";
 import { showAlert, confirmAction } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 
 const CONTENT_TYPES = Object.keys(CONTENT_TYPE_LABELS) as KingdomStoryContentType[];
@@ -250,9 +252,9 @@ export default function EditKingdomStoryScreen() {
           </View>
           <View style={styles.studioNoticeRow}>
             {canOpenStudio ? (
-              <AppButton label="Open Publishing Studio" onPress={() => router.push("/admin/studio/review" as any)} accessibilityLabel="Open Publishing Studio" palette="fixedLight" />
+              <AppButton label="Open Publishing Studio" onPress={() => router.push("/admin/studio/review" as any)} accessibilityLabel="Open Publishing Studio" />
             ) : null}
-            <AppButton label="Dismiss" onPress={() => setStudioNotice(null)} variant="outline" accessibilityLabel="Dismiss" palette="fixedLight" />
+            <AppButton label="Dismiss" onPress={() => setStudioNotice(null)} variant="outline" accessibilityLabel="Dismiss" />
           </View>
         </View>
       ) : null}
@@ -260,9 +262,9 @@ export default function EditKingdomStoryScreen() {
         <View style={[styles.statusPill, styles[`statusPill_${story.status}` as const]]}>
           <Text style={styles.statusPillText}>{story.status.toUpperCase()}</Text>
         </View>
-        <AppButton label="Preview as Peer" onPress={() => router.push(`/kingdom-stories/${story.id}` as any)} variant="secondary" size="sm" icon="eye-outline" palette="fixedLight" />
+        <AppButton label="Preview as Peer" onPress={() => router.push(`/kingdom-stories/${story.id}` as any)} variant="secondary" size="sm" icon="eye-outline" />
         {story.status !== "published" && !!story.chapters?.length && (
-          <AppButton label="Prepare activities" onPress={handlePrepareActivities} variant="secondary" size="sm" icon="school-outline" accessibilityLabel="Prepare reflections and Comprehensive Checks" palette="fixedLight" />
+          <AppButton label="Prepare activities" onPress={handlePrepareActivities} variant="secondary" size="sm" icon="school-outline" accessibilityLabel="Prepare reflections and Comprehensive Checks" />
         )}
       </View>
       {!!story.topicId && (
@@ -339,7 +341,7 @@ export default function EditKingdomStoryScreen() {
       {scriptureDisplay && <Text style={styles.attachedScripture}>Attached: {scriptureDisplay}</Text>}
       <View style={{ flexDirection: "row", gap: 8 }}>
         <TextInput style={[styles.input, { flex: 1 }]} value={scriptureInput} onChangeText={setScriptureInput} placeholder="e.g. Habakkuk 2:14" placeholderTextColor={colors.textMuted} />
-        <AppButton label="Attach" onPress={handleAttachScripture} palette="fixedLight" />
+        <AppButton label="Attach" onPress={handleAttachScripture} />
       </View>
       {story.contentType === "scripture_story" && !story.scriptureReferenceId && (
         <Text style={styles.warningText}>Scripture Stories need a Scripture reference before they can be published.</Text>
@@ -356,14 +358,14 @@ export default function EditKingdomStoryScreen() {
             {m.isCover && <View style={styles.coverBadge}><Text style={styles.coverBadgeText}>COVER</Text></View>}
             <View style={styles.mediaActions}>
               {!m.isCover && <TouchableOpacity accessibilityRole="button" onPress={() => handleSetCover(m.id)}><Text style={styles.mediaActionText}>Set Cover</Text></TouchableOpacity>}
-              <TouchableOpacity accessibilityLabel="Delete" accessibilityRole="button" hitSlop={10} onPress={() => handleDeleteMedia(m.id)}><Ionicons name="trash-outline" size={14} color="#B91C1C" /></TouchableOpacity>
+              <TouchableOpacity accessibilityLabel="Delete" accessibilityRole="button" hitSlop={10} onPress={() => handleDeleteMedia(m.id)}><Ionicons name="trash-outline" size={14} color={TC.error!} /></TouchableOpacity>
             </View>
           </View>
         ))}
       </View>
       <MediaDetailsEditor story={story} locked={story.status === "published"} onChanged={load} onError={(title, e) => reportError(title, e)} />
       <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
-        <AppButton label="Add Photo" onPress={handlePickPhoto} variant="outline" icon="image-outline" disabled={saving} palette="fixedLight" />
+        <AppButton label="Add Photo" onPress={handlePickPhoto} variant="outline" icon="image-outline" disabled={saving} />
         <VideoRecorder disabled={saving} onSubmit={handleAddVideo} />
       </View>
 
@@ -374,12 +376,12 @@ export default function EditKingdomStoryScreen() {
             <Text style={styles.sourceTitle}>{s.title}</Text>
             {!!s.publisher && <Text style={styles.sourceMeta}>{s.publisher}</Text>}
           </View>
-          <TouchableOpacity accessibilityLabel="Delete" accessibilityRole="button" hitSlop={10} onPress={() => handleDeleteSource(s.id)}><Ionicons name="trash-outline" size={14} color="#B91C1C" /></TouchableOpacity>
+          <TouchableOpacity accessibilityLabel="Delete" accessibilityRole="button" hitSlop={10} onPress={() => handleDeleteSource(s.id)}><Ionicons name="trash-outline" size={14} color={TC.error!} /></TouchableOpacity>
         </View>
       ))}
       <TextInput style={styles.input} value={sourceTitle} onChangeText={setSourceTitle} placeholder="Source title" placeholderTextColor={colors.textMuted} />
       <TextInput style={styles.input} value={sourcePublisher} onChangeText={setSourcePublisher} placeholder="Publisher (optional)" placeholderTextColor={colors.textMuted} />
-      <AppButton label="Add Source" onPress={handleAddSource} palette="fixedLight" />
+      <AppButton label="Add Source" onPress={handleAddSource} />
 
       <Text style={styles.sectionHeading}>Lifecycle</Text>
       {(story.status === "draft" || story.status === "review") && studioItem ? (
@@ -395,12 +397,12 @@ export default function EditKingdomStoryScreen() {
         </View>
       ) : null}
       {(story.status === "draft" || story.status === "review") && !studioItem && canOpenStudio ? (
-        <AppButton label="Submit, approve and publish in the Publishing Studio" onPress={() => router.push("/admin/studio/review" as any)} accessibilityLabel="Submit, approve and publish in the Publishing Studio" style={{ alignSelf: "flex-start", marginBottom: 8 }} palette="fixedLight" />
+        <AppButton label="Submit, approve and publish in the Publishing Studio" onPress={() => router.push("/admin/studio/review" as any)} accessibilityLabel="Submit, approve and publish in the Publishing Studio" style={{ alignSelf: "flex-start", marginBottom: 8 }} />
       ) : null}
       <View style={styles.lifecycleRow}>
-        {story.status === "published" && <AppButton label="Unpublish to edit" onPress={() => handleStatusChange("draft")} variant="outline" accessibilityLabel="Unpublish to edit" palette="fixedLight" />}
-        {story.status === "published" && <AppButton label="Archive" onPress={() => handleStatusChange("archived")} variant="outline" palette="fixedLight" />}
-        {story.status === "archived" && <AppButton label="Restore to Draft" onPress={() => handleStatusChange("draft")} variant="outline" palette="fixedLight" />}
+        {story.status === "published" && <AppButton label="Unpublish to edit" onPress={() => handleStatusChange("draft")} variant="outline" accessibilityLabel="Unpublish to edit" />}
+        {story.status === "published" && <AppButton label="Archive" onPress={() => handleStatusChange("archived")} variant="outline" />}
+        {story.status === "archived" && <AppButton label="Restore to Draft" onPress={() => handleStatusChange("draft")} variant="outline" />}
       </View>
       {studioNotice?.where === "lifecycle" ? (
         <View style={[styles.studioNotice, { marginTop: 10 }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -410,9 +412,9 @@ export default function EditKingdomStoryScreen() {
           </View>
           <View style={styles.studioNoticeRow}>
             {canOpenStudio ? (
-              <AppButton label="Open Publishing Studio" onPress={() => router.push("/admin/studio/review" as any)} accessibilityLabel="Open Publishing Studio" palette="fixedLight" />
+              <AppButton label="Open Publishing Studio" onPress={() => router.push("/admin/studio/review" as any)} accessibilityLabel="Open Publishing Studio" />
             ) : null}
-            <AppButton label="Dismiss" onPress={() => setStudioNotice(null)} variant="outline" accessibilityLabel="Dismiss" palette="fixedLight" />
+            <AppButton label="Dismiss" onPress={() => setStudioNotice(null)} variant="outline" accessibilityLabel="Dismiss" />
           </View>
         </View>
       ) : null}
@@ -423,13 +425,13 @@ export default function EditKingdomStoryScreen() {
             ? <Text style={styles.lifecycleHint}>This story is live, so its text, media and sources are locked. Unpublish it to make changes, then get it approved again.</Text>
             : null}
       </View>
-      <AppButton label="Delete Story" onPress={handleDelete} variant="destructive" style={{ marginTop: 24 }} palette="fixedLight" />
+      <AppButton label="Delete Story" onPress={handleDelete} variant="destructive" style={{ marginTop: 24 }} />
       {saving && <ActivityIndicator color={colors.accentGreen} style={{ marginTop: 10 }} />}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.lightCream },
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
@@ -439,8 +441,8 @@ const styles = StyleSheet.create({
   statusPill_review: { backgroundColor: "#D97706" },
   statusPill_published: { backgroundColor: colors.primaryGreen },
   statusPill_archived: { backgroundColor: "#6b7280" },
-  previewBtn: { flexDirection: "row", gap: 5, alignItems: "center", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: "rgba(29,158,117,0.1)" },
-  previewBtnText: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  previewBtn: { flexDirection: "row", gap: 5, alignItems: "center", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: `${colors.accentGreen}1a` },
+  previewBtnText: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
   topicLink: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingVertical: 4 },
   topicLinkText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium", textDecorationLine: "underline" },
   fieldLabel: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_600SemiBold", marginTop: 12, marginBottom: 6 },
@@ -456,8 +458,8 @@ const styles = StyleSheet.create({
   chipTextActive: { color: "#fff", fontFamily: "Inter_600SemiBold" },
   sectionHeading: { fontSize: 12, fontWeight: "700", color: colors.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 22, marginBottom: 6 },
   featuredRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 14, padding: 12, backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.borderBeige },
-  attachedScripture: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_600SemiBold", marginBottom: 6 },
-  warningText: { fontSize: 11, color: "#D97706", fontFamily: "Inter_500Medium", marginTop: 6 },
+  attachedScripture: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_600SemiBold", marginBottom: 6 },
+  warningText: { fontSize: 11, color: TC.warning!, fontFamily: "Inter_500Medium", marginTop: 6 },
   smallBtn: { backgroundColor: colors.primaryGreen, borderRadius: 10, paddingHorizontal: 14, justifyContent: "center" },
   smallBtnText: { color: "#fff", fontSize: 12, fontFamily: "Inter_600SemiBold" },
   mediaGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
@@ -467,9 +469,9 @@ const styles = StyleSheet.create({
   coverBadge: { position: "absolute", top: 4, left: 4, backgroundColor: colors.primaryGreen, borderRadius: 4, paddingHorizontal: 5, paddingVertical: 2 },
   coverBadgeText: { color: "#fff", fontSize: 8, fontFamily: "Inter_700Bold" },
   mediaActions: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  mediaActionText: { fontSize: 10, color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  mediaActionText: { fontSize: 10, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
   addMediaBtn: { flexDirection: "row", gap: 6, alignItems: "center", borderWidth: 1, borderColor: colors.accentGreen, borderStyle: "dashed", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10 },
-  addMediaBtnText: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  addMediaBtnText: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
   sourceRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, padding: 10, marginBottom: 6 },
   sourceTitle: { fontSize: 12, color: colors.textDark, fontFamily: "Inter_600SemiBold" },
   sourceMeta: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
@@ -484,9 +486,9 @@ const styles = StyleSheet.create({
   studioNoticeDismiss: { borderRadius: 9, paddingHorizontal: 14, minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: "#EBCB95" },
   studioNoticeDismissText: { color: "#5C3A0B", fontSize: 13, fontFamily: "Inter_600SemiBold" },
   lifecycleBtn: { borderWidth: 1.5, borderColor: colors.accentGreen, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
-  lifecycleBtnText: { color: colors.accentGreen, fontSize: 13, fontFamily: "Inter_700Bold" },
+  lifecycleBtnText: { color: colors.accentText!, fontSize: 13, fontFamily: "Inter_700Bold" },
   publishBtn: { backgroundColor: colors.primaryGreen, borderColor: colors.primaryGreen },
   publishBtnText: { color: "#fff", fontSize: 13, fontFamily: "Inter_700Bold" },
   deleteBtn: { marginTop: 24, alignItems: "center", padding: 12 },
-  deleteBtnText: { color: "#B91C1C", fontSize: 13, fontFamily: "Inter_600SemiBold" },
-});
+  deleteBtnText: { color: TC.error!, fontSize: 13, fontFamily: "Inter_600SemiBold" },
+}));

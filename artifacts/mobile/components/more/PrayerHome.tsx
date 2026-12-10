@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useState, useCallback } from "react";
 import {
   View,
@@ -881,10 +882,10 @@ function makeStyles(c: AppColors) {
 
   sinnersPrayerCard: {
     flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: 16, marginTop: 16,
-    backgroundColor: "rgba(224,164,65,0.1)", borderWidth: 1.5, borderColor: "rgba(224,164,65,0.35)",
+    backgroundColor: withAlpha(c.upperRoomAmber, 0.1), borderWidth: 1.5, borderColor: withAlpha(c.upperRoomAmber, 0.35),
     borderRadius: 16, padding: 16,
   },
-  sinnersPrayerIconWrap: { width: 44, height: 44, borderRadius: 12, backgroundColor: "rgba(224,164,65,0.18)", alignItems: "center", justifyContent: "center" },
+  sinnersPrayerIconWrap: { width: 44, height: 44, borderRadius: 12, backgroundColor: withAlpha(c.upperRoomAmber, 0.18), alignItems: "center", justifyContent: "center" },
   sinnersPrayerTitle: { fontSize: 15, fontWeight: "700", color: c.upperRoomCream, fontFamily: "Inter_700Bold" },
   sinnersPrayerSub: { fontSize: 12, color: c.upperRoomMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
 
@@ -904,7 +905,7 @@ function makeStyles(c: AppColors) {
     flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: c.upperRoomCard, borderWidth: 1,
     borderColor: c.upperRoomBorder, borderRadius: 14, padding: 12, marginTop: 8,
   },
-  matchAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(224,164,65,0.15)", alignItems: "center", justifyContent: "center" },
+  matchAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: withAlpha(c.upperRoomAmber, 0.15), alignItems: "center", justifyContent: "center" },
   matchAvatarText: { fontSize: 14, color: c.upperRoomAmber, fontFamily: "Inter_700Bold" },
   matchName: { fontSize: 13, color: c.upperRoomCream, fontFamily: "Inter_600SemiBold" },
   matchUntil: { fontSize: 11, color: c.upperRoomMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
@@ -915,8 +916,8 @@ function makeStyles(c: AppColors) {
   dashActionTitle: { fontSize: 13, color: c.upperRoomCream, fontFamily: "Inter_700Bold" },
   dashActionSub: { fontSize: 11, color: c.upperRoomMuted, fontFamily: "Inter_400Regular" },
   ptwHero: {
-    flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "rgba(224,164,65,0.10)",
-    borderWidth: 1, borderColor: "rgba(224,164,65,0.35)", borderRadius: 16, padding: 16,
+    flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: withAlpha(c.upperRoomAmber, 0.10),
+    borderWidth: 1, borderColor: withAlpha(c.upperRoomAmber, 0.35), borderRadius: 16, padding: 16,
   },
   ptwHeroTitle: { fontSize: 16, color: c.upperRoomCream, fontFamily: "Inter_700Bold" },
   ptwHeroSub: { fontSize: 12, color: c.upperRoomMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
@@ -945,17 +946,17 @@ function makeStyles(c: AppColors) {
   communityHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   addBtn: {
     width: 38, height: 38, borderRadius: 10,
-    backgroundColor: "rgba(224,164,65,0.15)",
+    backgroundColor: withAlpha(c.upperRoomAmber, 0.15),
     borderWidth: 1, borderColor: c.upperRoomBorder,
     alignItems: "center", justifyContent: "center",
   },
   segmentRow: {
     flexDirection: "row", marginTop: 4, marginBottom: 12,
-    backgroundColor: "rgba(255,255,255,0.04)", borderRadius: 12,
+    backgroundColor: c.upperRoomCard, borderRadius: 12,
     borderWidth: 1, borderColor: c.upperRoomBorder, padding: 4,
   },
   segmentBtn: { flex: 1, paddingVertical: 8, borderRadius: 9, alignItems: "center" },
-  segmentBtnActive: { backgroundColor: "rgba(224,164,65,0.18)" },
+  segmentBtnActive: { backgroundColor: withAlpha(c.upperRoomAmber, 0.18) },
   segmentText: { fontSize: 13, fontWeight: "600", color: c.upperRoomMuted, fontFamily: "Inter_600SemiBold" },
   segmentTextActive: { color: c.upperRoomAmber },
   tabRow: {
@@ -964,10 +965,10 @@ function makeStyles(c: AppColors) {
   tabBtn: {
     flex: 1, paddingVertical: 8, borderRadius: 10,
     alignItems: "center", justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.04)",
+    backgroundColor: c.upperRoomCard,
     borderWidth: 1, borderColor: c.upperRoomBorder,
   },
-  tabBtnActive: { backgroundColor: "rgba(224,164,65,0.15)", borderColor: c.upperRoomAmber },
+  tabBtnActive: { backgroundColor: withAlpha(c.upperRoomAmber, 0.15), borderColor: c.upperRoomAmber },
   tabBtnText: { fontSize: 13, fontWeight: "600", color: c.upperRoomMuted, fontFamily: "Inter_600SemiBold" },
   tabBtnTextActive: { color: c.upperRoomAmber },
   form: {
@@ -981,13 +982,13 @@ function makeStyles(c: AppColors) {
   typeToggleRow: { flexDirection: "row", gap: 8, marginBottom: 10 },
   typeToggle: {
     flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.04)", borderWidth: 1, borderColor: c.upperRoomBorder,
+    backgroundColor: c.upperRoomCard, borderWidth: 1, borderColor: c.upperRoomBorder,
   },
-  typeToggleActive: { backgroundColor: "rgba(224,164,65,0.15)", borderColor: c.upperRoomAmber },
+  typeToggleActive: { backgroundColor: withAlpha(c.upperRoomAmber, 0.15), borderColor: c.upperRoomAmber },
   typeToggleText: { fontSize: 12, fontWeight: "600", color: c.upperRoomMuted, fontFamily: "Inter_600SemiBold" },
   typeToggleTextActive: { color: c.upperRoomAmber },
   formInput: {
-    backgroundColor: "rgba(255,255,255,0.04)",
+    backgroundColor: c.upperRoomCard,
     borderWidth: 1, borderColor: c.upperRoomBorder,
     borderRadius: 10, padding: 12,
     color: c.upperRoomCream, fontSize: 14,
@@ -997,15 +998,15 @@ function makeStyles(c: AppColors) {
   visBtn: {
     flex: 1, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center",
     paddingVertical: 8, borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.04)", borderWidth: 1, borderColor: c.upperRoomBorder,
+    backgroundColor: c.upperRoomCard, borderWidth: 1, borderColor: c.upperRoomBorder,
   },
-  visBtnActive: { backgroundColor: "rgba(224,164,65,0.15)", borderColor: c.upperRoomAmber },
+  visBtnActive: { backgroundColor: withAlpha(c.upperRoomAmber, 0.15), borderColor: c.upperRoomAmber },
   visBtnText: { fontSize: 12, color: c.upperRoomMuted, fontFamily: "Inter_500Medium" },
   visBtnTextActive: { color: c.upperRoomAmber, fontWeight: "600" },
   anonRow: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     marginTop: 12, padding: 10, borderRadius: 10,
-    backgroundColor: "rgba(224,164,65,0.08)", borderWidth: 1, borderColor: "rgba(224,164,65,0.25)",
+    backgroundColor: withAlpha(c.upperRoomAmber, 0.08), borderWidth: 1, borderColor: withAlpha(c.upperRoomAmber, 0.25),
   },
   anonLabel: { fontSize: 12, color: c.upperRoomCream, fontFamily: "Inter_500Medium", flex: 1 },
   loading: { alignItems: "center", justifyContent: "center", paddingVertical: 40 },
@@ -1016,12 +1017,12 @@ function makeStyles(c: AppColors) {
     borderRadius: 14, borderWidth: 1, borderColor: c.upperRoomBorder,
     padding: 14,
   },
-  testimonyCard: { borderColor: "rgba(224,164,65,0.4)" },
+  testimonyCard: { borderColor: withAlpha(c.upperRoomAmber, 0.4) },
   prayerHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10 },
   reportBtn: { padding: 2 },
   prayerAvatar: {
     width: 34, height: 34, borderRadius: 17,
-    backgroundColor: "rgba(224,164,65,0.15)",
+    backgroundColor: withAlpha(c.upperRoomAmber, 0.15),
     borderWidth: 1, borderColor: c.upperRoomBorder,
     alignItems: "center", justifyContent: "center",
   },
@@ -1031,18 +1032,18 @@ function makeStyles(c: AppColors) {
   prayerMeta: { fontSize: 11, color: c.upperRoomMuted, fontFamily: "Inter_400Regular", marginTop: 1 },
   answeredFromBox: {
     flexDirection: "row", gap: 6, alignItems: "flex-start",
-    backgroundColor: "rgba(255,255,255,0.03)", borderRadius: 8, padding: 8, marginBottom: 8,
+    backgroundColor: c.upperRoomCard, borderRadius: 8, padding: 8, marginBottom: 8,
   },
   answeredFromText: { fontSize: 11, color: c.upperRoomMuted, fontFamily: "Inter_400Regular", flex: 1, fontStyle: "italic" },
   prayerText: { fontSize: 14, color: c.upperRoomCream, lineHeight: 22, fontFamily: "Inter_400Regular", marginBottom: 12, opacity: 0.9 },
   actionsRow: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
   reactBtn: {
     flexDirection: "row", gap: 6, alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.04)",
+    backgroundColor: c.upperRoomCard,
     borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6,
     borderWidth: 1, borderColor: c.upperRoomBorder,
   },
-  reactBtnActive: { backgroundColor: "rgba(224,164,65,0.12)", borderColor: "rgba(224,164,65,0.3)" },
+  reactBtnActive: { backgroundColor: withAlpha(c.upperRoomAmber, 0.12), borderColor: withAlpha(c.upperRoomAmber, 0.3) },
   reactBtnText: { fontSize: 12, color: c.upperRoomMuted, fontFamily: "Inter_500Medium" },
   reactBtnTextActive: { color: c.upperRoomAmber },
   answerRow: { flexDirection: "row", gap: 8, marginTop: 10 },
@@ -1053,7 +1054,7 @@ function makeStyles(c: AppColors) {
   commentBody: { fontSize: 13, color: c.upperRoomCream, fontFamily: "Inter_400Regular" },
   commentInputRow: { flexDirection: "row", gap: 8, alignItems: "center", marginTop: 4 },
   commentInput: {
-    flex: 1, backgroundColor: "rgba(255,255,255,0.04)", borderWidth: 1, borderColor: c.upperRoomBorder,
+    flex: 1, backgroundColor: c.upperRoomCard, borderWidth: 1, borderColor: c.upperRoomBorder,
     borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, color: c.upperRoomCream, fontSize: 13,
     fontFamily: "Inter_400Regular",
   },

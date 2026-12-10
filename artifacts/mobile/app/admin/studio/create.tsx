@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { Card, Chip, studioStyles as ss } from "@/components/studio/StudioUI";
 import { STUDIO_EDIT_ROLES } from "@/lib/studioModel";
 import { AppButton } from "@/components/ui";
@@ -39,7 +40,7 @@ export default function StudioCreate() {
             </View>
           </View>
           {o.path && o.allowed ? (
-            <AppButton label="Start" onPress={() => router.push(o.path as any)} icon="arrow-forward" iconPosition="trailing" accessibilityLabel={`Create ${o.title}`} style={{ alignSelf: "flex-start" }} palette="fixedLight" />
+            <AppButton label="Start" onPress={() => router.push(o.path as any)} icon="arrow-forward" iconPosition="trailing" accessibilityLabel={`Create ${o.title}`} style={{ alignSelf: "flex-start" }} />
           ) : (
             <Chip label={o.unavailable ?? "Your role cannot create this"} tone="grey" />
           )}
@@ -49,7 +50,7 @@ export default function StudioCreate() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   go: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: colors.primaryGreen, borderRadius: 9, paddingHorizontal: 16, minHeight: 44 },
   goText: { color: "#fff", fontSize: 13, fontFamily: "Inter_600SemiBold" },
-});
+}));

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, type ViewS
 import { Ionicons } from "@expo/vector-icons";
 import { usePathname } from "expo-router";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton, IconButton } from "@/components/ui";
 import TreeModelViewer, { type TreeModelViewerHandle, type TreeViewerStatus } from "@/components/growth/TreeModelViewer";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
@@ -59,23 +60,23 @@ export default function BotanicalModelView({ assetId, background = colors.lightC
         <View style={[styles.overlay, { backgroundColor: background }]}>
           <Ionicons name="cloud-offline-outline" size={24} color={colors.textMuted} />
           <Text style={styles.text}>{status.message ?? "The model couldn't be loaded."}</Text>
-          <AppButton label="Try again" onPress={() => { setStatus({ state: "loading", progress: 0 }); setReloadKey((k) => k + 1); }} variant="secondary" size="sm" palette="fixedLight" />
+          <AppButton label="Try again" onPress={() => { setStatus({ state: "loading", progress: 0 }); setReloadKey((k) => k + 1); }} variant="secondary" size="sm" />
         </View>
       ) : null}
       {url && !compact && status.state !== "loading" && status.state !== "error" ? (
         <View style={styles.controls}>
-          <IconButton variant="tinted" palette="fixedLight" icon="add" accessibilityLabel="Zoom in" onPress={() => viewer.current?.zoom(0.75)} />
-          <IconButton variant="tinted" palette="fixedLight" icon="remove" accessibilityLabel="Zoom out" onPress={() => viewer.current?.zoom(1.33)} />
-          <IconButton variant="tinted" palette="fixedLight" icon="scan-outline" accessibilityLabel="Reset the view" onPress={() => viewer.current?.reset()} />
+          <IconButton variant="tinted" icon="add" accessibilityLabel="Zoom in" onPress={() => viewer.current?.zoom(0.75)} />
+          <IconButton variant="tinted" icon="remove" accessibilityLabel="Zoom out" onPress={() => viewer.current?.zoom(1.33)} />
+          <IconButton variant="tinted" icon="scan-outline" accessibilityLabel="Reset the view" onPress={() => viewer.current?.reset()} />
         </View>
       ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   stage: { overflow: "hidden" },
   overlay: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center", gap: 8, padding: 16, opacity: 0.94 },
   text: { fontSize: 13.5, fontFamily: "Inter_500Medium", color: colors.textMid, textAlign: "center" },
   controls: { position: "absolute", right: 8, bottom: 8, gap: 6 },
-});
+}));

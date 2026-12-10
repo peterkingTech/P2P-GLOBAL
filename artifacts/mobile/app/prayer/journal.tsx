@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState, useEffect, useCallback } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Modal } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -280,14 +281,14 @@ function makeStyles(c: AppColors) {
     filterChip: { borderWidth: 1, borderColor: c.upperRoomBorder, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
     filterChipActive: { backgroundColor: c.upperRoomAmber, borderColor: c.upperRoomAmber },
     filterChipText: { fontSize: 12, color: c.upperRoomMuted, fontFamily: "Inter_500Medium" },
-    filterChipTextActive: { color: "#100B06", fontWeight: "700" },
+    filterChipTextActive: { color: c.upperRoomOnAmber!, fontWeight: "700" },
     scroll: { padding: 16 },
     emptyText: { fontSize: 13, color: c.upperRoomMuted, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 40 },
     entryCard: { backgroundColor: c.upperRoomCard, borderWidth: 1, borderColor: c.upperRoomBorder, borderRadius: 14, padding: 14, marginBottom: 10 },
-    answeredArchiveCard: { borderColor: "rgba(224,164,65,0.35)" },
+    answeredArchiveCard: { borderColor: withAlpha(c.upperRoomAmber, 0.35) },
     entryTopRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap" },
     entryDate: { fontSize: 11, color: c.upperRoomMuted, fontFamily: "Inter_400Regular" },
-    categoryTag: { backgroundColor: "rgba(224,164,65,0.12)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+    categoryTag: { backgroundColor: withAlpha(c.upperRoomAmber, 0.12), borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
     categoryTagText: { fontSize: 10, color: c.upperRoomAmber, fontFamily: "Inter_600SemiBold" },
     statusTag: { backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
     statusTagText: { fontSize: 10, color: c.upperRoomMuted, fontFamily: "Inter_600SemiBold" },
@@ -300,7 +301,7 @@ function makeStyles(c: AppColors) {
     statusChip: { borderWidth: 1, borderColor: c.upperRoomBorder, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5 },
     statusChipActive: { backgroundColor: c.upperRoomAmber, borderColor: c.upperRoomAmber },
     statusChipText: { fontSize: 11, color: c.upperRoomMuted, fontFamily: "Inter_500Medium" },
-    statusChipTextActive: { color: "#100B06", fontFamily: "Inter_700Bold" },
+    statusChipTextActive: { color: c.upperRoomOnAmber!, fontFamily: "Inter_700Bold" },
     quickActionsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
     quickActionText: { fontSize: 11, color: c.upperRoomAmber, fontFamily: "Inter_500Medium" },
     loadMoreText: { fontSize: 13, color: c.upperRoomAmber, fontFamily: "Inter_600SemiBold" },
@@ -312,6 +313,6 @@ function makeStyles(c: AppColors) {
     modalTextarea: { minHeight: 100, textAlignVertical: "top" },
     modalBtnRow: { flexDirection: "row", gap: 10, marginTop: 8 },
     modalCancelText: { fontSize: 14, color: c.upperRoomMuted, fontFamily: "Inter_600SemiBold" },
-    modalSaveText: { fontSize: 14, color: "#100B06", fontWeight: "700", fontFamily: "Inter_700Bold" },
+    modalSaveText: { fontSize: 14, color: c.upperRoomOnAmber!, fontWeight: "700", fontFamily: "Inter_700Bold" },
   });
 }

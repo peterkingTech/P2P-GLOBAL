@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, Platform, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
@@ -146,7 +147,7 @@ function makeStyles(c: AppColors) {
     container: { flex: 1, backgroundColor: c.lightCream },
     content: { paddingHorizontal: 20, paddingTop: 20 },
     currentLabel: { fontSize: 12, fontWeight: "600", color: c.textMid, fontFamily: "Inter_600SemiBold" },
-    currentValue: { fontSize: 20, fontWeight: "700", color: c.accentGreen, marginTop: 4, marginBottom: 20, fontFamily: "Inter_700Bold" },
+    currentValue: { fontSize: 20, fontWeight: "700", color: c.accentText!, marginTop: 4, marginBottom: 20, fontFamily: "Inter_700Bold" },
     inputWrap: {
       flexDirection: "row", alignItems: "center",
       backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige,
@@ -156,14 +157,14 @@ function makeStyles(c: AppColors) {
     input: { flex: 1, paddingVertical: 12, color: c.textDark, fontSize: 15, fontFamily: "Inter_400Regular" },
     statusIcon: { marginLeft: 8 },
     message: { fontSize: 12, marginTop: 6, fontFamily: "Inter_400Regular" },
-    messageOk: { color: c.accentGreen },
+    messageOk: { color: c.accentText! },
     messageBad: { color: "#F87171" },
     suggestionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
     suggestionChip: {
-      backgroundColor: "rgba(29,158,117,0.08)", borderWidth: 1, borderColor: "rgba(29,158,117,0.3)",
+      backgroundColor: withAlpha(c.accentGreen, 0.08), borderWidth: 1, borderColor: withAlpha(c.accentGreen, 0.3),
       borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6,
     },
-    suggestionChipText: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_500Medium" },
+    suggestionChipText: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_500Medium" },
     noteCard: { backgroundColor: c.card, borderRadius: 10, borderWidth: 1, borderColor: c.borderBeige, padding: 12, marginTop: 20, marginBottom: 20 },
     noteText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 18 },
     warningCard: {

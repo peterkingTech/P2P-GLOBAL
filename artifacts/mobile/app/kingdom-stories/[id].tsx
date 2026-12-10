@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView, Share } from "react-native";
 import { Stack, useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
@@ -221,7 +222,7 @@ export default function KingdomStoryBookScreen() {
                   <Ionicons name="people-outline" size={18} color={c.primaryGreen ?? c.accentGreen} />
                   <View style={{ flexShrink: 1 }}>
                     <Text style={[s.studyModeLabel, { color: c.textMuted }]}>With others</Text>
-                    <Text style={[s.primaryBtnText, { color: c.primaryGreen ?? c.accentGreen }]}>Study Together</Text>
+                    <Text style={[s.primaryBtnText, { color: c.primaryText! ?? c.accentGreen }]}>Study Together</Text>
                   </View>
                 </TouchableOpacity>
               ) : null}
@@ -291,7 +292,7 @@ export default function KingdomStoryBookScreen() {
                       <Text style={[s.tocTitle, locked && { color: c.textMuted }]} numberOfLines={2}>{ch.title || `Chapter ${ch.chapterNumber}`}</Text>
                       <View style={s.stateRow}>
                         <Ionicons name={STATE_ICON[st]} size={13} color={st === "completed" ? c.accentGreen : c.textMuted} />
-                        <Text style={[s.stateText, st === "completed" && { color: c.accentGreen }]}>{locked ? lockedMessage(chapters, ch.id) : STATE_LABEL[st]}</Text>
+                        <Text style={[s.stateText, st === "completed" && { color: c.accentText! }]}>{locked ? lockedMessage(chapters, ch.id) : STATE_LABEL[st]}</Text>
                       </View>
                     </View>
                     <Ionicons name={locked ? "lock-closed-outline" : "chevron-forward"} size={16} color={c.textMuted} />
@@ -404,11 +405,11 @@ function makeStyles(c: AppColors) {
     muted: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
     header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, marginBottom: 4 },
     iconBtn: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
-    headerType: { flex: 1, textAlign: "center", fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold", textTransform: "uppercase", letterSpacing: 0.6 },
+    headerType: { flex: 1, textAlign: "center", fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold", textTransform: "uppercase", letterSpacing: 0.6 },
     previewBanner: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginBottom: 12, padding: 10, borderRadius: 10, backgroundColor: "rgba(234,179,8,0.18)" },
     previewText: { flex: 1, fontSize: 12, color: c.textDark, fontFamily: "Inter_500Medium" },
     page: { paddingHorizontal: 16, width: "100%", alignSelf: "center" },
-    topicNo: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_700Bold", letterSpacing: 1, textTransform: "uppercase", textAlign: "left", marginTop: 18 },
+    topicNo: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_700Bold", letterSpacing: 1, textTransform: "uppercase", textAlign: "left", marginTop: 18 },
     libraryRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 12, flexWrap: "wrap" },
     libraryBtn: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card },
     libraryBtnOn: { borderColor: c.accentGreen },
@@ -430,14 +431,14 @@ function makeStyles(c: AppColors) {
     sectionLabel: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.8 },
     theme: { fontSize: 17, lineHeight: 26, color: c.textDark, fontFamily: SCRIPTURE_FONT, fontStyle: "italic" },
     body: { fontSize: 16, lineHeight: 26, color: c.textMid, fontFamily: SCRIPTURE_FONT },
-    scriptureRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "rgba(29,158,117,0.08)", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginTop: 16 },
-    scriptureText: { fontSize: 14, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
-    scriptureSub: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_400Regular", marginTop: 1 },
+    scriptureRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: withAlpha(c.accentGreen, 0.08), borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginTop: 16 },
+    scriptureText: { fontSize: 14, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
+    scriptureSub: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_400Regular", marginTop: 1 },
     tocRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 14, minHeight: 64, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.borderBeige },
     tocCurrent: { backgroundColor: c.card, borderWidth: 1, borderColor: c.accentGreen },
     tocThumb: { width: 56, height: 56 },
-    tocNum: { flex: 1, borderRadius: 10, backgroundColor: "rgba(29,158,117,0.12)", alignItems: "center", justifyContent: "center" },
-    tocNumText: { fontSize: 18, color: c.accentGreen, fontFamily: SCRIPTURE_FONT, fontWeight: "700" },
+    tocNum: { flex: 1, borderRadius: 10, backgroundColor: withAlpha(c.accentGreen, 0.12), alignItems: "center", justifyContent: "center" },
+    tocNumText: { fontSize: 18, color: c.accentText!, fontFamily: SCRIPTURE_FONT, fontWeight: "700" },
     tocKicker: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_600SemiBold", textTransform: "uppercase", letterSpacing: 0.5 },
     tocTitle: { fontSize: 16, lineHeight: 21, color: c.textDark, fontFamily: SCRIPTURE_FONT, fontWeight: "600" },
     stateRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 2 },

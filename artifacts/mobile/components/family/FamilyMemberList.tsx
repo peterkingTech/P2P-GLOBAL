@@ -10,6 +10,7 @@ import {
   roleLabel, showSearch, sortMembers,
 } from "@/lib/familyMembersModel";
 import { AppButton, IconButton } from "@/components/ui";
+import { TitleBadges } from "@/components/leadership/LeadershipBits";
 
 interface Props {
   members: FamilyMember[] | null;
@@ -81,6 +82,7 @@ export function FamilyMemberList({ members, myId, canManage, loading, error, que
               <View style={{ flex: 1 }}>
                 <Text style={styles.memberName} numberOfLines={1}>{m.name}{isMe ? " (You)" : ""}</Text>
                 {role ? <Text style={styles.memberRole} numberOfLines={1}>{role}</Text> : null}
+                <TitleBadges titles={m.titles} />
               </View>
               {path ? <Ionicons name="chevron-forward" size={16} color={c.textMuted} /> : null}
             </>

@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, ScrollView, Modal } from "react-native";
 import { Stack, useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
@@ -292,8 +293,8 @@ function makeStyles(c: AppColors) {
     studyTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     studySub: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
     statusPill: {
-      alignSelf: "flex-start", marginTop: 6, fontSize: 10, fontFamily: "Inter_700Bold", color: c.accentGreen,
-      backgroundColor: "rgba(29,158,117,0.12)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2,
+      alignSelf: "flex-start", marginTop: 6, fontSize: 10, fontFamily: "Inter_700Bold", color: c.accentText!,
+      backgroundColor: withAlpha(c.accentGreen, 0.12), borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2,
     },
     statusPillArchived: { color: c.textMuted, backgroundColor: "rgba(0,0,0,0.06)" },
     sourceCard: {

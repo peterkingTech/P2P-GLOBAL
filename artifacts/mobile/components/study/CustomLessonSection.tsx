@@ -126,7 +126,7 @@ function makeStyles(c: AppColors) {
     sectionLabel: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
     empty: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
     card: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: c.card, borderRadius: 14, borderWidth: 1, borderColor: c.borderBeige, paddingLeft: 14, paddingVertical: 10, marginBottom: 8, minHeight: 56 },
-    number: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_700Bold", width: 20 },
+    number: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_700Bold", width: 20 },
     title: { fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     meta: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
     badge: { borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderColor: c.borderBeige },

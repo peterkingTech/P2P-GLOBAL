@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState, useEffect, useRef } from "react";
 import { usePerfVisit } from "@/lib/perf";
 import {
@@ -118,7 +119,7 @@ function splashStyles(c: AppColors) {
     mission: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 21, marginBottom: 14 },
     heading: { fontSize: 18, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
     sub: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 4 },
-    progressLine: { fontSize: 13, fontWeight: "600", color: c.accentGreen, fontFamily: "Inter_600SemiBold", marginTop: 10 },
+    progressLine: { fontSize: 13, fontWeight: "600", color: c.accentText!, fontFamily: "Inter_600SemiBold", marginTop: 10 },
   });
 }
 
@@ -245,7 +246,7 @@ function KingdomSchoolCards({
       >
         <Ionicons name="book" size={22} color="#fff" />
         <Text style={cardSelectorStyles.cardTitle}>Foundations</Text>
-        <Text style={cardSelectorStyles.cardSubtitle}>Core Curriculum</Text>
+        <Text style={cardSelectorStyles.cardSubtitle}>Core Curriculum Courses</Text>
         <Text style={cardSelectorStyles.cardInfo}>{modulesCompleted} of {totalModules} modules</Text>
         <View style={cardSelectorStyles.progressBg}>
           <View style={[cardSelectorStyles.progressFill, { width: `${foundationPct}%` as any }]} />
@@ -261,8 +262,8 @@ function KingdomSchoolCards({
         onPress={() => router.push("/plans/learning?tab=find" as any)}
       >
         <Ionicons name="star" size={22} color="#fff" />
-        <Text style={cardSelectorStyles.cardTitle}>Electives</Text>
-        <Text style={cardSelectorStyles.cardSubtitle}>Plans & Courses</Text>
+        <Text style={cardSelectorStyles.cardTitle}>Further Studies</Text>
+        <Text style={cardSelectorStyles.cardSubtitle}>Explore related subjects and deepen your understanding</Text>
         <Text style={cardSelectorStyles.cardInfo}>{PLAN_CATEGORIES.length} categories</Text>
         <Text style={cardSelectorStyles.cardInfo}>{plansCount} plan{plansCount === 1 ? "" : "s"}</Text>
         {enrolledCount > 0 && (
@@ -278,10 +279,11 @@ function makeCardSelectorStyles(c: AppColors) {
     row: { flexDirection: "row", gap: 12, paddingHorizontal: 20, paddingTop: 20 },
     card: { flex: 1, borderRadius: 18, padding: 16, minHeight: 148, justifyContent: "space-between" },
     cardSelected: { borderWidth: 2, borderColor: "rgba(255,255,255,0.6)" },
-    foundationCard: { backgroundColor: c.primaryGreen },
-    electivesCard: { backgroundColor: c.accentGreen },
+    // Black-and-white styles: each card in its own colour (white text stays readable, WCAG AA).
+    foundationCard: { backgroundColor: c.monochrome ? "#15803D" : c.primaryGreen },
+    electivesCard: { backgroundColor: c.monochrome ? "#A16207" : c.accentGreen },
     cardTitle: { fontSize: 17, fontWeight: "700", color: "#fff", fontFamily: "Inter_700Bold", marginTop: 10 },
-    cardSubtitle: { fontSize: 12, color: "rgba(255,255,255,0.75)", fontFamily: "Inter_500Medium", marginTop: 2 },
+    cardSubtitle: { fontSize: 12, color: "#FFFFFF", fontFamily: "Inter_500Medium", marginTop: 2 },
     cardInfo: { fontSize: 12, color: "rgba(255,255,255,0.9)", fontFamily: "Inter_600SemiBold", marginTop: 8 },
     progressBg: { height: 4, backgroundColor: "rgba(255,255,255,0.25)", borderRadius: 2, marginTop: 8, overflow: "hidden" },
     progressFill: { height: 4, backgroundColor: "#fff", borderRadius: 2 },
@@ -300,13 +302,14 @@ function makeStyles(c: AppColors) {
 
     foundationProgressBlock: { marginTop: 18, marginBottom: 4 },
     foundationProgressRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
-    foundationProgressPct: { fontSize: 15, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    foundationProgressPct: { fontSize: 15, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold" },
     foundationBarBg: { height: 8, backgroundColor: c.progressTrack, borderRadius: 4, overflow: "hidden" },
-    foundationBarFill: { height: 8, backgroundColor: c.accentGreen, borderRadius: 4 },
+    foundationBarFill: { height: 8, backgroundColor: c.monochrome ? c.progressFill : c.accentGreen, borderRadius: 4 },
 
     continueCard: {
       marginTop: 18,
-      backgroundColor: c.primaryGreen, borderRadius: 16,
+      // Black-and-white styles: a dark card (Dark) or black (Light) — white text stays readable.
+      backgroundColor: c.monochrome ? (c.lightCream === "#000000" ? "#1E1E1E" : "#121212") : c.primaryGreen, borderRadius: 16,
       padding: 16, flexDirection: "row", alignItems: "center", gap: 12,
     },
     continuePhoto: { width: 64, height: 64, borderRadius: 12 },
@@ -318,7 +321,7 @@ function makeStyles(c: AppColors) {
       paddingHorizontal: 16, paddingVertical: 9,
       flexDirection: "row", alignItems: "center", gap: 4,
     },
-    continueBtnText: { fontSize: 13, fontWeight: "700", color: c.primaryGreen, fontFamily: "Inter_700Bold" },
+    continueBtnText: { fontSize: 13, fontWeight: "700", color: c.primaryText!, fontFamily: "Inter_700Bold" },
 
     allModulesHeading: { fontSize: 13, fontWeight: "700", color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 24, marginBottom: 12 },
     foundationsIntro: { fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 19, marginTop: -6, marginBottom: 14 },
@@ -334,7 +337,7 @@ function makeStyles(c: AppColors) {
     cardLeft: { alignItems: "center", gap: 6 },
     thumb: { width: 48, height: 48, borderRadius: 10 },
     thumbLocked: { opacity: 0.4 },
-    thumbPlaceholder: { backgroundColor: "rgba(29,158,117,0.08)", alignItems: "center", justifyContent: "center" },
+    thumbPlaceholder: { backgroundColor: withAlpha(c.accentGreen, 0.08), alignItems: "center", justifyContent: "center" },
     levelBadge: {
       width: 36, height: 36, borderRadius: 10,
       alignItems: "center", justifyContent: "center",

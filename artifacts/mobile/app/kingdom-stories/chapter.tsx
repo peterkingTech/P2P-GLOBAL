@@ -24,6 +24,7 @@ import { usePageTurn } from "@/components/kingdom-stories/usePageTurn";
 // The Core Curriculum answer card: persisted drafts, text/audio/video,
 // submission and peer-review status — reused, not re-implemented.
 import { QuestionResponseCard } from "@/app/lesson/[id]";
+import { SavedReflectionShare } from "@/components/reflections/ReflectionShareChoice";
 import { AppButton, IconButton } from "@/components/ui";
 import SharedStudySheet from "@/components/study/SharedStudySheet";
 import { showAlert } from "@/lib/alerts";
@@ -393,11 +394,15 @@ export default function KingdomStoryChapterScreen() {
                 <Text style={s.sectionTitle} accessibilityRole="header">Reflection</Text>
                 <View style={s.noteRow}>
                   <Ionicons name="lock-closed-outline" size={13} color={c.textMuted} />
-                  <Text style={s.note}>Private — only you can see your reflections. Unsent writing is kept as a private draft, on this device and your other devices, until you submit it.</Text>
+                  <Text style={s.note}>Private — only you can see your reflections unless you choose to share one with a group. Unsent writing is kept as a private draft, on this device and your other devices, until you submit it.</Text>
                 </View>
                 {preview ? reflections.map((r, i) => <Text key={r.id} style={s.previewQ}>{i + 1}. {r.question}</Text>)
                   : reflections.map((r, i) => (
-                    <QuestionResponseCard key={r.id} question={r} questionIndex={i} lessonId={learning!.lessonId!} existingSub={reflSubs.get(r.id)} kind="reflection" onSubmitted={reloadAll} />
+                    <View key={r.id}>
+                      <QuestionResponseCard question={r} questionIndex={i} lessonId={learning!.lessonId!} existingSub={reflSubs.get(r.id)} kind="reflection" onSubmitted={reloadAll} />
+                      {/* The writer's own choice to share this reflection with a group (private by default). */}
+                      {reflSubs.get(r.id)?.id ? <SavedReflectionShare kind="submission" sourceId={reflSubs.get(r.id)!.id} /> : null}
+                    </View>
                   ))}
               </View>
             )}
@@ -504,13 +509,13 @@ export default function KingdomStoryChapterScreen() {
 function makeStyles(c: AppColors, k: number) {
   return StyleSheet.create({
     studyLink: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, alignSelf: "flex-start", paddingVertical: 6 },
-    studyLinkText: { fontSize: 14 * k, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    studyLinkText: { fontSize: 14 * k, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     screen: { flex: 1, backgroundColor: c.lightCream },
     center: { alignItems: "center", justifyContent: "center" },
     muted: { fontSize: 14, color: c.textMuted, fontFamily: "Inter_400Regular" },
     mutedCenter: { fontSize: 15, color: c.textMid, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22 },
     lockedTitle: { fontSize: 20, color: c.textDark, fontFamily: SCRIPTURE_FONT, fontWeight: "700", textAlign: "center" },
-    linkText: { color: c.accentGreen, fontSize: 15, fontFamily: "Inter_600SemiBold" },
+    linkText: { color: c.accentText!, fontSize: 15, fontFamily: "Inter_600SemiBold" },
     header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 6, gap: 4 },
     iconBtn: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
     headerMid: { flex: 1, alignItems: "center", minHeight: 44, justifyContent: "center" },
@@ -530,14 +535,14 @@ function makeStyles(c: AppColors, k: number) {
     sheetTitle: { flex: 1, fontSize: 17, color: c.textDark, fontFamily: "Inter_700Bold" },
     chRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, minHeight: 56 },
     chRowHere: { backgroundColor: c.card },
-    chNum: { width: 26, fontSize: 16, color: c.accentGreen, fontFamily: SCRIPTURE_FONT, fontWeight: "700", textAlign: "center" },
+    chNum: { width: 26, fontSize: 16, color: c.accentText!, fontFamily: SCRIPTURE_FONT, fontWeight: "700", textAlign: "center" },
     chTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_500Medium" },
     chState: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
     sizeRow: { flexDirection: "row" },
     sizeSmall: { fontSize: 14, color: c.textDark, fontFamily: SCRIPTURE_FONT },
     sizeLarge: { fontSize: 20, color: c.textDark, fontFamily: SCRIPTURE_FONT },
     page: { paddingHorizontal: 16, paddingTop: 8, width: "100%", alignSelf: "center" },
-    kicker: { marginTop: 20, fontSize: 12, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 1, textAlign: "left" },
+    kicker: { marginTop: 20, fontSize: 12, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 1, textAlign: "left" },
     title: { marginTop: 6, fontSize: 26 * k, lineHeight: 32 * k, color: c.textDark, fontFamily: SCRIPTURE_FONT, fontWeight: "700", textAlign: "left" },
     statePill: { alignSelf: "flex-start", marginTop: 10, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 10, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     statePillText: { fontSize: 11, color: c.textMid, fontFamily: "Inter_600SemiBold" },
@@ -547,18 +552,18 @@ function makeStyles(c: AppColors, k: number) {
     subheading: { marginTop: 10, fontSize: 19 * k, lineHeight: 26 * k, color: c.textDark, fontFamily: SCRIPTURE_FONT, fontWeight: "700", textAlign: "left" },
     label: { fontFamily: SCRIPTURE_FONT, fontWeight: "700", color: c.textDark },
     itemRow: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
-    itemNum: { minWidth: 22, fontSize: 18 * k, lineHeight: 30 * k, color: c.accentGreen, fontFamily: SCRIPTURE_FONT, fontWeight: "700" },
+    itemNum: { minWidth: 22, fontSize: 18 * k, lineHeight: 30 * k, color: c.accentText!, fontFamily: SCRIPTURE_FONT, fontWeight: "700" },
     ornament: { textAlign: "center", fontSize: 22, color: c.textMuted, marginVertical: 26 },
     section: { gap: 12, marginBottom: 28 },
     sectionTitle: { fontSize: 20 * k, color: c.textDark, fontFamily: SCRIPTURE_FONT, fontWeight: "700" },
     lessonRow: { flexDirection: "row", gap: 12 },
-    lessonNum: { width: 22, fontSize: 17 * k, lineHeight: 26 * k, color: c.accentGreen, fontFamily: SCRIPTURE_FONT, fontWeight: "700" },
+    lessonNum: { width: 22, fontSize: 17 * k, lineHeight: 26 * k, color: c.accentText!, fontFamily: SCRIPTURE_FONT, fontWeight: "700" },
     lessonText: { flex: 1, fontSize: 16 * k, lineHeight: 26 * k, color: c.textDark, fontFamily: SCRIPTURE_FONT },
     noteRow: { flexDirection: "row", gap: 6, alignItems: "flex-start" },
     note: { flex: 1, fontSize: 12, lineHeight: 18, color: c.textMuted, fontFamily: "Inter_400Regular" },
     previewQ: { fontSize: 15 * k, lineHeight: 23 * k, color: c.textMid, fontFamily: SCRIPTURE_FONT },
     checkTitle: { fontSize: 16 * k, color: c.textDark, fontFamily: "Inter_600SemiBold" },
-    reviewed: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_500Medium" },
+    reviewed: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_500Medium" },
     evidenceBox: { marginTop: 24, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14, padding: 14, gap: 10 },
     evidenceLabel: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.6 },
     evidenceRow: { flexDirection: "row", gap: 8 },

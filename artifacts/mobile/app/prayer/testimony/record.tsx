@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, Switch } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -153,9 +154,9 @@ function makeStyles(c: AppColors) {
     modeHint: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 1 },
     linkedChip: {
       flexDirection: "row", gap: 6, alignItems: "center", alignSelf: "flex-start",
-      backgroundColor: "rgba(29,158,117,0.08)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 4,
+      backgroundColor: withAlpha(c.accentGreen, 0.08), borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 4,
     },
-    linkedChipText: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_500Medium" },
+    linkedChipText: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_500Medium" },
     videoChosenBox: {
       flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: c.card, borderWidth: 1,
       borderColor: c.borderBeige, borderRadius: 10, padding: 12,
@@ -166,9 +167,9 @@ function makeStyles(c: AppColors) {
       flex: 1, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center",
       paddingVertical: 10, borderRadius: 10, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige,
     },
-    visBtnActive: { borderColor: c.accentGreen, backgroundColor: "rgba(29,158,117,0.08)" },
+    visBtnActive: { borderColor: c.accentGreen, backgroundColor: withAlpha(c.accentGreen, 0.08) },
     visBtnText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_500Medium" },
-    visBtnTextActive: { color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    visBtnTextActive: { color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     anonRow: {
       flexDirection: "row", alignItems: "center", gap: 10, marginTop: 18, padding: 12,
       borderRadius: 10, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige,

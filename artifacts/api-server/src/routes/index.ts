@@ -48,6 +48,8 @@ import groupResourcesRouter from "./groupResources";
 import circlesRouter from "./circles";
 import mailRouter from "./mail";
 import groupsRouter from "./groups";
+import leadershipRouter from "./leadership";
+import reflectionSharingRouter from "./reflectionSharing";
 import pastoralCareRouter from "./pastoralCare";
 import accountRouter from "./account";
 import callsRouter from "./calls";
@@ -121,6 +123,8 @@ router.use("/resources", groupResourcesRouter); // Family/Church Files & Resourc
 router.use("/circles", circlesRouter);
 router.use("/mail", mailRouter); // P2P Mail — internal official correspondence, separate from chat (migration 244)
 router.use("/groups", groupsRouter); // Private groups and Communities (migration 245)
+router.use(leadershipRouter); // Unified Community Leadership Titles (/leadership/*, migration 265)
+router.use(reflectionSharingRouter); // Writer-chosen reflection sharing: Learning Plan sessions + Kingdom Stories (/reflections/*, migration 266)
 router.use("/pastoral-care", pastoralCareRouter);
 router.use("/account", accountRouter);
 router.use(callsRouter); // calls + break rooms (paths differ, handled internally)

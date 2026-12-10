@@ -6,6 +6,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import type { AppColors } from "@/constants/themes";
 import { AppButton, SegmentedControl } from "@/components/ui";
 import { createCollection, listCollections, PERMISSION_LABEL, type CollectionCard, type CollectionKind } from "@/lib/scriptureCollectionsApi";
+import TC from "@/constants/colors";
 
 // Scripture Collections — my collections and listening playlists, and the
 // ones people have shared with me. Each card says what it is: an original,
@@ -116,7 +117,7 @@ function makeStyles(c: AppColors) {
     label: { fontSize: 13, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     input: { minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, color: c.textDark, backgroundColor: c.lightCream, fontFamily: "Inter_400Regular", fontSize: 15 },
     row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
-    error: { color: "#C0392B", fontFamily: "Inter_500Medium", fontSize: 13, marginBottom: 10 },
+    error: { color: TC.error!, fontFamily: "Inter_500Medium", fontSize: 13, marginBottom: 10 },
     empty: { alignItems: "center", gap: 10, padding: 24, borderRadius: 18, backgroundColor: c.card },
     emptyText: { fontSize: 13.5, lineHeight: 19, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center" },
     card: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 16, backgroundColor: c.card, marginBottom: 10, minHeight: 64 },

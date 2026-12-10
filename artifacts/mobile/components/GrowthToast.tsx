@@ -3,6 +3,7 @@ import { Animated, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 interface GrowthToastProps {
   label: string;
@@ -46,7 +47,7 @@ export function GrowthToast({ label, onDismiss }: GrowthToastProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   wrap: {
     position: "absolute",
     left: 16,
@@ -77,4 +78,4 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_500Medium",
     flexShrink: 1,
   },
-});
+}));

@@ -109,7 +109,7 @@ export default function GoalsOnboardingScreen() {
           ))}
         </View>
         {step < 4 && (
-          <AppButton label="Skip for now" onPress={skip} variant="tertiary" palette="fixedLight" />
+          <AppButton label="Skip for now" onPress={skip} variant="tertiary" />
         )}
       </View>
 
@@ -126,7 +126,7 @@ export default function GoalsOnboardingScreen() {
                 </TouchableOpacity>
               ))}
             </View>
-            <AppButton label="Continue" onPress={goNext} size="lg" style={{ marginTop: 32 }} palette="fixedLight" />
+            <AppButton label="Continue" onPress={goNext} size="lg" style={{ marginTop: 32 }} />
           </>
         )}
 
@@ -141,7 +141,7 @@ export default function GoalsOnboardingScreen() {
                 </TouchableOpacity>
               ))}
             </View>
-            <AppButton label="Continue" onPress={goNext} size="lg" disabled={!faithJourney} style={{ marginTop: 32 }} palette="fixedLight" />
+            <AppButton label="Continue" onPress={goNext} size="lg" disabled={!faithJourney} style={{ marginTop: 32 }} />
           </>
         )}
 
@@ -157,7 +157,7 @@ export default function GoalsOnboardingScreen() {
                 </TouchableOpacity>
               ))}
             </View>
-            <AppButton label="Continue" onPress={goNext} size="lg" style={{ marginTop: 32 }} palette="fixedLight" />
+            <AppButton label="Continue" onPress={goNext} size="lg" style={{ marginTop: 32 }} />
           </>
         )}
 
@@ -172,7 +172,7 @@ export default function GoalsOnboardingScreen() {
                 </TouchableOpacity>
               ))}
             </View>
-            <AppButton label="Continue" onPress={goNext} size="lg" disabled={!format} style={{ marginTop: 32 }} palette="fixedLight" />
+            <AppButton label="Continue" onPress={goNext} size="lg" disabled={!format} style={{ marginTop: 32 }} />
           </>
         )}
 
@@ -184,7 +184,7 @@ export default function GoalsOnboardingScreen() {
             <Text style={styles.question}>Perfect.</Text>
             <Text style={styles.affirmationSub}>We will suggest content that matches your journey.</Text>
             <Text style={styles.affirmationSub}>Your first recommendation is waiting for you.</Text>
-            <AppButton label="Enter Kingdom School" onPress={finish} size="lg" disabled={saving} loading={saving} style={{ marginTop: 32 }} palette="fixedLight" />
+            <AppButton label="Enter Kingdom School" onPress={finish} size="lg" disabled={saving} loading={saving} style={{ marginTop: 32 }} />
           </View>
         )}
       </View>
@@ -211,7 +211,7 @@ function makeStyles() {
     },
     optionRowActive: { borderColor: c.accentGreen, backgroundColor: `${c.accentGreen}0D` },
     optionText: { flex: 1, fontSize: 14, color: c.textDark, fontFamily: "Inter_500Medium" },
-    optionTextActive: { color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    optionTextActive: { color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     affirmationWrap: { flex: 1, alignItems: "center", justifyContent: "center" },
     affirmationIconWrap: { width: 56, height: 56, borderRadius: 28, backgroundColor: c.accentGreen, alignItems: "center", justifyContent: "center", marginBottom: 20 },
     affirmationSub: { fontSize: 14, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 8 },

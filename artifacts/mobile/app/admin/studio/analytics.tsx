@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, ScrollView, StyleSheet } from "react-native";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { useStudioQuery } from "@/components/studio/useStudioQuery";
 import { Card, Chip, StateView, studioStyles as ss } from "@/components/studio/StudioUI";
 import { getAnalytics } from "@/lib/studioApi";
@@ -62,10 +63,10 @@ export default function StudioAnalytics() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   barRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 28 },
   barLabel: { width: 64, fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium" },
   barTrack: { flex: 1, height: 12, backgroundColor: colors.cardBeige, borderRadius: 6, overflow: "hidden" },
   bar: { height: 12, backgroundColor: colors.accentGreen, borderRadius: 6 },
   barValue: { width: 28, textAlign: "right", fontSize: 12, color: colors.textDark, fontFamily: "Inter_600SemiBold" },
-});
+}));

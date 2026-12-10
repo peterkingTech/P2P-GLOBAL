@@ -72,6 +72,8 @@ export interface LedGroupCard { type: string; id: string; name: string | null; d
 export interface GroupPlanItem { studyId: string; status: "active" | "concluded"; plan: PlanCard; schedule: GroupSchedule | null; startedAt: string; completedAt: string | null;
   overview: { members: number; following: number; finished: number }; mine: { runId: string; status: string; completed: number; total: number; finished: boolean } | null }
 export interface GroupPlans { group: { type: string; id: string; name: string | null; description: string | null; photoUrl: string | null; members: number }; canLead: boolean;
+  /** May choose / complete the group's plan: its leaders, or someone given "Assign Learning Plans" (brief 2026-12-09). */
+  canChoosePlan?: boolean;
   active: GroupPlanItem | null; history: GroupPlanItem[]; note: string }
 export const groupsILead = () => apiRequest<{ groups: LedGroupCard[] }>("/study-plans/groups/mine", {}, { fallbackError: "Couldn't load your groups." });
 export const getGroupPlans = (type: string, id: string) => apiRequest<GroupPlans>(`/study-plans/groups/${type}/${id}`, {}, { fallbackError: "Couldn't load the group's plans." });

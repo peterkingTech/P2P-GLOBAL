@@ -9,6 +9,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { getApiUrl } from "@/lib/apiUrl";
 import { getPlanCategoryMeta } from "@/lib/planCategories";
 import { loadCached, peekCached, qk } from "@/lib/query";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 export interface CollectionInfo {
   id: string; title: string; description?: string | null; category: string | null; colorTheme: string;
@@ -128,7 +130,7 @@ export function SubcategoryGrid({ parent, onOpen, headingStyle }: { parent: Coll
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => StyleSheet.create({
   // Two columns with a clear gutter (about 16 px on a phone) and generous space between rows.
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
   cardOuter: { width: "47.5%", marginBottom: 18, borderRadius: 16, overflow: "hidden" },
@@ -151,7 +153,7 @@ const s = StyleSheet.create({
   featuredTagline: { color: "rgba(255,255,255,0.95)", fontSize: 13, lineHeight: 18, fontFamily: "Inter_500Medium" },
   pill: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: GOLD, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4, marginTop: 2 },
   pillText: { color: "#3B2F06", fontSize: 12.5, fontFamily: "Inter_700Bold" },
-  featuredArrow: { position: "absolute", right: 14, top: "50%", marginTop: -16, width: 32, height: 32, borderRadius: 16, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+  featuredArrow: { position: "absolute", right: 14, top: "50%", marginTop: -16, width: 32, height: 32, borderRadius: 16, backgroundColor: TC.surface!, alignItems: "center", justifyContent: "center" },
   subBlock: { marginBottom: 12 },
   subHeading: { fontSize: 16, fontFamily: "Inter_700Bold", marginBottom: 14 },
-});
+}));

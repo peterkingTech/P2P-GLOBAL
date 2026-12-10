@@ -192,7 +192,7 @@ export default function CallSummaryScreen() {
 
 function makeStyles(colors: AppColors) {
   return StyleSheet.create({
-  openLessonText: { color: colors.accentGreen, fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  openLessonText: { color: colors.accentText!, fontSize: 13, fontFamily: "Inter_600SemiBold" },
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center" },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 12, gap: 8 },

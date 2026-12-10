@@ -124,7 +124,7 @@ const makeStyles = (c: AppColors) =>
     hint: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center" },
     errorBox: { flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card },
     errorText: { flex: 1, fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 18 },
-    scanAgainText: { color: c.accentGreen, fontWeight: "700", fontSize: 13, fontFamily: "Inter_700Bold" },
+    scanAgainText: { color: c.accentText!, fontWeight: "700", fontSize: 13, fontFamily: "Inter_700Bold" },
     pasteLabel: { fontSize: 13, fontWeight: "600", color: c.textMid, fontFamily: "Inter_600SemiBold", marginTop: 8 },
     pasteRow: { flexDirection: "row", gap: 8 },
     pasteInput: { flex: 1, minHeight: 44, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, paddingHorizontal: 12, color: c.textDark, backgroundColor: c.card, fontFamily: "Inter_400Regular", fontSize: 14 },

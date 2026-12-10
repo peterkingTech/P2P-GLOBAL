@@ -150,7 +150,7 @@ function makeStyles(c: AppColors) {
     name: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
     meta: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 18 },
     badge: { fontSize: 11.5, color: c.textMid, fontFamily: "Inter_600SemiBold" },
-    badgeOk: { color: c.accentGreen },
+    badgeOk: { color: c.accentText! },
     detail: { gap: 3, marginTop: 4, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.borderBeige },
     detailRow: { fontSize: 13, color: c.textDark, fontFamily: "Inter_400Regular", lineHeight: 19 },
     detailKey: { fontFamily: "Inter_600SemiBold" },

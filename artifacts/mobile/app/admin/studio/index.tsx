@@ -3,6 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensio
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { useStudioQuery } from "@/components/studio/useStudioQuery";
 import { Card, Chip, StateView, studioStyles as ss } from "@/components/studio/StudioUI";
 import { getOverview } from "@/lib/studioApi";
@@ -103,7 +104,7 @@ export default function StudioOverview() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10, justifyContent: "space-between" },
   tile: { backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.borderBeige, padding: 14, gap: 2, minWidth: 140, minHeight: 44 },
   tileRed: { borderColor: "#E8B4AC", backgroundColor: "#FDF1EF" },
@@ -113,5 +114,5 @@ const styles = StyleSheet.create({
   tileHint: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   line: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6, minHeight: 44 },
   link: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44 },
-  linkText: { color: colors.primaryGreen, fontFamily: "Inter_600SemiBold", fontSize: 13 },
-});
+  linkText: { color: colors.primaryText!, fontFamily: "Inter_600SemiBold", fontSize: 13 },
+}));

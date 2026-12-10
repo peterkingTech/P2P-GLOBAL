@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView, ActivityIn
 import { Ionicons } from "@expo/vector-icons";
 import { getInviteablePeople, sendCallInvitation, InviteablePerson } from "@/lib/callInvitations";
 import { showAlert } from "@/lib/alerts";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 // Study Together C2 — "Add People" during an active call. Only resolves
 // WHO to invite and sends the invitation; delivery/accept/decline all ride
@@ -60,18 +62,18 @@ export function AddPeopleSheet({
           <Text style={styles.sub}>Who would you like to add?</Text>
 
           <View style={styles.searchRow}>
-            <Ionicons name="search" size={16} color="rgba(255,255,255,0.5)" />
+            <Ionicons name="search" size={16} color={TC.textMuted} />
             <TextInput
               style={styles.searchInput}
               value={search}
               onChangeText={setSearch}
               placeholder="Search..."
-              placeholderTextColor="rgba(255,255,255,0.4)"
+              placeholderTextColor={TC.inputPlaceholder}
             />
           </View>
 
           {loading ? (
-            <View style={styles.centerFill}><ActivityIndicator color="#1D9E75" /></View>
+            <View style={styles.centerFill}><ActivityIndicator color={TC.accentText} /></View>
           ) : filtered.length === 0 ? (
             <Text style={styles.emptyText}>
               {people.length === 0 ? "You don't have anyone available to add right now." : "No matches."}
@@ -105,29 +107,29 @@ export function AddPeopleSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end" },
-  sheet: { backgroundColor: "#141F19", borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, gap: 10, minHeight: 260 },
+  sheet: { backgroundColor: TC.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, gap: 10, minHeight: 260 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  title: { color: "#fff", fontSize: 17, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  sub: { color: "rgba(255,255,255,0.6)", fontSize: 13, fontFamily: "Inter_400Regular" },
+  title: { color: TC.textPrimary, fontSize: 17, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  sub: { color: TC.textSecondary, fontSize: 13, fontFamily: "Inter_400Regular" },
   searchRow: {
-    flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#1A241E",
+    flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: TC.surfaceElevated,
     borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 4,
   },
-  searchInput: { flex: 1, color: "#fff", fontSize: 14, fontFamily: "Inter_400Regular" },
+  searchInput: { flex: 1, color: TC.textPrimary, fontSize: 14, fontFamily: "Inter_400Regular" },
   centerFill: { paddingVertical: 30, alignItems: "center" },
-  emptyText: { color: "rgba(255,255,255,0.6)", fontSize: 13, fontFamily: "Inter_400Regular", paddingVertical: 20, textAlign: "center" },
+  emptyText: { color: TC.textSecondary, fontSize: 13, fontFamily: "Inter_400Regular", paddingVertical: 20, textAlign: "center" },
   personRow: {
     flexDirection: "row", alignItems: "center", gap: 12,
-    backgroundColor: "#1A241E", borderRadius: 14, padding: 12, marginBottom: 8,
+    backgroundColor: TC.surfaceElevated, borderRadius: 14, padding: 12, marginBottom: 8,
   },
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#1D9E75", alignItems: "center", justifyContent: "center" },
-  avatarInitial: { color: "#fff", fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  personName: { color: "#fff", fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-  personRelationship: { color: "rgba(255,255,255,0.55)", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
-  inviteBtn: { backgroundColor: "#1D9E75", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8, minWidth: 64, alignItems: "center" },
+  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: TC.primaryGreen, alignItems: "center", justifyContent: "center" },
+  avatarInitial: { color: TC.textPrimary, fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  personName: { color: TC.textPrimary, fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+  personRelationship: { color: TC.textMuted, fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  inviteBtn: { backgroundColor: TC.primaryGreen, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8, minWidth: 64, alignItems: "center" },
   inviteBtnText: { color: "#fff", fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  pendingChip: { backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8 },
-  pendingChipText: { color: "rgba(255,255,255,0.6)", fontSize: 11, fontFamily: "Inter_500Medium" },
-});
+  pendingChip: { backgroundColor: TC.surfaceElevated, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8 },
+  pendingChipText: { color: TC.textSecondary, fontSize: 11, fontFamily: "Inter_500Medium" },
+}));

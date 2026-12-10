@@ -5,6 +5,8 @@ import { useData } from "@/contexts/DataContext";
 import type { StudyLessonMeta } from "@/hooks/useStudySession";
 
 import { useSheetWidth } from "@/hooks/useLayout";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 // Shown the moment "Study Together" is tapped. Reuses the exact same
 // "current lesson" logic progress.tsx already uses (first lesson that's
 // neither completed nor locked) and the already-loaded modules/lessons
@@ -73,7 +75,7 @@ export function ChooseLessonSheet({
               <Text style={styles.sub}>Learn together through Kingdom School.</Text>
               {currentLesson && (
                 <TouchableOpacity accessibilityRole="button" style={styles.optionCard} onPress={() => choose(currentLesson)}>
-                  <Ionicons name="play-circle" size={22} color="#1D9E75" />
+                  <Ionicons name="play-circle" size={22} color={TC.accentText} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.optionTitle}>{continueLabel}</Text>
                     <Text style={styles.optionSub}>{continueSub}</Text>
@@ -81,7 +83,7 @@ export function ChooseLessonSheet({
                 </TouchableOpacity>
               )}
               <TouchableOpacity accessibilityRole="button" style={styles.optionCard} onPress={() => setBrowsing(true)}>
-                <Ionicons name="book" size={22} color="#1D9E75" />
+                <Ionicons name="book" size={22} color={TC.accentText} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.optionTitle}>Choose a Lesson to Study Together</Text>
                   <Text style={styles.optionSub}>Browse the Kingdom School curriculum</Text>
@@ -94,12 +96,12 @@ export function ChooseLessonSheet({
                 <View key={m.id} style={{ marginBottom: 6 }}>
                   <TouchableOpacity accessibilityRole="button" style={styles.moduleRow} onPress={() => setExpandedModuleId((prev) => (prev === m.id ? null : m.id))}>
                     <Text style={styles.moduleTitle}>{m.title}</Text>
-                    <Ionicons name={expandedModuleId === m.id ? "chevron-up" : "chevron-down"} size={16} color="rgba(255,255,255,0.6)" />
+                    <Ionicons name={expandedModuleId === m.id ? "chevron-up" : "chevron-down"} size={16} color={TC.textSecondary} />
                   </TouchableOpacity>
                   {expandedModuleId === m.id && lessons.filter((l) => l.moduleId === m.id).map((l) => (
                     <TouchableOpacity accessibilityRole="button" key={l.id} style={styles.lessonRow} onPress={() => choose({ id: l.id, moduleId: m.id, title: l.title })}>
                       <Text style={styles.lessonRowText}>{l.title}</Text>
-                      <Ionicons name="chevron-forward" size={14} color="rgba(255,255,255,0.4)" />
+                      <Ionicons name="chevron-forward" size={14} color={TC.textMuted} />
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -112,26 +114,26 @@ export function ChooseLessonSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end" },
-  sheet: { backgroundColor: "#141F19", borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, gap: 8, width: "100%", alignSelf: "center" },
+  sheet: { backgroundColor: TC.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, gap: 8, width: "100%", alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 },
-  title: { color: "#fff", fontSize: 17, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  sub: { color: "rgba(255,255,255,0.6)", fontSize: 13, fontFamily: "Inter_400Regular" },
+  title: { color: TC.textPrimary, fontSize: 17, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  sub: { color: TC.textSecondary, fontSize: 13, fontFamily: "Inter_400Regular" },
   optionCard: {
     flexDirection: "row", alignItems: "center", gap: 12,
-    backgroundColor: "#1A241E", borderRadius: 14, padding: 14,
+    backgroundColor: TC.surfaceElevated, borderRadius: 14, padding: 14,
   },
-  optionTitle: { color: "#fff", fontSize: 14, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  optionSub: { color: "rgba(255,255,255,0.55)", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  optionTitle: { color: TC.textPrimary, fontSize: 14, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  optionSub: { color: TC.textMuted, fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
   moduleRow: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-    backgroundColor: "#1A241E", borderRadius: 10, padding: 12, marginBottom: 4,
+    backgroundColor: TC.surfaceElevated, borderRadius: 10, padding: 12, marginBottom: 4,
   },
-  moduleTitle: { color: "#fff", fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+  moduleTitle: { color: TC.textPrimary, fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
   lessonRow: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingVertical: 10, paddingHorizontal: 16,
   },
-  lessonRowText: { color: "rgba(255,255,255,0.85)", fontSize: 13, fontFamily: "Inter_400Regular" },
-});
+  lessonRowText: { color: TC.textPrimary, fontSize: 13, fontFamily: "Inter_400Regular" },
+}));

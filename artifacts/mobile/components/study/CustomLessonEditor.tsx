@@ -222,7 +222,7 @@ function makeStyles(c: AppColors) {
     question: { gap: 6, marginBottom: 6 },
     iconBtn: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
     addLink: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 44 },
-    addText: { fontSize: 14, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    addText: { fontSize: 14, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     removeLink: { minHeight: 36, justifyContent: "center", alignSelf: "flex-start" },
     removeText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_500Medium" },
     footer: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 10, backgroundColor: c.lightCream, borderTopWidth: 1, borderTopColor: c.borderBeige, gap: 8 },

@@ -223,6 +223,8 @@ export interface ChurchMember {
   userId: string; role: ChurchRole; visible: boolean; joinedAt: string;
   username?: string | null; displayName?: string; photoUrl?: string | null; country?: string | null;
   treeStage?: string; lastActiveAt?: string | null; hasPeerGuide?: boolean; fruitsCount?: number; grainCount?: number;
+  /** Leadership titles (display only, brief 2026-12-09). */
+  titles?: string[];
 }
 
 export interface ChurchMemberProfile {

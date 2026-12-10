@@ -8,6 +8,8 @@ import FamilyIcon, { type FamilyIconName } from "./FamilyIcon";
 import { useSheetWidth } from "@/hooks/useLayout";
 import { formatTimeOfDay } from "@/lib/timeFormat";
 import { useMessagePlaceholder } from "@/lib/messagePrivacy";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 const CHIP_ICON = "rgba(255,255,255,0.7)";
 
 interface Props {
@@ -96,7 +98,7 @@ export default function ChatPanel({
                   <View key={m.id} style={[styles.bubbleRow, mine && styles.bubbleRowMine]}>
                     <View style={[styles.bubble, mine && styles.bubbleMine]}>
                       {!mine && <Text style={styles.authorName}>{m.authorName}</Text>}
-                      {m.context && <ContextTag context={m.context} textStyle={styles.contextTag} color="#B8860B" />}
+                      {m.context && <ContextTag context={m.context} textStyle={styles.contextTag} color={TC.warning!} />}
                       <Text style={styles.bubbleText}>{m.content}</Text>
                       <Text style={styles.bubbleTime}>{formatTimeOfDay(m.createdAt)}</Text>
                     </View>
@@ -108,9 +110,9 @@ export default function ChatPanel({
 
           {pendingContext && (
             <View style={styles.pendingRow}>
-              <ContextTag context={pendingContext} textStyle={styles.pendingText} color="#B8860B" />
+              <ContextTag context={pendingContext} textStyle={styles.pendingText} color={TC.warning!} />
               <TouchableOpacity onPress={() => onSetPendingContext(null)} accessibilityRole="button" accessibilityLabel="Remove attachment" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Ionicons name="close-circle" size={16} color="rgba(255,255,255,0.6)" />
+                <Ionicons name="close-circle" size={16} color={TC.textSecondary} />
               </TouchableOpacity>
             </View>
           )}
@@ -139,7 +141,7 @@ export default function ChatPanel({
             <TextInput
               style={styles.input}
               placeholder={privacyPlaceholder}
-              placeholderTextColor="rgba(255,255,255,0.4)"
+              placeholderTextColor={TC.inputPlaceholder}
               value={draft}
               onChangeText={onChangeDraft}
               multiline
@@ -155,44 +157,44 @@ export default function ChatPanel({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
   overlayDockRight: { flexDirection: "row", justifyContent: "flex-end", alignItems: "stretch" },
-  sheet: { backgroundColor: "#141F19", borderTopLeftRadius: 20, borderTopRightRadius: 20, height: "70%", width: "100%", alignSelf: "center" },
+  sheet: { backgroundColor: TC.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, height: "70%", width: "100%", alignSelf: "center" },
   sheetDockRight: { borderTopLeftRadius: 20, borderTopRightRadius: 0, borderBottomLeftRadius: 20, width: 360, height: "100%" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 20, paddingBottom: 10 },
-  title: { color: "#fff", fontSize: 15, fontWeight: "700", fontFamily: "Inter_700Bold", letterSpacing: 0.6 },
+  title: { color: TC.textPrimary, fontSize: 15, fontWeight: "700", fontFamily: "Inter_700Bold", letterSpacing: 0.6 },
 
   messagesScroll: { flex: 1, paddingHorizontal: 16 },
   messagesContent: { gap: 10, paddingBottom: 10 },
-  emptyText: { color: "rgba(255,255,255,0.4)", fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 20 },
+  emptyText: { color: TC.textMuted, fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 20 },
 
   bubbleRow: { flexDirection: "row", justifyContent: "flex-start" },
   bubbleRowMine: { justifyContent: "flex-end" },
-  bubble: { maxWidth: "80%", backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
+  bubble: { maxWidth: "80%", backgroundColor: TC.surfaceElevated, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
   bubbleMine: { backgroundColor: "rgba(29,158,117,0.25)" },
-  authorName: { color: "#1D9E75", fontSize: 10, fontWeight: "700", fontFamily: "Inter_700Bold", marginBottom: 2 },
+  authorName: { color: TC.accentText, fontSize: 10, fontWeight: "700", fontFamily: "Inter_700Bold", marginBottom: 2 },
   contextRow: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 3 },
-  contextTag: { color: "#B8860B", fontSize: 10, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  bubbleText: { color: "#fff", fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 18 },
-  bubbleTime: { color: "rgba(255,255,255,0.4)", fontSize: 9, fontFamily: "Inter_400Regular", marginTop: 3, alignSelf: "flex-end" },
+  contextTag: { color: TC.warning!, fontSize: 10, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  bubbleText: { color: TC.textPrimary, fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  bubbleTime: { color: TC.textMuted, fontSize: 9, fontFamily: "Inter_400Regular", marginTop: 3, alignSelf: "flex-end" },
 
   attachRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingBottom: 8 },
-  attachChip: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
-  attachChipText: { color: "rgba(255,255,255,0.7)", fontSize: 11, fontFamily: "Inter_500Medium" },
+  attachChip: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: TC.surfaceElevated, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  attachChipText: { color: TC.textSecondary, fontSize: 11, fontFamily: "Inter_500Medium" },
   pendingRow: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     marginHorizontal: 16, marginBottom: 8, backgroundColor: "rgba(184,134,11,0.15)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6,
   },
-  pendingText: { color: "#B8860B", fontSize: 11, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  pendingText: { color: TC.warning!, fontSize: 11, fontWeight: "700", fontFamily: "Inter_700Bold" },
 
   inputRow: {
     flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 16,
-    borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.08)",
+    borderTopWidth: 1, borderTopColor: TC.border,
   },
   input: {
-    flex: 1, backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10,
-    color: "#fff", fontSize: 13, fontFamily: "Inter_400Regular", maxHeight: 100,
+    flex: 1, backgroundColor: TC.surfaceElevated, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10,
+    color: TC.textPrimary, fontSize: 13, fontFamily: "Inter_400Regular", maxHeight: 100,
   },
-  sendBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#1D9E75", alignItems: "center", justifyContent: "center" },
-});
+  sendBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: TC.primaryGreen, alignItems: "center", justifyContent: "center" },
+}));

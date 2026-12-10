@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { STAGES, PERSONAL_STAGE_COUNT, COLLECTIVE_STAGE_INDEX, getStageFromPoints } from "@/constants/stages";
 import LivingTreeView from "@/components/growth/LivingTreeView";
 import BotanicalModelView from "@/components/growth/BotanicalModelView";
@@ -110,7 +111,7 @@ export default function StagesScreen() {
           {journey?.stage.verification === "legacy_unverified" ? (
             <Text style={styles.meta}>Recognised from your growth before this journey began. It stays yours; the milestones confirm it as you continue.</Text>
           ) : null}
-          <AppButton label="View in 3D" icon="cube-outline" size="sm" variant="secondary" palette="fixedLight" style={{ marginTop: 8, alignSelf: "flex-start" }}
+          <AppButton label="View in 3D" icon="cube-outline" size="sm" variant="secondary" style={{ marginTop: 8, alignSelf: "flex-start" }}
             onPress={() => router.push({ pathname: "/tree-3d", params: { stage: String(stageIndex) } } as any)} />
         </View>
       </View>
@@ -181,7 +182,7 @@ export default function StagesScreen() {
           ) : null}
           <Text style={styles.meta}>Every part of all four dimensions is needed; a lot in one never makes up for another.</Text>
           {journey.next.objective ? <Text style={styles.meta}>Objective of {journey.next.name}: {journey.next.objective.objective}</Text> : null}
-          {journey.next.eligible ? <Text style={[styles.meta, { color: colors.accentGreen }]}>Every requirement for {journey.next.name} is met.</Text> : null}
+          {journey.next.eligible ? <Text style={[styles.meta, { color: colors.accentText! }]}>Every requirement for {journey.next.name} is met.</Text> : null}
           {journey.next.dimensions.map((d) => {
             const open = openDim === d.dimension;
             const lead = d.items[0];
@@ -192,7 +193,7 @@ export default function StagesScreen() {
                   accessibilityLabel={`${d.label}: ${!d.required ? "not needed yet" : d.met ? "met" : "not yet met"}${lead ? `, ${progressText(lead)}` : ""}. ${open ? "Hide" : "Show"} details`}>
                   <Ionicons name={!d.required ? "remove-circle-outline" : d.met ? "checkmark-circle" : "ellipse-outline"} size={18} color={d.required && d.met ? colors.accentGreen : colors.textMuted} />
                   <Text style={[styles.dimensionName, { flex: 1 }]}>{d.label}</Text>
-                  {lead ? <Text style={[styles.itemCount, d.met && { color: colors.accentGreen }]}>{d.met ? "Met" : progressText(lead)}</Text> : null}
+                  {lead ? <Text style={[styles.itemCount, d.met && { color: colors.accentText! }]}>{d.met ? "Met" : progressText(lead)}</Text> : null}
                   {d.required ? <Ionicons name={open ? "chevron-up" : "chevron-down"} size={15} color={colors.textMuted} /> : null}
                 </TouchableOpacity>
                 {!d.required ? (
@@ -202,7 +203,7 @@ export default function StagesScreen() {
                     <View style={styles.item}>
                       <Ionicons name={i.met ? "checkmark" : "time-outline"} size={15} color={i.met ? colors.accentGreen : colors.amber} />
                       <Text style={[styles.itemText, { flex: 1 }]}>{i.label}</Text>
-                      <Text style={[styles.itemCount, i.met && { color: colors.accentGreen }]}>{progressText(i)}</Text>
+                      <Text style={[styles.itemCount, i.met && { color: colors.accentText! }]}>{progressText(i)}</Text>
                     </View>
                     <View style={styles.itemBar}><ProgressBar percent={i.percent ?? percentOf(i.have, i.need)} done={i.met} /></View>
                     {!i.met && (i.explanation || i.missing) ? (
@@ -240,13 +241,13 @@ export default function StagesScreen() {
           {currentPause ? (
             <>
               <Text style={styles.desc}>{currentPause.current ? `Paused until ${currentPause.endsOn}.` : `A pause starts on ${currentPause.startsOn}, until ${currentPause.endsOn}.`} Paused time doesn&apos;t count against you, and nothing you have done is removed.</Text>
-              <AppButton label="Resume now" size="sm" variant="secondary" loading={busy} onPress={() => act(() => endGrowthPause(currentPause.id), "Welcome back — your milestones are running again.")} palette="fixedLight" />
+              <AppButton label="Resume now" size="sm" variant="secondary" loading={busy} onPress={() => act(() => endGrowthPause(currentPause.id), "Welcome back — your milestones are running again.")} />
             </>
           ) : (
             <>
               <Text style={styles.desc}>Life has seasons. Pausing keeps everything you have done and skips the paused weeks when counting consistency. Up to 90 days a year.</Text>
               <View style={styles.row}>
-                {PAUSE_LENGTHS.map((p) => <AppButton key={p.days} label={p.label} size="sm" variant="secondary" disabled={busy} onPress={() => pause(p.days, p.label)} palette="fixedLight" />)}
+                {PAUSE_LENGTHS.map((p) => <AppButton key={p.days} label={p.label} size="sm" variant="secondary" disabled={busy} onPress={() => pause(p.days, p.label)} />)}
               </View>
             </>
           )}
@@ -274,7 +275,7 @@ export default function StagesScreen() {
                 <Text style={[styles.desc, ahead && styles.descLocked]} numberOfLines={3}>{stage.description}</Text>
                 <ReadableText style={styles.verse}>{stage.verse} — {stage.verseRef}</ReadableText>
                 {when ? <Text style={styles.meta}>Reached {new Date(when.achievedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}{when.kind === "legacy_import" ? " (recognised from your earlier growth)" : ""}</Text> : null}
-                <AppButton label={`View ${stage.name} in 3D`} icon="cube-outline" size="sm" variant="tertiary" palette="fixedLight" style={{ alignSelf: "flex-start" }}
+                <AppButton label={`View ${stage.name} in 3D`} icon="cube-outline" size="sm" variant="tertiary" style={{ alignSelf: "flex-start" }}
                   onPress={() => router.push({ pathname: "/tree-3d", params: { stage: String(i) } } as any)} />
               </View>
             </View>
@@ -300,13 +301,13 @@ export default function StagesScreen() {
             <Text style={[styles.itemText, { flex: 1 }]}>Count my country in the Forest of Nations totals (only shown for countries with at least 5 people)</Text>
           </TouchableOpacity>
         ) : null}
-        <AppButton label="My discipleship lineage" onPress={() => router.push("/lineage" as any)} variant="secondary" icon="git-network-outline" style={{ marginTop: 10 }} palette="fixedLight" />
+        <AppButton label="My discipleship lineage" onPress={() => router.push("/lineage" as any)} variant="secondary" icon="git-network-outline" style={{ marginTop: 10 }} />
       </View>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.lightCream },
   content: { paddingHorizontal: 20 },
 
@@ -319,7 +320,7 @@ const styles = StyleSheet.create({
   },
   backLabel: {
     fontSize: 15,
-    color: colors.primaryGreen,
+    color: colors.primaryText!,
     fontFamily: "Inter_500Medium",
   },
 
@@ -334,7 +335,7 @@ const styles = StyleSheet.create({
   pageTitle: {
     fontSize: 24,
     fontWeight: "700",
-    color: colors.primaryGreen,
+    color: colors.primaryText!,
     fontFamily: "Inter_700Bold",
     textAlign: "center",
     lineHeight: 32,
@@ -364,7 +365,7 @@ const styles = StyleSheet.create({
   },
   stageRowCurrent: {
     borderColor: colors.accentGreen,
-    backgroundColor: "rgba(29,158,117,0.05)",
+    backgroundColor: `${colors.accentGreen}0d`,
   },
   stageRowLocked: {
     opacity: 0.65,
@@ -373,7 +374,7 @@ const styles = StyleSheet.create({
   thumb: { width: 120, height: 150, borderRadius: 14, overflow: "hidden" },
   stageNumber: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: colors.primaryGreen },
   stageNumberCurrent: { backgroundColor: colors.primaryGreen },
-  stageNumberText: { fontSize: 16, fontFamily: "Inter_700Bold", color: colors.primaryGreen },
+  stageNumberText: { fontSize: 16, fontFamily: "Inter_700Bold", color: colors.primaryText! },
   stageNumberTextCurrent: { color: "#fff" },
   thumbLocked: { opacity: 0.6 },
 
@@ -415,7 +416,7 @@ const styles = StyleSheet.create({
   descLocked: { color: colors.textMuted },
   verse: {
     fontSize: 12,
-    color: colors.accentGreen,
+    color: colors.accentText!,
     fontStyle: "italic",
     fontFamily: "Inter_400Regular",
   },
@@ -423,7 +424,7 @@ const styles = StyleSheet.create({
   errorText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular", marginTop: 14 },
 
   nextCard: { marginTop: 16, backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.borderBeige, padding: 14, gap: 10 },
-  nextTitle: { fontSize: 16, fontFamily: "Inter_700Bold", color: colors.primaryGreen },
+  nextTitle: { fontSize: 16, fontFamily: "Inter_700Bold", color: colors.primaryText! },
   dimension: { gap: 6, paddingTop: 4 },
   dimensionHead: { flexDirection: "row", alignItems: "center", gap: 8 },
   dimensionName: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: colors.textDark },
@@ -433,16 +434,16 @@ const styles = StyleSheet.create({
   barTrack: { height: 6, borderRadius: 3, backgroundColor: colors.borderBeige, overflow: "hidden" },
   barFill: { height: 6, borderRadius: 3, backgroundColor: colors.amber },
   itemBar: { paddingLeft: 23, paddingTop: 4 },
-  bigCount: { fontSize: 18, fontFamily: "Inter_700Bold", color: colors.primaryGreen },
+  bigCount: { fontSize: 18, fontFamily: "Inter_700Bold", color: colors.primaryText! },
   disclosure: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36, alignSelf: "flex-start" },
-  disclosureText: { fontSize: 13, color: colors.primaryGreen, fontFamily: "Inter_600SemiBold" },
+  disclosureText: { fontSize: 13, color: colors.primaryText!, fontFamily: "Inter_600SemiBold" },
   itemWhy: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17, paddingLeft: 49, paddingTop: 2 },
-  noticeText: { fontSize: 13, color: colors.accentGreen, fontFamily: "Inter_600SemiBold", marginTop: 12 },
+  noticeText: { fontSize: 13, color: colors.accentText!, fontFamily: "Inter_600SemiBold", marginTop: 12 },
   disclaimer: { flexDirection: "row", gap: 8, alignItems: "flex-start", backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige, padding: 12, marginBottom: 16 },
   disclaimerText: { flex: 1, fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular", lineHeight: 20 },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tile: { flexBasis: "47%", flexGrow: 1, backgroundColor: colors.lightCream, borderRadius: 12, padding: 10 },
-  tileN: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.primaryGreen },
+  tileN: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.primaryText! },
   tileLabel: { fontSize: 12, fontFamily: "Inter_400Regular", color: colors.textMid },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   toggleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
@@ -450,5 +451,5 @@ const styles = StyleSheet.create({
   collectiveCard: { marginTop: 24, backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.borderBeige, padding: 14, gap: 6 },
   collectiveGlobe: { height: 260, borderRadius: 14, overflow: "hidden", marginTop: 4 },
   collectiveLabel: { fontSize: 10, letterSpacing: 1.5, color: colors.amber, fontFamily: "Inter_600SemiBold" },
-  collectiveTitle: { fontSize: 18, fontFamily: "Inter_700Bold", color: colors.primaryGreen },
-});
+  collectiveTitle: { fontSize: 18, fontFamily: "Inter_700Bold", color: colors.primaryText! },
+}));

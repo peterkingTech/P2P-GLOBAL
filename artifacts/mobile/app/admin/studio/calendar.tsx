@@ -3,6 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensio
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { useStudioQuery } from "@/components/studio/useStudioQuery";
 import { Banner, Chip, Pill, StateView, studioStyles as ss } from "@/components/studio/StudioUI";
 import { getCalendar, type CalendarEvent } from "@/lib/studioApi";
@@ -109,11 +110,11 @@ function EventRow({ e, tz, now, onOpen }: { e: CalendarEvent; tz: string; now: n
 
 function NavBtn({ icon, label, onPress }: { icon: "chevron-back" | "chevron-forward"; label: string; onPress: () => void }) {
   return (
-    <IconButton icon={icon} accessibilityLabel={label} onPress={onPress} variant="tinted" color={colors.primaryGreen} palette="fixedLight" />
+    <IconButton icon={icon} accessibilityLabel={label} onPress={onPress} variant="tinted" color={colors.primaryGreen} />
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   weekRow: { flexDirection: "row", gap: 4 },
   weekday: { textAlign: "center", fontSize: 11, color: colors.textMuted, fontFamily: "Inter_600SemiBold" },
   cell: { backgroundColor: colors.card, borderRadius: 8, borderWidth: 1, borderColor: colors.borderBeige, padding: 4, alignItems: "center", gap: 4 },
@@ -125,4 +126,4 @@ const styles = StyleSheet.create({
   badgeRed: { backgroundColor: "#B91C1C" },
   badgeText: { color: "#fff", fontSize: 10, fontFamily: "Inter_700Bold" },
   event: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige, padding: 12, minHeight: 48 },
-});
+}));

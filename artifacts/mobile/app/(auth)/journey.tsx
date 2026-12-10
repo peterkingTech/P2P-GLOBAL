@@ -20,6 +20,7 @@ import { apiFetch } from "@/lib/apiClient";
 import MinistryRolePicker from "@/components/MinistryRolePicker";
 import ReadableText from "@/components/ReadableText";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { Avatar } from "@/components/Avatar";
 import { IntroVideoGate } from "@/components/introVideo/useIntroVideo";
@@ -357,7 +358,7 @@ export default function JourneyScreen() {
               numberOfLines={3}
             />
 
-            <AppButton label="Continue" onPress={handleStep1Continue} size="lg" disabled={savingStep1} loading={savingStep1} style={{ marginTop: 16 }} palette="fixedLight" />
+            <AppButton label="Continue" onPress={handleStep1Continue} size="lg" disabled={savingStep1} loading={savingStep1} style={{ marginTop: 16 }} />
           </>
         )}
 
@@ -401,7 +402,7 @@ export default function JourneyScreen() {
 
             <Text style={styles.privacyNote}>All answers are private — only visible to your peer guide.</Text>
 
-            <AppButton label="Continue" onPress={handleStep2Continue} size="lg" disabled={savingStep2} loading={savingStep2} style={{ marginTop: 16 }} palette="fixedLight" />
+            <AppButton label="Continue" onPress={handleStep2Continue} size="lg" disabled={savingStep2} loading={savingStep2} style={{ marginTop: 16 }} />
           </>
         )}
 
@@ -423,7 +424,7 @@ export default function JourneyScreen() {
             </View>
 
             {!prayed ? (
-              <AppButton label="I prayed this" onPress={() => setPrayed(true)} size="lg" style={{ marginTop: 16 }} palette="fixedLight" />
+              <AppButton label="I prayed this" onPress={() => setPrayed(true)} size="lg" style={{ marginTop: 16 }} />
             ) : (
               <>
                 <Text style={styles.fieldLabel}>Would you like your peer guide to pray with you?</Text>
@@ -449,7 +450,7 @@ export default function JourneyScreen() {
                   </Text>
                 )}
 
-                <AppButton label="Continue" onPress={goNext} size="lg" style={{ marginTop: 16 }} palette="fixedLight" />
+                <AppButton label="Continue" onPress={goNext} size="lg" style={{ marginTop: 16 }} />
               </>
             )}
           </>
@@ -480,7 +481,7 @@ export default function JourneyScreen() {
             />
             <Text style={styles.treeNameNote}>You can always change this later in your profile settings.</Text>
 
-            <AppButton label="Plant My Tree" onPress={handleStep4Continue} size="lg" disabled={savingStep4} loading={savingStep4} style={{ marginTop: 16 }} palette="fixedLight" />
+            <AppButton label="Plant My Tree" onPress={handleStep4Continue} size="lg" disabled={savingStep4} loading={savingStep4} style={{ marginTop: 16 }} />
           </>
         )}
 
@@ -500,7 +501,7 @@ export default function JourneyScreen() {
               <Text style={styles.withGuideText}>You will go through this with {peerGuide.fullName}</Text>
             )}
 
-            <AppButton label="Continue to Home" onPress={handleStep5Continue} size="lg" disabled={beginning} loading={beginning} style={{ marginTop: 16 }} palette="fixedLight" />
+            <AppButton label="Continue to Home" onPress={handleStep5Continue} size="lg" disabled={beginning} loading={beginning} style={{ marginTop: 16 }} />
 
             <Text style={styles.footerVerse}>Romans 15:7 — Accept one another, just as Christ accepted you.</Text>
           </>
@@ -520,9 +521,9 @@ export default function JourneyScreen() {
               </Text>
             </View>
 
-            <AppButton label="Register My Church Now" icon="arrow-forward" iconPosition="trailing" onPress={handleRegisterChurchNow} size="lg" disabled={beginning} loading={beginning} style={{ marginTop: 16 }} palette="fixedLight" />
+            <AppButton label="Register My Church Now" icon="arrow-forward" iconPosition="trailing" onPress={handleRegisterChurchNow} size="lg" disabled={beginning} loading={beginning} style={{ marginTop: 16 }} />
 
-            <AppButton label="I will do this later" icon="arrow-forward" iconPosition="trailing" onPress={handleChurchLater} variant="outline" size="lg" disabled={beginning} style={{ marginTop: 10 }} palette="fixedLight" />
+            <AppButton label="I will do this later" icon="arrow-forward" iconPosition="trailing" onPress={handleChurchLater} variant="outline" size="lg" disabled={beginning} style={{ marginTop: 10 }} />
 
             <Text style={styles.footerVerse}>Romans 15:7 — Accept one another, just as Christ accepted you.</Text>
           </>
@@ -533,7 +534,7 @@ export default function JourneyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   progressRow: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 8 },
   progressDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.borderBeige },
@@ -550,7 +551,7 @@ const styles = StyleSheet.create({
   },
   verseBlock: { alignItems: "center", marginBottom: 24, paddingHorizontal: 12 },
   verseText: { fontSize: 15, color: colors.textDark, fontStyle: "italic", textAlign: "center", fontFamily: "Inter_400Regular", lineHeight: 22 },
-  verseRef: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_600SemiBold", marginTop: 6 },
+  verseRef: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_600SemiBold", marginTop: 6 },
 
   guideCard: {
     backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.borderBeige,
@@ -564,7 +565,7 @@ const styles = StyleSheet.create({
   guideBio: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 10, lineHeight: 19 },
 
   waitingCard: {
-    backgroundColor: "rgba(29,158,117,0.08)", borderRadius: 16, borderWidth: 1, borderColor: "rgba(29,158,117,0.2)",
+    backgroundColor: `${colors.accentGreen}14`, borderRadius: 16, borderWidth: 1, borderColor: `${colors.accentGreen}33`,
     padding: 20, alignItems: "center", gap: 10, marginBottom: 24,
   },
   waitingText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 20 },
@@ -592,15 +593,15 @@ const styles = StyleSheet.create({
     flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: "center",
     borderWidth: 1.5, borderColor: colors.borderBeige, backgroundColor: colors.card,
   },
-  yesNoBtnActive: { borderColor: colors.accentGreen, backgroundColor: "rgba(29,158,117,0.08)" },
+  yesNoBtnActive: { borderColor: colors.accentGreen, backgroundColor: `${colors.accentGreen}14` },
   yesNoBtnText: { fontSize: 14, fontWeight: "600", color: colors.textMid, fontFamily: "Inter_600SemiBold" },
-  yesNoBtnTextActive: { color: colors.accentGreen },
-  confirmNote: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_500Medium", textAlign: "center", marginBottom: 8 },
+  yesNoBtnTextActive: { color: colors.accentText! },
+  confirmNote: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_500Medium", textAlign: "center", marginBottom: 8 },
 
   explanationText: { fontSize: 14, color: colors.textMid, fontFamily: "Inter_400Regular", lineHeight: 22, textAlign: "center", marginBottom: 24 },
   seedWrap: { alignItems: "center", justifyContent: "center", marginBottom: 12 },
   seedEmoji: { fontSize: 64 },
-  currentStageLabel: { textAlign: "center", fontSize: 13, color: colors.accentGreen, fontFamily: "Inter_600SemiBold", marginBottom: 20 },
+  currentStageLabel: { textAlign: "center", fontSize: 13, color: colors.accentText!, fontFamily: "Inter_600SemiBold", marginBottom: 20 },
 
   moduleCard: {
     backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.borderBeige,
@@ -610,4 +611,4 @@ const styles = StyleSheet.create({
   moduleCardDesc: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular", lineHeight: 20 },
   withGuideText: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 20 },
   footerVerse: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", fontStyle: "italic", textAlign: "center", marginTop: 20 },
-});
+}));

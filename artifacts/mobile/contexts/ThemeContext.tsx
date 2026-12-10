@@ -2,8 +2,9 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import { Appearance, useColorScheme } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppColors, THEMES, ThemeName, THEME_META } from "@/constants/themes";
-import { AppStyle, APP_STYLES, DEFAULT_APP_STYLE_ID, getAppStyle, resolveAppStyleColors } from "@/constants/appStyles";
+import { AppStyle, APP_STYLES, DEFAULT_APP_STYLE_ID, getAppStyle, isCatalogStyle, resolveAppStyleColors } from "@/constants/appStyles";
 import { supabase } from "./AuthContext";
+import { setLiveColors } from "@/lib/liveColors";
 
 const LEGACY_THEME_KEY = "@p2p/theme";
 const STYLE_KEY = "@p2p/appStyleId";
@@ -57,12 +58,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [illustrationLevel, setIllustrationLevelState] = useState<IllustrationLevel>("balanced");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
+  // The app is drawn only once the saved theme is known (a quick local read), so it never flashes the default
+  // theme first and no screen is left half in the default (owner brief 2026-12-10 Part 7).
+  const [prefsLoaded, setPrefsLoaded] = useState(false);
 
   const systemScheme = useColorScheme();
 
   // ── Load local preferences (instant, offline-first) ───────────────────────
   useEffect(() => {
     (async () => {
+      try {
       const [savedStyle, savedMode, savedIllustration, savedFavorites, legacyTheme] = await Promise.all([
         AsyncStorage.getItem(STYLE_KEY),
         AsyncStorage.getItem(MODE_KEY),
@@ -87,6 +92,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       if (savedFavorites) {
         try { setFavorites(JSON.parse(savedFavorites)); } catch { /* ignore malformed cache */ }
       }
+      } catch { /* storage unavailable: the default theme */ } finally { setPrefsLoaded(true); }
     })();
   }, []);
 
@@ -178,13 +184,19 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const style = useMemo(() => getAppStyle(styleId), [styleId]);
 
-  const resolvedMode: "light" | "dark" = style.isExisting
+  // The 15 themes and the Original styles each have a fixed light or dark look; only the earlier paired styles follow
+  // the Light / Dark / System setting.
+  const resolvedMode: "light" | "dark" = isCatalogStyle(style)
+    ? (style.definition.palette.isDark ? "dark" : "light")
+    : style.isExisting
     ? (THEME_META[style.legacyThemeName].isDark ? "dark" : "light")
     : mode === "system"
       ? ((systemScheme ?? Appearance.getColorScheme() ?? "dark") === "dark" ? "dark" : "light")
       : mode;
 
   const colors = useMemo(() => resolveAppStyleColors(style, resolvedMode), [style, resolvedMode]);
+  // Screens outside React's theme context (constants/colors, themedStyles) read the same colours.
+  setLiveColors(colors);
 
   // Legacy `theme` field — meaningful only while an Original style is
   // active (which is exactly when any old consumer would care).
@@ -198,7 +210,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setStyle, setMode, setIllustrationLevel, toggleFavorite,
       }}
     >
-      {children}
+      {prefsLoaded ? children : null}
     </ThemeContext.Provider>
   );
 }

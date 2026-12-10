@@ -476,7 +476,7 @@ const makeStyles = (c: AppColors) => StyleSheet.create({
   muted: { color: c.textMuted, fontSize: 14 },
   card: { backgroundColor: c.card, borderRadius: 14, padding: 14, gap: 6, borderWidth: 1, borderColor: c.borderBeige },
   cardHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  groupTag: { color: c.accentGreen, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5, flex: 1 },
+  groupTag: { color: c.accentText!, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5, flex: 1 },
   cardTitle: { color: c.textDark, fontSize: 17, fontWeight: "700" },
   cardSub: { color: c.textMid, fontSize: 15, lineHeight: 22 },
   why: { color: c.textMid, fontSize: 13 },

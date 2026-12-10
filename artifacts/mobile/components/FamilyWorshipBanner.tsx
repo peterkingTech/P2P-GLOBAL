@@ -3,6 +3,8 @@ import { Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
+import TC from "@/constants/colors";
 
 interface FamilyWorshipBannerProps {
   hostName: string;
@@ -40,11 +42,11 @@ export function FamilyWorshipBanner({ hostName, onPress, onDismiss }: FamilyWors
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   wrap: { position: "absolute", left: 16, right: 16, zIndex: 1000, alignItems: "center" },
   pill: {
     flexDirection: "row", alignItems: "center", gap: 10, width: "100%",
-    backgroundColor: colors.card, borderWidth: 1, borderColor: "#B8860B", borderRadius: 14,
+    backgroundColor: colors.card, borderWidth: 1, borderColor: TC.warning!, borderRadius: 14,
     paddingVertical: 10, paddingHorizontal: 12,
     shadowColor: "#000", shadowOpacity: 0.12, shadowOffset: { width: 0, height: 3 }, shadowRadius: 8, elevation: 4,
   },
@@ -52,4 +54,4 @@ const styles = StyleSheet.create({
   iconText: { fontSize: 15 },
   title: { fontSize: 13, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   subtitle: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 1 },
-});
+}));

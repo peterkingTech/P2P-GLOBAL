@@ -110,13 +110,13 @@ export default function LearningHomeScreen() {
                 <>
                   <Text style={styles.heroSub} numberOfLines={2}>{j.currentLesson.moduleTitle} · {j.currentLesson.title}</Text>
                   <AppButton label="Open lesson" size="lg" onPress={() => openLesson(j.currentLesson!.id)} variant="secondary" accessibilityLabel={`Open lesson ${j.currentLesson.title}`} style={{ marginTop: 10 }} />
-                  {data.canManage && (
+                  {(data.canChooseLearning ?? data.canManage) && (
                     <AppButton label="We covered this — next lesson" onPress={handleCovered} variant="secondary" disabled={busy === "covered"} loading={busy === "covered"} accessibilityLabel="Mark this lesson covered together and move to the next" style={{ marginTop: 8 }} />
                   )}
                 </>
               ) : <Text style={styles.heroSub}>Every lesson in this series has been covered together.</Text>}
               <TouchableOpacity onPress={() => openOutline(j.curriculum.id)} accessibilityRole="button" style={styles.heroLink}>
-                <Text style={styles.heroLinkText}>{data.canManage ? "All lessons · change or revisit →" : "All lessons →"}</Text>
+                <Text style={styles.heroLinkText}>{(data.canChooseLearning ?? data.canManage) ? "All lessons · change or revisit →" : "All lessons →"}</Text>
               </TouchableOpacity>
               {/* Leader Preview (owner brief 2026-12-08 §1): read every lesson of this series to prepare — read-only. */}
               {data.canManage && (
@@ -128,9 +128,9 @@ export default function LearningHomeScreen() {
             <>
               <Text style={styles.heroTitle}>Nothing chosen yet</Text>
               <Text style={styles.heroSub}>
-                {data.canManage ? "Choose a Core Foundation series or a P2P Plan to study together." : "Your leaders haven't chosen a series yet. You can still explore the P2P Library."}
+                {(data.canChooseLearning ?? data.canManage) ? "Choose a Core Foundation series or a P2P Plan to study together." : "Your leaders haven't chosen a series yet. You can still explore the P2P Library."}
               </Text>
-              <AppButton label={data.canManage ? "Choose from the P2P Library" : "Explore the P2P Library"} size="lg" onPress={openLibrary} variant="secondary" style={{ marginTop: 10 }} />
+              <AppButton label={(data.canChooseLearning ?? data.canManage) ? "Choose from the P2P Library" : "Explore the P2P Library"} size="lg" onPress={openLibrary} variant="secondary" style={{ marginTop: 10 }} />
             </>
           )}
         </View>
@@ -237,7 +237,7 @@ export default function LearningHomeScreen() {
                     <Text style={styles.listTitle} numberOfLines={1}>{h.curriculum.title}</Text>
                     <Text style={styles.rowSub}>{h.status === "completed" ? "Completed" : "Paused"} · {h.group.covered} of {h.group.total} covered together</Text>
                   </TouchableOpacity>
-                  {data.canManage && h.status === "paused" && (
+                  {(data.canChooseLearning ?? data.canManage) && h.status === "paused" && (
                     <AppButton label="Resume" onPress={() => handleResume(h.curriculum.id)} variant="tertiary" disabled={!!busy} loading={busy === h.curriculum.id} accessibilityLabel={`Resume ${h.curriculum.title}`} style={{ minWidth: 64 }} />
                   )}
                 </View>
@@ -274,7 +274,7 @@ function makeStyles(c: AppColors) {
     heroTitle: { fontSize: 20, color: "#fff", fontFamily: "Inter_700Bold" },
     heroSub: { fontSize: 14, color: "rgba(255,255,255,0.9)", fontFamily: "Inter_500Medium" },
     heroBtn: { backgroundColor: "#fff", borderRadius: 12, minHeight: 48, alignItems: "center", justifyContent: "center", marginTop: 10 },
-    heroBtnText: { color: c.primaryGreen, fontSize: 15, fontFamily: "Inter_700Bold" },
+    heroBtnText: { color: c.primaryText!, fontSize: 15, fontFamily: "Inter_700Bold" },
     heroSecondary: { backgroundColor: "rgba(255,255,255,0.16)", borderRadius: 12, minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 8 },
     heroSecondaryText: { color: "#fff", fontSize: 14, fontFamily: "Inter_600SemiBold" },
     heroLink: { minHeight: 44, justifyContent: "center", marginTop: 2 },
@@ -287,7 +287,7 @@ function makeStyles(c: AppColors) {
     cardTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
     cardNote: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
     linkBtn: { minHeight: 44, minWidth: 44, justifyContent: "center", alignItems: "flex-end" },
-    linkText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    linkText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     listRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 52, paddingVertical: 8, borderTopWidth: 1, borderTopColor: c.borderBeige },
     listTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     smallBtn: { minHeight: 44, minWidth: 64, alignItems: "center", justifyContent: "center" },

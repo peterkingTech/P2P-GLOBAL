@@ -561,4 +561,24 @@ router.post("/duration-advice", async (req, res) => {
   } catch (e) { return fail(res, e); }
 });
 
+// GET /study-workspace/resources?q=&t= — the plan builder's "Add supporting resources" search (owner 2026-12-09:
+// "users should be able to add and select other resources and not just one"). The whole Bible Study search, shaped by
+// the organiser into resources a plan can store (stories, lessons, Kingdom School, commentaries, Deep Study, articles,
+// word studies, Scripture…). Nothing is saved here; the participant picks any number and adds them to a session.
+router.get("/resources", async (req, res) => {
+  const userId = await caller(req, res); if (!userId) return;
+  try {
+    const q = String(req.query.q ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+    if (q.length < 2) throw new WsError(400, "Type at least 2 characters.");
+    const [search, ix] = await Promise.all([studySearch(userId, q, String(req.query.t ?? "")), discoveryIndex()]);
+    const j = organise({ question: q, findings: search.findings, ix, library: [], names: [], start: null, exclude: new Set(), depth: 0 });
+    const seen = new Set<string>();
+    const items = [...j.stages.flatMap((s) => s.items), ...j.more]
+      .filter((i) => i.origin !== "activity" && !seen.has(i.key) && (seen.add(i.key), true))
+      .slice(0, 60)
+      .map(({ key, category, origin, stage, resource, title, subtitle, source }) => ({ key, category, origin, stage, resource, title, subtitle, source }));
+    return res.json({ q, items });
+  } catch (e) { return fail(res, e); }
+});
+
 export default router;

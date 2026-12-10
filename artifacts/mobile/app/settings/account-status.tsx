@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Alert, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,6 +14,7 @@ import { isValidCalendarDate, parseDMY } from "@/lib/dateOfBirth";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 import { formatDate } from "@/lib/timeFormat";
+import TC from "@/constants/colors";
 
 // Settings → Account → Account status. Stage 1: shows the status and lets the
 // user take a reversible break. Everything is decided by the server
@@ -181,7 +183,7 @@ function makeStyles(c: AppColors) {
       paddingVertical: 12, paddingHorizontal: 12, borderRadius: 12,
       borderWidth: 1, borderColor: c.borderBeige, marginBottom: 8,
     },
-    optionSelected: { borderColor: c.accentGreen, backgroundColor: "rgba(29,158,117,0.08)" },
+    optionSelected: { borderColor: c.accentGreen, backgroundColor: withAlpha(c.accentGreen, 0.08) },
     optionTextWrap: { flex: 1 },
     optionLabel: { fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     optionDetail: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
@@ -191,7 +193,7 @@ function makeStyles(c: AppColors) {
       borderRadius: 10, padding: 12, color: c.textDark, fontSize: 14,
       fontFamily: "Inter_400Regular", marginBottom: 6,
     },
-    deleteLink: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: "#B91C1C", alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
-    deleteLinkText: { color: "#B91C1C", fontSize: 14, fontFamily: "Inter_600SemiBold", textAlign: "center" },
+    deleteLink: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: TC.error!, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
+    deleteLinkText: { color: TC.error!, fontSize: 14, fontFamily: "Inter_600SemiBold", textAlign: "center" },
   });
 }

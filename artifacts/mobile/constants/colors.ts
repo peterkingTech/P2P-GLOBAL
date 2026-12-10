@@ -1,72 +1,33 @@
-const colors = {
-  light: {
-    // Legacy aliases
-    text: "#4A3A1E",
-    tint: "#0F6E56",
+// The P2P colour names, now LIVE (owner brief 2026-12-09: "when a user selects a theme, the entire application must
+// change"). This file used to be a fixed cream palette that ~140 screens imported, so they ignored the selected theme.
+// It now returns the selected theme's colours (lib/liveColors, set by ThemeProvider), keeping every name screens use.
+// Screens read it at render time; module-level style sheets are wrapped in themedStyles() so they follow too.
+// New code should use useTheme() — this exists so older screens follow the theme without a rewrite.
+import type { AppColors } from "./themes";
+import { liveColors } from "../lib/liveColors";
 
-    // Core surfaces
-    background: "#FBF7EE",
-    foreground: "#4A3A1E",
-
-    // Cards / elevated surfaces
-    card: "#F4EFE4",
-    cardForeground: "#4A3A1E",
-
-    // Primary action color
-    primary: "#0F6E56",
-    primaryForeground: "#FBF7EE",
-
-    // Secondary
-    secondary: "#EFE7D3",
-    secondaryForeground: "#4A3A1E",
-
-    // Muted
-    muted: "#EFE7D3",
-    mutedForeground: "#8A7B5C",
-
-    // Accent
-    accent: "#1D9E75",
-    accentForeground: "#FBF7EE",
-
-    // Destructive
-    destructive: "#B91C1C",
-    destructiveForeground: "#FBF7EE",
-
-    // Borders
-    border: "#E3D9C2",
-    input: "#E3D9C2",
-  },
-
-  // P2P brand palette
-  card: "#F4EFE4",
-  primaryGreen: "#0F6E56",
-  accentGreen: "#1D9E75",
-  lightGreen: "#9FE1CB",
-  cream: "#F4EFE4",
-  lightCream: "#FBF7EE",
-  borderBeige: "#E3D9C2",
-  warmBeige: "#E8DDC4",
-  cardBeige: "#EFE7D3",
-  textDark: "#4A3A1E",
-  textMid: "#6B5C3D",
-  textMuted: "#8A7B5C",
-  textMutedLight: "#A8997A",
-  amber: "#BA7517",
-  brightYellow: "#F7C948",
-  navBg: "#0B3A2E",
-  navBorder: "#1D5544",
-  upperRoomBg: "#100B06",
-  upperRoomCard: "#140D07",
-  upperRoomBorder: "#3A2C14",
-  upperRoomAmber: "#E0A441",
-  upperRoomAmberLight: "#EFB659",
-  upperRoomCream: "#F4ECD8",
-  upperRoomMuted: "#C9B48A",
-  darkBg: "#06110D",
-  progressFill: "#1D9E75",
-  progressTrack: "#E3D9C2",
-
-  radius: 16,
+type LegacyLight = {
+  text: string; tint: string; background: string; foreground: string; card: string; cardForeground: string;
+  primary: string; primaryForeground: string; secondary: string; secondaryForeground: string; muted: string;
+  mutedForeground: string; accent: string; accentForeground: string; destructive: string; destructiveForeground: string;
+  border: string; input: string;
 };
+const legacyLight = (c: AppColors): LegacyLight => ({
+  text: c.textDark, tint: c.primaryGreen, background: c.lightCream, foreground: c.textDark, card: c.card, cardForeground: c.textDark,
+  primary: c.buttonPrimaryBackground ?? c.primaryGreen, primaryForeground: c.buttonPrimaryText ?? "#FFFFFF", secondary: c.cardBeige, secondaryForeground: c.textDark,
+  muted: c.cardBeige, mutedForeground: c.textMuted, accent: c.accentGreen, accentForeground: "#FFFFFF",
+  destructive: c.error ?? "#B91C1C", destructiveForeground: "#FFFFFF", border: c.borderBeige, input: c.inputBorder ?? c.borderBeige,
+});
+
+const colors = new Proxy({} as AppColors & { light: LegacyLight }, {
+  get: (_t, p) => {
+    const c = liveColors();
+    if (p === "light") return legacyLight(c);
+    return (c as unknown as Record<string | symbol, unknown>)[p];
+  },
+  has: (_t, p) => p === "light" || p in liveColors(),
+  ownKeys: () => [...Reflect.ownKeys(liveColors()), "light"],
+  getOwnPropertyDescriptor: (_t, p) => ({ configurable: true, enumerable: true, writable: false, value: p === "light" ? legacyLight(liveColors()) : (liveColors() as unknown as Record<string | symbol, unknown>)[p] }),
+});
 
 export default colors;

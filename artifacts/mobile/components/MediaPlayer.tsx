@@ -12,6 +12,7 @@ import { useVideoPlayer, VideoView } from "expo-video";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { formatClock } from "@/lib/timeFormat";
 
 interface Props {
@@ -137,7 +138,7 @@ export default function MediaPlayer({ storagePath, submissionType, durationSecon
       </View>
       <View style={styles.progressRow}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={isPlaying ? "Pause" : "Play"} hitSlop={10} style={styles.playBtn} onPress={toggleAudio} activeOpacity={0.8}>
-          <Ionicons name={isPlaying ? "pause" : "play"} size={18} color={colors.cream} />
+          <Ionicons name={isPlaying ? "pause" : "play"} size={18} color={colors.textDark} />
         </TouchableOpacity>
         <View style={styles.progressTrack}>
           <View style={[styles.progressFill, { width: `${progressPct * 100}%` }]} />
@@ -148,7 +149,7 @@ export default function MediaPlayer({ storagePath, submissionType, durationSecon
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   loadingBox: {
     flexDirection: "row", gap: 8, alignItems: "center",
     padding: 12, borderRadius: 10, backgroundColor: colors.cardBeige,
@@ -190,4 +191,4 @@ const styles = StyleSheet.create({
   },
   progressFill: { height: "100%", backgroundColor: colors.accentGreen, borderRadius: 2 },
   progressTime: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", minWidth: 36 },
-});
+}));

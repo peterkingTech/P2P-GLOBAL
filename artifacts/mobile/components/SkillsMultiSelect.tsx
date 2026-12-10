@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Modal, View, Text, StyleSheet, TextInput, ScrollView, TouchableOpacity, SafeAreaView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { SKILLS_TAXONOMY, groupSkillsByCategory } from "@/constants/skillsTaxonomy";
 
 interface SkillsMultiSelectProps {
@@ -96,7 +97,7 @@ export default function SkillsMultiSelect({ visible, initialSelected, onClose, o
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   header: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
@@ -104,7 +105,7 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 16, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   cancelText: { fontSize: 14, color: colors.textMuted, fontFamily: "Inter_500Medium" },
-  saveText: { fontSize: 14, color: colors.primaryGreen, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  saveText: { fontSize: 14, color: colors.primaryText!, fontWeight: "700", fontFamily: "Inter_700Bold" },
   searchBar: {
     flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.card,
     marginHorizontal: 16, marginTop: 12, marginBottom: 4, borderRadius: 10,
@@ -128,4 +129,4 @@ const styles = StyleSheet.create({
   },
   checkboxChecked: { backgroundColor: colors.primaryGreen, borderColor: colors.primaryGreen },
   emptyText: { textAlign: "center", color: colors.textMuted, marginTop: 40, fontFamily: "Inter_400Regular" },
-});
+}));

@@ -1,18 +1,19 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, useWindowDimensions } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme, AppearanceMode, IllustrationLevel } from "@/contexts/ThemeContext";
 import { AppColors } from "@/constants/themes";
-import { AppStyle, AppStyleCategory, APP_STYLES, getStylesByCategory, resolveAppStyleColors } from "@/constants/appStyles";
+import { AppStyle, AppStyleCategory, APP_STYLES, getStylesByCategory, isCatalogStyle, resolveAppStyleColors } from "@/constants/appStyles";
+import ThemeMiniPreview from "@/components/ThemeMiniPreview";
 import StylePreviewModal from "@/components/StylePreviewModal";
 import { FilterChip, IconButton, SegmentedControl } from "@/components/ui";
 
-// Appearance — one screen for everything about how the app looks (it used to
-// be three: Appearance → App Style → Style Details). Theme mode, App Style
-// (with the same preview-before-apply sheet) and the decoration level all
-// save through ThemeContext exactly as before.
+// Appearance — one screen for everything about how the app looks. THEMES (owner brief 2026-12-10): the 15 themes as
+// miniature screens; tap one to preview it, then Apply Theme. Someone still on an earlier App Style keeps it (never
+// overwritten) — those styles stay under "Earlier styles", with Light / Dark / System for the ones that have both.
+// Everything saves through ThemeContext exactly as before (this device + the person's profile, for other devices).
 
 const MODES: { value: AppearanceMode; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { value: "light", label: "Light", icon: "sunny" },
@@ -20,7 +21,7 @@ const MODES: { value: AppearanceMode; label: string; icon: keyof typeof Ionicons
   { value: "system", label: "System", icon: "phone-portrait" },
 ];
 
-const CATEGORY_META: { id: AppStyleCategory; label: string }[] = [
+const CATEGORY_META: { id: Exclude<AppStyleCategory, "theme">; label: string }[] = [
   { id: "original", label: "Original" },
   { id: "fruits", label: "Fruits" },
   { id: "nature", label: "Nature" },
@@ -34,38 +35,37 @@ const LEVELS: { id: IllustrationLevel; label: string; description: string }[] = 
   { id: "expressive", label: "Expressive", description: "More visual personality, while core screens stay fully readable." },
 ];
 
-function StyleCard({ appStyle, isFavorite, isActive, onPress, onToggleFavorite, colors, resolvedMode }: {
-  appStyle: AppStyle; isFavorite: boolean; isActive: boolean; onPress: () => void; onToggleFavorite: () => void;
-  colors: AppColors; resolvedMode: "light" | "dark";
+// Every style — the 15 themes and the earlier App Styles — is shown the same way (owner 2026-12-10): a miniature
+// screen in that style's colours, its name, a short description, tap to preview, then Apply.
+function ThemeCard({ appStyle, isActive, onPress, colors, previewMode = "dark", isFavorite, onToggleFavorite }: {
+  appStyle: AppStyle; isActive: boolean; onPress: () => void; colors: AppColors; previewMode?: "light" | "dark";
+  isFavorite?: boolean; onToggleFavorite?: () => void;
 }) {
   const styles = makeStyles(colors);
-  const previewColors = resolveAppStyleColors(appStyle, resolvedMode);
+  const preview = resolveAppStyleColors(appStyle, previewMode);
+  const kind = isCatalogStyle(appStyle) ? "theme" : "style";
+  // The favourite star is a sibling of the card button, never inside it (a button can't contain a button).
   return (
-    <TouchableOpacity
-      style={[styles.styleCard, isActive && styles.styleCardActive]}
-      onPress={onPress}
-      activeOpacity={0.88}
-      accessibilityRole="button"
-      accessibilityLabel={`${appStyle.name}. ${appStyle.description}${isActive ? ". Currently selected" : ""}. Tap to preview.`}
-    >
-      <View style={styles.styleCardTop}>
-        <Text style={styles.styleCardEmoji}>{appStyle.emoji}</Text>
-        <IconButton
-          icon={isFavorite ? "star" : "star-outline"}
-          onPress={onToggleFavorite}
-          size="sm"
-          color={isFavorite ? "#B8860B" : colors.textMuted}
-          accessibilityLabel={isFavorite ? `Remove ${appStyle.name} from favorites` : `Add ${appStyle.name} to favorites`}
-        />
+    <View>
+    <TouchableOpacity style={[styles.themeCard, isActive && styles.themeCardActive]} onPress={onPress} activeOpacity={0.88}
+      accessibilityRole="button" accessibilityState={{ selected: isActive }}
+      accessibilityLabel={`${appStyle.name} ${kind}. ${appStyle.description}${isActive ? " Currently active." : ""} Tap to preview.`}>
+      <ThemeMiniPreview c={preview} />
+      <View style={styles.themeNameRow}>
+        <Text style={styles.themeName} numberOfLines={1}>{appStyle.name}</Text>
+        {isActive ? <Ionicons name="checkmark-circle" size={18} color={colors.accentText} accessibilityElementsHidden /> : null}
+        {onToggleFavorite ? <View style={{ width: 32 }} /> : null}
       </View>
-      <Text style={styles.styleCardName} numberOfLines={1}>{appStyle.name}</Text>
-      <View style={styles.swatchRow}>
-        <View style={[styles.swatch, { backgroundColor: previewColors.primaryGreen }]} />
-        <View style={[styles.swatch, { backgroundColor: previewColors.accentGreen }]} />
-        <View style={[styles.swatch, { backgroundColor: previewColors.lightCream, borderWidth: 1, borderColor: colors.borderBeige }]} />
-        {isActive && <Ionicons name="checkmark-circle" size={16} color={colors.accentGreen} style={{ marginLeft: "auto" }} accessibilityElementsHidden />}
-      </View>
+      <Text style={styles.themeDesc} numberOfLines={2}>{isActive ? "Active" : appStyle.description}</Text>
     </TouchableOpacity>
+    {onToggleFavorite ? (
+      <View style={styles.favStar}>
+        <IconButton icon={isFavorite ? "star" : "star-outline"} onPress={onToggleFavorite} size="sm"
+          color={isFavorite ? colors.warning! : colors.textMuted}
+          accessibilityLabel={isFavorite ? `Remove ${appStyle.name} from favorites` : `Add ${appStyle.name} to favorites`} />
+      </View>
+    ) : null}
+    </View>
   );
 }
 
@@ -76,8 +76,13 @@ export default function AppearanceScreen() {
   const styles = makeStyles(colors);
   const [categoryFilter, setCategoryFilter] = useState<AppStyleCategory | "all">("all");
   const [previewing, setPreviewing] = useState<AppStyle | null>(null);
+  const { width } = useWindowDimensions();
+  const themeColumns = width >= 900 ? 4 : width >= 600 ? 3 : 2;
+  const themes = useMemo(() => APP_STYLES.filter(isCatalogStyle), []);
+  const onEarlierStyle = !isCatalogStyle(style);
+  const [showEarlier, setShowEarlier] = useState(onEarlierStyle);
 
-  const modeLocked = style.isExisting;
+  const modeLocked = style.isExisting || isCatalogStyle(style);
   const favoriteStyles = useMemo(() => APP_STYLES.filter((s) => favorites.includes(s.id)), [favorites]);
   const visibleCategories = categoryFilter === "all" ? CATEGORY_META : CATEGORY_META.filter((c) => c.id === categoryFilter);
 
@@ -88,9 +93,9 @@ export default function AppearanceScreen() {
         <Text style={styles.subLabel}>{label}</Text>
         <View style={styles.grid}>
           {items.map((s) => (
-            <View key={s.id} style={styles.gridItem}>
-              <StyleCard appStyle={s} isFavorite={favorites.includes(s.id)} isActive={s.id === styleId}
-                onPress={() => setPreviewing(s)} onToggleFavorite={() => toggleFavorite(s.id)} colors={colors} resolvedMode={resolvedMode} />
+            <View key={s.id} style={[styles.gridItem, { width: `${100 / themeColumns}%` as any }]}>
+              <ThemeCard appStyle={s} isActive={s.id === styleId} onPress={() => setPreviewing(s)} colors={colors}
+                previewMode={resolvedMode} isFavorite={favorites.includes(s.id)} onToggleFavorite={() => toggleFavorite(s.id)} />
             </View>
           ))}
         </View>
@@ -107,27 +112,50 @@ export default function AppearanceScreen() {
       </View>
 
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}>
-        {/* 1. Theme mode */}
-        <Text style={styles.sectionLabel} accessibilityRole="header">THEME MODE</Text>
-        {modeLocked ? (
-          <Text style={styles.hint}>
-            "{style.name}" is one of the original P2P Global looks with a fixed light or dark appearance. Choose a different App Style below to use Light, Dark or System.
-          </Text>
-        ) : (
-          <SegmentedControl options={MODES} value={mode} onChange={setMode} accessibilityLabel="Theme mode" />
-        )}
-
-        {/* 2. App Style — tap a style to preview it, then apply */}
-        <Text style={[styles.sectionLabel, { marginTop: 28 }]} accessibilityRole="header">APP STYLE</Text>
-        <Text style={styles.hint}>Now using {style.emoji} {style.name}. Tap a style to preview it.</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow} style={{ flexGrow: 0 }}>
-          <FilterChip label="All" selection="single" selected={categoryFilter === "all"} onPress={() => setCategoryFilter("all")} />
-          {CATEGORY_META.map((c) => (
-            <FilterChip key={c.id} label={c.label} selection="single" selected={categoryFilter === c.id} onPress={() => setCategoryFilter(c.id)} />
+        {/* 1. Themes — tap one to preview it, then Apply Theme */}
+        <Text style={styles.sectionLabel} accessibilityRole="header">THEMES</Text>
+        <Text style={styles.hint}>Now using {style.name}. Tap a theme to preview it — nothing changes until you apply it.</Text>
+        {onEarlierStyle ? (
+          <View style={styles.notice}>
+            <Ionicons name="information-circle-outline" size={18} color={colors.accentText} />
+            <Text style={styles.noticeText}>You're using an earlier style, {style.name}. It stays exactly as it is until you choose one of these themes.</Text>
+          </View>
+        ) : null}
+        <View style={styles.grid}>
+          {themes.map((t) => (
+            <View key={t.id} style={[styles.gridItem, { width: `${100 / themeColumns}%` as any }]}>
+              <ThemeCard appStyle={t} isActive={t.id === styleId} onPress={() => setPreviewing(t)} colors={colors} />
+            </View>
           ))}
-        </ScrollView>
-        {categoryFilter === "all" && renderSection("Favorites", favoriteStyles)}
-        {visibleCategories.map((c) => renderSection(c.label, getStylesByCategory(c.id)))}
+        </View>
+
+        {/* 2. Earlier styles — kept for everyone who chose one; collapsed by default */}
+        <TouchableOpacity style={[styles.row, { marginTop: 18 }]} onPress={() => setShowEarlier((v) => !v)} activeOpacity={0.85}
+          accessibilityRole="button" accessibilityState={{ expanded: showEarlier }} accessibilityLabel="Earlier styles">
+          <View style={{ flex: 1 }}>
+            <Text style={styles.rowTitle}>Earlier styles</Text>
+            <Text style={styles.rowDesc}>The previous App Styles (Original, Fruits, Nature, P2P Global, Seasonal).</Text>
+          </View>
+          <Ionicons name={showEarlier ? "chevron-up" : "chevron-down"} size={20} color={colors.textMuted} />
+        </TouchableOpacity>
+        {showEarlier ? (
+          <>
+            {!modeLocked ? (
+              <>
+                <Text style={[styles.sectionLabel, { marginTop: 8 }]} accessibilityRole="header">LIGHT OR DARK</Text>
+                <SegmentedControl options={MODES} value={mode} onChange={setMode} accessibilityLabel="Light or dark for this style" />
+              </>
+            ) : null}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chipRow, { marginTop: 12 }]} style={{ flexGrow: 0 }}>
+              <FilterChip label="All" selection="single" selected={categoryFilter === "all"} onPress={() => setCategoryFilter("all")} />
+              {CATEGORY_META.map((c) => (
+                <FilterChip key={c.id} label={c.label} selection="single" selected={categoryFilter === c.id} onPress={() => setCategoryFilter(c.id)} />
+              ))}
+            </ScrollView>
+            {categoryFilter === "all" && renderSection("Favorites", favoriteStyles.filter((f) => !isCatalogStyle(f)))}
+            {visibleCategories.map((c) => renderSection(c.label, getStylesByCategory(c.id)))}
+          </>
+        ) : null}
 
         {/* 3. Decoration level (was "Style Details") */}
         <Text style={[styles.sectionLabel, { marginTop: 28 }]} accessibilityRole="header">DECORATION</Text>
@@ -139,7 +167,7 @@ export default function AppearanceScreen() {
               <TouchableOpacity key={lvl.id} style={[styles.row, active && styles.rowActive]} onPress={() => setIllustrationLevel(lvl.id)} activeOpacity={0.85}
                 accessibilityRole="radio" accessibilityState={{ checked: active }} accessibilityLabel={`${lvl.label}. ${lvl.description}`}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.rowTitle, active && { color: colors.primaryGreen }]}>{lvl.label}</Text>
+                  <Text style={[styles.rowTitle, active && { color: colors.primaryText! }]}>{lvl.label}</Text>
                   <Text style={styles.rowDesc}>{lvl.description}</Text>
                 </View>
                 <Ionicons name={active ? "radio-button-on" : "radio-button-off"} size={22} color={active ? colors.primaryGreen : colors.textMuted} />
@@ -152,6 +180,7 @@ export default function AppearanceScreen() {
       <StylePreviewModal
         style={previewing}
         visible={!!previewing}
+        isActive={!!previewing && previewing.id === styleId}
         onCancel={() => setPreviewing(null)}
         onApply={() => {
           if (previewing) setStyle(previewing.id);
@@ -179,13 +208,14 @@ function makeStyles(c: AppColors) {
     styleSection: { marginTop: 16 },
     grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -5 },
     gridItem: { width: "50%", paddingHorizontal: 5, marginBottom: 10 },
-    styleCard: { backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.borderBeige, padding: 14, minHeight: 96 },
-    styleCardActive: { borderColor: c.accentGreen, borderWidth: 2 },
-    styleCardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-    styleCardEmoji: { fontSize: 24 },
-    styleCardName: { fontSize: 14, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 4 },
-    swatchRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
-    swatch: { width: 16, height: 16, borderRadius: 8 },
+    themeCard: { backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.borderBeige, padding: 8, gap: 6 },
+    themeCardActive: { borderColor: c.accentText!, borderWidth: 2 },
+    themeNameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6, paddingHorizontal: 2 },
+    themeName: { flex: 1, fontSize: 14, color: c.textDark, fontFamily: "Inter_700Bold" },
+    favStar: { position: "absolute", right: 4, bottom: 34 },
+    themeDesc: { fontSize: 11.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 15, paddingHorizontal: 2, minHeight: 30 },
+    notice: { flexDirection: "row", gap: 8, alignItems: "flex-start", padding: 12, borderRadius: 12, backgroundColor: c.accentSurface, marginBottom: 12 },
+    noticeText: { flex: 1, fontSize: 13, color: c.textDark, fontFamily: "Inter_400Regular", lineHeight: 18 },
     row: {
       flexDirection: "row", alignItems: "center", gap: 12,
       backgroundColor: c.card, borderRadius: 14, borderWidth: 1, borderColor: c.borderBeige,

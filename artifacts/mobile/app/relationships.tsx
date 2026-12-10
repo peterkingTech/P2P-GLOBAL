@@ -96,7 +96,7 @@ function makeStyles(c: AppColors) {
     head: { flexDirection: "row", alignItems: "center", gap: 10 },
     name: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: c.textDark },
     meta: { fontSize: 12, fontFamily: "Inter_400Regular", color: c.textMuted, lineHeight: 18 },
-    notice: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: c.accentGreen },
+    notice: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: c.accentText! },
     actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   });
 }

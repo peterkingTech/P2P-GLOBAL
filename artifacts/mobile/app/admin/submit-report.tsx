@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator,
 import { useRouter } from "expo-router";
 import { useData } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 
@@ -75,7 +76,7 @@ export default function SubmitReportScreen() {
         numberOfLines={6}
       />
 
-      <AppButton label="Submit Report" onPress={handleSubmit} size="lg" disabled={submitting} loading={submitting} style={{ marginTop: 20 }} palette="fixedLight" />
+      <AppButton label="Submit Report" onPress={handleSubmit} size="lg" disabled={submitting} loading={submitting} style={{ marginTop: 20 }} />
 
       <Text style={styles.footerNote}>Report will be sent to your supervisor and the Administrative Supervisor.</Text>
     </ScrollView>
@@ -91,7 +92,7 @@ function StatLine({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   content: { padding: 20 },
   title: { fontSize: 20, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
@@ -107,4 +108,4 @@ const styles = StyleSheet.create({
     padding: 12, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular", minHeight: 120, textAlignVertical: "top",
   },
   footerNote: { fontSize: 11, color: colors.textMuted, textAlign: "center", marginTop: 12, fontFamily: "Inter_400Regular" },
-});
+}));

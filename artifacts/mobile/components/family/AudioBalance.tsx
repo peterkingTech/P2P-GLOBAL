@@ -8,6 +8,7 @@ import type { TogetherAudioPrefs } from "@/lib/togetherAudio/types";
 import type { VoicePhase, VoiceCompanionState } from "@/hooks/useVoiceSpace";
 
 import { useSheetWidth } from "@/hooks/useLayout";
+import { themedStyles } from "@/lib/themedStyles";
 interface Props {
   visible: boolean;
   onClose: () => void;
@@ -101,7 +102,7 @@ export default function AudioBalance({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
   sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: radii.xl + 4, borderTopRightRadius: radii.xl + 4, maxHeight: "80%", width: "100%", alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: spacing.xl, paddingBottom: spacing.sm },
@@ -111,4 +112,4 @@ const styles = StyleSheet.create({
   sectionLabel: { color: colors.textTertiary, ...type.label, marginTop: spacing.xs, marginBottom: spacing.sm },
   companionRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   muteBtn: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, borderRadius: MIN_TOUCH_TARGET / 2, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
-});
+}));

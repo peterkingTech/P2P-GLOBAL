@@ -6,6 +6,8 @@ import { QuestionResponseCard } from "@/app/lesson/[id]";
 import type { useStudySession, StudyProgress, OtherParticipant } from "@/hooks/useStudySession";
 import type { GroupStudyProgress } from "@/lib/groupStudy";
 import { useMessagePlaceholder } from "@/lib/messagePrivacy";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 interface QuestionRow { id: string; question: string; kind: "reflection" | "assignment" }
 
@@ -59,7 +61,7 @@ export function StudyQuestionsTab({ session, otherParticipants }: { session: Ret
   useEffect(() => { load(); }, [load]);
 
   if (loading || !lessonId) {
-    return <View style={styles.centerFill}><ActivityIndicator color="#1D9E75" /></View>;
+    return <View style={styles.centerFill}><ActivityIndicator color={TC.accentText} /></View>;
   }
 
   const rows: QuestionRow[] = [
@@ -113,7 +115,7 @@ export function StudyQuestionsTab({ session, otherParticipants }: { session: Ret
             style={[styles.discussBtn, session.discussingQuestionId === row.id && styles.discussBtnActive]}
             onPress={() => session.discussQuestion(row.id)}
           >
-            <Ionicons name="chatbubbles-outline" size={14} color={session.discussingQuestionId === row.id ? "#fff" : "#1D9E75"} />
+            <Ionicons name="chatbubbles-outline" size={14} color={session.discussingQuestionId === row.id ? "#fff" : TC.accentText} />
             <Text style={[styles.discussBtnText, session.discussingQuestionId === row.id && styles.discussBtnTextActive]}>
               {session.discussingQuestionId === row.id ? `Discussing Question ${i + 1}` : "Discuss Together"}
             </Text>
@@ -134,7 +136,7 @@ export function StudyQuestionsTab({ session, otherParticipants }: { session: Ret
                   value={discussionText}
                   onChangeText={setDiscussionText}
                   placeholder={privacyPlaceholder}
-                  placeholderTextColor="rgba(255,255,255,0.4)"
+                  placeholderTextColor={TC.inputPlaceholder}
                   onSubmitEditing={handleSendDiscussion}
                 />
                 <TouchableOpacity accessibilityLabel="Send" accessibilityRole="button" hitSlop={10} style={styles.discussionSendBtn} onPress={handleSendDiscussion}>
@@ -160,29 +162,29 @@ export function StudyQuestionsTab({ session, otherParticipants }: { session: Ret
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center" },
-  emptyText: { color: "rgba(255,255,255,0.6)", fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 30 },
+  emptyText: { color: TC.textSecondary, fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 30 },
   progressRow: { flexDirection: "row", gap: 10, marginBottom: 14 },
   progressRowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
-  progressChip: { flex: 1, backgroundColor: "#1A241E", borderRadius: 12, padding: 12 },
-  progressChipSmall: { minWidth: 100, backgroundColor: "#1A241E", borderRadius: 12, padding: 10 },
-  progressChipLabel: { color: "rgba(255,255,255,0.55)", fontSize: 11, fontFamily: "Inter_500Medium", textTransform: "uppercase", letterSpacing: 0.4 },
-  progressChipValue: { color: "#fff", fontSize: 14, fontWeight: "700", fontFamily: "Inter_700Bold", marginTop: 2, textTransform: "capitalize" },
+  progressChip: { flex: 1, backgroundColor: TC.surfaceElevated, borderRadius: 12, padding: 12 },
+  progressChipSmall: { minWidth: 100, backgroundColor: TC.surfaceElevated, borderRadius: 12, padding: 10 },
+  progressChipLabel: { color: TC.textMuted, fontSize: 11, fontFamily: "Inter_500Medium", textTransform: "uppercase", letterSpacing: 0.4 },
+  progressChipValue: { color: TC.textPrimary, fontSize: 14, fontWeight: "700", fontFamily: "Inter_700Bold", marginTop: 2, textTransform: "capitalize" },
   questionBlock: { marginBottom: 18 },
   discussBtn: {
     flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start",
-    borderWidth: 1, borderColor: "#1D9E75", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 8,
+    borderWidth: 1, borderColor: TC.accentText, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 8,
   },
-  discussBtnActive: { backgroundColor: "#1D9E75" },
-  discussBtnText: { color: "#1D9E75", fontSize: 11, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  discussBtnActive: { backgroundColor: TC.primaryGreen },
+  discussBtnText: { color: TC.accentText, fontSize: 11, fontWeight: "700", fontFamily: "Inter_700Bold" },
   discussBtnTextActive: { color: "#fff" },
-  discussionPanel: { backgroundColor: "#141F19", borderRadius: 12, padding: 12, gap: 6, marginBottom: 10 },
-  discussionEmpty: { color: "rgba(255,255,255,0.45)", fontSize: 12, fontFamily: "Inter_400Regular", fontStyle: "italic" },
-  discussionMsg: { color: "rgba(255,255,255,0.85)", fontSize: 12, fontFamily: "Inter_400Regular" },
-  discussionMsgName: { color: "#1D9E75", fontWeight: "700", fontFamily: "Inter_700Bold" },
+  discussionPanel: { backgroundColor: TC.surface, borderRadius: 12, padding: 12, gap: 6, marginBottom: 10 },
+  discussionEmpty: { color: TC.textMuted, fontSize: 12, fontFamily: "Inter_400Regular", fontStyle: "italic" },
+  discussionMsg: { color: TC.textPrimary, fontSize: 12, fontFamily: "Inter_400Regular" },
+  discussionMsgName: { color: TC.accentText, fontWeight: "700", fontFamily: "Inter_700Bold" },
   discussionInputRow: { flexDirection: "row", gap: 8, marginTop: 6 },
-  discussionInput: { flex: 1, backgroundColor: "#1A241E", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, color: "#fff", fontSize: 12, fontFamily: "Inter_400Regular" },
-  discussionSendBtn: { width: 34, height: 34, borderRadius: 8, backgroundColor: "#1D9E75", alignItems: "center", justifyContent: "center" },
-  myAnswerLabel: { color: "rgba(255,255,255,0.55)", fontSize: 10, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 4 },
-});
+  discussionInput: { flex: 1, backgroundColor: TC.surfaceElevated, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, color: TC.textPrimary, fontSize: 12, fontFamily: "Inter_400Regular" },
+  discussionSendBtn: { width: 34, height: 34, borderRadius: 8, backgroundColor: TC.primaryGreen, alignItems: "center", justifyContent: "center" },
+  myAnswerLabel: { color: TC.textMuted, fontSize: 10, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 4 },
+}));

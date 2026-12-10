@@ -433,7 +433,7 @@ function makeStyles(c: AppColors) {
     line: { fontSize: 14, color: c.textDark, fontFamily: "Inter_500Medium" },
     meta: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
     preview: { fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", fontStyle: "italic" },
-    kicker: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    kicker: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
     item: { gap: 3, paddingVertical: 4 },
     itemTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
     inner: { gap: 2 },
@@ -448,7 +448,7 @@ function makeStyles(c: AppColors) {
     milestones: { flexDirection: "row", gap: 6 },
     listRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 },
     linkBtn: { alignSelf: "flex-start", minHeight: 32, justifyContent: "center" },
-    link: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    link: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.accentGreen },
   });
 }

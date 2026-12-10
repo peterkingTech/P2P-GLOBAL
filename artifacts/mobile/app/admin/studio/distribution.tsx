@@ -3,6 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from "react-nati
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { Card, Chip, studioStyles as ss } from "@/components/studio/StudioUI";
 
 // Distribution & Engagement. No distribution channel (social, email
@@ -60,8 +61,8 @@ function Rule({ icon, title, text }: { icon: React.ComponentProps<typeof Ionicon
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   rule: { flexDirection: "row", gap: 10, alignItems: "flex-start", paddingVertical: 6 },
   link: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44 },
-  linkText: { color: colors.primaryGreen, fontFamily: "Inter_600SemiBold", fontSize: 13 },
-});
+  linkText: { color: colors.primaryText!, fontFamily: "Inter_600SemiBold", fontSize: 13 },
+}));

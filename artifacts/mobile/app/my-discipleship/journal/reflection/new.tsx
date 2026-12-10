@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
 import { Stack, useRouter } from "expo-router";
@@ -134,11 +135,11 @@ function makeStyles(c: AppColors) {
     promptCardText: { fontSize: 14, color: c.textDark, fontFamily: "Inter_500Medium", lineHeight: 20 },
 
     chosenPromptCard: {
-      backgroundColor: "rgba(29,158,117,0.08)", borderWidth: 1, borderColor: "rgba(29,158,117,0.25)",
+      backgroundColor: withAlpha(c.accentGreen, 0.08), borderWidth: 1, borderColor: withAlpha(c.accentGreen, 0.25),
       borderRadius: 14, padding: 14, marginBottom: 14, flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10,
     },
     chosenPromptText: { flex: 1, fontSize: 14, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold" },
-    changePromptText: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    changePromptText: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
 
     textarea: {
       backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14,

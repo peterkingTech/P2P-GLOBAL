@@ -16,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { supabase } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { confirmAction } from "@/lib/alerts";
 
@@ -67,7 +68,7 @@ function CurriculumSection({ router }: { router: any }) {
       <Ionicons name="book-outline" size={48} color={colors.accentGreen} />
       <Text style={s.centeredTitle}>Curriculum Manager</Text>
       <Text style={s.centeredSub}>Create and edit the core curriculum and Plans — modules, lessons, and translations. Use the Curriculum/Plans toggle inside.</Text>
-      <AppButton label="Open Curriculum Manager" onPress={() => router.push("/admin/curriculum")} icon="arrow-forward-circle" style={{ marginTop: 8 }} palette="fixedLight" />
+      <AppButton label="Open Curriculum Manager" onPress={() => router.push("/admin/curriculum")} icon="arrow-forward-circle" style={{ marginTop: 8 }} />
     </View>
   );
 }
@@ -155,13 +156,13 @@ function PrayerSection() {
 
 // ── Styles ─────────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
+const s = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
-  subTabBar: { flexDirection: "row", backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: colors.borderBeige, paddingHorizontal: 8 },
+  subTabBar: { flexDirection: "row", backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.borderBeige, paddingHorizontal: 8 },
   subTab: { paddingHorizontal: 14, paddingVertical: 12, marginRight: 4, borderBottomWidth: 2, borderBottomColor: "transparent" },
   subTabActive: { borderBottomColor: colors.accentGreen },
   subTabText: { fontSize: 13, fontFamily: "Inter_500Medium", color: colors.textMuted },
-  subTabTextActive: { color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  subTabTextActive: { color: colors.accentText!, fontFamily: "Inter_700Bold" },
 
   centeredSection: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
   centeredTitle: { fontSize: 18, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
@@ -174,7 +175,7 @@ const s = StyleSheet.create({
   emptyWrap: { flex: 1, alignItems: "center", justifyContent: "center", padding: 40, gap: 12 },
   emptyText: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 8 },
 
-  planCard: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige, padding: 14, marginBottom: 10, flexDirection: "row", alignItems: "center", gap: 8 },
+  planCard: { backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige, padding: 14, marginBottom: 10, flexDirection: "row", alignItems: "center", gap: 8 },
   planCardLeft: { flex: 1 },
   planCardTitle: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   planCardTagline: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
@@ -186,17 +187,17 @@ const s = StyleSheet.create({
 
   iconBtn: { padding: 4 },
 
-  planDetailHeader: { flexDirection: "row", alignItems: "center", paddingHorizontal: 14, paddingVertical: 12, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: colors.borderBeige, gap: 8 },
+  planDetailHeader: { flexDirection: "row", alignItems: "center", paddingHorizontal: 14, paddingVertical: 12, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.borderBeige, gap: 8 },
   planDetailTitle: { fontSize: 15, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", flex: 1 },
 
-  innerTabBar: { backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: colors.borderBeige, maxHeight: 44 },
+  innerTabBar: { backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.borderBeige, maxHeight: 44 },
   innerTabBarContent: { paddingHorizontal: 8, flexDirection: "row" },
   innerTab: { paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: "transparent" },
   innerTabActive: { borderBottomColor: colors.accentGreen },
   innerTabText: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_500Medium" },
-  innerTabTextActive: { color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  innerTabTextActive: { color: colors.accentText!, fontFamily: "Inter_700Bold" },
 
-  rowCard: { backgroundColor: "#fff", borderRadius: 10, borderWidth: 1, borderColor: colors.borderBeige, padding: 12, marginBottom: 10, flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  rowCard: { backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.borderBeige, padding: 12, marginBottom: 10, flexDirection: "row", alignItems: "flex-start", gap: 8 },
   rowCardTitle: { fontSize: 13, fontWeight: "600", color: colors.textDark, fontFamily: "Inter_600SemiBold" },
   rowCardSub: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 2, lineHeight: 17 },
 
@@ -204,38 +205,38 @@ const s = StyleSheet.create({
   moduleHeader: { flexDirection: "row", alignItems: "center", marginBottom: 10, gap: 6 },
   moduleTitle: { flex: 1, fontSize: 13, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
 
-  lessonRow: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#fff", borderRadius: 8, borderWidth: 1, borderColor: colors.borderBeige, padding: 10, marginBottom: 6 },
+  lessonRow: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.card, borderRadius: 8, borderWidth: 1, borderColor: colors.borderBeige, padding: 10, marginBottom: 6 },
   lessonCode: { fontSize: 10, fontWeight: "700", color: colors.amber, fontFamily: "Inter_700Bold", marginBottom: 1 },
   lessonTitle: { fontSize: 13, fontWeight: "600", color: colors.textDark, fontFamily: "Inter_600SemiBold" },
 
   qRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: "#f9f9f6", borderRadius: 8, padding: 10, marginBottom: 6 },
   qText: { flex: 1, fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular", lineHeight: 19 },
   addQRow: { flexDirection: "row", alignItems: "flex-end", gap: 8, marginTop: 6 },
-  addQInput: { flex: 1, backgroundColor: "#fff", borderRadius: 8, borderWidth: 1, borderColor: colors.borderBeige, paddingHorizontal: 12, paddingVertical: 8, fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular", minHeight: 44 },
+  addQInput: { flex: 1, backgroundColor: colors.card, borderRadius: 8, borderWidth: 1, borderColor: colors.borderBeige, paddingHorizontal: 12, paddingVertical: 8, fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular", minHeight: 44 },
 
-  filterRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
-  filterBtn: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: "#fff" },
+  filterRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
+  filterBtn: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: colors.card },
   filterBtnActive: { backgroundColor: colors.primaryGreen, borderColor: colors.primaryGreen },
   filterBtnText: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_500Medium" },
   filterBtnTextActive: { color: "#fff" },
 
-  prayerCard: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige, padding: 14, marginBottom: 10 },
+  prayerCard: { backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige, padding: 14, marginBottom: 10 },
   prayerCardTop: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 },
   prayerDate: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   prayerBody: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular", lineHeight: 20 },
   anonymousTag: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 4, fontStyle: "italic" },
-});
+}));
 
-const ms = StyleSheet.create({
+const ms = themedStyles(() => StyleSheet.create({
   modalRoot: { flex: 1, backgroundColor: colors.lightCream },
-  modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige, backgroundColor: "#fff" },
+  modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige, backgroundColor: colors.card },
   modalTitle: { flex: 1, fontSize: 16, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
   modalSaveText: { fontSize: 13, fontWeight: "700", color: "#fff", fontFamily: "Inter_700Bold" },
   modalBody: { padding: 16, paddingBottom: 60 },
   fieldWrap: { marginBottom: 16 },
   fieldLabel: { fontSize: 12, fontWeight: "600", color: colors.textMid, fontFamily: "Inter_600SemiBold", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 },
-  fieldInput: { backgroundColor: "#fff", borderRadius: 10, borderWidth: 1, borderColor: colors.borderBeige, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular" },
+  fieldInput: { backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.borderBeige, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular" },
   fieldMultiline: { minHeight: 96, textAlignVertical: "top" },
   switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16, paddingVertical: 4 },
   sectionDivider: { fontSize: 12, fontWeight: "700", color: colors.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10, marginTop: 4 },
-});
+}));

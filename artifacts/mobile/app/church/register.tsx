@@ -11,12 +11,16 @@ import { ChurchQRCode } from "@/components/ChurchQRCode";
 import { shareChurchInvite } from "@/lib/sharing";
 import { resolveMediaUpload } from "@/lib/mediaUpload";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 import { IntroVideoGate } from "@/components/introVideo/useIntroVideo";
 import { EvaluationModePicker, type EvaluationMode } from "@/components/learning/EvaluationModePicker";
+import LeadershipTitlePicker from "@/components/leadership/LeadershipTitlePicker";
+import { DEFAULT_CREATOR_TITLE, saveCreatorTitle, type TitleChoice } from "@/lib/leadershipApi";
+import TC from "@/constants/colors";
 const CHURCH_TYPES = [
   { value: "local_church", label: "Local Church" },
   { value: "christian_fellowship", label: "Christian Fellowship" },
@@ -61,7 +65,7 @@ function PickerField({ label, value, options, onSelect, placeholder }: {
   return (
     <View style={{ marginBottom: 16 }}>
       <Text style={styles.label}>{label}</Text>
-      <AppButton label={`${selected?.label ?? placeholder}`} onPress={() => setOpen(true)} variant="secondary" icon="chevron-down" iconPosition="trailing" palette="fixedLight" />
+      <AppButton label={`${selected?.label ?? placeholder}`} onPress={() => setOpen(true)} variant="secondary" icon="chevron-down" iconPosition="trailing" />
       <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
         <TouchableOpacity accessibilityRole="button" style={styles.modalOverlay} activeOpacity={1} onPress={() => setOpen(false)}>
           <View style={[styles.modalSheet, sheetWidth]}>
@@ -105,6 +109,8 @@ export default function RegisterChurchScreen() {
   const [website, setWebsite] = useState("");
   // Who evaluates participants in this church (owner 2026-12-08) — leader-led is today's behaviour.
   const [evaluationMode, setEvaluationMode] = useState<EvaluationMode>("leader");
+  // The registrant's leadership title (display only — registering still makes them the church's creator).
+  const [myTitle, setMyTitle] = useState<TitleChoice | null>(DEFAULT_CREATOR_TITLE.church);
 
   // Step 2 — General Overseer / Contact
   const [isPrimaryContact, setIsPrimaryContact] = useState<boolean | null>(null);
@@ -194,6 +200,7 @@ export default function RegisterChurchScreen() {
       showAlert("Couldn't register church", error ?? "Please try again.");
       return;
     }
+    await saveCreatorTitle("church", church.id, user?.id, myTitle);
     setCreatedChurch(church);
     setStep(5);
   }
@@ -216,14 +223,14 @@ export default function RegisterChurchScreen() {
         </View>
         <Text style={styles.helperText}>Share this link with your congregation to invite them to your church community.</Text>
 
-        <AppButton label="Copy Invite Link" onPress={async () => { await Clipboard.setStringAsync(createdChurch.inviteLink); showAlert("Copied", "Invite link copied to clipboard."); }} variant="outline" icon="copy-outline" style={{ marginTop: 12 }} palette="fixedLight" />
-        <AppButton label="Share Invite Link" onPress={() => shareChurchInvite({ name: createdChurch.name, inviteLink: createdChurch.inviteLink, city: createdChurch.city ?? "", country: createdChurch.country })} variant="outline" icon="share-outline" style={{ marginTop: 12 }} palette="fixedLight" />
+        <AppButton label="Copy Invite Link" onPress={async () => { await Clipboard.setStringAsync(createdChurch.inviteLink); showAlert("Copied", "Invite link copied to clipboard."); }} variant="outline" icon="copy-outline" style={{ marginTop: 12 }} />
+        <AppButton label="Share Invite Link" onPress={() => shareChurchInvite({ name: createdChurch.name, inviteLink: createdChurch.inviteLink, city: createdChurch.city ?? "", country: createdChurch.country })} variant="outline" icon="share-outline" style={{ marginTop: 12 }} />
 
         <View style={{ marginTop: 12 }}>
           <ChurchQRCode church={{ name: createdChurch.name, city: createdChurch.city, country: createdChurch.country, inviteLink: createdChurch.inviteLink, inviteCode: createdChurch.inviteCode }} />
         </View>
 
-        <AppButton label="Go to My Church" onPress={() => router.replace("/church" as any)} size="lg" icon="arrow-forward" iconPosition="trailing" style={{ marginTop: 20 }} palette="fixedLight" />
+        <AppButton label="Go to My Church" onPress={() => router.replace("/church" as any)} size="lg" icon="arrow-forward" iconPosition="trailing" style={{ marginTop: 20 }} />
       </ScrollView>
     );
   }
@@ -236,7 +243,7 @@ export default function RegisterChurchScreen() {
     <IntroVideoGate id="05" context="church_setup" />
     <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingTop: insets.top + (Platform.OS === "web" ? 40 : 24) }]}>
       <TouchableOpacity accessibilityLabel="Back" accessibilityRole="button" hitSlop={10} onPress={() => (step === 1 ? router.back() : setStep(step - 1))} style={styles.backBtn}>
-        <Ionicons name="arrow-back" size={22} color={colors.lightGreen} />
+        <Ionicons name="arrow-back" size={22} color={colors.textMid} />
       </TouchableOpacity>
       <Text style={styles.title}>Register Your Church</Text>
       <Text style={styles.stepIndicator}>Step {step} of {TOTAL_STEPS}</Text>
@@ -268,7 +275,7 @@ export default function RegisterChurchScreen() {
           </TouchableOpacity>
           <Field label="Official Website (optional)" value={website} onChangeText={setWebsite} placeholder="https://www.examplechurch.org" autoCapitalize="none" />
 
-          <AppButton label="Continue" onPress={() => setStep(2)} size="lg" disabled={!step1Valid} style={{ marginTop: 20 }} palette="fixedLight" />
+          <AppButton label="Continue" onPress={() => setStep(2)} size="lg" disabled={!step1Valid} style={{ marginTop: 20 }} />
         </View>
       )}
 
@@ -295,7 +302,7 @@ export default function RegisterChurchScreen() {
             <Text style={styles.helperText}>We'll use your account name and email ({profile?.email ?? ""}) as the church contact.</Text>
           )}
 
-          <AppButton label="Continue" onPress={() => setStep(3)} size="lg" disabled={!step2Valid} style={{ marginTop: 20 }} palette="fixedLight" />
+          <AppButton label="Continue" onPress={() => setStep(3)} size="lg" disabled={!step2Valid} style={{ marginTop: 20 }} />
         </View>
       )}
 
@@ -309,7 +316,7 @@ export default function RegisterChurchScreen() {
               <Image source={{ uri: logoUrl }} style={styles.logoPreview} />
             ) : (
               <>
-                <Ionicons name="image-outline" size={28} color={colors.lightGreen} />
+                <Ionicons name="image-outline" size={28} color={colors.textMid} />
                 <Text style={styles.logoPickerText}>Add a logo</Text>
               </>
             )}
@@ -334,10 +341,10 @@ export default function RegisterChurchScreen() {
             </View>
           ))}
           {socialAccounts.length < MAX_SOCIAL_ACCOUNTS && (
-            <AppButton label="Add Social Media Account" onPress={addSocialRow} variant="tertiary" icon="add" style={{ marginBottom: 20, marginTop: 4 }} palette="fixedLight" />
+            <AppButton label="Add Social Media Account" onPress={addSocialRow} variant="tertiary" icon="add" style={{ marginBottom: 20, marginTop: 4 }} />
           )}
 
-          <AppButton label="Continue" onPress={() => setStep(4)} size="lg" style={{ marginTop: 20 }} palette="fixedLight" />
+          <AppButton label="Continue" onPress={() => setStep(4)} size="lg" style={{ marginTop: 20 }} />
         </View>
       )}
 
@@ -377,10 +384,14 @@ export default function RegisterChurchScreen() {
           )}
 
           <View style={{ marginTop: 12 }}>
+            <LeadershipTitlePicker kind="church" value={myTitle} onChange={setMyTitle} allowClear label="Your leadership title"
+              help="How your church will see you. Registering the church keeps you its creator, whatever title you choose. You can give other members titles later." />
+          </View>
+          <View style={{ marginTop: 12 }}>
             <EvaluationModePicker mode={evaluationMode} canChange group="church" onChange={(m) => setEvaluationMode(m)} />
           </View>
 
-          <AppButton label="Submit Church Registration" onPress={handleSubmit} size="lg" disabled={submitting} loading={submitting} style={{ marginTop: 20 }} palette="fixedLight" />
+          <AppButton label="Submit Church Registration" onPress={handleSubmit} size="lg" disabled={submitting} loading={submitting} style={{ marginTop: 20 }} />
         </View>
       )}
     </ScrollView>
@@ -423,43 +434,43 @@ function Field(props: { label: string; value: string; onChangeText: (v: string) 
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.darkBg },
+const styles = themedStyles(() => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.lightCream },
   content: { paddingHorizontal: 28, paddingBottom: 60 },
   backBtn: { marginBottom: 20 },
-  title: { fontSize: 24, fontWeight: "700", color: colors.cream, fontFamily: "Inter_700Bold" },
-  stepIndicator: { fontSize: 13, color: colors.lightGreen, opacity: 0.7, marginTop: 4, marginBottom: 24, fontFamily: "Inter_400Regular" },
+  title: { fontSize: 24, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
+  stepIndicator: { fontSize: 13, color: colors.textMid, opacity: 0.7, marginTop: 4, marginBottom: 24, fontFamily: "Inter_400Regular" },
   form: { gap: 4 },
-  subtitle: { fontSize: 15, color: colors.cream, marginBottom: 16, fontFamily: "Inter_600SemiBold" },
-  label: { color: colors.lightGreen, fontSize: 13, opacity: 0.75, marginBottom: 6, fontFamily: "Inter_500Medium" },
+  subtitle: { fontSize: 15, color: colors.textDark, marginBottom: 16, fontFamily: "Inter_600SemiBold" },
+  label: { color: colors.textMid, fontSize: 13, opacity: 0.75, marginBottom: 6, fontFamily: "Inter_500Medium" },
   input: {
     backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)",
-    borderRadius: 12, padding: 14, color: colors.cream, fontSize: 15, fontFamily: "Inter_400Regular",
+    borderRadius: 12, padding: 14, color: colors.textDark, fontSize: 15, fontFamily: "Inter_400Regular",
   },
   textArea: { minHeight: 80, textAlignVertical: "top" },
   charCounter: { fontSize: 11, color: colors.textMuted, textAlign: "right", marginTop: 4, marginBottom: 12, fontFamily: "Inter_400Regular" },
   helperText: { fontSize: 12, color: colors.textMuted, marginTop: -8, marginBottom: 16, fontFamily: "Inter_400Regular" },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
-  modalSheet: { backgroundColor: colors.darkBg, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, gap: 4, width: "100%", alignSelf: "center" },
-  modalTitle: { fontSize: 16, fontWeight: "700", color: colors.cream, marginBottom: 10, fontFamily: "Inter_700Bold" },
+  modalSheet: { backgroundColor: colors.lightCream, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, gap: 4, width: "100%", alignSelf: "center" },
+  modalTitle: { fontSize: 16, fontWeight: "700", color: colors.textDark, marginBottom: 10, fontFamily: "Inter_700Bold" },
   optionRow: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)",
   },
-  optionRowText: { color: colors.cream, fontSize: 14, fontFamily: "Inter_400Regular" },
+  optionRowText: { color: colors.textDark, fontSize: 14, fontFamily: "Inter_400Regular" },
   checkboxRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 16, marginTop: 2 },
-  checkboxLabel: { color: colors.lightGreen, fontSize: 13, fontFamily: "Inter_400Regular", flex: 1 },
+  checkboxLabel: { color: colors.textMid, fontSize: 13, fontFamily: "Inter_400Regular", flex: 1 },
   yesNoRow: { flexDirection: "row", gap: 10, marginBottom: 16 },
   yesNoBtn: { flex: 1, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 12, height: 46, alignItems: "center", justifyContent: "center" },
   yesNoBtnActive: { backgroundColor: colors.accentGreen, borderColor: colors.accentGreen },
-  yesNoBtnText: { color: colors.lightGreen, fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  yesNoBtnText: { color: colors.textMid, fontSize: 14, fontFamily: "Inter_600SemiBold" },
   yesNoBtnTextActive: { color: "#fff" },
   logoPicker: {
     width: 96, height: 96, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)",
     alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)", marginBottom: 8,
   },
   logoPreview: { width: 96, height: 96, borderRadius: 16 },
-  logoPickerText: { color: colors.lightGreen, fontSize: 11, marginTop: 6, fontFamily: "Inter_400Regular" },
+  logoPickerText: { color: colors.textMid, fontSize: 11, marginTop: 6, fontFamily: "Inter_400Regular" },
   removeLogoText: { color: "#F87171", fontSize: 12, marginBottom: 12, fontFamily: "Inter_500Medium" },
   socialRow: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
   removeSocialBtn: { paddingTop: 34 },
@@ -467,21 +478,21 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(217,119,6,0.1)", borderWidth: 1, borderColor: "rgba(217,119,6,0.3)",
     borderRadius: 12, padding: 14, marginBottom: 16, gap: 4,
   },
-  duplicateCardTitle: { color: "#D97706", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  duplicateCardItem: { color: colors.cream, fontSize: 12, fontFamily: "Inter_400Regular" },
+  duplicateCardTitle: { color: TC.warning!, fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  duplicateCardItem: { color: colors.textDark, fontSize: 12, fontFamily: "Inter_400Regular" },
   duplicateCardHelp: { color: colors.textMuted, fontSize: 11, marginTop: 4, fontFamily: "Inter_400Regular" },
-  duplicateCardDismiss: { color: "#D97706", fontSize: 12, fontWeight: "600", marginTop: 6, fontFamily: "Inter_600SemiBold" },
+  duplicateCardDismiss: { color: TC.warning!, fontSize: 12, fontWeight: "600", marginTop: 6, fontFamily: "Inter_600SemiBold" },
   reviewSection: { marginBottom: 16 },
-  reviewSectionTitle: { color: colors.accentGreen, fontSize: 12, fontWeight: "700", marginBottom: 6, fontFamily: "Inter_700Bold" },
+  reviewSectionTitle: { color: colors.accentText!, fontSize: 12, fontWeight: "700", marginBottom: 6, fontFamily: "Inter_700Bold" },
   reviewRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4, gap: 12 },
   reviewRowLabel: { color: colors.textMuted, fontSize: 12, fontFamily: "Inter_400Regular" },
-  reviewRowValue: { color: colors.cream, fontSize: 12, fontFamily: "Inter_500Medium", flex: 1, textAlign: "right" },
-  confirmTitle: { fontSize: 22, fontWeight: "700", color: colors.cream, fontFamily: "Inter_700Bold" },
-  confirmChurchName: { fontSize: 18, fontWeight: "700", color: colors.accentGreen, marginTop: 12, fontFamily: "Inter_700Bold" },
-  confirmLocation: { fontSize: 13, color: colors.lightGreen, opacity: 0.8, marginTop: 2, fontFamily: "Inter_400Regular" },
+  reviewRowValue: { color: colors.textDark, fontSize: 12, fontFamily: "Inter_500Medium", flex: 1, textAlign: "right" },
+  confirmTitle: { fontSize: 22, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
+  confirmChurchName: { fontSize: 18, fontWeight: "700", color: colors.accentText!, marginTop: 12, fontFamily: "Inter_700Bold" },
+  confirmLocation: { fontSize: 13, color: colors.textMid, opacity: 0.8, marginTop: 2, fontFamily: "Inter_400Regular" },
   confirmRegisteredBy: { fontSize: 12, color: colors.textMuted, marginTop: 8, fontFamily: "Inter_400Regular" },
-  freeCard: { backgroundColor: "rgba(29,158,117,0.1)", borderWidth: 1, borderColor: "rgba(29,158,117,0.3)", borderRadius: 12, padding: 14, marginTop: 20, marginBottom: 24 },
-  freeCardText: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_500Medium", lineHeight: 18 },
+  freeCard: { backgroundColor: `${colors.accentGreen}1a`, borderWidth: 1, borderColor: `${colors.accentGreen}4d`, borderRadius: 12, padding: 14, marginTop: 20, marginBottom: 24 },
+  freeCardText: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_500Medium", lineHeight: 18 },
   linkBox: { backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", borderRadius: 10, padding: 12 },
-  linkText: { fontSize: 13, color: colors.cream, fontFamily: "Inter_400Regular" },
-});
+  linkText: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular" },
+}));

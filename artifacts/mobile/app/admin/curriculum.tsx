@@ -17,6 +17,7 @@ import * as ImagePicker from "expo-image-picker";
 import { supabase } from "@/contexts/AuthContext";
 import { resolveMediaUpload } from "@/lib/mediaUpload";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import BlockEditorPanel from "@/components/admin/BlockEditorPanel";
 import PdfImportModal from "@/components/admin/PdfImportModal";
 import PlanCategoryManager from "@/components/admin/PlanCategoryManager";
@@ -26,6 +27,7 @@ import { showAlert, confirmAction } from "@/lib/alerts";
 import { useAdminContentWidth } from "@/lib/adminLayout";
 import { router } from "expo-router";
 import { previewPath } from "@/lib/contentPreview";
+import TC from "@/constants/colors";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -67,7 +69,7 @@ type LessonStub = {
 };
 type Language = { code: string; name: string; is_default: boolean };
 
-const MODULE_COLOR_PALETTE = ["#1D9E75", "#1D6FA8", "#BA7517", "#7C3AED", "#DB2777", "#0F766E"];
+const MODULE_COLOR_PALETTE = [colors.accentGreen, "#1D6FA8", colors.amber, "#7C3AED", "#DB2777", "#0F766E"];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -88,10 +90,10 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-const badgeStyles = StyleSheet.create({
+const badgeStyles = themedStyles(() => StyleSheet.create({
   wrap: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   text: { fontSize: 10, fontFamily: "Inter_600SemiBold", textTransform: "uppercase", letterSpacing: 0.3 },
-});
+}));
 
 
 // ── Main Screen ───────────────────────────────────────────────────────────────
@@ -393,7 +395,7 @@ export default function CurriculumManagerScreen() {
                 </TouchableOpacity>
               );
             })}
-            <AppButton label="Add module" onPress={() => openCreate("module", c.id)} variant="tertiary" size="sm" icon="add" style={{ marginTop: 4 }} palette="fixedLight" />
+            <AppButton label="Add module" onPress={() => openCreate("module", c.id)} variant="tertiary" size="sm" icon="add" style={{ marginTop: 4 }} />
           </View>
         )}
       </View>
@@ -406,9 +408,9 @@ export default function CurriculumManagerScreen() {
         <Text style={styles.navPanelTitle}>{adminTab === "plans" ? "Study Plans" : "Curricula"}</Text>
         <View style={{ flexDirection: "row", gap: 6 }}>
           {adminTab === "plans" && (
-            <AppButton label="Import from PDF" onPress={() => setPdfImportVisible(true)} variant="secondary" size="sm" icon="document-attach-outline" palette="fixedLight" />
+            <AppButton label="Import from PDF" onPress={() => setPdfImportVisible(true)} variant="secondary" size="sm" icon="document-attach-outline" />
           )}
-          <AppButton label="New" onPress={() => openCreate(adminTab === "plans" ? "plan" : "curriculum")} variant="secondary" size="sm" icon="add" palette="fixedLight" />
+          <AppButton label="New" onPress={() => openCreate(adminTab === "plans" ? "plan" : "curriculum")} variant="secondary" size="sm" icon="add" />
         </View>
       </View>
 
@@ -509,7 +511,7 @@ export default function CurriculumManagerScreen() {
                 );
               })
             )}
-            <AppButton label="Add lesson" onPress={() => openCreate("lesson", selectedModule.id)} variant="tertiary" size="sm" icon="add" style={{ marginTop: 4 }} palette="fixedLight" />
+            <AppButton label="Add lesson" onPress={() => openCreate("lesson", selectedModule.id)} variant="tertiary" size="sm" icon="add" style={{ marginTop: 4 }} />
           </ScrollView>
         </>
       ) : (
@@ -579,7 +581,7 @@ export default function CurriculumManagerScreen() {
           <Text style={[styles.adminTabText, adminTab === "plans" && styles.adminTabTextActive]}>Plans</Text>
         </TouchableOpacity>
         {adminTab === "plans" && plansView === "editor" && (
-          <AppButton label="Back to Plans" onPress={() => setPlansView("manage")} variant="tertiary" size="sm" icon="arrow-back" style={{ marginLeft: "auto" }} palette="fixedLight" />
+          <AppButton label="Back to Plans" onPress={() => setPlansView("manage")} variant="tertiary" size="sm" icon="arrow-back" style={{ marginLeft: "auto" }} />
         )}
       </View>
 
@@ -624,7 +626,7 @@ export default function CurriculumManagerScreen() {
             </Text>
             <TextInput style={styles.modalInput} value={createTitle} onChangeText={setCreateTitle} placeholder="Title" placeholderTextColor={colors.textMuted} autoFocus />
             <View style={styles.modalBtns}>
-              <AppButton label="Cancel" onPress={() => setCreateModal(null)} variant="outline" palette="fixedLight" />
+              <AppButton label="Cancel" onPress={() => setCreateModal(null)} variant="outline" />
               <TouchableOpacity accessibilityRole="button" style={[styles.modalCreate, createLoading && { opacity: 0.7 }]} onPress={handleCreate} disabled={createLoading}>
                 {createLoading ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.modalCreateText}>Create</Text>}
               </TouchableOpacity>
@@ -779,12 +781,12 @@ function CurriculumEditor({
           <View style={{ gap: 8 }}>
             <Image source={{ uri: coverImage }} style={{ width: "100%", height: 130, borderRadius: 10 }} resizeMode="cover" />
             <View style={{ flexDirection: "row", gap: 8 }}>
-              <AppButton label="Replace image" onPress={pickAndUploadCover} variant="outline" icon="swap-horizontal" disabled={uploadingCover} loading={uploadingCover} style={{ marginTop: 4, flex: 1 }} palette="fixedLight" />
-              <AppButton label="Remove" onPress={() => setCoverImage(null)} variant="outline" icon="trash-outline" disabled={uploadingCover} style={{ flex: 1, marginTop: 4 }} palette="fixedLight" />
+              <AppButton label="Replace image" onPress={pickAndUploadCover} variant="outline" icon="swap-horizontal" disabled={uploadingCover} loading={uploadingCover} style={{ marginTop: 4, flex: 1 }} />
+              <AppButton label="Remove" onPress={() => setCoverImage(null)} variant="outline" icon="trash-outline" disabled={uploadingCover} style={{ flex: 1, marginTop: 4 }} />
             </View>
           </View>
         ) : (
-          <AppButton label="Upload cover image" onPress={pickAndUploadCover} variant="outline" icon="image-outline" disabled={uploadingCover} loading={uploadingCover} style={{ marginTop: 4 }} palette="fixedLight" />
+          <AppButton label="Upload cover image" onPress={pickAndUploadCover} variant="outline" icon="image-outline" disabled={uploadingCover} loading={uploadingCover} style={{ marginTop: 4 }} />
         )}
       </EditorField>
 
@@ -934,12 +936,12 @@ function ModuleEditor({
           <View style={{ gap: 8 }}>
             <Image source={{ uri: imageUrl }} style={{ width: "100%", height: 120, borderRadius: 10 }} resizeMode="cover" />
             <View style={{ flexDirection: "row", gap: 8 }}>
-              <AppButton label="Replace image" onPress={pickAndUploadImage} variant="outline" icon="swap-horizontal" disabled={uploading} loading={uploading} style={{ marginTop: 4, flex: 1 }} palette="fixedLight" />
-              <AppButton label="Remove" onPress={() => setImageUrl(null)} variant="outline" icon="trash-outline" disabled={uploading} style={{ flex: 1, marginTop: 4 }} palette="fixedLight" />
+              <AppButton label="Replace image" onPress={pickAndUploadImage} variant="outline" icon="swap-horizontal" disabled={uploading} loading={uploading} style={{ marginTop: 4, flex: 1 }} />
+              <AppButton label="Remove" onPress={() => setImageUrl(null)} variant="outline" icon="trash-outline" disabled={uploading} style={{ flex: 1, marginTop: 4 }} />
             </View>
           </View>
         ) : (
-          <AppButton label="Upload thumbnail" onPress={pickAndUploadImage} variant="outline" icon="image-outline" disabled={uploading} loading={uploading} style={{ marginTop: 4 }} palette="fixedLight" />
+          <AppButton label="Upload thumbnail" onPress={pickAndUploadImage} variant="outline" icon="image-outline" disabled={uploading} loading={uploading} style={{ marginTop: 4 }} />
         )}
       </EditorField>
       {error && <Text style={styles.edError}>{error}</Text>}
@@ -958,8 +960,8 @@ function EditorHeader({ icon, label, onDelete, onPreview, previewLabel = "Previe
         <Text style={styles.editorHeaderLabel}>{label}</Text>
       </View>
       <View style={{ flexDirection: "row", gap: 8 }}>
-        {onPreview ? <AppButton label={previewLabel} onPress={onPreview} variant="secondary" icon="eye-outline" palette="fixedLight" /> : null}
-        <AppButton label="Delete" onPress={onDelete} variant="destructive" icon="trash-outline" palette="fixedLight" />
+        {onPreview ? <AppButton label={previewLabel} onPress={onPreview} variant="secondary" icon="eye-outline" /> : null}
+        <AppButton label="Delete" onPress={onDelete} variant="destructive" icon="trash-outline" />
       </View>
     </View>
   );
@@ -997,14 +999,14 @@ function SaveButton({ onPress, saving }: { onPress: () => void; saving: boolean 
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   splitWrap: { flex: 1, flexDirection: "row" },
   navContainer: { width: 280 },
   lessonContainer: { width: 260 },
   editorContainer: { flex: 1 },
 
-  navPanel: { flex: 1, backgroundColor: "#fff" },
+  navPanel: { flex: 1, backgroundColor: colors.card },
   navPanelHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 },
   navPanelTitle: { fontSize: 13, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
 
@@ -1017,22 +1019,22 @@ const styles = StyleSheet.create({
   adminTabActive: { backgroundColor: colors.primaryGreen },
   adminTabText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_600SemiBold" },
   adminTabTextActive: { color: "#fff" },
-  backToPlansText: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  backToPlansText: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
 
   emptyTree: { alignItems: "center", paddingTop: 40, gap: 10 },
   emptyTreeText: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_400Regular" },
 
   navRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 8, paddingHorizontal: 8, borderRadius: 8 },
-  navRowSelected: { backgroundColor: "rgba(29,158,117,0.1)" },
+  navRowSelected: { backgroundColor: `${colors.accentGreen}1a` },
   navLabel: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_500Medium" },
   navMeta: { fontSize: 10, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   moduleList: { paddingLeft: 8, marginLeft: 6, borderLeftWidth: 1, borderLeftColor: colors.borderBeige, marginTop: 2 },
   moduleRow: { paddingVertical: 6 },
   moduleColorDot: { width: 8, height: 8, borderRadius: 4 },
   reorderBtns: { flexDirection: "column", gap: 1 },
-  addInTreeText: { fontSize: 11, color: colors.accentGreen, fontFamily: "Inter_500Medium" },
+  addInTreeText: { fontSize: 11, color: colors.accentText!, fontFamily: "Inter_500Medium" },
 
-  lessonPanel: { flex: 1, backgroundColor: "#fff" },
+  lessonPanel: { flex: 1, backgroundColor: colors.card },
   lessonPanelHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 12, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   lessonPanelTitle: { fontSize: 14, fontFamily: "Inter_700Bold", color: colors.textDark, flex: 1 },
   gearBtn: { padding: 4 },
@@ -1054,7 +1056,7 @@ const styles = StyleSheet.create({
   editorField: { gap: 6 },
   editorFieldLabel: { fontSize: 13, fontWeight: "600", color: colors.textMid, fontFamily: "Inter_600SemiBold" },
 
-  edInput: { backgroundColor: "#fff", borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, padding: 12, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular" },
+  edInput: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, padding: 12, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular" },
 
   statusRow: { flexDirection: "row", gap: 8 },
   statusOpt: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: colors.borderBeige },
@@ -1067,19 +1069,19 @@ const styles = StyleSheet.create({
   toggleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   toggleTrack: { width: 42, height: 24, borderRadius: 12, backgroundColor: colors.borderBeige, padding: 2, justifyContent: "center" },
   toggleTrackOn: { backgroundColor: colors.accentGreen },
-  toggleThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff" },
+  toggleThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.card },
   toggleThumbOn: { transform: [{ translateX: 18 }] },
 
   creditSection: { gap: 16, marginTop: 4, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.borderBeige },
-  creditSectionTitle: { fontSize: 13, fontWeight: "700", color: colors.primaryGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
+  creditSectionTitle: { fontSize: 13, fontWeight: "700", color: colors.primaryText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
 
-  edError: { fontSize: 13, color: "#B91C1C", fontFamily: "Inter_400Regular", textAlign: "center" },
+  edError: { fontSize: 13, color: TC.error!, fontFamily: "Inter_400Regular", textAlign: "center" },
 
   saveBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: colors.accentGreen, borderRadius: 12, height: 50 },
   saveBtnText: { fontSize: 15, fontWeight: "600", color: "#fff", fontFamily: "Inter_600SemiBold" },
 
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center" },
-  modalBox: { width: "85%", backgroundColor: "#fff", borderRadius: 18, padding: 24, gap: 16, maxWidth: 560 },
+  modalBox: { width: "85%", backgroundColor: colors.card, borderRadius: 18, padding: 24, gap: 16, maxWidth: 560 },
   modalTitle: { fontSize: 18, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   modalInput: { backgroundColor: colors.lightCream, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, padding: 12, fontSize: 15, color: colors.textDark, fontFamily: "Inter_400Regular" },
   modalBtns: { flexDirection: "row", gap: 10, justifyContent: "flex-end" },
@@ -1087,4 +1089,4 @@ const styles = StyleSheet.create({
   modalCancelText: { fontSize: 14, color: colors.textMid, fontFamily: "Inter_500Medium" },
   modalCreate: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10, backgroundColor: colors.accentGreen, minWidth: 80, alignItems: "center" },
   modalCreateText: { fontSize: 14, color: "#fff", fontFamily: "Inter_600SemiBold" },
-});
+}));

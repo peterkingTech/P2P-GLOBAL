@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 // BIBLE LICENCES — Admin Centre, SUPER ADMIN ONLY (owner 2026-11-19: "add the screen"). The API enforces the role
 // (routes/bibleTranslationsAdmin: requireRole() = super admin) and the database refuses an incomplete approval.
 //   • P2P's Bibles: every translation with its source and licence record (visible / hidden, what it permits).
@@ -217,7 +218,7 @@ function makeStyles(c: AppColors) {
     screen: { flex: 1, backgroundColor: c.lightCream },
     content: { padding: 16, gap: 10, width: "100%", alignSelf: "center", paddingBottom: 80 },
     lead: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 20 },
-    msg: { fontSize: 13.5, color: c.primaryGreen, fontFamily: "Inter_600SemiBold" },
+    msg: { fontSize: 13.5, color: c.primaryText!, fontFamily: "Inter_600SemiBold" },
     input: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card, paddingHorizontal: 12, color: c.textDark, fontFamily: "Inter_400Regular", fontSize: 14 },
     card: { padding: 12, gap: 6, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     rowTop: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
@@ -225,9 +226,9 @@ function makeStyles(c: AppColors) {
     meta: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_600SemiBold" },
     body: { flex: 1, fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular" },
     small: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
-    label: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 4 },
+    label: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 4 },
     badge: { fontSize: 11.5, fontFamily: "Inter_700Bold", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: "hidden", textTransform: "capitalize" },
-    badgeOn: { backgroundColor: "rgba(29,158,117,0.16)", color: c.primaryGreen },
+    badgeOn: { backgroundColor: withAlpha(c.accentGreen, 0.16), color: c.primaryText! },
     badgeOff: { backgroundColor: c.cardBeige, color: c.textMid },
     form: { gap: 8, padding: 10, borderRadius: 12, backgroundColor: c.cardBeige },
     switchRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 40 },

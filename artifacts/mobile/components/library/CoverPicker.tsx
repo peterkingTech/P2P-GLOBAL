@@ -9,6 +9,7 @@ import { AppButton, IconButton } from "@/components/ui";
 import CoverArt from "@/components/library/CoverArt";
 import { COVER_ARTWORK, COVER_COLOURS } from "@/constants/libraryCovers";
 import { removePhoto, uploadPhoto, type CollectionCover, type PhotoSlot } from "@/lib/scriptureCollectionsApi";
+import TC from "@/constants/colors";
 
 // Personalise a playlist / collection: your own photos (a square cover and a
 // wide header photo across the top of the page — uploaded and saved at once),
@@ -139,7 +140,7 @@ export default function CoverPicker({ visible, kind, cover, tags, onClose, onSav
               {SUGGESTED_TAGS.filter((t) => !tagList.some((x) => x.toLowerCase() === t.toLowerCase())).map((t) => (
                 <Pressable key={t} style={[s.tag, s.suggest]} onPress={() => addTag(t)} accessibilityRole="button" accessibilityLabel={`Add tag ${t}`}>
                   <Ionicons name="add" size={14} color={c.accentGreen} />
-                  <Text style={[s.tagText, { color: c.accentGreen }]}>{t}</Text>
+                  <Text style={[s.tagText, { color: c.accentText! }]}>{t}</Text>
                 </Pressable>
               ))}
             </View>
@@ -179,7 +180,7 @@ function makeStyles(c: AppColors) {
     suggest: { borderWidth: 1, borderColor: `${c.accentGreen}55`, backgroundColor: "transparent" },
     tagText: { fontSize: 13, color: c.textDark, fontFamily: "Inter_500Medium" },
     input: { minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, color: c.textDark, backgroundColor: c.card, fontFamily: "Inter_400Regular", fontSize: 15 },
-    error: { fontSize: 13, color: "#C0392B", fontFamily: "Inter_500Medium" },
+    error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium" },
     row: { flexDirection: "row", gap: 8 },
   });
 }

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors as together } from "@/lib/togetherTheme";
 import { AppButton, IconButton } from "@/components/ui";
+import { themedStyles } from "@/lib/themedStyles";
 
 // Compact bar shown while a resource (Bible, Media, Workspace) is expanded:
 // what's open, Done (restore), and — during a live session — the controls
@@ -48,7 +49,7 @@ export default function FocusBar({ title, subtitle, onDone, mic, onOpenChat, top
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   bar: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingBottom: 8 },
   title: { color: together.textPrimary, fontSize: 16, fontFamily: "Inter_700Bold" },
   subtitle: { color: "rgba(255,255,255,0.65)", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 1 },
@@ -56,4 +57,4 @@ const styles = StyleSheet.create({
   iconBtnActive: { backgroundColor: "rgba(220,38,38,0.55)" },
   iconBtnOn: { backgroundColor: together.growth },
   doneText: { color: "#fff", fontSize: 14, fontFamily: "Inter_700Bold" },
-});
+}));

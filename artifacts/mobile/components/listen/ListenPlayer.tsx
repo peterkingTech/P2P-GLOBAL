@@ -19,6 +19,7 @@ import PlaylistControls from "./PlaylistControls";
 import VoicesLibrary from "./VoicesLibrary";
 import { PROVIDER_LABEL, chosenVoiceFor, useReadingSource, useVoicePrefs } from "@/lib/voices";
 import { listenTime, playbackTiming, progressLine } from "@/lib/listen/timing";
+import TC from "@/constants/colors";
 
 // P2P GLOBAL — READ & LISTEN. One shared player for every Listen button:
 //   • the Listen screen in front shows its own slim bar (<ListenPlayer owner=…>);
@@ -476,7 +477,7 @@ const makeStyles = (c: AppColors, dark: boolean) => StyleSheet.create({
   barText: { flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10 },
   barTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
   barSub: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
-  errText: { color: "#DC2626" },
+  errText: { color: TC.error! },
   mainBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 
   full: { flex: 1, backgroundColor: c.lightCream },

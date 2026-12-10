@@ -28,31 +28,73 @@ export interface AppColors {
   upperRoomAmberLight: string;
   upperRoomCream: string;
   upperRoomMuted: string;
+  /** Text / icons on a filled prayer highlight. Set by completeColors(). */
+  upperRoomOnAmber?: string;
   radius: number;
+  /** Neutral styles (Original Dark / Light): black, charcoal, white and grey surfaces — no brand-green surfaces. */
+  monochrome?: boolean;
+  /** Neutral style whose main buttons use the accent colour (Dark: P2P blue) instead of black/white. */
+  accentButtons?: boolean;
+  // ── Semantic tokens (owner brief 2026-12-09). Every theme has ALL of them: constants/themeTokens.ts completes any
+  //    a theme doesn't set explicitly, from its own colours. Prefer these names in new code.
+  background?: string;
+  backgroundSecondary?: string;
+  surface?: string;
+  surfaceElevated?: string;
+  surfaceSelected?: string;
+  textPrimary?: string;
+  textSecondary?: string;
+  textDisabled?: string;
+  border?: string;
+  divider?: string;
+  accent?: string;
+  /** The primary / accent colour as TEXT: same hue, readable (4.5:1) on the background and every card. */
+  primaryText?: string;
+  accentText?: string;
+  accentPressed?: string;
+  accentSurface?: string;
+  inputBackground?: string;
+  inputBorder?: string;
+  inputPlaceholder?: string;
+  buttonPrimaryBackground?: string;
+  buttonPrimaryText?: string;
+  buttonSecondaryBackground?: string;
+  buttonSecondaryText?: string;
+  navigationBackground?: string;
+  navigationActive?: string;
+  navigationInactive?: string;
+  success?: string;
+  warning?: string;
+  error?: string;
+  overlay?: string;
 }
 
 export const THEMES: Record<ThemeName, AppColors> = {
+  // LIGHT (owner 2026-12-09): white, with a touch of black and grey, in the spirit of YouVersion and Spotify. Main
+  // buttons are black with white text. Colour only where it means something: gold highlights (Daily Word, Scripture
+  // references), the warm candlelit prayer room, and each feature's own icon colour (lib/iconColors).
   light: {
-    lightCream: "#FBF7EE",
-    card: "#F4EFE4",
-    cream: "#F4EFE4",
-    cardBeige: "#EFE7D3",
-    warmBeige: "#E8DDC4",
-    borderBeige: "#E3D9C2",
-    textDark: "#4A3A1E",
-    textMid: "#6B5C3D",
-    textMuted: "#8A7B5C",
-    textMutedLight: "#A8997A",
-    primaryGreen: "#0F6E56",
-    accentGreen: "#1D9E75",
-    lightGreen: "#9FE1CB",
-    amber: "#BA7517",
+    monochrome: true,
+    lightCream: "#FFFFFF",
+    card: "#F5F5F5",
+    cream: "#F5F5F5",
+    cardBeige: "#EEEEEE",
+    warmBeige: "#E8E8E8",
+    borderBeige: "#E2E2E2",
+    textDark: "#121212",
+    textMid: "#4D4D4D",
+    textMuted: "#666666",
+    textMutedLight: "#9E9E9E",
+    primaryGreen: "#121212",
+    accentGreen: "#2B2B2B",
+    lightGreen: "#E6E6E6",
+    amber: "#8A5A00",
     brightYellow: "#F7C948",
-    navBg: "#0B3A2E",
-    navBorder: "#1D5544",
-    darkBg: "#06110D",
-    progressFill: "#1D9E75",
-    progressTrack: "#E3D9C2",
+    navBg: "#FFFFFF",
+    navBorder: "#E6E6E6",
+    darkBg: "#121212",
+    progressFill: "#121212",
+    progressTrack: "#E2E2E2",
     upperRoomBg: "#100B06",
     upperRoomCard: "#140D07",
     upperRoomBorder: "#3A2C14",
@@ -63,35 +105,55 @@ export const THEMES: Record<ThemeName, AppColors> = {
     radius: 16,
   },
 
+  // DARK — the default (owner brief 2026-12-09 "polished, modern dark theme"): deep black background, layered
+  // charcoal cards, white typography, soft grey secondary text, P2P blue as a controlled accent.
+  //   background #101010 · secondary #171717 · cards #202020 · elevated #292929 · selected #333333 · borders #383838
+  //   text #FFFFFF / #C4C4C4 / muted #A0A0A0 / disabled #777777 · blue #168BEB (pressed #0876CC, subtle #10283D)
+  // Blue is split for readability (WCAG AA): buttons and filled boxes use #0876CC (white text 4.7:1); links, labels
+  // and icons use #1C7ED4, which reads on black and carries white text best of any single blue; the active tab
+  // and progress use the brand #168BEB itself.
   dark: {
-    lightCream: "#07120D",
-    card: "#0D2218",
-    cream: "#0D2218",
-    cardBeige: "#0F2B1E",
-    warmBeige: "#112A1A",
-    borderBeige: "#1A3D2B",
-    textDark: "#EDE8DE",
-    textMid: "#9DC4B0",
-    textMuted: "#4E7A62",
-    textMutedLight: "#3D6050",
-    primaryGreen: "#28B885",
-    accentGreen: "#1D9E75",
-    lightGreen: "#7ED9C0",
-    amber: "#D4922A",
-    brightYellow: "#F7C948",
-    navBg: "#060E09",
-    navBorder: "#163529",
-    darkBg: "#030809",
-    progressFill: "#1D9E75",
-    progressTrack: "#1A3D2B",
-    upperRoomBg: "#030608",
-    upperRoomCard: "#080D0A",
-    upperRoomBorder: "#1A3020",
-    upperRoomAmber: "#D4922A",
-    upperRoomAmberLight: "#E8A835",
-    upperRoomCream: "#EDE8DE",
-    upperRoomMuted: "#4E7A62",
+    monochrome: true,
+    accentButtons: true,
+    lightCream: "#101010",
+    card: "#202020",
+    cream: "#202020",
+    cardBeige: "#292929",
+    warmBeige: "#333333",
+    borderBeige: "#383838",
+    textDark: "#FFFFFF",
+    textMid: "#C4C4C4",
+    textMuted: "#A0A0A0",
+    textMutedLight: "#777777",
+    primaryGreen: "#0876CC",
+    accentGreen: "#1C7ED4",
+    lightGreen: "#8EC8F7",
+    amber: "#E5AD45",
+    brightYellow: "#F2C14E",
+    navBg: "#171717",
+    navBorder: "#2A2A2A",
+    darkBg: "#0A0A0A",
+    progressFill: "#168BEB",
+    progressTrack: "#383838",
+    upperRoomBg: "#101010",
+    upperRoomCard: "#202020",
+    upperRoomBorder: "#383838",
+    upperRoomAmber: "#E5AD45",
+    upperRoomAmberLight: "#F2C14E",
+    upperRoomCream: "#FFFFFF",
+    upperRoomMuted: "#A0A0A0",
     radius: 16,
+    // Explicit semantic values from the brief (others are derived — constants/themeTokens.ts).
+    backgroundSecondary: "#171717",
+    surfaceElevated: "#292929",
+    surfaceSelected: "#333333",
+    accent: "#168BEB",
+    accentPressed: "#0876CC",
+    accentSurface: "#10283D",
+    navigationActive: "#168BEB",
+    success: "#36B879",
+    warning: "#E5AD45",
+    error: "#E45B5B",
   },
 
   sepia: {
@@ -160,12 +222,12 @@ export const THEMES: Record<ThemeName, AppColors> = {
 export const THEME_META: Record<ThemeName, { label: string; preview: string[]; isDark: boolean }> = {
   light: {
     label: "Light",
-    preview: ["#FBF7EE", "#F4EFE4", "#1D9E75", "#4A3A1E"],
+    preview: ["#FFFFFF", "#F5F5F5", "#121212", "#6E6E6E"],
     isDark: false,
   },
   dark: {
     label: "Dark",
-    preview: ["#07120D", "#0D2218", "#1D9E75", "#EDE8DE"],
+    preview: ["#101010", "#202020", "#168BEB", "#FFFFFF"],
     isDark: true,
   },
   sepia: {

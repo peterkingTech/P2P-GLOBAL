@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
@@ -191,13 +192,13 @@ function makeStyles(c: AppColors) {
     header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginBottom: 8 },
     title: { fontSize: 17, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     stateWrap: { alignItems: "center", marginTop: 12, marginBottom: 6 },
-    stateLabel: { fontSize: 14, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    stateLabel: { fontSize: 14, color: c.accentText!, fontFamily: "Inter_700Bold" },
     participantsLine: { fontSize: 20, color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center", marginBottom: 18 },
     timeCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 16, padding: 18, alignItems: "center" },
-    timeDay: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 },
+    timeDay: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 },
     timeValue: { fontSize: 22, color: c.textDark, fontFamily: "Inter_700Bold" },
     timeZoneLabel: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_500Medium", marginTop: 2 },
-    countdown: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_700Bold", marginTop: 10 },
+    countdown: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_700Bold", marginTop: 10 },
     focusCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14, padding: 14, marginTop: 14 },
     focusLabel: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 },
     focusText: { fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular", lineHeight: 20 },
@@ -205,11 +206,11 @@ function makeStyles(c: AppColors) {
       flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: c.card, borderWidth: 1,
       borderColor: c.borderBeige, borderRadius: 12, padding: 12, marginTop: 10,
     },
-    scriptureText: { flex: 1, fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    scriptureText: { flex: 1, fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     rosterCard: { marginTop: 14, gap: 8 },
     rosterRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: c.card, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, padding: 12 },
-    rosterAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(29,158,117,0.12)", alignItems: "center", justifyContent: "center" },
-    rosterAvatarText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    rosterAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: withAlpha(c.accentGreen, 0.12), alignItems: "center", justifyContent: "center" },
+    rosterAvatarText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_700Bold" },
     rosterName: { flex: 1, fontSize: 13, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     rosterStatus: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular" },
   });

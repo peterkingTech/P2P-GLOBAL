@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { useData, ModerationFlag, ModerationFlagStatus } from "@/contexts/DataContext";
 import { useAuth } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { timeAgo } from "@/lib/timeFormat";
 import { showAlert, confirmAction } from "@/lib/alerts";
@@ -177,10 +178,10 @@ export default function ModerationQueueScreen() {
 
               {item.status === "open" ? (
                 <View style={styles.actionsRow}>
-                  <AppButton label="Dismiss" onPress={() => confirmModeration(item, "dismiss")} variant="secondary" size="sm" disabled={acting === item.id} style={{ flex: 1, minWidth: 70 }} palette="fixedLight" />
-                  <AppButton label="Warn" onPress={() => confirmModeration(item, "warn")} variant="secondary" size="sm" disabled={acting === item.id} style={{ flex: 1, minWidth: 70 }} palette="fixedLight" />
-                  <AppButton label="Remove" onPress={() => confirmModeration(item, "remove")} variant="destructive" size="sm" disabled={acting === item.id} style={{ flex: 1, minWidth: 70 }} palette="fixedLight" />
-                  <AppButton label="Escalate" onPress={() => confirmModeration(item, "escalate")} size="sm" disabled={acting === item.id} style={{ flex: 1, minWidth: 70 }} palette="fixedLight" />
+                  <AppButton label="Dismiss" onPress={() => confirmModeration(item, "dismiss")} variant="secondary" size="sm" disabled={acting === item.id} style={{ flex: 1, minWidth: 70 }} />
+                  <AppButton label="Warn" onPress={() => confirmModeration(item, "warn")} variant="secondary" size="sm" disabled={acting === item.id} style={{ flex: 1, minWidth: 70 }} />
+                  <AppButton label="Remove" onPress={() => confirmModeration(item, "remove")} variant="destructive" size="sm" disabled={acting === item.id} style={{ flex: 1, minWidth: 70 }} />
+                  <AppButton label="Escalate" onPress={() => confirmModeration(item, "escalate")} size="sm" disabled={acting === item.id} style={{ flex: 1, minWidth: 70 }} />
                 </View>
               ) : (
                 <View style={[styles.statusPill, styles[`statusPill_${item.status}` as const]]}>
@@ -195,7 +196,7 @@ export default function ModerationQueueScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   filterBar: { flexDirection: "row", gap: 8, flexWrap: "wrap", padding: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   filterChip: {
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
   posterAvatarText: { color: "#fff", fontWeight: "700", fontFamily: "Inter_700Bold" },
   posterName: { fontSize: 13, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   posterHistory: { fontSize: 11, color: colors.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
-  msgIconBtn: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(29,158,117,0.08)" },
+  msgIconBtn: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: `${colors.accentGreen}14` },
   actionsRow: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
   actionBtn: { flex: 1, minWidth: 70, paddingVertical: 8, borderRadius: 8, alignItems: "center" },
   actionBtnText: { fontSize: 11, fontWeight: "700", color: "#fff", fontFamily: "Inter_700Bold" },
@@ -247,4 +248,4 @@ const styles = StyleSheet.create({
   statusPill_removed: { backgroundColor: "#B91C1C" },
   statusPill_escalated: { backgroundColor: colors.primaryGreen },
   statusPill_dismissed: { backgroundColor: colors.textMuted },
-});
+}));

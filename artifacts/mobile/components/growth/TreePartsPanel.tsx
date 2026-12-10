@@ -98,7 +98,7 @@ const makeStyles = (c: AppColors) => StyleSheet.create({
   chipTextOn: { color: "#fff" },
   detail: { gap: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: c.borderBeige },
   subhead: { color: c.textDark, fontSize: 16, fontWeight: "700" },
-  label: { color: c.accentGreen, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 4 },
+  label: { color: c.accentText!, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 4 },
   body: { color: c.textMid, fontSize: 15, lineHeight: 22 },
   fact: { color: c.textDark, fontSize: 15 },
 });

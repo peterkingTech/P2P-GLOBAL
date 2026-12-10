@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   View,
@@ -341,7 +342,7 @@ function makeStyles(c: AppColors) {
     avatarFallback: { backgroundColor: c.primaryGreen, alignItems: "center", justifyContent: "center" },
     avatarInitial: { color: "#fff", fontSize: 30, fontWeight: "700", fontFamily: "Inter_700Bold" },
     name: { fontSize: 20, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
-    relationLabel: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold", marginTop: 2 },
+    relationLabel: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold", marginTop: 2 },
     sinceText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 4 },
 
     actionsRow: { flexDirection: "row", gap: 8, marginBottom: 24 },
@@ -351,13 +352,13 @@ function makeStyles(c: AppColors) {
     },
     actionBtnPrimary: { backgroundColor: c.primaryGreen, borderColor: c.primaryGreen },
     actionBtnEmoji: { fontSize: 15 },
-    actionBtnText: { fontSize: 12, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    actionBtnText: { fontSize: 12, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold" },
     actionBtnTextPrimary: { color: "#fff" },
 
     sectionHeader: { fontSize: 13, fontWeight: "700", color: c.textMuted, fontFamily: "Inter_700Bold", letterSpacing: 0.6, textTransform: "uppercase", marginBottom: 10, marginTop: 4 },
 
     nextStepCard: {
-      backgroundColor: "rgba(29,158,117,0.08)", borderWidth: 1, borderColor: "rgba(29,158,117,0.25)",
+      backgroundColor: withAlpha(c.accentGreen, 0.08), borderWidth: 1, borderColor: withAlpha(c.accentGreen, 0.25),
       borderRadius: 16, padding: 16, gap: 12, marginBottom: 24,
     },
     nextStepMessage: { fontSize: 14, color: c.textDark, fontFamily: "Inter_500Medium", lineHeight: 20 },
@@ -385,7 +386,7 @@ function makeStyles(c: AppColors) {
       flexDirection: "row", alignItems: "center", gap: 12,
       backgroundColor: c.card, borderRadius: 14, borderWidth: 1, borderColor: c.borderBeige, padding: 14, marginBottom: 24,
     },
-    sessionIconWrap: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(29,158,117,0.1)", alignItems: "center", justifyContent: "center" },
+    sessionIconWrap: { width: 36, height: 36, borderRadius: 18, backgroundColor: withAlpha(c.accentGreen, 0.1), alignItems: "center", justifyContent: "center" },
     sessionTitle: { fontSize: 14, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold" },
     sessionSub: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
 

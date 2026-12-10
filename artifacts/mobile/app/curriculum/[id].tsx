@@ -19,6 +19,7 @@ import { explainModuleLock } from "@/lib/lessonLocks";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCardPhotoWidth, useFullScreenPhotoHeight } from "@/hooks/useLayout";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { showAlert } from "@/lib/alerts";
 import ContentImage from "@/components/media/ContentImage";
 import { previewState, useContainerStatus } from "@/lib/contentPreview";
@@ -193,7 +194,7 @@ export default function CurriculumDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   header: {
     flexDirection: "row", alignItems: "center", gap: 12,
@@ -215,7 +216,7 @@ const styles = StyleSheet.create({
     flex: 1, backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.borderBeige,
     paddingVertical: 14, alignItems: "center",
   },
-  statNumber: { fontSize: 22, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  statNumber: { fontSize: 22, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
   statLabel: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_500Medium", marginTop: 2 },
   bookHeader: { marginTop: 10, marginBottom: 10, gap: 2 },
   bookLabel: { fontSize: 11, color: colors.amber, fontFamily: "Inter_700Bold", letterSpacing: 1, textTransform: "uppercase" },
@@ -242,7 +243,7 @@ const styles = StyleSheet.create({
   // wants without ever compressing moduleCardBody's text.
   moduleCardPhotoWrap: { alignSelf: "stretch" },
   moduleCardPhoto: { width: "100%", height: "100%" },
-  moduleCardImageFallback: { backgroundColor: "rgba(29,158,117,0.08)", alignItems: "center", justifyContent: "center" },
+  moduleCardImageFallback: { backgroundColor: `${colors.accentGreen}14`, alignItems: "center", justifyContent: "center" },
   moduleCardArrow: {
     position: "absolute", top: 10, right: 10, width: 28, height: 28, borderRadius: 14,
     backgroundColor: "rgba(255,255,255,0.85)", alignItems: "center", justifyContent: "center",
@@ -255,7 +256,7 @@ const styles = StyleSheet.create({
   progressBg: { flex: 1, height: 4, backgroundColor: colors.progressTrack, borderRadius: 2, maxWidth: 100 },
   progressFill: { height: 4, backgroundColor: colors.progressFill, borderRadius: 2 },
   progressText: { fontSize: 10, color: colors.textMuted, fontFamily: "Inter_400Regular" },
-});
+}));
 
 /** "Part 3 · The Gospel — what it covers" (or "Book 3 · …") → the part (null for ordinary module descriptions). */
 export function bookOf(description: string | null | undefined): { key: string; word: string; number: number; title: string; about: string } | null {

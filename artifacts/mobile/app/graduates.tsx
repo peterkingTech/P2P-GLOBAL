@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth, supabase } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { Avatar } from "@/components/Avatar";
 
 // Where a peer guide sees which of their active disciples have completed
@@ -121,7 +122,7 @@ export default function GraduatesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   headerBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige, gap: 12 },
   headerBarTitle: { flex: 1, fontSize: 16, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
@@ -139,8 +140,8 @@ const styles = StyleSheet.create({
   learnerName: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   learnerMeta: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
 
-  statusPill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: "rgba(224,164,65,0.15)" },
+  statusPill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: `${colors.amber}26` },
   statusPillText: { fontSize: 11, fontWeight: "600", color: colors.amber, fontFamily: "Inter_600SemiBold" },
-  statusPillSent: { backgroundColor: "rgba(29,158,117,0.15)" },
-  statusPillTextSent: { color: colors.accentGreen },
-});
+  statusPillSent: { backgroundColor: `${colors.accentGreen}26` },
+  statusPillTextSent: { color: colors.accentText! },
+}));

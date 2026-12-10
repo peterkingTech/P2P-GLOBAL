@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useState } from "react";
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Platform } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
@@ -109,12 +110,12 @@ function makeStyles(c: AppColors) {
     card: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14, padding: 14 },
     cardTop: { flexDirection: "row", alignItems: "center", gap: 10 },
     avatarCircle: {
-      width: 42, height: 42, borderRadius: 21, backgroundColor: "rgba(29,158,117,0.12)",
+      width: 42, height: 42, borderRadius: 21, backgroundColor: withAlpha(c.accentGreen, 0.12),
       alignItems: "center", justifyContent: "center",
     },
     name: { fontSize: 15, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     username: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    viewProfile: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    viewProfile: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     message: { fontSize: 13, color: c.textMid, marginTop: 10, fontFamily: "Inter_400Regular" },
     btnRow: { flexDirection: "row", gap: 10, marginTop: 12 },
   });

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TextInput, ActivityIndicator } from "react-native";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { apiRequest } from "@/lib/apiClient";
 import { confirmAction } from "@/lib/alerts";
@@ -204,20 +205,20 @@ export default function AdminDiscipleship() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.lightCream },
   content: { padding: 16, gap: 14, paddingBottom: 80 },
   h1: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.textDark },
   h2: { fontSize: 16, fontFamily: "Inter_700Bold", color: colors.textDark },
   sub: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: colors.textDark, marginTop: 6 },
   meta: { fontSize: 12, fontFamily: "Inter_400Regular", color: colors.textMuted, lineHeight: 18 },
-  notice: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.accentGreen },
+  notice: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.accentText! },
   card: { padding: 14, borderRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, gap: 8 },
   stage: { gap: 2, paddingTop: 4 },
-  stageName: { fontSize: 14, fontFamily: "Inter_700Bold", color: colors.primaryGreen },
+  stageName: { fontSize: 14, fontFamily: "Inter_700Bold", color: colors.primaryText! },
   req: { fontSize: 13, fontFamily: "Inter_400Regular", color: colors.textDark, lineHeight: 19 },
   src: { color: colors.textMuted, fontSize: 11 },
   input: { minHeight: 42, borderRadius: 10, borderWidth: 1, borderColor: colors.borderBeige, paddingHorizontal: 10, color: colors.textDark, fontFamily: "Inter_400Regular", backgroundColor: colors.lightCream },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" },
   rel: { gap: 4, paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.borderBeige },
-});
+}));

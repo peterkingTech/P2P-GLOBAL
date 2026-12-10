@@ -27,7 +27,7 @@ export default function FamilyGatheringHistoryScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (!familyId) return;
+    if (!familyId) { setError("No Family Circle selected. Open it from your Family Circles."); setLoading(false); return; }
     try {
       setError(null);
       setEntries(await getWorshipHistory(familyId));
@@ -114,7 +114,7 @@ function makeStyles(c: AppColors) {
     emptyText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 19 },
     row: { flexDirection: "row", alignItems: "center", paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.borderBeige },
     rowDate: { fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
-    rowLesson: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold", marginTop: 1 },
+    rowLesson: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold", marginTop: 1 },
     rowMeta: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
   });
 }

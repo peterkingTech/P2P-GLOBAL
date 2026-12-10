@@ -111,6 +111,9 @@ function NativeTabLayout() {
 
 function ClassicTabLayout() {
   const { colors } = useTheme();
+  // Is the tab bar light (White theme)? Decides the unselected icon colour and the iOS blur.
+  const navIsLight = (() => { const h = colors.navBg.replace("#", ""); if (h.length < 6) return false;
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); return (0.299 * r + 0.587 * g + 0.114 * b) > 160; })();
   const insets = useSafeAreaInsets();
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
@@ -138,8 +141,9 @@ function ClassicTabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.accentGreen,
-        tabBarInactiveTintColor: "rgba(159,225,203,0.45)",
+        tabBarActiveTintColor: colors.navigationActive ?? colors.accentGreen,
+        // Readable on any bar: grey on a light bar (White), soft white on a dark bar (Dark and the others).
+        tabBarInactiveTintColor: colors.navigationInactive ?? (navIsLight ? "#7A807C" : "rgba(255,255,255,0.55)"),
         tabBarStyle: {
           position: "absolute",
           backgroundColor: isIOS ? "transparent" : colors.navBg,
@@ -153,7 +157,7 @@ function ClassicTabLayout() {
           isIOS ? (
             <BlurView
               intensity={90}
-              tint="dark"
+              tint={navIsLight ? "light" : "dark"}
               style={[StyleSheet.absoluteFill, { backgroundColor: `${colors.navBg}D9` }]}
             />
           ) : null,

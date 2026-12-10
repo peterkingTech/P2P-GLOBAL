@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
 import { useRouter } from "expo-router";
@@ -78,7 +79,7 @@ export default function SinnersPrayerScreen() {
         {affirmed ? (
           <View style={styles.affirmationWrap}>
             <View style={styles.doveRing}>
-              <Ionicons name="sparkles" size={30} color="#fff" />
+              <Ionicons name="sparkles" size={30} color={colors.upperRoomOnAmber} />
             </View>
             <Text style={styles.affirmationTitle}>Welcome to the family of God.</Text>
             <Text style={styles.affirmationSub}>Your journey begins now.</Text>
@@ -124,8 +125,8 @@ function makeStyles(c: AppColors) {
     headerBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 14 },
     scroll: { paddingHorizontal: 24, alignItems: "center" },
     iconRing: {
-      width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(224,164,65,0.12)",
-      borderWidth: 1.5, borderColor: "rgba(224,164,65,0.3)", alignItems: "center", justifyContent: "center", marginBottom: 20,
+      width: 72, height: 72, borderRadius: 36, backgroundColor: withAlpha(c.upperRoomAmber, 0.12),
+      borderWidth: 1.5, borderColor: withAlpha(c.upperRoomAmber, 0.3), alignItems: "center", justifyContent: "center", marginBottom: 20,
     },
     title: { fontSize: 24, fontWeight: "700", color: c.upperRoomCream, fontFamily: "Inter_700Bold", textAlign: "center" },
     subtitle: { fontSize: 14, color: c.upperRoomMuted, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 6, marginBottom: 28 },
@@ -138,7 +139,7 @@ function makeStyles(c: AppColors) {
     askText: { fontSize: 14, color: c.upperRoomCream, fontFamily: "Inter_500Medium", textAlign: "center", lineHeight: 21, marginBottom: 16 },
     askRow: { flexDirection: "row", gap: 10 },
     askNoText: { color: c.upperRoomMuted, fontSize: 13, fontFamily: "Inter_500Medium" },
-    askYesText: { color: "#100B06", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
+    askYesText: { color: c.upperRoomOnAmber!, fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
     affirmationWrap: { alignItems: "center", paddingTop: 60 },
     doveRing: { width: 80, height: 80, borderRadius: 40, backgroundColor: c.upperRoomAmber, alignItems: "center", justifyContent: "center", marginBottom: 24 },
     affirmationTitle: { fontSize: 22, fontWeight: "700", color: c.upperRoomCream, fontFamily: "Inter_700Bold", textAlign: "center" },

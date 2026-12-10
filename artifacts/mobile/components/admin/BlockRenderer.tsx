@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, Image, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { LessonBlock } from "@/lib/curriculumBlocks";
 import { lookupVerseForAdmin } from "@/lib/bibleClient";
 import { pickAndUploadImage, pickAndUploadAudio } from "@/lib/curriculumMedia";
@@ -259,7 +260,7 @@ function ScriptureBlockEditor({
           placeholder="e.g. John 3:16"
           placeholderTextColor={colors.textMutedLight}
         />
-        <AppButton label="Look up" onPress={handleLookup} size="sm" disabled={looking} loading={looking} style={{ minWidth: 64 }} palette="fixedLight" />
+        <AppButton label="Look up" onPress={handleLookup} size="sm" disabled={looking} loading={looking} style={{ minWidth: 64 }} />
       </View>
       <TextInput
         style={[textInputBase, styles.scriptureText]}
@@ -324,7 +325,7 @@ function AssignmentBlockEditor({ block, onChangeContent }: { block: LessonBlock;
           </TouchableOpacity>
         </View>
       ))}
-      <AppButton label="Add question" onPress={() => setQuestions([...questions, { question: "" }])} variant="tertiary" icon="add" style={{ alignSelf: "flex-start" }} palette="fixedLight" />
+      <AppButton label="Add question" onPress={() => setQuestions([...questions, { question: "" }])} variant="tertiary" icon="add" style={{ alignSelf: "flex-start" }} />
       <View style={styles.dueRow}>
         <Text style={styles.dueLabel}>Due after</Text>
         <TextInput
@@ -371,8 +372,8 @@ function ImageBlockEditor({
         </View>
       )}
       <View style={styles.imageActionsRow}>
-        <AppButton label="Upload" onPress={handlePick} variant="outline" size="sm" icon="cloud-upload-outline" disabled={uploading} loading={uploading} palette="fixedLight" />
-        <AppButton label="Use URL" onPress={() => setUrlMode((v) => !v)} variant="outline" size="sm" icon="link-outline" palette="fixedLight" />
+        <AppButton label="Upload" onPress={handlePick} variant="outline" size="sm" icon="cloud-upload-outline" disabled={uploading} loading={uploading} />
+        <AppButton label="Use URL" onPress={() => setUrlMode((v) => !v)} variant="outline" size="sm" icon="link-outline" />
       </View>
       {urlMode && (
         <TextInput
@@ -436,7 +437,7 @@ function AudioBlockEditor({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   h1: { fontSize: 24, fontFamily: "Inter_700Bold", color: colors.textDark },
   h2: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.textDark },
   h3: { fontSize: 17, fontFamily: "Inter_600SemiBold", color: colors.textDark },
@@ -449,7 +450,7 @@ const styles = StyleSheet.create({
   quoteText: { fontSize: 15, fontFamily: "Inter_500Medium", fontStyle: "italic", color: colors.textMid, lineHeight: 22 },
   quoteAttribution: { fontSize: 13, fontFamily: "Inter_400Regular", color: colors.textMuted },
   glossaryWrap: { gap: 4 },
-  glossaryTerm: { fontSize: 16, fontFamily: "Inter_700Bold", color: colors.primaryGreen },
+  glossaryTerm: { fontSize: 16, fontFamily: "Inter_700Bold", color: colors.primaryText! },
   divider: { height: 1, backgroundColor: colors.borderBeige, marginVertical: 4 },
   questionRow: { flexDirection: "row", gap: 8 },
   checkpointRow: { flexDirection: "row", gap: 8, alignItems: "center", backgroundColor: "#EAF6F1", borderRadius: 8, padding: 10 },
@@ -468,7 +469,7 @@ const styles = StyleSheet.create({
   assignmentTitleInput: { fontSize: 15, fontFamily: "Inter_700Bold", color: colors.textDark, flex: 1 },
   assignmentQuestionRow: { flexDirection: "row", gap: 6, alignItems: "flex-start" },
   assignmentQuestionNum: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: colors.textMuted, marginTop: 2 },
-  addQuestionText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.primaryGreen },
+  addQuestionText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.primaryText! },
   dueRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
   dueLabel: { fontSize: 12, fontFamily: "Inter_400Regular", color: colors.textMuted },
   dueInput: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.textDark, borderBottomWidth: 1, borderBottomColor: colors.borderBeige, minWidth: 30, textAlign: "center" },
@@ -477,6 +478,6 @@ const styles = StyleSheet.create({
   imagePlaceholder: { width: "100%", height: 120, borderRadius: 10, backgroundColor: colors.cardBeige, alignItems: "center", justifyContent: "center" },
   imageActionsRow: { flexDirection: "row", gap: 8 },
   imageActionBtn: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
-  imageActionText: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: colors.primaryGreen },
+  imageActionText: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: colors.primaryText! },
   imageCaptionInput: { fontSize: 13, fontFamily: "Inter_400Regular", fontStyle: "italic", color: colors.textMuted },
-});
+}));

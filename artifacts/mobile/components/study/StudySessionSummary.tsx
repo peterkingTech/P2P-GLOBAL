@@ -4,6 +4,8 @@ import { Ionicons } from "@expo/vector-icons";
 import type { StudySessionSummary as Summary } from "@/hooks/useStudySession";
 import { AppButton } from "@/components/ui";
 import { formatDuration } from "@/lib/timeFormat";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 
 // Shown after "End Study" — a historical record, not a completion claim
@@ -60,22 +62,22 @@ export function StudySessionSummary({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", alignItems: "center", justifyContent: "center", padding: 24 },
-  card: { backgroundColor: "#141F19", borderRadius: 20, padding: 22, width: "100%", gap: 6 },
-  eyebrow: { color: "#1D9E75", fontSize: 11, fontWeight: "700", fontFamily: "Inter_700Bold", letterSpacing: 0.6 },
-  title: { color: "#fff", fontSize: 19, fontWeight: "700", fontFamily: "Inter_700Bold", marginTop: 2 },
-  duration: { color: "rgba(255,255,255,0.55)", fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 10 },
+  card: { backgroundColor: TC.surface, borderRadius: 20, padding: 22, width: "100%", gap: 6 },
+  eyebrow: { color: TC.accentText, fontSize: 11, fontWeight: "700", fontFamily: "Inter_700Bold", letterSpacing: 0.6 },
+  title: { color: TC.textPrimary, fontSize: 19, fontWeight: "700", fontFamily: "Inter_700Bold", marginTop: 2 },
+  duration: { color: TC.textMuted, fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 10 },
   statsRow: { flexDirection: "row", gap: 10, marginBottom: 10 },
-  statBox: { flex: 1, backgroundColor: "#1A241E", borderRadius: 12, padding: 12, alignItems: "center" },
-  statValue: { color: "#fff", fontSize: 20, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  statLabel: { color: "rgba(255,255,255,0.55)", fontSize: 10, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 4 },
-  footnote: { color: "rgba(255,255,255,0.5)", fontSize: 11, fontFamily: "Inter_400Regular", fontStyle: "italic", marginBottom: 14 },
+  statBox: { flex: 1, backgroundColor: TC.surfaceElevated, borderRadius: 12, padding: 12, alignItems: "center" },
+  statValue: { color: TC.textPrimary, fontSize: 20, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  statLabel: { color: TC.textMuted, fontSize: 10, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 4 },
+  footnote: { color: TC.textMuted, fontSize: 11, fontFamily: "Inter_400Regular", fontStyle: "italic", marginBottom: 14 },
   prayBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
-    backgroundColor: "#1D9E75", borderRadius: 10, paddingVertical: 12, marginBottom: 14,
+    backgroundColor: TC.primaryGreen, borderRadius: 10, paddingVertical: 12, marginBottom: 14,
   },
   prayBtnText: { color: "#fff", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  prayedText: { color: "rgba(255,255,255,0.7)", fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 14 },
+  prayedText: { color: TC.textSecondary, fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 14 },
   actionsRow: { flexDirection: "row", gap: 10 },
-});
+}));

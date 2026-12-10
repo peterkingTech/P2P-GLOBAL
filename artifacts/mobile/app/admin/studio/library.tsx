@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { useStudioQuery } from "@/components/studio/useStudioQuery";
 import { Banner, Button, Chip, ConfirmDialog, Pager, Pill, StateView, nativeTone, reviewTone, studioStyles as ss } from "@/components/studio/StudioUI";
 import { getStudioItems, type SourceType, type StudioItem } from "@/lib/studioApi";
@@ -149,15 +150,15 @@ export default function StudioLibrary() {
 
 function IconAction({ icon, label, onPress }: { icon: React.ComponentProps<typeof Ionicons>["name"]; label: string; onPress: () => void }) {
   return (
-    <AppButton label={`${label}`} onPress={onPress} variant="secondary" icon={icon} accessibilityLabel={label} style={{ alignSelf: "flex-start" }} palette="fixedLight" />
+    <AppButton label={`${label}`} onPress={onPress} variant="secondary" icon={icon} accessibilityLabel={label} style={{ alignSelf: "flex-start" }} />
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   filters: { padding: 14, gap: 10, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   row: { backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.borderBeige, padding: 14, gap: 8 },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   actionsWide: { justifyContent: "flex-start" },
-  iconAction: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: "#fff", borderWidth: 1, borderColor: colors.borderBeige, alignSelf: "flex-start" },
-  iconActionText: { fontSize: 13, color: colors.primaryGreen, fontFamily: "Inter_600SemiBold" },
-});
+  iconAction: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, alignSelf: "flex-start" },
+  iconActionText: { fontSize: 13, color: colors.primaryText!, fontFamily: "Inter_600SemiBold" },
+}));

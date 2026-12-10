@@ -114,7 +114,7 @@ export default function DailyWordScreen() {
 const makeStyles = (c: AppColors) => StyleSheet.create({
   root: { flex: 1, backgroundColor: c.lightCream },
   card: { backgroundColor: c.card, borderRadius: 18, padding: 18, gap: 10, borderWidth: 1, borderColor: c.borderBeige },
-  kicker: { color: c.accentGreen, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.6 },
+  kicker: { color: c.accentText!, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.6 },
   verse: { color: c.textDark, fontSize: 21, lineHeight: 32, fontFamily: SCRIPTURE_FONT },
   ref: { color: c.textMid, fontSize: 15, fontWeight: "600" },
   note: { color: c.textMuted, fontSize: 12, textAlign: "left" },

@@ -27,7 +27,7 @@ export default function FamilyJourneyScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (!familyId) return;
+    if (!familyId) { setError("No Family Circle selected. Open it from your Family Circles."); setLoading(false); return; }
     try {
       setError(null);
       setJourney(await getFamilyJourney(familyId));

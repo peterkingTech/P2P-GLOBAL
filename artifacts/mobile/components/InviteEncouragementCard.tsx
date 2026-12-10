@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Image } from "react-native";
 import { useRouter } from "expo-router";
@@ -116,11 +117,11 @@ export function InviteEncouragementCard({ modulesCompleted }: { modulesCompleted
 function makeStyles(c: AppColors) {
   return StyleSheet.create({
     card: {
-      backgroundColor: "rgba(224,164,65,0.08)", borderRadius: 16, borderWidth: 1, borderColor: "rgba(224,164,65,0.25)",
+      backgroundColor: withAlpha(c.amber, 0.08), borderRadius: 16, borderWidth: 1, borderColor: withAlpha(c.amber, 0.25),
       padding: 16, marginBottom: 16,
     },
     headerRow: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 14 },
-    image: { width: 56, height: 56, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(29,158,117,0.10)" },
+    image: { width: 56, height: 56, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: withAlpha(c.accentGreen, 0.10) },
     title: { fontSize: 16, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", marginBottom: 4 },
     body: { fontSize: 14, color: c.textDark, opacity: 0.85, lineHeight: 20, fontFamily: "Inter_400Regular" },
     actions: { flexDirection: "row", gap: 10 },
@@ -128,6 +129,6 @@ function makeStyles(c: AppColors) {
     snoozeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     snoozeChip: { borderRadius: 18, borderWidth: 1, borderColor: c.borderBeige, paddingHorizontal: 14, paddingVertical: 9 },
     snoozeChipText: { color: c.textDark, fontSize: 13, fontFamily: "Inter_500Medium" },
-    linkText: { color: c.accentGreen, fontSize: 13, fontFamily: "Inter_600SemiBold" },
+    linkText: { color: c.accentText!, fontSize: 13, fontFamily: "Inter_600SemiBold" },
   });
 }

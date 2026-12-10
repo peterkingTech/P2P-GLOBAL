@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getApiUrl } from "@/lib/apiUrl";
 import { apiFetch } from "@/lib/apiClient";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 
 interface PendingAlert {
@@ -143,7 +144,7 @@ export default function PastoralAlertScreen() {
           <View style={styles.sheet}>
             <Text style={styles.sheetTitle}>How did the call with {outcomeAlert?.discipleName} go?</Text>
             {OUTCOME_OPTIONS.map((o) => (
-              <AppButton label={`${o.label}`} onPress={() => submitOutcome(o.key)} variant="outline" disabled={submittingOutcome} key={o.key} palette="fixedLight" />
+              <AppButton label={`${o.label}`} onPress={() => submitOutcome(o.key)} variant="outline" disabled={submittingOutcome} key={o.key} />
             ))}
           </View>
         </View>
@@ -152,18 +153,18 @@ export default function PastoralAlertScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   headerBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.navBorder, gap: 12 },
   headerTitle: { flex: 1, fontSize: 16, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 40 },
   emptyText: { fontSize: 14, color: colors.textMuted, fontFamily: "Inter_400Regular", textAlign: "center" },
-  card: { backgroundColor: "#fff", borderRadius: 16, borderWidth: 1, borderColor: colors.borderBeige, padding: 16, gap: 10 },
+  card: { backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.borderBeige, padding: 16, gap: 10 },
   cardName: { fontSize: 15, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   cardMessage: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular", lineHeight: 19 },
   callBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: colors.accentGreen, borderRadius: 12, paddingVertical: 12 },
   callBtnText: { color: "#fff", fontSize: 14, fontWeight: "700", fontFamily: "Inter_700Bold" },
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", alignItems: "center", justifyContent: "center", padding: 24 },
-  sheet: { backgroundColor: "#fff", borderRadius: 18, padding: 22, width: "100%", gap: 10 },
+  sheet: { backgroundColor: colors.card, borderRadius: 18, padding: 22, width: "100%", gap: 10 },
   sheetTitle: { fontSize: 15, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", marginBottom: 4, textAlign: "center" },
-});
+}));

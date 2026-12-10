@@ -13,7 +13,7 @@ export interface MyCommunity {
   id: string; kind: "community" | "family" | "church"; name: string; description: string | null; photoUrl: string | null;
   archived: boolean; myRole: string; groupIds: string[];
 }
-export interface GroupMember { id: string; role: string; name: string; photoUrl: string | null; isMe?: boolean }
+export interface GroupMember { id: string; role: string; name: string; photoUrl: string | null; isMe?: boolean; /** Leadership titles (display only). */ titles?: string[] }
 export interface GroupDetail {
   id: string; name: string | null; description: string | null; photoUrl: string | null; createdAt: string; archived: boolean;
   posting: "everyone" | "admins"; isAnnouncements: boolean; community: { id: string; name: string } | null; myRole: "admin" | "member"; members: GroupMember[];

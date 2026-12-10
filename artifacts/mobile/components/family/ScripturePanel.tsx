@@ -28,6 +28,8 @@ export function passageErrorMessage(e: unknown): string {
 }
 
 import { useSheetWidth } from "@/hooks/useLayout";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 interface Props {
   currentScripture: WorshipScripture | null;
   isGuide: boolean;
@@ -230,7 +232,7 @@ export default function ScripturePanel({ currentScripture, isGuide, onSelect, la
         </View>
       )}
 
-      {loading && <ActivityIndicator color="#B8860B" style={{ marginTop: 12 }} />}
+      {loading && <ActivityIndicator color={TC.warning!} style={{ marginTop: 12 }} />}
       {error && (
         <View style={{ gap: 6 }}>
           <Text style={styles.errorText}>{error}</Text>
@@ -339,57 +341,57 @@ export default function ScripturePanel({ currentScripture, isGuide, onSelect, la
   );
 }
 
-const styles = StyleSheet.create({
-  passageMeta: { color: "rgba(255,255,255,0.55)", fontSize: 11, marginTop: 6 },
-  pickerCard: { backgroundColor: "rgba(255,255,255,0.04)", borderRadius: 12, padding: 12, gap: 10 },
+const styles = themedStyles(() => StyleSheet.create({
+  passageMeta: { color: TC.textMuted, fontSize: 11, marginTop: 6 },
+  pickerCard: { backgroundColor: TC.surfaceElevated, borderRadius: 12, padding: 12, gap: 10 },
   pickerRow: { flexDirection: "row", alignItems: "center", gap: 10, flexWrap: "wrap" },
   bookBtn: { backgroundColor: "rgba(184,134,11,0.2)", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, minHeight: 40, justifyContent: "center" },
   bookBtnText: { color: "#fff", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
   chapterStepper: { flexDirection: "row", alignItems: "center", gap: 14, marginLeft: "auto" },
-  stepperBtn: { color: "#B8860B", fontSize: 20, fontWeight: "700", width: 20, textAlign: "center" },
-  modeChip: { borderWidth: 1, borderColor: "rgba(255,255,255,0.25)", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, minHeight: 32, justifyContent: "center" },
-  modeChipActive: { backgroundColor: "rgba(29,158,117,0.25)", borderColor: "#1D9E75" },
-  modeChipText: { color: "rgba(255,255,255,0.7)", fontSize: 12, fontFamily: "Inter_500Medium" },
+  stepperBtn: { color: TC.warning!, fontSize: 20, fontWeight: "700", width: 20, textAlign: "center" },
+  modeChip: { borderWidth: 1, borderColor: TC.border, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, minHeight: 32, justifyContent: "center" },
+  modeChipActive: { backgroundColor: "rgba(29,158,117,0.25)", borderColor: TC.accentText },
+  modeChipText: { color: TC.textSecondary, fontSize: 12, fontFamily: "Inter_500Medium" },
   modeChipTextActive: { color: "#fff", fontFamily: "Inter_700Bold" },
-  verseCount: { color: "rgba(255,255,255,0.5)", fontSize: 11, marginLeft: "auto", fontFamily: "Inter_400Regular" },
-  verseLabel: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontFamily: "Inter_400Regular" },
-  verseHint: { color: "rgba(255,255,255,0.5)", fontSize: 12, fontFamily: "Inter_400Regular" },
+  verseCount: { color: TC.textMuted, fontSize: 11, marginLeft: "auto", fontFamily: "Inter_400Regular" },
+  verseLabel: { color: TC.textSecondary, fontSize: 12, fontFamily: "Inter_400Regular" },
+  verseHint: { color: TC.textMuted, fontSize: 12, fontFamily: "Inter_400Regular" },
   verseInput: {
-    width: 48, backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 8, paddingVertical: 6, paddingHorizontal: 8,
-    color: "#fff", fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center",
+    width: 48, backgroundColor: TC.surfaceElevated, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 8,
+    color: TC.textPrimary, fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center",
   },
-  verseDash: { color: "rgba(255,255,255,0.5)" },
-  shareBtn: { backgroundColor: "#1D9E75", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, alignItems: "center", minHeight: 44, justifyContent: "center" },
+  verseDash: { color: TC.textMuted },
+  shareBtn: { backgroundColor: TC.primaryGreen, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, alignItems: "center", minHeight: 44, justifyContent: "center" },
   shareBtnText: { color: "#fff", fontSize: 14, fontWeight: "700", fontFamily: "Inter_700Bold" },
   translationRow: { gap: 6 },
-  translationChip: { borderWidth: 1, borderColor: "rgba(255,255,255,0.25)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, minHeight: 32, justifyContent: "center" },
-  translationChipActive: { backgroundColor: "#B8860B", borderColor: "#B8860B" },
-  translationChipText: { color: "rgba(255,255,255,0.7)", fontSize: 11, fontFamily: "Inter_500Medium" },
+  translationChip: { borderWidth: 1, borderColor: TC.border, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, minHeight: 32, justifyContent: "center" },
+  translationChipActive: { backgroundColor: "#B8860B", borderColor: TC.warning! },
+  translationChipText: { color: TC.textSecondary, fontSize: 11, fontFamily: "Inter_500Medium" },
   translationChipTextActive: { color: "#fff", fontWeight: "700", fontFamily: "Inter_700Bold" },
   navRow: { flexDirection: "row", justifyContent: "space-between" },
   navBtnText: { color: "#5B8DEF", fontSize: 12, fontWeight: "600", fontFamily: "Inter_600SemiBold", paddingVertical: 6 },
 
   errorText: { color: "#F87171", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 4 },
-  emptyText: { color: "rgba(255,255,255,0.4)", fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 8 },
+  emptyText: { color: TC.textMuted, fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 8 },
 
   passageBox: { marginTop: 12, gap: 4 },
   passageHead: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 },
-  passageRef: { color: "#fff", fontSize: 15, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  passageRef: { color: TC.textPrimary, fontSize: 15, fontWeight: "700", fontFamily: "Inter_700Bold" },
   passageRefLarge: { fontSize: 19 },
-  sizeBtn: { minWidth: 40, minHeight: 36, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" },
+  sizeBtn: { minWidth: 40, minHeight: 36, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: TC.surfaceElevated },
   sizeBtnText: { color: "#fff", fontSize: 12, fontFamily: "Inter_700Bold" },
   passageTextLarge: { fontSize: 20, lineHeight: 32 },
-  passageText: { color: "rgba(255,255,255,0.88)", fontSize: 15, fontFamily: "Inter_400Regular", lineHeight: 24 },
-  verseNumber: { color: "#B8860B", fontSize: 11, fontFamily: "Inter_700Bold" },
+  passageText: { color: TC.textPrimary, fontSize: 15, fontFamily: "Inter_400Regular", lineHeight: 24 },
+  verseNumber: { color: TC.warning!, fontSize: 11, fontFamily: "Inter_700Bold" },
 
   bookModalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
-  bookModalSheet: { backgroundColor: "#141F19", borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, maxHeight: "75%", width: "100%", alignSelf: "center" },
-  bookModalTitle: { color: "#fff", fontSize: 15, fontWeight: "700", fontFamily: "Inter_700Bold", marginBottom: 10 },
-  testament: { color: "#B8860B", fontSize: 11, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.6, marginTop: 10, marginBottom: 2 },
-  bookRow: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)" },
-  bookRowText: { color: "#fff", fontSize: 14, fontFamily: "Inter_400Regular" },
+  bookModalSheet: { backgroundColor: TC.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, maxHeight: "75%", width: "100%", alignSelf: "center" },
+  bookModalTitle: { color: TC.textPrimary, fontSize: 15, fontWeight: "700", fontFamily: "Inter_700Bold", marginBottom: 10 },
+  testament: { color: TC.warning!, fontSize: 11, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.6, marginTop: 10, marginBottom: 2 },
+  bookRow: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: TC.border },
+  bookRowText: { color: TC.textPrimary, fontSize: 14, fontFamily: "Inter_400Regular" },
   chapterGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingBottom: 8 },
-  chapterCell: { width: 48, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.06)" },
+  chapterCell: { width: 48, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: TC.surfaceElevated },
   chapterCellActive: { backgroundColor: "#B8860B" },
-  chapterCellText: { color: "rgba(255,255,255,0.85)", fontSize: 14, fontFamily: "Inter_600SemiBold" },
-});
+  chapterCellText: { color: TC.textPrimary, fontSize: 14, fontFamily: "Inter_600SemiBold" },
+}));

@@ -9,6 +9,7 @@ import {
   type MyStudies, type StudyCard, type HubFilter, type HubItem,
 } from "@/lib/studyTogetherApi";
 import { AppButton, ChipRow, FilterChip, SegmentedControl } from "@/components/ui";
+import TC from "@/constants/colors";
 
 // Study Together — the hub for every shared study the reader may open, wherever
 // it was started (a Kingdom Story, a Kingdom School lesson, a Family Circle,
@@ -151,11 +152,11 @@ function makeStyles(c: AppColors) {
     title: { fontSize: 22, color: c.textDark, fontFamily: "Inter_700Bold" },
     section: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 14 },
     meta: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    error: { fontSize: 13, color: "#B91C1C", fontFamily: "Inter_500Medium" },
+    error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium" },
     card: { backgroundColor: c.card, borderRadius: 14, borderWidth: 1, borderColor: c.borderBeige, padding: 14, gap: 6 },
     lead: { flexDirection: "row", alignItems: "center", gap: 12 },
     icon: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: `${c.accentGreen}1F` },
-    kicker: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
+    kicker: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
     cardTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
     row: { flexDirection: "row", gap: 8, flexWrap: "wrap", alignItems: "center" },
     continueBtn: { minHeight: 36, paddingHorizontal: 12, borderRadius: 10, backgroundColor: c.primaryGreen, alignItems: "center", justifyContent: "center" },

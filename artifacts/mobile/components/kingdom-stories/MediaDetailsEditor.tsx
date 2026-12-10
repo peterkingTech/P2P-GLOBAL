@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, StyleSheet, TextInput, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { updateKingdomStoryMedia, IMAGE_KIND_LABELS, type KingdomStory, type KingdomImageKind } from "@/lib/kingdomStoriesApi";
 
 // Editors: each image's caption/credit, accessibility description, what kind
@@ -61,11 +62,11 @@ export default function MediaDetailsEditor({ story, locked, onChanged, onError }
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44 },
   headText: { flex: 1, fontSize: 13, color: colors.textMid, fontFamily: "Inter_600SemiBold" },
   card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, padding: 12, gap: 4 },
-  where: { fontSize: 11, color: colors.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase" },
+  where: { fontSize: 11, color: colors.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase" },
   label: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_600SemiBold", marginTop: 8 },
   input: { backgroundColor: colors.lightCream, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
@@ -74,4 +75,4 @@ const s = StyleSheet.create({
   chipText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium" },
   chipTextOn: { color: "#fff" },
   hint: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
-});
+}));

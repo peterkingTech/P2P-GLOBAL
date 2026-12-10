@@ -44,6 +44,9 @@ export interface WorkStatus {
 export interface MemberProgress { total: number; hiddenCount: number; members: { userId: string; name: string; completed: number; submitted: number }[] }
 export interface LearningHome {
   scope: GroupScope; groupId: string; canManage: boolean;
+  /** May choose / change what the group studies: its leaders, or someone given "Assign Learning Plans" with a
+   *  leadership title (brief 2026-12-09). Controls only — members' progress and work stay with canManage. */
+  canChooseLearning?: boolean;
   /** Who evaluates participants' work here (brief 2026-12-08 §2): "leader" (leader-led) or "peer". */
   evaluationMode?: "leader" | "peer";
   activeJourney: JourneySummary | null; history: JourneyHistoryItem[]; customLessons: CustomLessonSummary[];

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, TextInput, StyleSheet, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { useStudioQuery } from "@/components/studio/useStudioQuery";
 import { Banner, Button, Card, Chip, ConfirmDialog, Pager, Pill, StateView, studioStyles as ss } from "@/components/studio/StudioUI";
 import { guardTap, noteDialogClosed } from "@/components/studio/StudioSteps";
@@ -165,10 +166,10 @@ export default function RecycleBinScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   heading: { fontSize: 20, color: colors.textDark, fontFamily: "Inter_700Bold" },
   filters: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   search: { flexGrow: 1, minWidth: 180, minHeight: 44 },
-  preview: { backgroundColor: "#fff", borderRadius: 8, padding: 10, borderWidth: 1, borderColor: colors.borderBeige, gap: 4 },
+  preview: { backgroundColor: colors.card, borderRadius: 8, padding: 10, borderWidth: 1, borderColor: colors.borderBeige, gap: 4 },
   previewKey: { fontFamily: "Inter_600SemiBold", color: colors.textDark, textTransform: "capitalize" },
-});
+}));

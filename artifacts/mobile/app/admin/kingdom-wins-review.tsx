@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, TextInput } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   getKingdomWinsAdminQueue, moderateKingdomWin, getWinsRestrictions, restrictWinsPosting, liftWinsRestriction,
@@ -152,12 +153,12 @@ export default function KingdomWinsReviewScreen() {
                     value={noteDrafts[item.id] ?? ""} onChangeText={(t) => setNoteDrafts((prev) => ({ ...prev, [item.id]: t }))}
                   />
                   <View style={styles.actionsRow}>
-                    <AppButton label={item.heldForReview ? "Release & publish" : "Approve"} onPress={() => confirmReview(item, "approve")} disabled={acting === item.id} accessibilityLabel={item.heldForReview ? "Release and publish" : "Approve"} style={{ flex: 1 }} palette="fixedLight" />
-                    <AppButton label="Reject" onPress={() => confirmReview(item, "reject")} variant="destructive" disabled={acting === item.id} accessibilityLabel="Reject" style={{ flex: 1 }} palette="fixedLight" />
+                    <AppButton label={item.heldForReview ? "Release & publish" : "Approve"} onPress={() => confirmReview(item, "approve")} disabled={acting === item.id} accessibilityLabel={item.heldForReview ? "Release and publish" : "Approve"} style={{ flex: 1 }} />
+                    <AppButton label="Reject" onPress={() => confirmReview(item, "reject")} variant="destructive" disabled={acting === item.id} accessibilityLabel="Reject" style={{ flex: 1 }} />
                   </View>
                 </>
               ) : item.status === "published" && canModerate ? (
-                <AppButton label="Archive" onPress={() => confirmReview(item, "archive")} variant="secondary" disabled={acting === item.id} accessibilityLabel="Archive" style={{ flex: 1, marginTop: 8 }} palette="fixedLight" />
+                <AppButton label="Archive" onPress={() => confirmReview(item, "archive")} variant="secondary" disabled={acting === item.id} accessibilityLabel="Archive" style={{ flex: 1, marginTop: 8 }} />
               ) : item.status !== "published" ? (
                 <View style={[styles.statusPill, item.status === "archived" ? styles.statusPillArchived : styles.statusPillRejected]}>
                   <Text style={styles.statusPillText}>{item.status.toUpperCase()}</Text>
@@ -168,7 +169,7 @@ export default function KingdomWinsReviewScreen() {
                 restrictionFor === item.authorId ? (
                   <RestrictionPanel userId={item.authorId} onClose={() => setRestrictionFor(null)} />
                 ) : (
-                  <AppButton label="Posting restriction…" onPress={() => setRestrictionFor(item.authorId)} variant="tertiary" icon="lock-closed-outline" accessibilityLabel="Posting restriction for this author" style={{ marginTop: 4, alignSelf: "flex-start" }} palette="fixedLight" />
+                  <AppButton label="Posting restriction…" onPress={() => setRestrictionFor(item.authorId)} variant="tertiary" icon="lock-closed-outline" accessibilityLabel="Posting restriction for this author" style={{ marginTop: 4, alignSelf: "flex-start" }} />
                 )
               ) : null}
             </View>
@@ -216,7 +217,7 @@ function RestrictionPanel({ userId, onClose }: { userId: string; onClose: () => 
     <View style={styles.panel} accessibilityLabel="Posting restriction">
       <View style={styles.panelHeader}>
         <Text style={styles.panelTitle}>Posting restriction</Text>
-        <IconButton icon="close" accessibilityLabel="Close posting restriction" onPress={onClose} color={colors.textMid} palette="fixedLight" />
+        <IconButton icon="close" accessibilityLabel="Close posting restriction" onPress={onClose} color={colors.textMid} />
       </View>
       {items === null ? <ActivityIndicator color={colors.primaryGreen} /> : active.length ? (
         <>
@@ -224,7 +225,7 @@ function RestrictionPanel({ userId, onClose }: { userId: string; onClose: () => 
             <Text key={r.id} style={styles.panelText}>Restricted {r.expiresAt ? `until ${formatUntil(r.expiresAt)}` : "until lifted"} — {r.reason}</Text>
           ))}
           <TextInput style={styles.noteInput} placeholder="Reason for lifting" placeholderTextColor={colors.textMuted} accessibilityLabel="Reason for lifting" value={reason} onChangeText={setReason} />
-          <AppButton label="Lift restriction" onPress={liftAll} disabled={busy} accessibilityLabel="Lift restriction" style={{ flex: 1, marginTop: 8 }} palette="fixedLight" />
+          <AppButton label="Lift restriction" onPress={liftAll} disabled={busy} accessibilityLabel="Lift restriction" style={{ flex: 1, marginTop: 8 }} />
         </>
       ) : (
         <>
@@ -240,14 +241,14 @@ function RestrictionPanel({ userId, onClose }: { userId: string; onClose: () => 
             ))}
           </View>
           <TextInput style={styles.noteInput} placeholder="Reason (kept for moderators; not shown to the member)" placeholderTextColor={colors.textMuted} accessibilityLabel="Reason for restriction" value={reason} onChangeText={setReason} />
-          <AppButton label="Restrict posting" onPress={restrict} variant="destructive" disabled={busy} accessibilityLabel="Restrict posting" style={{ flex: 1, marginTop: 8 }} palette="fixedLight" />
+          <AppButton label="Restrict posting" onPress={restrict} variant="destructive" disabled={busy} accessibilityLabel="Restrict posting" style={{ flex: 1, marginTop: 8 }} />
         </>
       )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   filterBar: { flexDirection: "row", gap: 8, flexWrap: "wrap", padding: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   filterChip: { paddingHorizontal: 12, minHeight: 44, justifyContent: "center", borderRadius: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige },
@@ -289,4 +290,4 @@ const styles = StyleSheet.create({
   panelTitle: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_700Bold" },
   panelText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular", lineHeight: 17 },
   durationRow: { flexDirection: "row", gap: 8, flexWrap: "wrap", marginTop: 6 },
-});
+}));

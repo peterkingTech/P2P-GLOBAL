@@ -24,7 +24,7 @@ export default function FamilyPrayerScreen() {
   const [newPrayerPrivate, setNewPrayerPrivate] = useState(false);
 
   const load = useCallback(async () => {
-    if (!familyId) return;
+    if (!familyId) { setLoading(false); return; }
     try {
       setPrayerRequests(await getFamilyPrayerRequests(familyId));
     } catch (e: any) {
@@ -131,6 +131,6 @@ function makeStyles(c: AppColors) {
     prayerContent: { flex: 1, fontSize: 13, color: c.textDark, fontFamily: "Inter_400Regular", lineHeight: 19 },
     prayerMetaRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 4 },
     prayerMeta: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    prayerAction: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    prayerAction: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
   });
 }

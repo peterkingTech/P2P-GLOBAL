@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import {
   View,
@@ -57,6 +58,7 @@ import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 import { electiveAccess } from "@/lib/planOrganiserApi";
 import { IntroVideoGate } from "@/components/introVideo/useIntroVideo";
+import TC from "@/constants/colors";
 
 interface LessonContent {
   title: string;
@@ -122,7 +124,7 @@ function makeTabStyles(c: AppColors) {
   },
   tabActive: { backgroundColor: c.accentGreen, borderColor: c.accentGreen },
   label: { fontSize: 12, fontWeight: "600", color: c.textMid, fontFamily: "Inter_600SemiBold" },
-  labelActive: { color: c.cream },
+  labelActive: { color: c.textDark },
   });
 }
 
@@ -252,11 +254,11 @@ export function QuestionResponseCard({
 
   const badgeInfo = (() => {
     if (kind !== "assignment") {
-      return { icon: submitted ? typeIcon(submitted.submissionType) : "chatbubble", color: colors.accentGreen, bg: "rgba(29,158,117,0.08)", label: t("lesson.respondedTapToUpdate") };
+      return { icon: submitted ? typeIcon(submitted.submissionType) : "chatbubble", color: colors.accentText!, bg: withAlpha(colors.accentGreen, 0.08), label: t("lesson.respondedTapToUpdate") };
     }
     switch (submitted?.evaluationStatus) {
       case "approved":
-        return { icon: "checkmark-circle", color: colors.accentGreen, bg: "rgba(29,158,117,0.08)", label: t("lesson.approved") };
+        return { icon: "checkmark-circle", color: colors.accentText!, bg: withAlpha(colors.accentGreen, 0.08), label: t("lesson.approved") };
       case "needs_revision":
         return { icon: "alert-circle", color: "#C0392B", bg: "rgba(192,57,43,0.08)", label: t("lesson.needsRevisionTap") };
       default:
@@ -365,7 +367,7 @@ export function QuestionResponseCard({
           {shareNote ? <Text style={[qStyles.draftNote, { marginLeft: 36 }]} accessibilityLiveRegion="polite">{shareNote}</Text> : null}
           {submitted.evaluationStatus === "needs_revision" && submitted.feedback ? (
             <View style={qStyles.revisionBanner}>
-              <Ionicons name="chatbox-ellipses-outline" size={14} color="#C0392B" />
+              <Ionicons name="chatbox-ellipses-outline" size={14} color={TC.error!} />
               <Text style={qStyles.revisionBannerText}>{submitted.feedback}</Text>
             </View>
           ) : null}
@@ -449,7 +451,7 @@ export function QuestionResponseCard({
           })() : null}
           {kind === "assignment" && submitted.evaluationStatus === "needs_revision" && submitted.feedback ? (
             <View style={qStyles.revisionBanner}>
-              <Ionicons name="chatbox-ellipses-outline" size={14} color="#C0392B" />
+              <Ionicons name="chatbox-ellipses-outline" size={14} color={TC.error!} />
               <Text style={qStyles.revisionBannerText}>{submitted.feedback}</Text>
             </View>
           ) : null}
@@ -512,7 +514,7 @@ function makeQStyles(c: AppColors) {
     backgroundColor: "rgba(29,158,117,0.12)",
     alignItems: "center", justifyContent: "center", flexShrink: 0,
   },
-  questionNumText: { fontSize: 11, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold" },
+  questionNumText: { fontSize: 11, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold" },
   questionText: { flex: 1, fontSize: 14, color: c.textDark, lineHeight: 22, fontFamily: "Inter_400Regular" },
   submittedBadge: {
     flexDirection: "row", gap: 5, alignItems: "center",
@@ -521,7 +523,7 @@ function makeQStyles(c: AppColors) {
     borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5,
     alignSelf: "flex-start",
   },
-  submittedText: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_500Medium" },
+  submittedText: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_500Medium" },
   revisionBanner: {
     flexDirection: "row", gap: 8, alignItems: "flex-start",
     marginLeft: 36, marginTop: 6, marginBottom: 2,
@@ -556,7 +558,7 @@ function makeQStyles(c: AppColors) {
     fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular",
     marginBottom: 10, backgroundColor: c.lightCream,
   },
-  error: { fontSize: 12, color: "#C0392B", marginBottom: 8, fontFamily: "Inter_400Regular" },
+  error: { fontSize: 12, color: TC.error!, marginBottom: 8, fontFamily: "Inter_400Regular" },
   });
 }
 
@@ -629,7 +631,7 @@ function PreviewQuestion({ n, text }: { n: number; text: string }) {
   const { colors } = useTheme();
   return (
     <View style={{ flexDirection: "row", gap: 10, paddingVertical: 8 }}>
-      <Text style={{ width: 22, fontSize: 13.5, fontFamily: "Inter_700Bold", color: colors.accentGreen }}>{n}.</Text>
+      <Text style={{ width: 22, fontSize: 13.5, fontFamily: "Inter_700Bold", color: colors.accentText! }}>{n}.</Text>
       <Text style={{ flex: 1, fontSize: 14.5, lineHeight: 21, fontFamily: "Inter_400Regular", color: colors.textDark }}>{text}</Text>
     </View>
   );
@@ -1088,7 +1090,7 @@ export default function LessonScreen() {
         <Text style={styles.headerLabel}>{t("lesson.title")}</Text>
         {completed && (
           <View style={styles.completedTag}>
-            <Ionicons name="checkmark" size={12} color={colors.cream} />
+            <Ionicons name="checkmark" size={12} color={colors.textDark} />
             <Text style={styles.completedTagText}>{t("lesson.done")}</Text>
           </View>
         )}
@@ -1243,14 +1245,14 @@ export default function LessonScreen() {
               disabled={!!startingStudyWith}
               activeOpacity={0.85}
             >
-              {startingStudyWith ? <ActivityIndicator color={colors.cream} /> : (
+              {startingStudyWith ? <ActivityIndicator color={colors.textDark} /> : (
                 <>
                   <Text style={styles.studyTogetherEmoji}>📖</Text>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.studyTogetherTitle}>Study Together</Text>
                     <Text style={styles.studyTogetherSub}>Learn this lesson with someone.</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.cream} />
+                  <Ionicons name="chevron-forward" size={18} color={colors.textDark} />
                 </>
               )}
             </TouchableOpacity>
@@ -1340,7 +1342,7 @@ function makeStyles(c: AppColors) {
     flexDirection: "row", gap: 4, alignItems: "center",
     backgroundColor: c.accentGreen, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4,
   },
-  completedTagText: { color: c.cream, fontSize: 11, fontFamily: "Inter_600SemiBold" },
+  completedTagText: { color: c.textDark, fontSize: 11, fontFamily: "Inter_600SemiBold" },
   loadingContainer: { flex: 1, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 20, paddingTop: 24 },
   translationBanner: {
@@ -1356,7 +1358,7 @@ function makeStyles(c: AppColors) {
   },
   verseText: { fontSize: 16, fontStyle: "italic", color: c.textDark, lineHeight: 26, fontFamily: "Inter_400Regular", marginBottom: 8 },
   verseRef: { fontSize: 13, color: c.textMid, fontFamily: "Inter_500Medium" },
-  verseOpen: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold", marginTop: 6 },
+  verseOpen: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold", marginTop: 6 },
   sectionHeading: { fontSize: 16, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", marginBottom: 8, marginTop: 4 },
   bodyPara: { fontSize: 15, color: c.textDark, lineHeight: 26, fontFamily: "Inter_400Regular", marginBottom: 16 },
   sentenceHighlighted: { backgroundColor: "rgba(250,204,21,0.45)" },
@@ -1377,20 +1379,20 @@ function makeStyles(c: AppColors) {
   questionsHeader: { flexDirection: "row", gap: 8, alignItems: "center", marginBottom: 16 },
   questionsTitle: { fontSize: 15, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
   completedBanner: {
-    backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 14, borderWidth: 1,
-    borderColor: "rgba(29,158,117,0.3)", height: 54,
+    backgroundColor: withAlpha(c.accentGreen, 0.1), borderRadius: 14, borderWidth: 1,
+    borderColor: withAlpha(c.accentGreen, 0.3), height: 54,
     flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center",
   },
-  completedBannerText: { color: c.accentGreen, fontSize: 15, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+  completedBannerText: { color: c.accentText!, fontSize: 15, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
   studyTogetherCard: {
     backgroundColor: c.primaryGreen, borderRadius: 14, padding: 16, marginTop: 16,
     flexDirection: "row", gap: 12, alignItems: "center",
   },
   studyTogetherEmoji: { fontSize: 22 },
-  studyTogetherTitle: { color: c.cream, fontSize: 15, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  studyTogetherTitle: { color: c.textDark, fontSize: 15, fontWeight: "700", fontFamily: "Inter_700Bold" },
   sharedStudyLink: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, marginTop: -4 },
-  sharedStudyLinkText: { color: c.accentGreen, fontSize: 13, fontFamily: "Inter_600SemiBold", textDecorationLine: "underline" },
-  studyTogetherSub: { color: c.cream, opacity: 0.85, fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  sharedStudyLinkText: { color: c.accentText!, fontSize: 13, fontFamily: "Inter_600SemiBold", textDecorationLine: "underline" },
+  studyTogetherSub: { color: c.textDark, opacity: 0.85, fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
   assignmentCard: {
     backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.borderBeige,
     padding: 16, marginBottom: 20,
@@ -1402,7 +1404,7 @@ function makeStyles(c: AppColors) {
     fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular",
     marginBottom: 12, backgroundColor: c.lightCream,
   },
-  submitError: { fontSize: 12, color: "#C0392B", marginBottom: 10, fontFamily: "Inter_400Regular" },
+  submitError: { fontSize: 12, color: TC.error!, marginBottom: 10, fontFamily: "Inter_400Regular" },
   attributionBlock: { marginTop: 36, marginBottom: 8 },
   attributionRule: { height: 1, backgroundColor: c.borderBeige, marginBottom: 20 },
   attributionText: {

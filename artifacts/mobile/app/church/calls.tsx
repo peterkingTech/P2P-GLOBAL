@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import {
   getChurchCalls, startChurchCall, scheduleChurchCall, startScheduledChurchCall, joinChurchCall, CHURCH_CALL_PURPOSE_LABELS,
   type ChurchCall, type ChurchCallPurpose, type ChurchCallScope,
@@ -153,7 +154,7 @@ export default function ChurchCallsScreen() {
       ) : (
         <ScrollView contentContainerStyle={styles.scroll}>
           {isChurchLeader && (
-            <AppButton label="Start Gathering" onPress={() => setStartOpen(true)} icon="call" style={{ marginBottom: 8 }} palette="fixedLight" />
+            <AppButton label="Start Gathering" onPress={() => setStartOpen(true)} icon="call" style={{ marginBottom: 8 }} />
           )}
 
           <Text style={styles.sectionLabel}>LIVE NOW</Text>
@@ -266,8 +267,8 @@ export default function ChurchCallsScreen() {
             )}
 
             <View style={styles.sheetActions}>
-              <AppButton label="Cancel" onPress={() => setStartOpen(false)} variant="outline" disabled={starting} style={{ flex: 1 }} palette="fixedLight" />
-              <AppButton label={scheduleLater ? "Schedule" : "Start"} onPress={handleStart} disabled={starting || !title.trim()} loading={starting} style={{ flex: 1 }} palette="fixedLight" />
+              <AppButton label="Cancel" onPress={() => setStartOpen(false)} variant="outline" disabled={starting} style={{ flex: 1 }} />
+              <AppButton label={scheduleLater ? "Schedule" : "Start"} onPress={handleStart} disabled={starting || !title.trim()} loading={starting} style={{ flex: 1 }} />
             </View>
           </ScrollView>
         </View>
@@ -276,7 +277,7 @@ export default function ChurchCallsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 12 },
@@ -292,7 +293,7 @@ const styles = StyleSheet.create({
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#DC2626" },
   cardTitle: { fontSize: 14, color: colors.textDark, fontFamily: "Inter_600SemiBold" },
   cardSub: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
-  joinText: { fontSize: 13, color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  joinText: { fontSize: 13, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
 
   sheetOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
   sheetBox: { backgroundColor: colors.lightCream, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, gap: 10, width: "100%", alignSelf: "center" },
@@ -308,4 +309,4 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 12, color: colors.textDark, fontFamily: "Inter_500Medium" },
   chipTextActive: { color: "#fff", fontFamily: "Inter_700Bold" },
   sheetActions: { flexDirection: "row", gap: 10, marginTop: 10 },
-});
+}));

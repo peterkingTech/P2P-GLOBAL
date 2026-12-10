@@ -14,8 +14,10 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { showAlert, confirmAction } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -223,7 +225,7 @@ export default function TranslationReviewScreen() {
                   </Text>
                 </View>
               </View>
-              <AppButton label="Review" onPress={() => openReview(item)} size="sm" palette="fixedLight" />
+              <AppButton label="Review" onPress={() => openReview(item)} size="sm" />
             </View>
           )}
         />
@@ -332,8 +334,8 @@ export default function TranslationReviewScreen() {
 
           {/* Action buttons */}
           <View style={styles.modalActions}>
-            <AppButton label="Reject" onPress={() => confirmAction("Reject Translation", "This will mark the translation as rejected. It won't be shown to users.", () => updateStatus("rejected"), { confirmLabel: "Reject", destructive: true })} variant="destructive" icon="close-circle" disabled={saving} style={{ flex: 1 }} palette="fixedLight" />
-            <AppButton label="Approve & Publish" onPress={() => updateStatus("approved")} icon="checkmark-circle" disabled={saving} loading={saving} style={{ flex: 1 }} palette="fixedLight" />
+            <AppButton label="Reject" onPress={() => confirmAction("Reject Translation", "This will mark the translation as rejected. It won't be shown to users.", () => updateStatus("rejected"), { confirmLabel: "Reject", destructive: true })} variant="destructive" icon="close-circle" disabled={saving} style={{ flex: 1 }} />
+            <AppButton label="Approve & Publish" onPress={() => updateStatus("approved")} icon="checkmark-circle" disabled={saving} loading={saving} style={{ flex: 1 }} />
           </View>
         </View>
       </Modal>
@@ -354,63 +356,63 @@ function SourceField({ label, value }: { label: string; value: string }) {
 
 // ── Styles ─────────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   centered: { flex: 1, justifyContent: "center", alignItems: "center", gap: 8 },
 
   header: { padding: 16, paddingBottom: 8 },
-  pageTitle: { fontSize: 20, fontWeight: "700", color: colors.primaryGreen, fontFamily: "Inter_700Bold" },
-  pageSubtitle: { fontSize: 13, color: "#666", fontFamily: "Inter_400Regular", marginTop: 2 },
+  pageTitle: { fontSize: 20, fontWeight: "700", color: colors.primaryText!, fontFamily: "Inter_700Bold" },
+  pageSubtitle: { fontSize: 13, color: TC.textSecondary!, fontFamily: "Inter_400Regular", marginTop: 2 },
 
   filterBar: { flexGrow: 0, paddingVertical: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, backgroundColor: "#fff", borderWidth: 1, borderColor: "#E5E7EB" },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: TC.borderBeige },
   chipActive: { backgroundColor: colors.primaryGreen, borderColor: colors.primaryGreen },
-  chipText: { fontSize: 12, color: "#555", fontFamily: "Inter_500Medium" },
+  chipText: { fontSize: 12, color: TC.textSecondary!, fontFamily: "Inter_500Medium" },
   chipTextActive: { color: "#fff" },
   chipDivider: { width: 1, backgroundColor: "#E5E7EB", marginHorizontal: 4 },
 
-  emptyTitle: { fontSize: 16, fontWeight: "600", color: colors.primaryGreen, fontFamily: "Inter_600SemiBold" },
-  emptySubtitle: { fontSize: 13, color: "#999", fontFamily: "Inter_400Regular" },
+  emptyTitle: { fontSize: 16, fontWeight: "600", color: colors.primaryText!, fontFamily: "Inter_600SemiBold" },
+  emptySubtitle: { fontSize: 13, color: TC.textMuted, fontFamily: "Inter_400Regular" },
 
   draftCard: {
-    backgroundColor: "#fff", borderRadius: 12, padding: 12,
+    backgroundColor: colors.card, borderRadius: 12, padding: 12,
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: 4, shadowOffset: { width: 0, height: 1 },
   },
   draftCardLeft: { flexDirection: "row", alignItems: "center", gap: 10, flex: 1 },
   typeBadge: { backgroundColor: colors.primaryGreen + "22", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3 },
-  typeBadgeText: { fontSize: 10, fontFamily: "Inter_600SemiBold", color: colors.primaryGreen },
-  draftTitle: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#222" },
-  draftMeta: { fontSize: 11, color: "#999", fontFamily: "Inter_400Regular", marginTop: 1 },
+  typeBadgeText: { fontSize: 10, fontFamily: "Inter_600SemiBold", color: colors.primaryText! },
+  draftTitle: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: TC.textPrimary! },
+  draftMeta: { fontSize: 11, color: TC.textMuted, fontFamily: "Inter_400Regular", marginTop: 1 },
 
-  modalRoot: { flex: 1, backgroundColor: "#F9FAFB" },
+  modalRoot: { flex: 1, backgroundColor: TC.cardBeige },
   modalHeader: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-    paddingHorizontal: 16, paddingVertical: 14, backgroundColor: "#fff",
-    borderBottomWidth: 1, borderBottomColor: "#E5E7EB",
+    paddingHorizontal: 16, paddingVertical: 14, backgroundColor: colors.card,
+    borderBottomWidth: 1, borderBottomColor: TC.borderBeige,
   },
   closeBtn: { padding: 4 },
-  modalTitle: { fontSize: 15, fontWeight: "600", color: "#222", fontFamily: "Inter_600SemiBold" },
+  modalTitle: { fontSize: 15, fontWeight: "600", color: TC.textPrimary!, fontFamily: "Inter_600SemiBold" },
   modalScroll: { flex: 1 },
 
   compareRow: { flexDirection: "row", gap: 12 },
   compareCol: { flex: 1, gap: 8 },
-  compareLabel: { fontSize: 13, fontWeight: "700", color: "#333", fontFamily: "Inter_700Bold", marginBottom: 4 },
+  compareLabel: { fontSize: 13, fontWeight: "700", color: TC.textPrimary!, fontFamily: "Inter_700Bold", marginBottom: 4 },
 
-  sourceField: { backgroundColor: "#F3F4F6", borderRadius: 8, padding: 10 },
-  sourceText: { fontSize: 13, color: "#444", lineHeight: 18, fontFamily: "Inter_400Regular" },
-  noSrcText: { fontSize: 13, color: "#999", fontFamily: "Inter_400Regular", fontStyle: "italic" },
+  sourceField: { backgroundColor: TC.cardBeige, borderRadius: 8, padding: 10 },
+  sourceText: { fontSize: 13, color: TC.textSecondary!, lineHeight: 18, fontFamily: "Inter_400Regular" },
+  noSrcText: { fontSize: 13, color: TC.textMuted, fontFamily: "Inter_400Regular", fontStyle: "italic" },
 
-  editLabel: { fontSize: 11, color: "#888", fontFamily: "Inter_600SemiBold", textTransform: "uppercase", letterSpacing: 0.5 },
+  editLabel: { fontSize: 11, color: TC.textMuted, fontFamily: "Inter_600SemiBold", textTransform: "uppercase", letterSpacing: 0.5 },
   editInput: {
-    backgroundColor: "#fff", borderWidth: 1, borderColor: "#E5E7EB",
-    borderRadius: 8, padding: 10, fontSize: 13, fontFamily: "Inter_400Regular", color: "#222",
+    backgroundColor: colors.card, borderWidth: 1, borderColor: TC.borderBeige,
+    borderRadius: 8, padding: 10, fontSize: 13, fontFamily: "Inter_400Regular", color: TC.textPrimary!,
   },
-  readonlyField: { backgroundColor: "#F9FAFB", borderRadius: 8, padding: 10, borderWidth: 1, borderColor: "#E5E7EB" },
-  readonlyText: { fontSize: 13, color: "#555", lineHeight: 18, fontFamily: "Inter_400Regular" },
+  readonlyField: { backgroundColor: TC.cardBeige, borderRadius: 8, padding: 10, borderWidth: 1, borderColor: TC.borderBeige },
+  readonlyText: { fontSize: 13, color: TC.textSecondary!, lineHeight: 18, fontFamily: "Inter_400Regular" },
 
   modalActions: {
     flexDirection: "row", gap: 12, padding: 16,
-    backgroundColor: "#fff", borderTopWidth: 1, borderTopColor: "#E5E7EB",
+    backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: TC.borderBeige,
   },
-});
+}));

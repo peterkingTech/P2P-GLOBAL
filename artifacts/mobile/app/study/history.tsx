@@ -135,7 +135,7 @@ const makeStyles = (c: AppColors) => StyleSheet.create({
   search: { minHeight: 48, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, paddingHorizontal: 14, fontSize: 16, color: c.textDark, backgroundColor: c.card },
   card: { backgroundColor: c.card, borderRadius: 14, padding: 14, gap: 8, borderWidth: 1, borderColor: c.borderBeige },
   row: { flexDirection: "row", gap: 8, alignItems: "center" },
-  kind: { color: c.accentGreen, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5 },
+  kind: { color: c.accentText!, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5 },
   title: { color: c.textDark, fontSize: 17, fontWeight: "700" },
   muted: { color: c.textMuted, fontSize: 13 },
 });

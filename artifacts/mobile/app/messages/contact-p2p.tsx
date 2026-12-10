@@ -10,10 +10,12 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, ContactDepartment } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { Avatar } from "@/components/Avatar";
+import TC from "@/constants/colors";
 interface DeptInfo {
   key: ContactDepartment; label: string; icon: string; description: string; estimatedResponse: string;
 }
@@ -48,8 +50,8 @@ function SentConfirmation({ department, referenceNumber }: { department: DeptInf
         <Text style={styles.referenceHint}>Keep this for your records</Text>
       </View>
       <Text style={styles.replyNote}>We will reply via your P2P Global messages inbox.</Text>
-      <AppButton label="View My Sent Messages" onPress={() => router.push("/messages/my-contact-messages" as any)} size="lg" style={{ width: "100%", marginTop: 10 }} palette="fixedLight" />
-      <AppButton label="Back to Messages" onPress={() => router.replace("/(tabs)/messages" as any)} variant="tertiary" palette="fixedLight" />
+      <AppButton label="View My Sent Messages" onPress={() => router.push("/messages/my-contact-messages" as any)} size="lg" style={{ width: "100%", marginTop: 10 }} />
+      <AppButton label="Back to Messages" onPress={() => router.replace("/(tabs)/messages" as any)} variant="tertiary" />
     </View>
   );
 }
@@ -162,7 +164,7 @@ export default function ContactP2P() {
                   {department === dept.key && <Ionicons name="checkmark" size={18} color={colors.accentGreen} />}
                 </TouchableOpacity>
               ))}
-              <AppButton label="Cancel" onPress={() => setShowDepartmentPicker(false)} variant="tertiary" style={{ marginTop: 6 }} palette="fixedLight" />
+              <AppButton label="Cancel" onPress={() => setShowDepartmentPicker(false)} variant="tertiary" style={{ marginTop: 6 }} />
             </View>
           </View>
         </Modal>
@@ -197,7 +199,7 @@ export default function ContactP2P() {
 
         {sendError && <Text style={styles.errorText}>{sendError}</Text>}
 
-        <AppButton label="Send Message" onPress={handleSend} size="lg" icon="send" disabled={!canSend} loading={sending} palette="fixedLight" />
+        <AppButton label="Send Message" onPress={handleSend} size="lg" icon="send" disabled={!canSend} loading={sending} />
 
         {body.length > 0 && body.trim().length < 20 && (
           <Text style={styles.validationHint}>Message must be at least 20 characters</Text>
@@ -207,7 +209,7 @@ export default function ContactP2P() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, marginBottom: 16 },
   headerTitle: { fontSize: 17, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
@@ -219,8 +221,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, padding: 12,
   },
   fromAvatar: { width: 40, height: 40, borderRadius: 20 },
-  fromAvatarFallback: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(29,158,117,0.15)", alignItems: "center", justifyContent: "center" },
-  fromAvatarFallbackText: { fontSize: 16, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  fromAvatarFallback: { width: 40, height: 40, borderRadius: 20, backgroundColor: `${colors.accentGreen}26`, alignItems: "center", justifyContent: "center" },
+  fromAvatarFallbackText: { fontSize: 16, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
   fromUsername: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   fromName: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular" },
   fromEmail: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
@@ -252,7 +254,7 @@ const styles = StyleSheet.create({
     padding: 14, minHeight: 140, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular",
   },
   charCount: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", textAlign: "right" },
-  errorText: { fontSize: 13, color: "#B91C1C", fontFamily: "Inter_500Medium" },
+  errorText: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium" },
   validationHint: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: -8 },
 
   confirmationContainer: { flex: 1, backgroundColor: colors.lightCream, alignItems: "center", justifyContent: "center", padding: 28, gap: 14 },
@@ -264,9 +266,9 @@ const styles = StyleSheet.create({
     padding: 18, alignItems: "center", gap: 4, marginTop: 8, width: "100%",
   },
   referenceLabel: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" },
-  referenceNumber: { fontSize: 18, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  referenceNumber: { fontSize: 18, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
   referenceHint: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   replyNote: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular", textAlign: "center" },
   viewMessagesText: { color: "#fff", fontSize: 14, fontWeight: "700", fontFamily: "Inter_700Bold" },
   backText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_600SemiBold" },
-});
+}));

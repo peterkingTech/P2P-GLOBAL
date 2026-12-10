@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 
@@ -54,7 +55,7 @@ export default function ChurchProfileSettingsScreen() {
         <Field label="Contact Email" value={contactEmail} onChangeText={setContactEmail} editable={isChurchCreator} autoCapitalize="none" keyboardType="email-address" placeholder="contact@example.org" />
 
         {isChurchCreator && (
-          <AppButton label="Save Changes" onPress={handleSave} size="lg" disabled={saving || !country.trim()} loading={saving} style={{ marginTop: 8 }} palette="fixedLight" />
+          <AppButton label="Save Changes" onPress={handleSave} size="lg" disabled={saving || !country.trim()} loading={saving} style={{ marginTop: 8 }} />
         )}
       </ScrollView>
     </View>
@@ -79,7 +80,7 @@ function Field(props: { label: string; value: string; onChangeText: (v: string) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   backBtn: { padding: 4 },
@@ -96,4 +97,4 @@ const styles = StyleSheet.create({
     padding: 14, color: colors.textDark, fontSize: 15, fontFamily: "Inter_400Regular",
   },
   inputDisabled: { opacity: 0.6 },
-});
+}));

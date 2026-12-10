@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
 import { Stack, useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
@@ -130,12 +131,12 @@ function makeStyles(c: AppColors) {
     promptText: { fontSize: 17, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", lineHeight: 24, marginBottom: 8 },
     linkedChip: {
       flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start",
-      backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, marginBottom: 16,
+      backgroundColor: withAlpha(c.accentGreen, 0.1), borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, marginBottom: 16,
     },
-    linkedChipText: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    linkedChipText: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
 
     entryCard: { backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.borderBeige, padding: 16, marginBottom: 14 },
-    entryLabel: { fontSize: 10, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold", letterSpacing: 0.6 },
+    entryLabel: { fontSize: 10, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold", letterSpacing: 0.6 },
     entryDate: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 2, marginBottom: 10 },
     entryContent: { fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular", lineHeight: 21 },
 

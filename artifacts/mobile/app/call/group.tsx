@@ -687,7 +687,7 @@ export default function GroupCallScreen() {
                   onPress={() => isHost && (setQuestionIndex(i), sendSignal("next_question", { index: i }))}
                   disabled={!isHost}
                 >
-                  <Ionicons name={discussedIds.has(q.id) ? "checkmark-circle" : "ellipse-outline"} size={16} color={discussedIds.has(q.id) ? "#1D9E75" : "rgba(255,255,255,0.4)"} />
+                  <Ionicons name={discussedIds.has(q.id) ? "checkmark-circle" : "ellipse-outline"} size={16} color={discussedIds.has(q.id) ? colors.accentGreen : "rgba(255,255,255,0.4)"} />
                   <Text style={styles.questionRowText}>{q.question}</Text>
                 </TouchableOpacity>
               ))}

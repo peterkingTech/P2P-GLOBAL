@@ -7,6 +7,7 @@ import { useData } from "@/contexts/DataContext";
 import { useAuth, supabase } from "@/contexts/AuthContext";
 import { storyShareMessage, sendStoryToChat } from "@/lib/storyShare";
 import { IconButton } from "@/components/ui";
+import TC from "@/constants/colors";
 
 // Share a Kingdom Story: into one of your existing P2P chats (a peer, a
 // friend, your Family Circle, Church, or Circle chat — whatever you're a
@@ -90,11 +91,11 @@ function makeStyles(c: AppColors) {
     header: { flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingTop: 6 },
     title: { flex: 1, fontSize: 17, color: c.textDark, fontFamily: "Inter_700Bold" },
     sub: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", paddingHorizontal: 16, paddingBottom: 6 },
-    error: { fontSize: 13, color: "#B91C1C", fontFamily: "Inter_500Medium", paddingHorizontal: 16, paddingBottom: 6 },
+    error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium", paddingHorizontal: 16, paddingBottom: 6 },
     group: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_700Bold", letterSpacing: 0.5, textTransform: "uppercase", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
     row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, minHeight: 56 },
     name: { fontSize: 15, color: c.textDark, fontFamily: "Inter_500Medium" },
     kind: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    sent: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    sent: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
   });
 }

@@ -9,6 +9,7 @@ import type { AppColors } from "@/constants/themes";
 import { AppButton, SegmentedControl } from "@/components/ui";
 import Countdown from "@/components/evaluation/Countdown";
 import { getEvaluationStatus, getEvaluatorProfile, myEvaluations, reviewing, STAGE_LABEL, type EvaluationStatus, type EvaluatorProfile, type MyEvaluation, type ReviewCard, type Stage } from "@/lib/peerEvaluationApi";
+import TC from "@/constants/colors";
 
 // My Evaluations (Learning Centre): my submissions' evaluations, and — for
 // evaluators — invitations and evaluations I'm serving in. P2P Global
@@ -207,7 +208,7 @@ function makeStyles(c: AppColors) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.lightCream },
     content: { padding: 16, gap: 12, paddingBottom: 120 },
-    error: { color: "#C0392B", fontFamily: "Inter_500Medium", fontSize: 13 },
+    error: { color: TC.error!, fontFamily: "Inter_500Medium", fontSize: 13 },
     section: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 8 },
     card: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 16, backgroundColor: c.card, minHeight: 64 },
     panel: { gap: 10, padding: 16, borderRadius: 16, backgroundColor: c.card },

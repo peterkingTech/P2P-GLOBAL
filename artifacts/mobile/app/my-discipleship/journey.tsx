@@ -532,7 +532,7 @@ function makeStyles(c: AppColors) {
     primaryBtnSmall: { backgroundColor: c.primaryGreen, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 14, alignSelf: "flex-start" },
     primaryBtnSmallText: { color: "#fff", fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
     secondaryBtnSmall: { borderWidth: 1.5, borderColor: c.accentGreen, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 14, alignSelf: "flex-start" },
-    secondaryBtnSmallText: { color: c.accentGreen, fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
+    secondaryBtnSmallText: { color: c.accentText!, fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
 
     relationshipCard: {
       backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.borderBeige,
@@ -542,7 +542,7 @@ function makeStyles(c: AppColors) {
     relationshipAvatar: { width: 44, height: 44, borderRadius: 22 },
     relationshipAvatarFallback: { backgroundColor: c.primaryGreen, alignItems: "center", justifyContent: "center" },
     relationshipAvatarInitial: { color: "#fff", fontSize: 17, fontWeight: "700", fontFamily: "Inter_700Bold" },
-    relationshipLabel: { fontSize: 10, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+    relationshipLabel: { fontSize: 10, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
     relationshipName: { fontSize: 15, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 2 },
     relationshipSub: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 1 },
     discipleProgressRow: { gap: 2, marginBottom: 10 },
@@ -553,7 +553,7 @@ function makeStyles(c: AppColors) {
       flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
       borderWidth: 1.5, borderColor: c.accentGreen, borderRadius: 10, paddingVertical: 10,
     },
-    relationshipActionText: { fontSize: 12, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    relationshipActionText: { fontSize: 12, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold" },
 
     linkRow: {
       flexDirection: "row", alignItems: "center", gap: 12,

@@ -4,6 +4,7 @@ import { createAudioPlayer, type AudioPlayer, type AudioStatus } from "expo-audi
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEventListener } from "expo";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { computeWorshipPositionMs, type WorshipSession } from "@/lib/familyApi";
 import { rampVolume } from "@/lib/togetherAudio/mixer";
 import FamilyIcon from "./FamilyIcon";
@@ -250,7 +251,7 @@ export default function SyncedMediaPlayer({ session, mediaVolume = 1, resyncNonc
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   wrapOuter: { width: "100%" },
   video: { width: "100%", aspectRatio: 16 / 9, backgroundColor: "#000", borderRadius: 14 },
   placeholder: {
@@ -267,4 +268,4 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.75)", borderRadius: 10, padding: 10,
   },
   errorText: { color: "#fff", fontSize: 12, fontFamily: "Inter_400Regular", flex: 1 },
-});
+}));

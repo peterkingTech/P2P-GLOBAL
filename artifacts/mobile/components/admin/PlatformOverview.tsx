@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Pressable } from
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { apiRequest } from "@/lib/apiClient";
 
 // ADMIN CENTRE — OVERVIEW. What is happening across P2P Global, what needs
@@ -131,7 +132,7 @@ function Grid({ items }: { items: [string, number | string][] }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => StyleSheet.create({
   wrap: { padding: 16, gap: 12 },
   h1: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.textDark },
   meta: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" },
@@ -140,7 +141,7 @@ const s = StyleSheet.create({
   sectionTitle: { fontSize: 12, fontFamily: "Inter_700Bold", color: colors.textMid, textTransform: "uppercase", letterSpacing: 0.6 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   cell: { flexGrow: 1, flexBasis: 140, padding: 10, borderRadius: 10, backgroundColor: colors.lightCream },
-  value: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.primaryGreen },
+  value: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.primaryText! },
   label: { fontSize: 12, fontFamily: "Inter_400Regular", color: colors.textMid },
   attention: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6 },
   attentionText: { flex: 1, fontSize: 14, fontFamily: "Inter_500Medium", color: colors.textDark },
@@ -152,4 +153,4 @@ const s = StyleSheet.create({
   activity: { fontSize: 13, fontFamily: "Inter_400Regular", color: colors.textMid },
   notice: { flexDirection: "row", gap: 8, alignItems: "center", margin: 16, padding: 12, borderRadius: 12, backgroundColor: colors.card },
   noticeText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular" },
-});
+}));

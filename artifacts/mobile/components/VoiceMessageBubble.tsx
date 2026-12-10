@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, PanResponder, type LayoutChan
 import { createAudioPlayer } from "expo-audio";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import {
   createVoiceController, formatClock, onSessionRateChange, sessionRate, speedLabel, timeAtX,
   SKIP_SECONDS, type VoicePlayerLike, type VoiceState,
@@ -72,7 +73,7 @@ export function VoiceMessageBubble({ mediaUrl, durationSeconds, mine }: Props) {
       <View style={styles.row}>
         <Ionicons name="alert-circle-outline" size={18} color={muted} />
         <Text style={[styles.errorText, { color: muted }]}>Voice message unavailable</Text>
-        <IconButton icon="refresh" accessibilityLabel="Try playing again" onPress={() => controller.retry()} color={tint} palette="fixedLight" />
+        <IconButton icon="refresh" accessibilityLabel="Try playing again" onPress={() => controller.retry()} color={tint} />
       </View>
     );
   }
@@ -114,8 +115,8 @@ export function VoiceMessageBubble({ mediaUrl, durationSeconds, mine }: Props) {
 
       {active ? (
         <View style={styles.controls}>
-          <AppButton label={`${SKIP_SECONDS}`} onPress={() => controller.skip(-SKIP_SECONDS)} variant="tertiary" icon="play-back" accessibilityLabel={`Back ${SKIP_SECONDS} seconds`} style={{ minWidth: 44 }} palette="fixedLight" />
-          <AppButton label={`${SKIP_SECONDS}`} onPress={() => controller.skip(SKIP_SECONDS)} variant="tertiary" icon="play-forward" iconPosition="trailing" accessibilityLabel={`Forward ${SKIP_SECONDS} seconds`} style={{ minWidth: 44 }} palette="fixedLight" />
+          <AppButton label={`${SKIP_SECONDS}`} onPress={() => controller.skip(-SKIP_SECONDS)} variant="tertiary" icon="play-back" accessibilityLabel={`Back ${SKIP_SECONDS} seconds`} style={{ minWidth: 44 }} />
+          <AppButton label={`${SKIP_SECONDS}`} onPress={() => controller.skip(SKIP_SECONDS)} variant="tertiary" icon="play-forward" iconPosition="trailing" accessibilityLabel={`Forward ${SKIP_SECONDS} seconds`} style={{ minWidth: 44 }} />
           <TouchableOpacity
             style={[styles.speedChip, { borderColor: tint }]} onPress={() => controller.cycleRate()} onLongPress={() => controller.resetRate()}
             accessibilityRole="button" accessibilityLabel={`Playback speed ${speedLabel(rate)}. Tap to change`} accessibilityHint="Long press to return to normal speed"
@@ -123,7 +124,7 @@ export function VoiceMessageBubble({ mediaUrl, durationSeconds, mine }: Props) {
             <Text style={[styles.speedText, { color: tint }]}>{speedLabel(rate)}</Text>
           </TouchableOpacity>
           {rate !== 1 ? (
-            <AppButton label="1×" onPress={() => controller.resetRate()} variant="tertiary" accessibilityLabel="Normal speed" style={{ minWidth: 44 }} palette="fixedLight" />
+            <AppButton label="1×" onPress={() => controller.resetRate()} variant="tertiary" accessibilityLabel="Normal speed" style={{ minWidth: 44 }} />
           ) : null}
         </View>
       ) : null}
@@ -133,7 +134,7 @@ export function VoiceMessageBubble({ mediaUrl, durationSeconds, mine }: Props) {
 
 export default VoiceMessageBubble;
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   playBtnMine: { backgroundColor: "rgba(255,255,255,0.9)" },
   wrap: { minWidth: 200, gap: 2 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -151,4 +152,4 @@ const styles = StyleSheet.create({
   speedText: { fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
   resetText: { fontSize: 12, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
   errorText: { fontSize: 12, fontFamily: "Inter_400Regular", flex: 1 },
-});
+}));

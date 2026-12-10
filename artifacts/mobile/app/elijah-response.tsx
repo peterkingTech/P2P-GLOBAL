@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/DataContext";
 import { getApiUrl } from "@/lib/apiUrl";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import ReadableText from "@/components/ReadableText";
 import { AppButton } from "@/components/ui";
 import { currentModule as currentModuleOf } from "@/lib/learningHome";
@@ -73,7 +74,7 @@ export default function ElijahResponseScreen() {
               ? "That's okay. We won't send you any more check-ins for 30 days. Come back whenever you're ready."
               : "Your peer guide has been asked to reach out to you personally. You are not alone in this."}
           </Text>
-          <AppButton label="Return Home" onPress={() => router.replace("/(tabs)")} size="lg" palette="fixedLight" />
+          <AppButton label="Return Home" onPress={() => router.replace("/(tabs)")} size="lg" />
         </View>
       </View>
     );
@@ -90,31 +91,31 @@ export default function ElijahResponseScreen() {
         </Text>
 
         <View style={{ gap: 12, marginTop: 32 }}>
-          <AppButton label="I need a break — I am okay" onPress={() => respond("taking_break")} variant="secondary" size="lg" disabled={!!submitting} loading={submitting === "taking_break"} palette="fixedLight" />
+          <AppButton label="I need a break — I am okay" onPress={() => respond("taking_break")} variant="secondary" size="lg" disabled={!!submitting} loading={submitting === "taking_break"} />
 
-          <AppButton label="I need someone to talk to" onPress={() => respond("needs_support")} size="lg" disabled={!!submitting} loading={submitting === "needs_support"} palette="fixedLight" />
+          <AppButton label="I need someone to talk to" onPress={() => respond("needs_support")} size="lg" disabled={!!submitting} loading={submitting === "needs_support"} />
 
-          <AppButton label="I am ready to restart" onPress={() => respond("restarting")} size="lg" disabled={!!submitting} loading={submitting === "restarting"} palette="fixedLight" />
+          <AppButton label="I am ready to restart" onPress={() => respond("restarting")} size="lg" disabled={!!submitting} loading={submitting === "restarting"} />
         </View>
       </ScrollView>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   content: { paddingHorizontal: 28, paddingTop: 60 },
   reference: {
-    fontSize: 13, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold",
+    fontSize: 13, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold",
     textAlign: "center", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 20,
   },
   paragraph: { fontSize: 16, color: colors.textDark, fontFamily: "Inter_400Regular", lineHeight: 26, textAlign: "center" },
 
   confirmWrap: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
   iconRing: {
-    width: 64, height: 64, borderRadius: 32, backgroundColor: "rgba(29,158,117,0.1)",
-    borderWidth: 1.5, borderColor: "rgba(29,158,117,0.25)", alignItems: "center", justifyContent: "center", marginBottom: 20,
+    width: 64, height: 64, borderRadius: 32, backgroundColor: `${colors.accentGreen}1a`,
+    borderWidth: 1.5, borderColor: `${colors.accentGreen}40`, alignItems: "center", justifyContent: "center", marginBottom: 20,
   },
   title: { fontSize: 20, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", textAlign: "center", marginBottom: 12 },
   confirmText: { fontSize: 14, color: colors.textMid, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22, marginBottom: 28 },
-});
+}));

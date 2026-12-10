@@ -11,6 +11,7 @@ import { listFavourites, listHistory, listSaved, recentlyPlayed, type Favourites
 import { filterCards, sortCards, type LibraryFilter, type LibrarySort } from "@/lib/libraryRules";
 import { playSavedCollection, resumePlaylist } from "@/lib/listen/playlistSession";
 import { secondsForVerses, summaryLine } from "@/lib/listen/timing";
+import TC from "@/constants/colors";
 
 // My Scripture Library — playlists, collections, saved Scriptures and favourites in one place.
 // UI refinement (owner brief 2026-11-19, "show what matters now, reveal more when needed"):
@@ -310,9 +311,9 @@ function makeStyles(c: AppColors) {
     help: { fontSize: 13, lineHeight: 18, color: c.textMuted, fontFamily: "Inter_400Regular" },
     input: { minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, color: c.textDark, backgroundColor: c.lightCream, fontFamily: "Inter_400Regular", fontSize: 15 },
     row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
-    error: { color: "#C0392B", fontFamily: "Inter_500Medium", fontSize: 13 },
+    error: { color: TC.error!, fontFamily: "Inter_500Medium", fontSize: 13 },
     continue: { flexDirection: "row", alignItems: "center", gap: 12, padding: 10, borderRadius: 16, backgroundColor: c.card, marginTop: 6, borderWidth: 1, borderColor: `${c.accentGreen}55` },
-    eyebrow: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_700Bold", letterSpacing: 0.8, textTransform: "uppercase" },
+    eyebrow: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_700Bold", letterSpacing: 0.8, textTransform: "uppercase" },
     libraryHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 14 },
     section: { fontSize: 18, color: c.textDark, fontFamily: "Inter_700Bold" },
     filterRow: { flexDirection: "row", alignItems: "center", gap: 8 },

@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useData, GenerationalForestData, ForestPerson } from "@/contexts/DataContext";
 import type { ForestMenteeNode } from "@/contexts/data/types";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { STAGES, getStageFromPoints } from "@/constants/stages";
 import { getContinent, getFlagEmoji, CONTINENT_LABELS, type Continent } from "@/lib/countryGeo";
 import { Avatar } from "@/components/Avatar";
@@ -184,8 +185,8 @@ function MyForest({ data, reveal, onPerson, onLineage, onRelationships }: {
       ))}
 
       <View style={s.actions}>
-        <AppButton label="My discipleship lineage" icon="git-network-outline" variant="secondary" onPress={onLineage} palette="fixedLight" />
-        <AppButton label="My relationships" icon="people-outline" variant="tertiary" onPress={onRelationships} palette="fixedLight" />
+        <AppButton label="My discipleship lineage" icon="git-network-outline" variant="secondary" onPress={onLineage} />
+        <AppButton label="My relationships" icon="people-outline" variant="tertiary" onPress={onRelationships} />
       </View>
     </>
   );
@@ -332,7 +333,7 @@ function GlobalForest({ collective, failed, mine }: { collective: Collective | n
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.lightCream },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, paddingVertical: 10 },
   headerBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
@@ -347,11 +348,11 @@ const s = StyleSheet.create({
 
   hero: { padding: 16, borderRadius: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, gap: 14 },
   heroTop: { flexDirection: "row", alignItems: "center", gap: 12 },
-  heroBadge: { width: 56, height: 56, borderRadius: 18, backgroundColor: "rgba(29,158,117,0.10)", alignItems: "center", justifyContent: "center" },
-  heroStage: { fontSize: 22, fontFamily: "Inter_700Bold", color: "#1D9E75" },
+  heroBadge: { width: 56, height: 56, borderRadius: 18, backgroundColor: `${colors.accentGreen}1a`, alignItems: "center", justifyContent: "center" },
+  heroStage: { fontSize: 22, fontFamily: "Inter_700Bold", color: colors.accentText! },
   heroKicker: { fontSize: 10, letterSpacing: 1.5, color: colors.amber, fontFamily: "Inter_600SemiBold" },
   heroTitle: { fontSize: 17, fontFamily: "Inter_700Bold", color: colors.textDark, lineHeight: 23 },
-  heroSub: { fontSize: 13, fontFamily: "Inter_500Medium", color: colors.accentGreen, marginTop: 2 },
+  heroSub: { fontSize: 13, fontFamily: "Inter_500Medium", color: colors.accentText!, marginTop: 2 },
   heroGlobal: { backgroundColor: colors.primaryGreen, borderColor: colors.primaryGreen, gap: 6 },
   heroKickerLight: { fontSize: 10, letterSpacing: 1.5, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_600SemiBold" },
   heroTitleLight: { fontSize: 22, fontFamily: "Inter_700Bold", color: "#fff" },
@@ -361,7 +362,7 @@ const s = StyleSheet.create({
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tile: { flexGrow: 1, flexBasis: "30%", minWidth: 96, padding: 10, borderRadius: 14, backgroundColor: colors.lightCream, gap: 2 },
   tileHalf: { flexBasis: "45%" },
-  tileValue: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.primaryGreen },
+  tileValue: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.primaryText! },
   tileLabel: { fontSize: 11, fontFamily: "Inter_500Medium", color: colors.textMid },
 
   section: { fontSize: 15, fontFamily: "Inter_700Bold", color: colors.textDark, marginTop: 6 },
@@ -371,7 +372,7 @@ const s = StyleSheet.create({
   nameRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   name: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: colors.textDark, flexShrink: 1 },
   meta: { fontSize: 12, fontFamily: "Inter_400Regular", color: colors.textMuted, lineHeight: 18 },
-  youCard: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 16, borderWidth: 2, borderColor: colors.accentGreen, backgroundColor: "rgba(29,158,117,0.05)" },
+  youCard: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 16, borderWidth: 2, borderColor: colors.accentGreen, backgroundColor: `${colors.accentGreen}0d` },
   youName: { fontSize: 16, fontFamily: "Inter_700Bold", color: colors.textDark },
 
   gen: { gap: 8, padding: 12, borderRadius: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige },
@@ -406,4 +407,4 @@ const s = StyleSheet.create({
   flagEmoji: { fontSize: 14 },
   flagText: { fontSize: 12, fontFamily: "Inter_500Medium", color: colors.textDark },
   privacy: { fontSize: 11, fontFamily: "Inter_400Regular", color: colors.textMuted, textAlign: "center", lineHeight: 16, paddingHorizontal: 12 },
-});
+}));

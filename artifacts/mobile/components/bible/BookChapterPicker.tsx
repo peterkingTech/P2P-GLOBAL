@@ -120,7 +120,7 @@ function makeStyles(c: AppColors) {
     bookRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, minHeight: 52, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.borderBeige },
     bookRowCurrent: { backgroundColor: c.card },
     bookName: { flex: 1, fontSize: 16, color: c.textDark, fontFamily: "Inter_500Medium" },
-    bookNameCurrent: { color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    bookNameCurrent: { color: c.accentText!, fontFamily: "Inter_700Bold" },
     bookMeta: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
     grid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: c.card },
     chip: { width: 48, height: 44, borderRadius: 10, borderWidth: 1, borderColor: c.borderBeige, alignItems: "center", justifyContent: "center", backgroundColor: c.lightCream },

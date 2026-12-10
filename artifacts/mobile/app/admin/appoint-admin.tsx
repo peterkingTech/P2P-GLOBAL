@@ -4,8 +4,10 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useData, PublicUserProfile } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 const ROLE_OPTIONS: { value: string; label: string; needsZone?: boolean; needsCountry?: boolean }[] = [
   { value: "admin_zone", label: "Zone Admin", needsZone: true },
@@ -95,7 +97,7 @@ export default function AppointAdminScreen() {
           autoCorrect={false}
           onSubmitEditing={handleSearch}
         />
-        <AppButton label="Search" onPress={handleSearch} disabled={searching} loading={searching} palette="fixedLight" />
+        <AppButton label="Search" onPress={handleSearch} disabled={searching} loading={searching} />
       </View>
 
       {notFound && <Text style={styles.notFoundText}>No user found with that username.</Text>}
@@ -150,14 +152,14 @@ export default function AppointAdminScreen() {
             multiline
           />
 
-          <AppButton label="Appoint as Admin" onPress={handleAppoint} size="lg" disabled={submitting || !role || !reason.trim()} loading={submitting} style={{ marginTop: 24 }} palette="fixedLight" />
+          <AppButton label="Appoint as Admin" onPress={handleAppoint} size="lg" disabled={submitting || !role || !reason.trim()} loading={submitting} style={{ marginTop: 24 }} />
         </>
       )}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   content: { padding: 20, gap: 6 },
   title: { fontSize: 20, fontWeight: "700", color: colors.textDark, marginBottom: 16, fontFamily: "Inter_700Bold" },
@@ -168,10 +170,10 @@ const styles = StyleSheet.create({
     flex: 1, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige,
     borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, color: colors.textDark, fontFamily: "Inter_400Regular",
   },
-  notFoundText: { color: "#B91C1C", fontSize: 12, marginTop: 8, fontFamily: "Inter_400Regular" },
+  notFoundText: { color: TC.error!, fontSize: 12, marginTop: 8, fontFamily: "Inter_400Regular" },
   foundCard: {
-    flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "rgba(29,158,117,0.08)",
-    borderWidth: 1, borderColor: "rgba(29,158,117,0.3)", borderRadius: 12, padding: 12, marginTop: 10,
+    flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: `${colors.accentGreen}14`,
+    borderWidth: 1, borderColor: `${colors.accentGreen}4d`, borderRadius: 12, padding: 12, marginTop: 10,
   },
   foundName: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   foundSub: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" },
@@ -187,4 +189,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 10, color: colors.textDark, fontFamily: "Inter_400Regular",
   },
   textArea: { minHeight: 80, textAlignVertical: "top" },
-});
+}));

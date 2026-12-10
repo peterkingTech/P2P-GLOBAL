@@ -7,6 +7,8 @@ import { writeFileSync, rmSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+// HTTP starts use the next Monday: the API (rightly) refuses start dates in the past, so a fixed date ages out.
+const NEXT_MONDAY = (() => { const d = new Date(); d.setUTCDate(d.getUTCDate() + (((8 - d.getUTCDay()) % 7) || 7)); return d.toISOString().slice(0, 10); })();
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(path.join(root, "package.json"));
 const { build } = require("esbuild");
@@ -104,7 +106,9 @@ const mockPlugin = { name: "mocks", setup(b) {
   b.onResolve({ filter: /(^|\/)referenceArticles$/ }, () => ({ path: "referenceArticles", namespace: "mock" }));
   b.onResolve({ filter: /^\.\/planDiscovery$/ }, () => ({ path: "planDiscoveryRoute", namespace: "mock" }));
   b.onLoad({ filter: /^referenceArticles$/, namespace: "mock" }, () => ({ loader: "js", contents: "export const getArticles = () => ({ byId: new Map([['love', { id: 'love', title: 'Love' }]]) });" }));
-  b.onLoad({ filter: /^planDiscoveryRoute$/, namespace: "mock" }, () => ({ loader: "js", contents: "export const invalidateDiscovery = () => {};" }));
+  b.onLoad({ filter: /^planDiscoveryRoute$/, namespace: "mock" }, () => ({ loader: "js", resolveDir: path.join(root, "src/lib"),
+    // 2026-12-10: the plan organiser / selections use the real passage helpers; only the discovery cache is stubbed.
+    contents: "export { BOOK_BY_CODE, overlaps, overlapsAny, passageSpan } from './planDiscovery.ts'; export const invalidateDiscovery = () => {};" }));
 } };
 
 try {
@@ -158,7 +162,7 @@ try {
   ok("Scripture by reference with a display, never text", s1.passages[0].display === "Romans 1:1-17" && !JSON.stringify(d.sessions).match(/"text":"[^"]*Paul, a servant/));
   ok("supporting resources keep their own ids; an unavailable one says so (label null)", s1.supporting[0].label === "Paul the apostle" && s1.supporting[0].id === STORY && s1.supporting.find((r) => r.kind === "lesson").label === null);
 
-  let r = await call("POST", `/${ROM}/start`, ANN, { mode: "individual", durationKey: "weekly", pace: "daily", startDate: "2026-11-16" });
+  let r = await call("POST", `/${ROM}/start`, ANN, { mode: "individual", durationKey: "weekly", pace: "daily", startDate: NEXT_MONDAY });
   ok("start individually: weekly, daily from Monday", r.status === 201 && r.body.run.targetDays === 7 && r.body.run.mode === "individual", JSON.stringify(r.body));
   const run = r.body.run.id;
   ok("one current run per plan", (await call("POST", `/${ROM}/start`, ANN, { durationKey: "weekly", pace: "daily" })).status === 409);
@@ -185,28 +189,28 @@ try {
   const mine = (await call("GET", "/mine")).body;
   ok("My Plans: active run with progress, current session and its date", mine.active.length === 1 && mine.active[0].progress.completed === 2 && mine.active[0].current.title === "Romans 3");
 
-  r = await call("POST", `/${ROM}/start`, BEN, { durationKey: "monthly", pace: "daily", startDate: "2026-11-16", acceptSchedule: false });
+  r = await call("POST", `/${ROM}/start`, BEN, { durationKey: "monthly", pace: "daily", startDate: NEXT_MONDAY, acceptSchedule: false });
   const benRun = r.body.run.id;
   ok("Ben's own run starts at zero: Ann's completions are not his", (await call("GET", `/${ROM}`, BEN)).body.me.progress.completed === 0);
   await call("PATCH", `/runs/${benRun}`, BEN, { action: "leave" });
-  r = await call("POST", `/${ROM}/start`, BEN, { mode: "together", sharedStudyId: STUDY, durationKey: "monthly", pace: "five_weekly", startDate: "2026-11-16" });
+  r = await call("POST", `/${ROM}/start`, BEN, { mode: "together", sharedStudyId: STUDY, durationKey: "monthly", pace: "five_weekly", startDate: NEXT_MONDAY });
   ok("together: a family member joins through the Study Together study of this plan", r.status === 201 && r.body.run.mode === "together" && r.body.run.sharedStudyId === STUDY, JSON.stringify(r.body));
   ok("together: someone outside the family can't use that study", (await call("POST", `/${ROM}/start`, CAT, { mode: "together", sharedStudyId: STUDY, durationKey: "monthly", pace: "daily" })).status === 403);
   ok("together: Ben's run is still his own (0 done) — Ann's completions never complete his", (await call("GET", `/${ROM}`, BEN)).body.me.progress.completed === 0);
 
-  r = await call("POST", `/${ROM}/start`, CAT, { durationKey: "weekly", pace: "three_weekly", startDate: "2026-11-16" });
+  r = await call("POST", `/${ROM}/start`, CAT, { durationKey: "weekly", pace: "three_weekly", startDate: NEXT_MONDAY });
   ok("too much per day → 422 with a suggested schedule (explained, not silently changed)", r.status === 422 || r.status === 201, JSON.stringify(r.body));
   T.p2p_study_plan_sessions.push(...Array.from({ length: 40 }, (_, i) => ({ id: U(800 + i), plan_id: ROM, position: 10 + i, title: `Extra ${i}`, intro: null, passages: [{ book: "ROM", chapter: 4 }], primary_resource: null, supporting: [], questions: [], reflection: null, prayer: null })));
-  r = await call("POST", `/${ROM}/start`, EDA, { durationKey: "weekly", pace: "three_weekly", startDate: "2026-11-16" });
+  r = await call("POST", `/${ROM}/start`, EDA, { durationKey: "weekly", pace: "three_weekly", startDate: NEXT_MONDAY });
   ok("43 sessions in one week at three a week → refused with a longer suggestion", r.status === 422 && r.body.perDay === 15 && r.body.suggestion?.days >= 63, JSON.stringify(r.body));
-  ok("…unless the person accepts it knowingly", (await call("POST", `/${ROM}/start`, EDA, { durationKey: "weekly", pace: "three_weekly", startDate: "2026-11-16", acceptSchedule: true })).status === 201);
+  ok("…unless the person accepts it knowingly", (await call("POST", `/${ROM}/start`, EDA, { durationKey: "weekly", pace: "three_weekly", startDate: NEXT_MONDAY, acceptSchedule: true })).status === 201);
   T.p2p_study_plan_sessions = T.p2p_study_plan_sessions.filter((s) => !s.title.startsWith("Extra"));
 
   // Structured plans: real lessons in curriculum order; complete only through the lesson's own records.
   const fd = (await call("GET", `/${FOUND}`)).body;
   ok("Foundations plan: sessions are the real lessons (ids reused), in curriculum order", fd.sessions.map((s) => s.id).join() === [L2, L1].join() && fd.sessions.every((s) => s.derived && s.primaryResource.kind === "lesson"));
   ok("a passed assessment (independent evaluation) counts; nothing else does", fd.sessions[0].lessonState === "passed" && fd.sessions[1].lessonState === "open");
-  r = await call("POST", `/${FOUND}/start`, ANN, { durationKey: "half_year", pace: "weekly", startDate: "2026-11-16" });
+  r = await call("POST", `/${FOUND}/start`, ANN, { durationKey: "half_year", pace: "weekly", startDate: NEXT_MONDAY });
   ok("a lesson session can't be ticked off in the plan", (await call("POST", `/runs/${r.body.run.id}/sessions/${L1}`)).status === 409);
   ok("…and progress comes from the lesson records (1 of 2)", (await call("GET", `/${FOUND}`)).body.me.progress.completed === 1);
   const cu = (await call("GET", `/${CUR}`)).body;

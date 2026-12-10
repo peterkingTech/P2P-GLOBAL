@@ -15,6 +15,7 @@ import {
   type Attachment, type AttachmentStatus, type TargetKind,
 } from "@/lib/learningAttachmentsApi";
 import { AppButton, IconButton } from "@/components/ui";
+import TC from "@/constants/colors";
 
 // Drawings, photos and PDFs on a Comprehensive Check answer. Optional: the
 // typed answer box above it always works, and nothing here is required.
@@ -206,11 +207,11 @@ function makeStyles(c: AppColors) {
   return StyleSheet.create({
     wrap: { gap: 6, marginTop: 6, marginBottom: 6 },
     row: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-    addText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    addText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     item: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 10, minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card },
     itemText: { fontSize: 13, color: c.textDark, fontFamily: "Inter_500Medium" },
     caption: { fontSize: 12, color: c.textMid, fontFamily: "Inter_400Regular" },
-    itemError: { fontSize: 12, color: "#B91C1C", fontFamily: "Inter_500Medium" },
+    itemError: { fontSize: 12, color: TC.error!, fontFamily: "Inter_500Medium" },
     track: { height: 4, borderRadius: 2, backgroundColor: c.borderBeige, overflow: "hidden", marginTop: 4 },
     fill: { height: 4, backgroundColor: c.accentGreen },
   });

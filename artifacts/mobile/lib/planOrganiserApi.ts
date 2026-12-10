@@ -43,6 +43,12 @@ export const durationAdvice = (b: { question?: string; selections?: Selection[];
   apiRequest<DurationAdvice>("/study-workspace/duration-advice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) },
     { fallbackError: "" });
 
+/** "Add supporting resources": everything P2P has for a word or subject, as resources a plan can store. */
+export interface FoundResource { key: string; category: OrganiserCategory; origin: Origin; stage: StageKey; resource: Resource; title: string; subtitle: string | null; source: string }
+export const findResources = (q: string, tr?: string | null) =>
+  apiRequest<{ q: string; items: FoundResource[] }>(`/study-workspace/resources?q=${encodeURIComponent(q)}${tr ? `&t=${encodeURIComponent(tr)}` : ""}`, {},
+    { fallbackError: "We couldn't search right now. Please try again." });
+
 /** One entry per selection: the same passage (or subject, ignoring case) is never added twice. */
 export const selectionKey = (s: Selection, text: (p: Passage) => string) => (s.kind === "passage" ? `p:${text(s)}` : `s:${s.label.trim().toLowerCase()}`);
 

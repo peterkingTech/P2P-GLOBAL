@@ -7,6 +7,7 @@ import SyncedMediaPlayer from "./SyncedMediaPlayer";
 import { colors, radii, spacing, type, MIN_TOUCH_TARGET } from "@/lib/togetherTheme";
 import type { WorshipSession } from "@/lib/familyApi";
 import { AppButton } from "@/components/ui";
+import { themedStyles } from "@/lib/themedStyles";
 
 interface Props {
   session: WorshipSession;
@@ -71,7 +72,7 @@ export default function SharedMedia({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   returnToLiveBadge: {
     position: "absolute", bottom: 10, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: spacing.xs,
     backgroundColor: "rgba(0,0,0,0.8)", borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: 7, borderWidth: 1, borderColor: colors.connection,
@@ -80,4 +81,4 @@ const styles = StyleSheet.create({
   controlRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.md },
   playBtn: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, borderRadius: MIN_TOUCH_TARGET / 2, backgroundColor: colors.growth, alignItems: "center", justifyContent: "center" },
   input: { flex: 1, backgroundColor: colors.surfaceRaised, borderRadius: radii.md, paddingHorizontal: spacing.md, minHeight: MIN_TOUCH_TARGET, color: colors.textPrimary, ...type.body },
-});
+}));

@@ -8,7 +8,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/DataContext";
 import { resolveMediaUpload } from "@/lib/mediaUpload";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { showAlert } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 export default function ChurchBrandingSettingsScreen() {
   const insets = useSafeAreaInsets();
@@ -97,7 +99,7 @@ export default function ChurchBrandingSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   backBtn: { padding: 4 },
@@ -117,6 +119,6 @@ const styles = StyleSheet.create({
   logoPreview: { width: 120, height: 120, borderRadius: 20 },
   logoPickerText: { color: colors.textMid, fontSize: 11, marginTop: 6, fontFamily: "Inter_400Regular" },
   logoActionsRow: { flexDirection: "row", gap: 20, marginTop: 12 },
-  actionText: { color: colors.accentGreen, fontSize: 13, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-  actionTextDestructive: { color: "#B91C1C", fontSize: 13, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-});
+  actionText: { color: colors.accentText!, fontSize: 13, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+  actionTextDestructive: { color: TC.error!, fontSize: 13, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+}));

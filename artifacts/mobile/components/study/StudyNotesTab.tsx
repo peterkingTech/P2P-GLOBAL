@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, ActivityIndicator } from "react-native";
 import { useData, UserNote } from "@/contexts/DataContext";
 import type { useStudySession } from "@/hooks/useStudySession";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 // Study Together C4/C6 — lesson-scoped personal notes. Strictly personal:
 // this only ever reads/writes the CURRENT user's own p2p_user_notes rows
@@ -66,7 +68,7 @@ export function StudyNotesTab({ session }: { session: ReturnType<typeof useStudy
           value={draft}
           onChangeText={setDraft}
           placeholder="What I learned… questions to revisit… things to apply…"
-          placeholderTextColor="rgba(255,255,255,0.4)"
+          placeholderTextColor={TC.inputPlaceholder}
           multiline
         />
         <TouchableOpacity accessibilityRole="button" style={[styles.saveBtn, (!draft.trim() || saving) && styles.saveBtnDisabled]} onPress={handleSave} disabled={!draft.trim() || saving}>
@@ -75,7 +77,7 @@ export function StudyNotesTab({ session }: { session: ReturnType<typeof useStudy
       </View>
 
       {loading ? (
-        <ActivityIndicator color="#1D9E75" />
+        <ActivityIndicator color={TC.accentText} />
       ) : notes.length === 0 ? (
         <Text style={styles.emptyText}>No notes yet for this lesson.</Text>
       ) : (
@@ -113,22 +115,22 @@ export function StudyNotesTab({ session }: { session: ReturnType<typeof useStudy
   );
 }
 
-const styles = StyleSheet.create({
-  hint: { color: "rgba(255,255,255,0.5)", fontSize: 12, fontFamily: "Inter_400Regular", fontStyle: "italic" },
-  composeBox: { backgroundColor: "#1A241E", borderRadius: 14, padding: 12, gap: 10 },
-  input: { color: "#fff", fontSize: 14, fontFamily: "Inter_400Regular", minHeight: 70, textAlignVertical: "top" },
-  saveBtn: { backgroundColor: "#1D9E75", borderRadius: 10, paddingVertical: 10, alignItems: "center", justifyContent: "center" },
+const styles = themedStyles(() => StyleSheet.create({
+  hint: { color: TC.textMuted, fontSize: 12, fontFamily: "Inter_400Regular", fontStyle: "italic" },
+  composeBox: { backgroundColor: TC.surfaceElevated, borderRadius: 14, padding: 12, gap: 10 },
+  input: { color: TC.textPrimary, fontSize: 14, fontFamily: "Inter_400Regular", minHeight: 70, textAlignVertical: "top" },
+  saveBtn: { backgroundColor: TC.primaryGreen, borderRadius: 10, paddingVertical: 10, alignItems: "center", justifyContent: "center" },
   saveBtnDisabled: { opacity: 0.5 },
   saveBtnText: { color: "#fff", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  emptyText: { color: "rgba(255,255,255,0.5)", fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 16 },
-  noteCard: { backgroundColor: "#141F19", borderRadius: 12, padding: 14, gap: 6 },
-  noteBody: { color: "#fff", fontSize: 14, fontFamily: "Inter_400Regular", lineHeight: 20 },
+  emptyText: { color: TC.textMuted, fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 16 },
+  noteCard: { backgroundColor: TC.surface, borderRadius: 12, padding: 14, gap: 6 },
+  noteBody: { color: TC.textPrimary, fontSize: 14, fontFamily: "Inter_400Regular", lineHeight: 20 },
   noteFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
-  noteDate: { color: "rgba(255,255,255,0.4)", fontSize: 11, fontFamily: "Inter_400Regular" },
-  editLink: { color: "#1D9E75", fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  editInput: { color: "#fff", fontSize: 14, fontFamily: "Inter_400Regular", minHeight: 60, textAlignVertical: "top" },
+  noteDate: { color: TC.textMuted, fontSize: 11, fontFamily: "Inter_400Regular" },
+  editLink: { color: TC.accentText, fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  editInput: { color: TC.textPrimary, fontSize: 14, fontFamily: "Inter_400Regular", minHeight: 60, textAlignVertical: "top" },
   editRow: { flexDirection: "row", gap: 8, justifyContent: "flex-end" },
   editCancelBtn: { paddingHorizontal: 12, paddingVertical: 8, justifyContent: "center" },
-  editCancelText: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontFamily: "Inter_500Medium" },
-  editSaveBtn: { backgroundColor: "#1D9E75", borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8, minWidth: 60, alignItems: "center" },
-});
+  editCancelText: { color: TC.textSecondary, fontSize: 12, fontFamily: "Inter_500Medium" },
+  editSaveBtn: { backgroundColor: TC.primaryGreen, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8, minWidth: 60, alignItems: "center" },
+}));

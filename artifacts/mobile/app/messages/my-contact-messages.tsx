@@ -5,11 +5,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useData, ContactMessageListItem, ContactMessageStatus } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 const STATUS_DISPLAY: Record<ContactMessageStatus, { label: string; color: string; icon: string }> = {
   unread: { label: "Received", color: "#888", icon: "📩" },
   read: { label: "Being reviewed", color: "#B8860B", icon: "👁️" },
-  replied: { label: "Replied", color: "#1D9E75", icon: "✅" },
+  replied: { label: "Replied", color: colors.accentText!, icon: "✅" },
   forwarded: { label: "Being handled", color: "#4A90D9", icon: "↗️" },
   closed: { label: "Resolved", color: "#555", icon: "✓" },
 };
@@ -84,7 +85,7 @@ export default function MyContactMessages() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center" },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginBottom: 12 },
@@ -99,4 +100,4 @@ const styles = StyleSheet.create({
   statusBadgeText: { fontSize: 11, fontWeight: "700", fontFamily: "Inter_700Bold" },
   cardMeta: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular" },
   cardReference: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
-});
+}));

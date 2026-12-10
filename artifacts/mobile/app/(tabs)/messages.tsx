@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useMemo, useState } from "react";
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
@@ -24,14 +25,16 @@ import { mailUnread } from "@/lib/mailApi";
 import "@/lib/i18n";
 import { withScreenBoundary } from "@/components/ScreenErrorBoundary";
 import SyncStatusBanner from "@/components/offline/SyncStatusBanner";
+import TC from "@/constants/colors";
 
-// Three separate spaces: Chats (one-to-one, informal), P2P Mail (formal letters, never mixed into a chat)
-// and Groups (private groups, Family & Church, Peer Groups, Circles and Communities). Each has its own badge.
+// Three separate spaces, in this order (owner 2026-12-09): Chats (one-to-one, informal), Groups (private groups,
+// Family & Church, Peer Groups, Circles and Communities) and P2P Mail (formal letters, never mixed into a chat).
+// Each has its own badge.
 type Section = "chats" | "mail" | "groups";
 const SECTIONS: { key: Section; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { key: "chats", label: "Chats", icon: "chatbubble-ellipses-outline" },
-  { key: "mail", label: "P2P Mail", icon: "mail-outline" },
   { key: "groups", label: "Groups", icon: "people-outline" },
+  { key: "mail", label: "P2P Mail", icon: "mail-outline" },
 ];
 type TabKey = "all" | "unread" | "favourites";
 const TABS: { key: TabKey; label: string }[] = [
@@ -50,7 +53,7 @@ function makeStyles(c: AppColors) {
     },
     headerTitle: { fontSize: 22, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     historyBtn: {
-      width: 38, height: 38, borderRadius: 19, backgroundColor: "rgba(29,158,117,0.1)",
+      width: 38, height: 38, borderRadius: 19, backgroundColor: withAlpha(c.accentGreen, 0.1),
       alignItems: "center", justifyContent: "center",
     },
     searchRow: {
@@ -68,7 +71,7 @@ function makeStyles(c: AppColors) {
     sectionBadge: { minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, alignItems: "center", justifyContent: "center", backgroundColor: c.accentGreen },
     sectionBadgeActive: { backgroundColor: "#fff" },
     sectionBadgeText: { fontSize: 10.5, color: "#fff", fontFamily: "Inter_700Bold" },
-    sectionBadgeTextActive: { color: c.accentGreen },
+    sectionBadgeTextActive: { color: c.accentText! },
     tabsRow: { flexDirection: "row", paddingHorizontal: 16, gap: 6, marginBottom: 8 },
     tabChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16 },
     tabChipActive: { backgroundColor: c.accentGreen },
@@ -80,7 +83,7 @@ function makeStyles(c: AppColors) {
       backgroundColor: "rgba(184,134,11,0.1)", borderWidth: 1, borderColor: "rgba(184,134,11,0.3)",
       borderRadius: 12,
     },
-    requestsBannerText: { fontSize: 13, fontWeight: "600", color: "#B8860B", fontFamily: "Inter_600SemiBold" },
+    requestsBannerText: { fontSize: 13, fontWeight: "600", color: TC.warning!, fontFamily: "Inter_600SemiBold" },
     loadErrorBanner: {
       flexDirection: "row", alignItems: "center", gap: 8,
       marginHorizontal: 20, marginBottom: 8, padding: 12,
@@ -88,16 +91,16 @@ function makeStyles(c: AppColors) {
       borderRadius: 12,
     },
     loadErrorBannerText: { flex: 1, fontSize: 12, color: "#8A6410", fontFamily: "Inter_400Regular" },
-    loadErrorBannerRetry: { fontSize: 12, fontWeight: "700", color: "#B8860B", fontFamily: "Inter_700Bold" },
+    loadErrorBannerRetry: { fontSize: 12, fontWeight: "700", color: TC.warning!, fontFamily: "Inter_700Bold" },
     contactP2PButton: {
       flexDirection: "row", alignItems: "center", justifyContent: "space-between",
       marginHorizontal: 20, marginBottom: 4, padding: 14,
-      backgroundColor: "rgba(29,158,117,0.08)", borderWidth: 1, borderColor: "rgba(29,158,117,0.25)",
+      backgroundColor: withAlpha(c.accentGreen, 0.08), borderWidth: 1, borderColor: withAlpha(c.accentGreen, 0.25),
       borderRadius: 14,
     },
     contactP2PLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
     contactP2PIcon: {
-      width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(29,158,117,0.15)",
+      width: 40, height: 40, borderRadius: 20, backgroundColor: withAlpha(c.accentGreen, 0.15),
       alignItems: "center", justifyContent: "center",
     },
     contactP2PTitle: { fontSize: 14, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
@@ -118,7 +121,7 @@ function makeStyles(c: AppColors) {
     },
     avatarCircle: {
       width: 46, height: 46, borderRadius: 23,
-      backgroundColor: "rgba(29,158,117,0.12)",
+      backgroundColor: withAlpha(c.accentGreen, 0.12),
       alignItems: "center", justifyContent: "center",
     },
     rowTop: { flexDirection: "row", alignItems: "center" },
@@ -345,7 +348,7 @@ function MessagesTab() {
       {pendingConnectionRequestCount > 0 && (
         <TouchableOpacity accessibilityRole="button" style={styles.requestsBanner} onPress={() => router.push("/connections/requests" as any)}>
           <Text style={styles.requestsBannerText}>Message Requests ({pendingConnectionRequestCount})</Text>
-          <Ionicons name="chevron-forward" size={16} color="#B8860B" />
+          <Ionicons name="chevron-forward" size={16} color={TC.warning!} />
         </TouchableOpacity>
       )}
 
@@ -355,7 +358,7 @@ function MessagesTab() {
           instead of it looking like the conversations are just gone. */}
       {conversationsLoadError && (
         <TouchableOpacity accessibilityRole="button" style={styles.loadErrorBanner} onPress={() => loadConversations()} activeOpacity={0.8}>
-          <Ionicons name="warning-outline" size={16} color="#B8860B" />
+          <Ionicons name="warning-outline" size={16} color={TC.warning!} />
           <Text style={styles.loadErrorBannerText} numberOfLines={2}>{conversationsLoadError}</Text>
           <Text style={styles.loadErrorBannerRetry}>Retry</Text>
         </TouchableOpacity>
@@ -405,7 +408,7 @@ function MessagesTab() {
                       {item.name ?? "Conversation"}
                     </Text>
                     {item.otherUserOfficialType && <OfficialBadge accountType={item.otherUserOfficialType} size="small" />}
-                    {item.isPinnedBySystem && !item.otherUserOfficialType && <MaterialIcons name="push-pin" size={13} color="#C0392B" style={styles.systemPin} />}
+                    {item.isPinnedBySystem && !item.otherUserOfficialType && <MaterialIcons name="push-pin" size={13} color={TC.error!} style={styles.systemPin} />}
                   </View>
                   <View style={styles.rowSubLine}>
                     {item.lastMessageStatus && (

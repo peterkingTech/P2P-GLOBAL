@@ -9,6 +9,7 @@ import { getFamilyDetail, inviteToFamily, removeFamilyMember, type FamilyDetailR
 import { FamilyMemberList } from "@/components/family/FamilyMemberList";
 import { FamilyInvitePanel } from "@/components/family/FamilyInvitePanel";
 import { AppButton } from "@/components/ui";
+import { LeadershipLink, SharedReflectionsLink } from "@/components/leadership/LeadershipBits";
 import { showAlert, confirmAction } from "@/lib/alerts";
 
 
@@ -36,7 +37,7 @@ export default function FamilyMembersScreen() {
   const [callingUserId, setCallingUserId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (!familyId) return;
+    if (!familyId) { setError("No Family Circle selected. Open it from your Family Circles."); setLoading(false); return; }
     try {
       setData(await getFamilyDetail(familyId));
       setError(null);
@@ -115,6 +116,9 @@ export default function FamilyMembersScreen() {
           onCall={handleCall}
           callingUserId={callingUserId}
         />
+
+        {familyId ? <LeadershipLink kind="family" id={familyId} name={data?.family.name} manage={!!data?.canManage} /> : null}
+        {familyId ? <View style={{ marginTop: 10 }}><SharedReflectionsLink kind="family" id={familyId} name={data?.family.name} /></View> : null}
 
         {data?.canManage ? (
           <View style={[styles.inviteCard]}>

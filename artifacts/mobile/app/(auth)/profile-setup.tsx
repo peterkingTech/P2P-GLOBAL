@@ -15,6 +15,7 @@ import { useAuth, SpiritualGift, MinistryRole } from "@/contexts/AuthContext";
 import { LocationVerifier, VerifiedLocation } from "@/components/LocationVerifier";
 import MinistryRolePicker from "@/components/MinistryRolePicker";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 
 const GIFTS: { key: SpiritualGift; label: string; icon: string }[] = [
@@ -175,7 +176,7 @@ export default function ProfileSetupScreen() {
               </Text>
               {selected && (
                 <View style={styles.checkmark}>
-                  <Ionicons name="checkmark" size={12} color={colors.cream} />
+                  <Ionicons name="checkmark" size={12} color={colors.textDark} />
                 </View>
               )}
             </TouchableOpacity>
@@ -183,12 +184,12 @@ export default function ProfileSetupScreen() {
         })}
       </View>
 
-      <AppButton label={selectedGifts.length === 0 ? "Skip for Now" : "Continue"} onPress={handleGiftsDone} size="lg" disabled={loading} loading={loading} palette="fixedLight" />
+      <AppButton label={selectedGifts.length === 0 ? "Skip for Now" : "Continue"} onPress={handleGiftsDone} size="lg" disabled={loading} loading={loading} />
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   content: { paddingHorizontal: 24 },
   header: { alignItems: "center", marginBottom: 36 },
@@ -196,9 +197,9 @@ const styles = StyleSheet.create({
     width: 90,
     height: 90,
     borderRadius: 45,
-    backgroundColor: "rgba(186,117,23,0.12)",
+    backgroundColor: `${colors.amber}1f`,
     borderWidth: 1.5,
-    borderColor: "rgba(186,117,23,0.3)",
+    borderColor: `${colors.amber}4d`,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 20,
@@ -245,7 +246,7 @@ const styles = StyleSheet.create({
     color: colors.textDark,
     fontFamily: "Inter_600SemiBold",
   },
-  giftLabelSelected: { color: colors.cream },
+  giftLabelSelected: { color: colors.textDark },
   checkmark: {
     position: "absolute",
     top: 8,
@@ -257,4 +258,4 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-});
+}));

@@ -10,6 +10,7 @@ import { AppButton, IconButton } from "@/components/ui";
 import { withScreenBoundary } from "@/components/ScreenErrorBoundary";
 import { getPlan, setSessionDone, updateRun, type PlanDetail, type Resource } from "@/lib/studyPlansApi";
 import { passageRoute, passageText, resourceRoute } from "@/lib/studyPlansUi";
+import PlanSessionReflection from "@/components/reflections/PlanSessionReflection";
 
 // P2P PLANS — ONE SESSION (owner brief §13, §6). Only the sections this session has: Scripture (opens the
 // EXISTING Bible reader — translation, audio, highlighting and full screen are the reader's own), the
@@ -130,7 +131,9 @@ function PlanSessionScreen() {
           </View>
         ) : null}
 
-        {x.reflection ? <View style={s.card}><Text style={s.label}>{t("p2pPlans.session.reflection")}</Text><Text style={s.body}>{x.reflection}</Text></View> : null}
+        {/* The reflection prompt, the person's own answer (private by default) and their choice to share it. */}
+        {x.reflection ? (x.derived ? <View style={s.card}><Text style={s.label}>{t("p2pPlans.session.reflection")}</Text><Text style={s.body}>{x.reflection}</Text></View>
+          : <PlanSessionReflection key={x.id} sessionId={x.id} prompt={x.reflection} />) : null}
         {x.prayer ? <View style={s.card}><Text style={s.label}>{t("p2pPlans.session.prayer")}</Text><Text style={s.body}>{x.prayer}</Text></View> : null}
 
         {!x.derived ? (
@@ -165,9 +168,9 @@ function makeStyles(c: AppColors) {
     body: { fontSize: 15, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 22 },
     meta: { fontSize: 13, color: c.textMid, fontFamily: "Inter_600SemiBold" },
     small: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
-    ok: { color: c.primaryGreen },
-    kicker: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
-    label: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    ok: { color: c.primaryText! },
+    kicker: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    label: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
     card: { padding: 14, gap: 8, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     cardTitle: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold" },
     rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" },

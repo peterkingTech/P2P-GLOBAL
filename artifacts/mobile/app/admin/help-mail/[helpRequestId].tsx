@@ -18,6 +18,7 @@ import { OfficialBadge } from "@/components/OfficialBadge";
 import { apiFetch } from "@/lib/apiClient";
 import { startPeerCall, buildCallRouteParams } from "@/lib/callStart";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { showAlert } from "@/lib/alerts";
 import { useMessagePlaceholder } from "@/lib/messagePrivacy";
 
@@ -28,7 +29,7 @@ const TIER_CONFIG: Record<"crisis" | "struggling", {
   officialType: OfficialAccountType; department: ComposeDepartment; defaultSubject: string; label: string; color: string;
 }> = {
   crisis: { officialType: "crisis_response", department: "crisis_safeguarding", defaultSubject: "Response to your crisis help request", label: "CRISIS", color: "#B91C1C" },
-  struggling: { officialType: "support", department: "support_help", defaultSubject: "Response to your help request", label: "STRUGGLING", color: colors.accentGreen },
+  struggling: { officialType: "support", department: "support_help", defaultSubject: "Response to your help request", label: "STRUGGLING", color: colors.accentText! },
 };
 
 // Official mail thread for a Help Request — replaces the old personal-DM
@@ -187,7 +188,7 @@ export default function HelpMailThreadScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   header: {
     flexDirection: "row", alignItems: "center", gap: 12,
@@ -226,4 +227,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accentGreen, alignItems: "center", justifyContent: "center",
   },
   sendBtnDisabled: { opacity: 0.5 },
-});
+}));

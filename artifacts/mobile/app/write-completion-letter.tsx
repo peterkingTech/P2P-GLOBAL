@@ -161,8 +161,8 @@ export default function WriteCompletionLetterScreen() {
 
         {!alreadySent && (
           <View style={styles.actionsRow}>
-            <AppButton label="Save Draft" onPress={handleSaveDraft} variant="outline" size="lg" disabled={saving !== null} loading={saving === "draft"} style={{ flex: 1 }} palette="fixedLight" />
-            <AppButton label="Send Letter" onPress={handleSendPress} size="lg" disabled={!canSend || saving !== null} loading={saving === "send"} style={{ flex: 1 }} palette="fixedLight" />
+            <AppButton label="Save Draft" onPress={handleSaveDraft} variant="outline" size="lg" disabled={saving !== null} loading={saving === "draft"} style={{ flex: 1 }} />
+            <AppButton label="Send Letter" onPress={handleSendPress} size="lg" disabled={!canSend || saving !== null} loading={saving === "send"} style={{ flex: 1 }} />
           </View>
         )}
       </ScrollView>
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 12, borderWidth: 1, borderColor: "rgba(29,158,117,0.3)",
     padding: 12, marginBottom: 20,
   },
-  sentBannerText: { flex: 1, fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_400Regular" },
+  sentBannerText: { flex: 1, fontSize: 12, color: colors.accentText!, fontFamily: "Inter_400Regular" },
 
   promptsWrap: { gap: 8, marginBottom: 20 },
   promptRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, paddingVertical: 6 },

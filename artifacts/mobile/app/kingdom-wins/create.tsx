@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, ScrollView, Switch } from "react-native";
 import { Stack, useRouter } from "expo-router";
@@ -253,11 +254,11 @@ function makeStyles(c: AppColors) {
     title: { fontSize: 17, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     typeRow: { flexDirection: "row", gap: 8 },
     typeBtn: { flex: 1, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 10, backgroundColor: c.card },
-    typeBtnActive: { borderColor: c.accentGreen, backgroundColor: "rgba(29,158,117,0.08)" },
+    typeBtnActive: { borderColor: c.accentGreen, backgroundColor: withAlpha(c.accentGreen, 0.08) },
     typeBtnText: { fontSize: 13, color: c.textDark, fontFamily: "Inter_700Bold" },
-    typeBtnTextActive: { color: c.accentGreen },
+    typeBtnTextActive: { color: c.accentText! },
     typeBtnHint: { fontSize: 10, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
-    typeBtnHintActive: { color: c.accentGreen },
+    typeBtnHintActive: { color: c.accentText! },
     guidedHint: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 10, fontStyle: "italic" },
     fieldLabel: { fontSize: 12, color: c.textMid, fontFamily: "Inter_600SemiBold", marginTop: 14, marginBottom: 6 },
     input: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular" },

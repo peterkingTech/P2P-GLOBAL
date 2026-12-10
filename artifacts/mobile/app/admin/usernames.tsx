@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/apiClient";
 import { validateUsername, formatUsername } from "@/lib/username";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { showAlert, confirmAction } from "@/lib/alerts";
 
@@ -192,7 +193,7 @@ export default function AdminUsernamesScreen() {
 
       {tab === "reserved" && (
         <>
-          <AppButton label="Reserve a Username" onPress={() => setReserveModalOpen(true)} icon="add-circle" style={{ marginHorizontal: 14, marginTop: 12 }} palette="fixedLight" />
+          <AppButton label="Reserve a Username" onPress={() => setReserveModalOpen(true)} icon="add-circle" style={{ marginHorizontal: 14, marginTop: 12 }} />
           {reservedLoading ? (
             <View style={styles.loading}><ActivityIndicator color={colors.accentGreen} /></View>
           ) : (
@@ -207,7 +208,7 @@ export default function AdminUsernamesScreen() {
                     <Text style={styles.cardUsername}>@{item.username}</Text>
                     {item.reason && <Text style={styles.cardSub}>{item.reason}</Text>}
                   </View>
-                  <AppButton label="Unreserve" onPress={() => confirmUnreserve(item.username)} variant="outline" size="sm" disabled={actingId === item.username} loading={actingId === item.username} style={{ minWidth: 70 }} palette="fixedLight" />
+                  <AppButton label="Unreserve" onPress={() => confirmUnreserve(item.username)} variant="outline" size="sm" disabled={actingId === item.username} loading={actingId === item.username} style={{ minWidth: 70 }} />
                 </View>
               )}
             />
@@ -247,7 +248,7 @@ export default function AdminUsernamesScreen() {
                   <Text style={styles.cardSub}>{item.role} {item.isPrivate ? "· private profile" : ""}</Text>
                 </View>
                 {item.username && (
-                  <AppButton label="Force Change" onPress={() => confirmForceChange(item)} variant="outline" size="sm" disabled={actingId === item.userId} loading={actingId === item.userId} style={{ minWidth: 70 }} palette="fixedLight" />
+                  <AppButton label="Force Change" onPress={() => confirmForceChange(item)} variant="outline" size="sm" disabled={actingId === item.userId} loading={actingId === item.userId} style={{ minWidth: 70 }} />
                 )}
               </View>
             )}
@@ -271,8 +272,8 @@ export default function AdminUsernamesScreen() {
                   <Text style={styles.cardSub}>{item.fullName ?? "Unnamed"} · {item.email ?? "no email"}</Text>
                 </View>
                 <View style={{ flexDirection: "row", gap: 8 }}>
-                  <AppButton label="Confirm" onPress={() => handleForceChangeFromFlagged(item.userId)} variant="outline" size="sm" disabled={actingId === item.userId} style={{ minWidth: 70 }} palette="fixedLight" />
-                  <AppButton label="Dismiss" onPress={() => handleDismissFlag(item.userId)} variant="outline" size="sm" disabled={actingId === item.userId} loading={actingId === item.userId} style={{ minWidth: 70 }} palette="fixedLight" />
+                  <AppButton label="Confirm" onPress={() => handleForceChangeFromFlagged(item.userId)} variant="outline" size="sm" disabled={actingId === item.userId} style={{ minWidth: 70 }} />
+                  <AppButton label="Dismiss" onPress={() => handleDismissFlag(item.userId)} variant="outline" size="sm" disabled={actingId === item.userId} loading={actingId === item.userId} style={{ minWidth: 70 }} />
                 </View>
               </View>
             )}
@@ -301,8 +302,8 @@ export default function AdminUsernamesScreen() {
               placeholderTextColor={colors.textMuted}
             />
             <View style={styles.modalActions}>
-              <AppButton label="Cancel" onPress={() => setReserveModalOpen(false)} variant="outline" style={{ flex: 1 }} palette="fixedLight" />
-              <AppButton label="Reserve" onPress={handleReserve} disabled={reserving} loading={reserving} style={{ flex: 1 }} palette="fixedLight" />
+              <AppButton label="Cancel" onPress={() => setReserveModalOpen(false)} variant="outline" style={{ flex: 1 }} />
+              <AppButton label="Reserve" onPress={handleReserve} disabled={reserving} loading={reserving} style={{ flex: 1 }} />
             </View>
           </View>
         </View>
@@ -311,7 +312,7 @@ export default function AdminUsernamesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   filterBar: { flexDirection: "row", gap: 8, flexWrap: "wrap", padding: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige },
@@ -345,4 +346,4 @@ const styles = StyleSheet.create({
   modalActions: { flexDirection: "row", gap: 10, marginTop: 4 },
   modalCancelText: { fontSize: 14, fontWeight: "600", color: colors.textMid, fontFamily: "Inter_600SemiBold" },
   modalConfirmText: { fontSize: 14, fontWeight: "700", color: "#fff", fontFamily: "Inter_700Bold" },
-});
+}));

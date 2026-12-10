@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useData, UserHighlight } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
@@ -105,7 +106,7 @@ export default function Highlights() {
             </View>
             <TextInput style={styles.input} placeholder="Reference (e.g. John 3:16)" placeholderTextColor={colors.textMuted} value={reference} onChangeText={setReference} />
             <TextInput style={[styles.input, styles.textarea]} placeholder="Quote (optional)" placeholderTextColor={colors.textMuted} value={quote} onChangeText={setQuote} multiline numberOfLines={4} />
-            <AppButton label="Save Highlight" onPress={handleSave} disabled={saving} loading={saving} palette="fixedLight" />
+            <AppButton label="Save Highlight" onPress={handleSave} disabled={saving} loading={saving} />
           </View>
         </View>
       </Modal>
@@ -113,7 +114,7 @@ export default function Highlights() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   card: {
     flexDirection: "row", gap: 10, backgroundColor: colors.card, borderRadius: 14,
@@ -121,7 +122,7 @@ const styles = StyleSheet.create({
   },
   refRow: { flexDirection: "row", alignItems: "center" },
   colorDot: { width: 8, height: 8, borderRadius: 4, marginRight: 5 },
-  reference: { fontSize: 14, fontWeight: "700", color: colors.primaryGreen, fontFamily: "Inter_700Bold" },
+  reference: { fontSize: 14, fontWeight: "700", color: colors.primaryText!, fontFamily: "Inter_700Bold" },
   quote: { fontSize: 13, color: colors.textMid, marginTop: 4, fontStyle: "italic", fontFamily: "Inter_400Regular", lineHeight: 18 },
   date: { fontSize: 11, color: colors.textMuted, marginTop: 6, fontFamily: "Inter_400Regular" },
   empty: { alignItems: "center", gap: 12, marginTop: 60 },
@@ -140,4 +141,4 @@ const styles = StyleSheet.create({
     borderRadius: 12, padding: 12, color: colors.textDark, fontSize: 14, fontFamily: "Inter_400Regular", marginBottom: 12,
   },
   textarea: { minHeight: 80, textAlignVertical: "top" },
-});
+}));

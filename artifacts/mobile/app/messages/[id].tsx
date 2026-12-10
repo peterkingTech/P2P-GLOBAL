@@ -33,6 +33,7 @@ import AudioRecorder from "@/components/AudioRecorder";
 import { VoiceMessageBubble } from "@/components/VoiceMessageBubble";
 import { Avatar } from "@/components/Avatar";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { getApiUrl } from "@/lib/apiUrl";
 import { apiFetch } from "@/lib/apiClient";
 import { useActivityStatus, activityLabel } from "@/lib/presence";
@@ -139,7 +140,7 @@ const CRISIS_BANNER_CONFIG: Record<CrisisThreadType, { icon: string; label: stri
   watchtower: { icon: "🛡️", label: "CRISIS RESPONSE", color: "#C0392B", description: "Response to your Watchtower alert" },
   help_request: { icon: "🆘", label: "HELP REQUEST RESPONSE", color: "#B8860B", description: "Response to your help request" },
   pastoral_checkin: { icon: "🙏", label: "PASTORAL CHECK-IN", color: "#1D4E2B", description: "A support team member is following up" },
-  support: { icon: "ℹ️", label: "SUPPORT MESSAGE", color: "#1D9E75", description: "Official message from P2P Global Support" },
+  support: { icon: "ℹ️", label: "SUPPORT MESSAGE", color: colors.accentText!, description: "Official message from P2P Global Support" },
 };
 
 function CrisisThreadBanner({ crisisType, submittedAt }: { crisisType: CrisisThreadType; submittedAt: string | null }) {
@@ -155,12 +156,12 @@ function CrisisThreadBanner({ crisisType, submittedAt }: { crisisType: CrisisThr
   );
 }
 
-const bannerStyles = StyleSheet.create({
+const bannerStyles = themedStyles(() => StyleSheet.create({
   banner: { borderLeftWidth: 4, padding: 12, marginHorizontal: 16, marginTop: 12, borderRadius: 8 },
   label: { fontWeight: "700", fontSize: 12, fontFamily: "Inter_700Bold" },
   description: { color: colors.textDark, fontSize: 13, marginTop: 2, fontFamily: "Inter_400Regular" },
   submitted: { color: colors.textMuted, fontSize: 11, marginTop: 2, fontFamily: "Inter_400Regular" },
-});
+}));
 
 const MENTION_PATTERN = /@[a-zA-Z][a-zA-Z0-9._]{2,19}/g;
 
@@ -315,7 +316,7 @@ function MessageBubbleRow({
             {!item.deletedAt && storyIdInMessage(item.body) ? (
               <TouchableOpacity style={[styles.storyChip, mine && styles.storyChipMine]} onPress={() => appRouter.push(`/kingdom-stories/${storyIdInMessage(item.body)}` as any)}
                 accessibilityRole="button" accessibilityLabel="Open this Kingdom Story">
-                <Ionicons name="book-outline" size={14} color={mine ? "#fff" : "#1D9E75"} />
+                <Ionicons name="book-outline" size={14} color={mine ? "#fff" : colors.accentGreen} />
                 <Text style={[styles.storyChipText, mine && { color: "#fff" }]}>Open story</Text>
               </TouchableOpacity>
             ) : null}
@@ -1375,7 +1376,7 @@ export default function ChatScreen() {
             <Ionicons name="warning-outline" size={32} color={colors.textMuted} />
             <Text style={styles.loadErrorText}>Couldn't load this conversation.</Text>
             <Text style={styles.loadErrorSub}>{loadError}</Text>
-            <AppButton label="Retry" onPress={() => load()} style={{ marginTop: 14 }} palette="fixedLight" />
+            <AppButton label="Retry" onPress={() => load()} style={{ marginTop: 14 }} />
           </View>
         ) : (
           <FlatList
@@ -1486,7 +1487,7 @@ export default function ChatScreen() {
         {!loading && !loadError && messages.length === 0 && startersVisible && (
           <View style={styles.startersRow}>
             {STARTERS.map((chip) => (
-              <AppButton label={`${chip}`} onPress={() => { setText(chip); setStartersVisible(false); }} variant="secondary" size="sm" key={chip} palette="fixedLight" />
+              <AppButton label={`${chip}`} onPress={() => { setText(chip); setStartersVisible(false); }} variant="secondary" size="sm" key={chip} />
             ))}
           </View>
         )}
@@ -1525,7 +1526,7 @@ export default function ChatScreen() {
 
         <View style={[styles.inputRow, { paddingBottom: insets.bottom + 10 }]}>
           {!recordingActive && (
-            <IconButton icon="happy-outline" accessibilityLabel="Open emoji picker" onPress={() => { Keyboard.dismiss(); pendingReactionTargetRef.current = null; setEmojiPickerOpen(true); }} size="sm" color={colors.textMuted} palette="fixedLight" />
+            <IconButton icon="happy-outline" accessibilityLabel="Open emoji picker" onPress={() => { Keyboard.dismiss(); pendingReactionTargetRef.current = null; setEmojiPickerOpen(true); }} size="sm" color={colors.textMuted} />
           )}
           {!recordingActive && (
             <TextInput
@@ -1574,7 +1575,7 @@ export default function ChatScreen() {
             skinTonesContainer: colors.cardBeige,
             category: {
               icon: colors.textMuted, iconActive: colors.accentGreen,
-              container: "transparent", containerActive: "rgba(29,158,117,0.12)",
+              container: "transparent", containerActive: `${colors.accentGreen}1f`,
             },
             search: { background: colors.cardBeige, text: colors.textDark, placeholder: colors.textMuted, icon: colors.textMuted },
           }}
@@ -1598,7 +1599,7 @@ export default function ChatScreen() {
                   pendingReactionTargetRef.current = reactionPickerFor;
                   setReactionPickerFor(null);
                   setEmojiPickerOpen(true);
-                }} color={colors.textMuted} palette="fixedLight" />
+                }} color={colors.textMuted} />
             </View>
           </TouchableOpacity>
         </Modal>
@@ -1614,7 +1615,7 @@ export default function ChatScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   header: {
     flexDirection: "row", alignItems: "center", gap: 12,
@@ -1648,14 +1649,14 @@ const styles = StyleSheet.create({
   bubble: { borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
   bubbleTheirs: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige },
   bubbleMine: { backgroundColor: colors.accentGreen },
-  senderName: { fontSize: 11, fontWeight: "600", color: colors.accentGreen, marginBottom: 2, fontFamily: "Inter_600SemiBold" },
+  senderName: { fontSize: 11, fontWeight: "600", color: colors.accentText!, marginBottom: 2, fontFamily: "Inter_600SemiBold" },
   bubbleText: { fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular" },
   officialResponseRow: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 4 },
   officialResponseLabel: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", flexShrink: 1 },
   feedbackPrompt: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     marginHorizontal: 16, marginTop: 10, padding: 12,
-    backgroundColor: "rgba(29,158,117,0.08)", borderWidth: 1, borderColor: "rgba(29,158,117,0.3)", borderRadius: 10,
+    backgroundColor: `${colors.accentGreen}14`, borderWidth: 1, borderColor: `${colors.accentGreen}4d`, borderRadius: 10,
   },
   feedbackPromptText: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_500Medium", flex: 1, marginRight: 8 },
   pinIcon: { position: "absolute", top: 4, right: 4 },
@@ -1674,22 +1675,22 @@ const styles = StyleSheet.create({
   pinnedItemMeta: { fontSize: 10, color: colors.textMuted, fontFamily: "Inter_400Regular", marginBottom: 2 },
   pinnedItemBody: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular" },
   pinnedItemLabel: {
-    fontSize: 10, color: colors.accentGreen, fontFamily: "Inter_600SemiBold", marginTop: 3,
-    alignSelf: "flex-start", backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2,
+    fontSize: 10, color: colors.accentText!, fontFamily: "Inter_600SemiBold", marginTop: 3,
+    alignSelf: "flex-start", backgroundColor: `${colors.accentGreen}1a`, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2,
   },
   bubbleTextMine: { color: "#fff" },
   mentionLink: { color: "#3B82F6", fontFamily: "Inter_600SemiBold" },
-  storyChip: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", marginTop: 6, paddingHorizontal: 10, minHeight: 32, borderRadius: 16, borderWidth: 1, borderColor: "#1D9E75" },
+  storyChip: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", marginTop: 6, paddingHorizontal: 10, minHeight: 32, borderRadius: 16, borderWidth: 1, borderColor: colors.accentGreen },
   storyChipMine: { borderColor: "rgba(255,255,255,0.7)" },
-  storyChipText: { fontSize: 13, color: "#1D9E75", fontFamily: "Inter_600SemiBold" },
+  storyChipText: { fontSize: 13, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
   deletedText: { fontSize: 13, fontStyle: "italic", color: colors.textMuted, fontFamily: "Inter_400Regular" },
   swipeReplyIconWrap: { width: 56, alignItems: "center", justifyContent: "center" },
   replyQuote: {
-    borderLeftWidth: 3, borderLeftColor: colors.accentGreen, backgroundColor: "rgba(29,158,117,0.08)",
+    borderLeftWidth: 3, borderLeftColor: colors.accentGreen, backgroundColor: `${colors.accentGreen}14`,
     borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, marginBottom: 4,
   },
   replyQuoteMine: { backgroundColor: "rgba(255,255,255,0.15)", borderLeftColor: "#fff" },
-  replyQuoteName: { fontSize: 11, fontWeight: "600", color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  replyQuoteName: { fontSize: 11, fontWeight: "600", color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
   replyQuoteText: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   replyPreviewBar: {
     flexDirection: "row", alignItems: "center", gap: 8,
@@ -1697,7 +1698,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10,
   },
   replyPreviewBarAccent: { width: 3, alignSelf: "stretch", backgroundColor: colors.accentGreen, borderRadius: 2 },
-  replyPreviewBarName: { fontSize: 12, fontWeight: "600", color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  replyPreviewBarName: { fontSize: 12, fontWeight: "600", color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
   replyPreviewBarText: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   mentionDropdown: {
     marginHorizontal: 16, marginBottom: 4,
@@ -1709,7 +1710,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 9,
     borderBottomWidth: 1, borderBottomColor: colors.borderBeige,
   },
-  mentionRowUsername: { fontSize: 13, fontWeight: "600", color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  mentionRowUsername: { fontSize: 13, fontWeight: "600", color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
   mentionRowName: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   startersRow: {
     flexDirection: "row", flexWrap: "wrap", gap: 8,
@@ -1717,11 +1718,11 @@ const styles = StyleSheet.create({
     borderTopWidth: 1, borderTopColor: colors.borderBeige,
   },
   starterChip: {
-    backgroundColor: "rgba(29,158,117,0.08)",
-    borderWidth: 1, borderColor: "rgba(29,158,117,0.3)",
+    backgroundColor: `${colors.accentGreen}14`,
+    borderWidth: 1, borderColor: `${colors.accentGreen}4d`,
     borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8,
   },
-  starterChipText: { fontSize: 13, color: colors.accentGreen, fontFamily: "Inter_500Medium" },
+  starterChipText: { fontSize: 13, color: colors.accentText!, fontFamily: "Inter_500Medium" },
   inputRow: {
     flexDirection: "row", alignItems: "flex-end", gap: 8,
     paddingHorizontal: 16, paddingTop: 10,
@@ -1745,7 +1746,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12,
     paddingHorizontal: 7, paddingVertical: 2, minHeight: 24,
   },
-  reactionPillMine: { borderColor: colors.accentGreen, backgroundColor: "rgba(29,158,117,0.1)" },
+  reactionPillMine: { borderColor: colors.accentGreen, backgroundColor: `${colors.accentGreen}1a` },
   reactionPillText: { fontSize: 12, fontFamily: "Inter_500Medium", color: colors.textDark },
   reactionModalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.3)", alignItems: "center", justifyContent: "center" },
   reactionModalCard: {
@@ -1757,4 +1758,4 @@ const styles = StyleSheet.create({
     width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center",
   },
   reactionModalEmoji: { fontSize: 26 },
-});
+}));

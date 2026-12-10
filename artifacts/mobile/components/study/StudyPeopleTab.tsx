@@ -4,6 +4,8 @@ import { Ionicons } from "@expo/vector-icons";
 import type { useStudySession, StudyProgress, OtherParticipant } from "@/hooks/useStudySession";
 import type { GroupStudyProgress } from "@/lib/groupStudy";
 import { confirmAction } from "@/lib/alerts";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 
 export function StudyPeopleTab({
@@ -60,7 +62,7 @@ export function StudyPeopleTab({
       <Text style={styles.sectionLabel}>In This Session</Text>
 
       <View style={styles.personRow}>
-        <View style={styles.avatarCircle}><Ionicons name="person" size={20} color="rgba(255,255,255,0.6)" /></View>
+        <View style={styles.avatarCircle}><Ionicons name="person" size={20} color={TC.textSecondary} /></View>
         <View style={{ flex: 1 }}>
           <Text style={styles.personName}>{myName} {session.isLeader && <Text style={styles.hostTag}>· Study Leader</Text>}</Text>
           <Text style={styles.personSub}>{isGroup ? statusLabel(groupProgress[myId]) : statusLabel(progress?.mine)}</Text>
@@ -71,7 +73,7 @@ export function StudyPeopleTab({
         const stateLabel = participantStateLabel(p.userId);
         return (
           <View key={p.userId} style={styles.personRow}>
-            <View style={styles.avatarCircle}><Ionicons name="person" size={20} color="rgba(255,255,255,0.6)" /></View>
+            <View style={styles.avatarCircle}><Ionicons name="person" size={20} color={TC.textSecondary} /></View>
             <View style={{ flex: 1 }}>
               <Text style={styles.personName}>
                 {p.name} {session.leaderId === p.userId && <Text style={styles.hostTag}>· Study Leader</Text>}
@@ -91,7 +93,7 @@ export function StudyPeopleTab({
 
       {!isGroup && session.isLeader && otherParticipants[0] && (
         <TouchableOpacity accessibilityRole="button" style={styles.passLeadBtn} onPress={() => session.passLead(otherParticipants[0].userId)}>
-          <Ionicons name="swap-horizontal" size={16} color="#1D9E75" />
+          <Ionicons name="swap-horizontal" size={16} color={TC.accentText} />
           <Text style={styles.passLeadText}>Pass the Lead to {otherParticipants[0].name}</Text>
         </TouchableOpacity>
       )}
@@ -103,18 +105,18 @@ export function StudyPeopleTab({
   );
 }
 
-const styles = StyleSheet.create({
-  sectionLabel: { color: "rgba(255,255,255,0.55)", fontSize: 11, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
-  personRow: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#1A241E", borderRadius: 14, padding: 14 },
-  avatarCircle: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
-  personName: { color: "#fff", fontSize: 14, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  hostTag: { color: "#1D9E75", fontSize: 11, fontFamily: "Inter_600SemiBold" },
-  personSub: { color: "rgba(255,255,255,0.55)", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2, textTransform: "capitalize" },
-  removeLink: { color: "#DC2626", fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
+const styles = themedStyles(() => StyleSheet.create({
+  sectionLabel: { color: TC.textMuted, fontSize: 11, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
+  personRow: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: TC.surfaceElevated, borderRadius: 14, padding: 14 },
+  avatarCircle: { width: 40, height: 40, borderRadius: 20, backgroundColor: TC.surfaceElevated, alignItems: "center", justifyContent: "center" },
+  personName: { color: TC.textPrimary, fontSize: 14, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  hostTag: { color: TC.accentText, fontSize: 11, fontFamily: "Inter_600SemiBold" },
+  personSub: { color: TC.textMuted, fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2, textTransform: "capitalize" },
+  removeLink: { color: TC.error!, fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
   passLeadBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
-    borderWidth: 1, borderColor: "#1D9E75", borderRadius: 10, paddingVertical: 12, marginTop: 4,
+    borderWidth: 1, borderColor: TC.accentText, borderRadius: 10, paddingVertical: 12, marginTop: 4,
   },
-  passLeadText: { color: "#1D9E75", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  autoNote: { color: "rgba(255,255,255,0.45)", fontSize: 11, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 4 },
-});
+  passLeadText: { color: TC.accentText, fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  autoNote: { color: TC.textMuted, fontSize: 11, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 4 },
+}));

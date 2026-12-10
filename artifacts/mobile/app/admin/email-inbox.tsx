@@ -8,9 +8,11 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { ComposeMessageModal } from "@/components/ComposeMessageModal";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { timeAgo } from "@/lib/timeFormat";
 import { confirmAction } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 // P2P Official Mail — the unified surface for Contact P2P Global (received
 // tickets, p2p_contact_messages) and Compose (sent official messages,
@@ -152,7 +154,7 @@ export default function AdminEmailInbox() {
             <Text style={styles.mailBrand}>P2P OFFICIAL MAIL</Text>
             <Text style={styles.inboxTitle}>{getDepartmentLabel(profile?.role ?? "")}</Text>
           </View>
-          <AppButton label="Compose" onPress={() => { setResumeDraft(null); setShowCompose(true); }} size="sm" icon="add" palette="fixedLight" />
+          <AppButton label="Compose" onPress={() => { setResumeDraft(null); setShowCompose(true); }} size="sm" icon="add" />
         </View>
         <View style={styles.inboxStats}>
           <Text style={styles.unreadCount}>{unreadCount} unread</Text>
@@ -298,23 +300,23 @@ export default function AdminEmailInbox() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   inboxHeader: { padding: 16, paddingBottom: 8 },
   inboxHeaderTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  mailBrand: { fontSize: 10, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold", letterSpacing: 1 },
+  mailBrand: { fontSize: 10, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold", letterSpacing: 1 },
   inboxTitle: { fontSize: 18, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", marginTop: 2 },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
   inboxStats: { flexDirection: "row", gap: 14, marginTop: 4 },
   unreadCount: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium" },
-  overdueCount: { fontSize: 12, color: "#B91C1C", fontFamily: "Inter_600SemiBold" },
+  overdueCount: { fontSize: 12, color: TC.error!, fontFamily: "Inter_600SemiBold" },
   tabBar: { flexGrow: 0, marginBottom: 8 },
   tabChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige },
   tabChipActive: { backgroundColor: colors.primaryGreen, borderColor: colors.primaryGreen },
   tabChipText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium" },
   tabChipTextActive: { color: "#fff", fontWeight: "700" },
   deptBar: { flexGrow: 0, marginBottom: 8 },
-  deptChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: "rgba(29,158,117,0.06)", borderWidth: 1, borderColor: colors.borderBeige },
+  deptChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: `${colors.accentGreen}0f`, borderWidth: 1, borderColor: colors.borderBeige },
   deptChipActive: { backgroundColor: colors.textDark, borderColor: colors.textDark },
   deptChipText: { fontSize: 11, color: colors.textMid, fontFamily: "Inter_500Medium" },
   deptChipTextActive: { color: "#fff", fontWeight: "700" },
@@ -331,7 +333,7 @@ const styles = StyleSheet.create({
     padding: 14, position: "relative",
   },
   cardUnread: { borderColor: colors.accentGreen },
-  cardUrgent: { borderColor: "#B91C1C", borderWidth: 1.5 },
+  cardUrgent: { borderColor: TC.error!, borderWidth: 1.5 },
   boldText: { fontWeight: "700" },
   cardTopRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   cardTopRowActions: { flexDirection: "row", alignItems: "center", gap: 10 },
@@ -341,11 +343,11 @@ const styles = StyleSheet.create({
   preview: { fontSize: 12, color: colors.textMid, marginTop: 2, fontFamily: "Inter_400Regular" },
   tagsRow: { flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" },
   referenceTag: { fontSize: 10, color: colors.textMuted, fontFamily: "Inter_400Regular" },
-  urgentTag: { fontSize: 10, fontWeight: "700", color: "#B91C1C", fontFamily: "Inter_700Bold" },
-  highTag: { fontSize: 10, fontWeight: "700", color: "#D97706", fontFamily: "Inter_700Bold" },
+  urgentTag: { fontSize: 10, fontWeight: "700", color: TC.error!, fontFamily: "Inter_700Bold" },
+  highTag: { fontSize: 10, fontWeight: "700", color: TC.warning!, fontFamily: "Inter_700Bold" },
   forwardedTag: { fontSize: 10, fontWeight: "700", color: "#4A90D9", fontFamily: "Inter_700Bold" },
   readTag: { fontSize: 10, fontWeight: "700", color: colors.textMuted, fontFamily: "Inter_700Bold" },
-  unreadTag: { fontSize: 10, fontWeight: "700", color: "#B8860B", fontFamily: "Inter_700Bold" },
+  unreadTag: { fontSize: 10, fontWeight: "700", color: TC.warning!, fontFamily: "Inter_700Bold" },
   unreadDot: { position: "absolute", top: 14, right: 14, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accentGreen },
-  deleteDraftText: { fontSize: 11, fontWeight: "700", color: "#B91C1C", fontFamily: "Inter_700Bold", marginLeft: "auto" },
-});
+  deleteDraftText: { fontSize: 11, fontWeight: "700", color: TC.error!, fontFamily: "Inter_700Bold", marginLeft: "auto" },
+}));

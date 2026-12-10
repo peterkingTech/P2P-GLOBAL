@@ -5,8 +5,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData, ChurchMember } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { confirmAction, showAlert } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 // Church Portal — General Overseer's Church Admin management screen.
 // "Church Admin" here means p2p_church_members.role IN (discipleship_pastor,
@@ -109,7 +111,7 @@ export default function ChurchAdminsScreen() {
           <Text style={styles.sectionLabel}>Church Leader</Text>
           {overseer ? (
             <View style={styles.row}>
-              <View style={styles.avatar}><Ionicons name="star" size={18} color="#D97706" /></View>
+              <View style={styles.avatar}><Ionicons name="star" size={18} color={TC.warning!} /></View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowName}>{overseer.displayName ?? "@" + (overseer.username ?? "unknown")}</Text>
                 <Text style={styles.rowSub}>Founded this church · cannot be removed or reassigned here</Text>
@@ -122,7 +124,7 @@ export default function ChurchAdminsScreen() {
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionLabel}>Church Admins ({admins.length})</Text>
             {isChurchCreator && (
-              <AppButton label="Add" onPress={handleAddAdmin} variant="tertiary" icon="add" palette="fixedLight" />
+              <AppButton label="Add" onPress={handleAddAdmin} variant="tertiary" icon="add" />
             )}
           </View>
 
@@ -150,7 +152,7 @@ export default function ChurchAdminsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
@@ -168,9 +170,9 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.card,
     borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, padding: 14, marginTop: 10,
   },
-  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(29,158,117,0.1)", alignItems: "center", justifyContent: "center" },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: `${colors.accentGreen}1a`, alignItems: "center", justifyContent: "center" },
   rowName: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   rowSub: { fontSize: 12, color: colors.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
-  removeLink: { color: "#DC2626", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  removeLink: { color: TC.error!, fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
   emptyInlineText: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 10, lineHeight: 19 },
-});
+}));

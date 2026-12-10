@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, ScrollView } from "react-native";
 import { Stack, useRouter, useLocalSearchParams } from "expo-router";
@@ -176,8 +177,8 @@ function makeStyles(c: AppColors) {
     headerTitle: { fontSize: 16, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     headerCount: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_500Medium" },
     card: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 18, padding: 20, gap: 14 },
-    labelPill: { alignSelf: "flex-start", backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
-    labelPillText: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+    labelPill: { alignSelf: "flex-start", backgroundColor: withAlpha(c.accentGreen, 0.1), borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
+    labelPillText: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
     referenceText: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold" },
     verseText: { fontSize: 17, color: c.textDark, fontFamily: "Inter_400Regular", lineHeight: 26, fontStyle: "italic" },
     verseUnavailable: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 19 },

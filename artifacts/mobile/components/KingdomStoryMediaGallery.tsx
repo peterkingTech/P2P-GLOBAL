@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, useWindowDimensions } from "react-n
 import SignedPhotoView from "@/components/SignedPhotoView";
 import VideoPlayer from "@/components/media/VideoPlayer";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { getKingdomStoryMediaSignedUrl, type KingdomStoryMedia } from "@/lib/kingdomStoriesApi";
 
 // Ordered, swipeable image/video gallery for a Kingdom Story — the one
@@ -54,10 +55,10 @@ export default function KingdomStoryMediaGallery({ media }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   wrap: { gap: 8 },
   dotsRow: { flexDirection: "row", justifyContent: "center", gap: 5 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.borderBeige },
   dotActive: { backgroundColor: colors.accentGreen },
   caption: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", fontStyle: "italic", textAlign: "center", paddingHorizontal: 24 },
-});
+}));

@@ -182,7 +182,7 @@ function makeStyles(c: AppColors) {
     collectiveLabel: { fontSize: 10, letterSpacing: 1.5, color: c.amber, fontFamily: "Inter_600SemiBold" },
     stats: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 },
     stat: { flexGrow: 1, flexBasis: "40%", padding: 10, borderRadius: 12, backgroundColor: c.lightCream, alignItems: "center" },
-    statN: { fontSize: 20, fontFamily: "Inter_700Bold", color: c.accentGreen },
+    statN: { fontSize: 20, fontFamily: "Inter_700Bold", color: c.accentText! },
     statL: { fontSize: 12, fontFamily: "Inter_400Regular", color: c.textMid, textAlign: "center" },
   });
 }

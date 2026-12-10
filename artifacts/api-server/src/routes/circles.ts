@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { titlesByMember } from "../lib/communityLeadership";
 import { safeguardRefusal } from "../lib/minors";
 import { createClient } from "@supabase/supabase-js";
 
@@ -178,6 +179,7 @@ router.get("/:circleId", async (req, res) => {
     : { data: [] as { id: string; full_name: string; photo_url: string | null; country: string | null; username: string | null; is_verified: boolean | null }[] };
   const profileById = new Map((profiles ?? []).map((p) => [p.id as string, p]));
 
+  const titles = await titlesByMember("circle", circleId);
   const mappedMembers = (members ?? []).map((m) => {
     const p = profileById.get(m.user_id as string);
     return mapMember(m as Record<string, unknown>, {
@@ -194,7 +196,7 @@ router.get("/:circleId", async (req, res) => {
 
   return res.json({
     ...mapCircle(circle as Record<string, unknown>),
-    members: mappedMembers,
+    members: mappedMembers.map((m) => ({ ...m, titles: titles.get((m as { userId?: string }).userId ?? "") ?? [] })),
     sessions: (sessions ?? []).map(mapSession),
   });
 });

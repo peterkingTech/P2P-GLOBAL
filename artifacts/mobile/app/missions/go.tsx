@@ -107,7 +107,7 @@ function makeStyles(c: AppColors) {
     cardSub: { fontSize: 12, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 17, marginTop: 2 },
     sectionHeading: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 20, marginBottom: 10 },
     questionRow: { flexDirection: "row", gap: 8, marginBottom: 10 },
-    questionBullet: { color: c.accentGreen, fontSize: 14 },
+    questionBullet: { color: c.accentText!, fontSize: 14 },
     questionText: { flex: 1, fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 19 },
   });
 }

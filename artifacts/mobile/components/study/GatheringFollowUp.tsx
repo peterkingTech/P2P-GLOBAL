@@ -79,7 +79,7 @@ function makeStyles(c: AppColors) {
     empty: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
     hint: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 4 },
     note: { paddingVertical: 6, borderTopWidth: 1, borderTopColor: c.borderBeige },
-    noteAuthor: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    noteAuthor: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     row: { flexDirection: "row", alignItems: "center", minHeight: 44, paddingVertical: 6 },
   });
 }

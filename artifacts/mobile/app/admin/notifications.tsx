@@ -7,6 +7,7 @@ import { View, Text, StyleSheet, ScrollView, Pressable, Switch } from "react-nat
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton, ChipRow, FilterChip } from "@/components/ui";
 import { timeAgo } from "@/lib/timeFormat";
 import { useAdminContentWidth } from "@/lib/adminLayout";
@@ -18,7 +19,7 @@ import {
 const FILTER_LABEL: Record<NotificationFilter, string> = { all: "All", unread: "Unread", action: "Action required", assigned: "Assigned to me", important: "Important", resolved: "Resolved" };
 const PRIORITY: Record<Priority, { label: string; color: string; icon: React.ComponentProps<typeof Ionicons>["name"] }> = {
   critical: { label: "Critical", color: "#B42318", icon: "alert-circle" }, high: { label: "High", color: "#B54708", icon: "warning" },
-  normal: { label: "Normal", color: colors.primaryGreen, icon: "notifications" }, info: { label: "Info", color: "#667085", icon: "information-circle" },
+  normal: { label: "Normal", color: colors.primaryText!, icon: "notifications" }, info: { label: "Info", color: "#667085", icon: "information-circle" },
 };
 const CATEGORY_LABEL: Record<string, string> = { new_submissions: "New submissions", reviews: "Reviews and approvals", assigned: "Assigned tasks", overdue: "Overdue tasks", system: "Important system events", security: "Security alerts", crisis: "Crisis alerts" };
 const MANDATORY = new Set(["security", "crisis"]);
@@ -125,16 +126,16 @@ export default function AdminNotifications() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   headRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 },
   row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
   h1: { fontSize: 22, fontFamily: "Inter_700Bold", color: colors.textDark },
   h2: { fontSize: 15, fontFamily: "Inter_700Bold", color: colors.textDark },
-  card: { backgroundColor: "#fff", borderRadius: 12, padding: 14, gap: 8, borderWidth: 1, borderColor: colors.borderBeige },
+  card: { backgroundColor: colors.card, borderRadius: 12, padding: 14, gap: 8, borderWidth: 1, borderColor: colors.borderBeige },
   prefRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 40, gap: 8 },
   prefLabel: { flex: 1, fontSize: 14, color: colors.textDark, fontFamily: "Inter_500Medium" },
-  item: { flexDirection: "row", gap: 8, backgroundColor: "#fff", borderRadius: 12, padding: 12, borderWidth: 1, borderColor: colors.borderBeige },
+  item: { flexDirection: "row", gap: 8, backgroundColor: colors.card, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: colors.borderBeige },
   itemUnread: { borderColor: colors.primaryGreen, backgroundColor: "#F3F8F4" },
   itemCritical: { borderLeftWidth: 4, borderLeftColor: "#B42318" },
   meta: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_500Medium" },
@@ -144,4 +145,4 @@ const s = StyleSheet.create({
   note: { fontSize: 13, color: colors.textMuted, lineHeight: 18 },
   warn: { fontSize: 13, color: "#B54708", lineHeight: 18 },
   readBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-});
+}));

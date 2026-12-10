@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { supabase } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { IconButton } from "@/components/ui";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -48,7 +49,7 @@ type RegDetail = RegSummary & {
 const STATUS_OPTIONS: { value: FollowUpStatus | "all"; label: string; color: string }[] = [
   { value: "all", label: "All", color: colors.textMuted },
   { value: "not_contacted", label: "Not contacted", color: "#B45309" },
-  { value: "contacted", label: "Contacted", color: colors.accentGreen },
+  { value: "contacted", label: "Contacted", color: colors.accentText! },
   { value: "in_progress", label: "In progress", color: "#1D4ED8" },
   { value: "resolved", label: "Resolved", color: colors.textMuted },
 ];
@@ -268,7 +269,7 @@ export default function RegistrationsScreen() {
             </TouchableOpacity>
           )}
         </View>
-        <IconButton icon="refresh" accessibilityLabel="Refresh" onPress={fetchList} variant="tinted" color={colors.accentGreen} palette="fixedLight" />
+        <IconButton icon="refresh" accessibilityLabel="Refresh" onPress={fetchList} variant="tinted" color={colors.accentGreen} />
       </View>
 
       {/* Status filter chips */}
@@ -374,14 +375,14 @@ function DetailRow({
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
 
   // Search
   searchRow: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
   searchBox: {
     flex: 1, flexDirection: "row", alignItems: "center", gap: 8,
-    backgroundColor: "#fff", borderWidth: 1, borderColor: colors.borderBeige,
+    backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige,
     borderRadius: 12, paddingHorizontal: 12, height: 42,
   },
   searchInput: { flex: 1, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular" },
@@ -390,14 +391,14 @@ const styles = StyleSheet.create({
   filterRow: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
   filterChip: {
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20,
-    borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: "#fff",
+    borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: colors.card,
   },
   filterChipText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium" },
 
   // List
   listContent: { paddingHorizontal: 16, paddingBottom: 20 },
   regCard: {
-    backgroundColor: "#fff", borderRadius: 14,
+    backgroundColor: colors.card, borderRadius: 14,
     borderWidth: 1, borderColor: colors.borderBeige,
     padding: 14, flexDirection: "row", gap: 12,
   },
@@ -415,7 +416,7 @@ const styles = StyleSheet.create({
 
   // Overlay
   loadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute", top: 0, left: 0, right: 0, bottom: 0, // absoluteFillObject no longer exists on native (RN 0.86)
     backgroundColor: "rgba(255,255,255,0.7)",
     alignItems: "center", justifyContent: "center",
   },
@@ -423,13 +424,13 @@ const styles = StyleSheet.create({
   // Detail
   detailContent: { padding: 20, gap: 16 },
   detailBack: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 8 },
-  detailBackText: { color: colors.accentGreen, fontSize: 14, fontFamily: "Inter_500Medium" },
+  detailBackText: { color: colors.accentText!, fontSize: 14, fontFamily: "Inter_500Medium" },
   detailName: { fontSize: 22, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   detailEmail: { fontSize: 14, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   detailMeta: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" },
 
   sectionCard: {
-    backgroundColor: "#fff", borderRadius: 14,
+    backgroundColor: colors.card, borderRadius: 14,
     borderWidth: 1, borderColor: colors.borderBeige,
     padding: 16, gap: 10,
   },
@@ -464,4 +465,4 @@ const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center", marginTop: 12,
   },
   saveBtnText: { fontSize: 15, fontWeight: "600", color: "#fff", fontFamily: "Inter_600SemiBold" },
-});
+}));

@@ -45,6 +45,10 @@ function loadFile(file) {
   const mod = { exports: {} };
   const req = (m) => {
     if (m in mocks) return mocks[m];
+    if (m.startsWith("./") || m.startsWith("../")) {
+      const base = path.resolve(path.dirname(file), m);
+      for (const ext of [".ts", ".tsx"]) if (existsSync(base + ext)) return loadFile(base + ext);
+    }
     if (m.startsWith("@/")) {
       const base = path.join(root, m.slice(2));
       for (const ext of [".ts", ".tsx"]) if (existsSync(base + ext)) return loadFile(base + ext);

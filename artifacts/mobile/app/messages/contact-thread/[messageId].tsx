@@ -7,11 +7,12 @@ import { useData, ContactThread, ContactMessageStatus } from "@/contexts/DataCon
 import { OfficialBadge } from "@/components/OfficialBadge";
 import type { OfficialAccountType } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 const STATUS_DISPLAY: Record<ContactMessageStatus, { label: string; color: string }> = {
   unread: { label: "Received", color: "#888" },
   read: { label: "Being reviewed", color: "#B8860B" },
-  replied: { label: "Replied", color: "#1D9E75" },
+  replied: { label: "Replied", color: colors.accentText! },
   forwarded: { label: "Being handled", color: "#4A90D9" },
   closed: { label: "Resolved", color: "#555" },
 };
@@ -118,7 +119,7 @@ export default function ContactThreadScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { alignItems: "center", justifyContent: "center" },
   emptyText: { fontSize: 14, color: colors.textMuted, fontFamily: "Inter_400Regular" },
@@ -132,11 +133,11 @@ const styles = StyleSheet.create({
   originalBody: { fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular", lineHeight: 21 },
   originalDate: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   repliesTitle: { fontSize: 11, fontWeight: "700", color: colors.textMuted, fontFamily: "Inter_700Bold", letterSpacing: 0.5, marginBottom: 8 },
-  replyCard: { backgroundColor: "rgba(29,158,117,0.06)", borderWidth: 1, borderColor: "rgba(29,158,117,0.2)", borderRadius: 14, padding: 16, gap: 6, marginBottom: 10 },
+  replyCard: { backgroundColor: `${colors.accentGreen}0f`, borderWidth: 1, borderColor: `${colors.accentGreen}33`, borderRadius: 14, padding: 16, gap: 6, marginBottom: 10 },
   replyDeptRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  replyDept: { fontSize: 12, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  replyDept: { fontSize: 12, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
   replyBody: { fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular", lineHeight: 21 },
   replyDate: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   inboxLink: { alignItems: "center", paddingVertical: 14 },
-  inboxLinkText: { fontSize: 13, color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
-});
+  inboxLinkText: { fontSize: 13, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
+}));

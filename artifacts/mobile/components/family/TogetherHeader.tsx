@@ -5,6 +5,7 @@ import GatheringBadge from "./GatheringBadge";
 import type { FamilyIconName } from "./FamilyIcon";
 import { colors, radii, spacing, type, MIN_TOUCH_TARGET } from "@/lib/togetherTheme";
 import { AppButton } from "@/components/ui";
+import { themedStyles } from "@/lib/themedStyles";
 
 interface Props {
   onBack: () => void;
@@ -47,7 +48,7 @@ export default function TogetherHeader({ onBack, title, modeIcon, modeLabel, par
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.lg, paddingBottom: spacing.md, gap: spacing.sm },
   center: { flex: 1, marginLeft: spacing.sm, gap: spacing.xs },
   title: { color: colors.textPrimary, ...type.display },
@@ -55,4 +56,4 @@ const styles = StyleSheet.create({
   count: { color: colors.textSecondary, ...type.caption },
   // The universal hang-up glyph: the phone handset turned down.
   endIcon: { transform: [{ rotate: "135deg" }] },
-});
+}));

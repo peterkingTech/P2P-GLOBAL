@@ -8,6 +8,8 @@ import { apiFetch } from "@/lib/apiClient";
 import { useSheetWidth } from "@/hooks/useLayout";
 import { Avatar } from "@/components/Avatar";
 import { DISCOVER_ROUTE } from "@/lib/moreRoutes";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 // "Who would you like to study with?" — the Kingdom School lesson entry
 // point's person picker (Study Together Phase 1, discoverability slice).
 // Only resolves WHO; the caller starts the call itself once a person is
@@ -60,7 +62,7 @@ export function StudyPartnerPicker({
           </View>
 
           {loading ? (
-            <View style={styles.centerFill}><ActivityIndicator color="#1D9E75" /></View>
+            <View style={styles.centerFill}><ActivityIndicator color={TC.accentText} /></View>
           ) : error ? (
             <Text style={styles.emptyText}>Couldn't load your connections. Please try again.</Text>
           ) : people.length === 0 ? (
@@ -79,7 +81,7 @@ export function StudyPartnerPicker({
                     <Text style={styles.personName}>{p.name}</Text>
                     <Text style={styles.personRelationship}>{RELATIONSHIP_LABEL[p.relationship]}</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.4)" />
+                  <Ionicons name="chevron-forward" size={16} color={TC.textMuted} />
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -90,22 +92,22 @@ export function StudyPartnerPicker({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end" },
-  sheet: { backgroundColor: "#141F19", borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, gap: 8, minHeight: 200, width: "100%", alignSelf: "center" },
+  sheet: { backgroundColor: TC.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, gap: 8, minHeight: 200, width: "100%", alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4, gap: 12 },
-  title: { color: "#fff", fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold", flex: 1 },
+  title: { color: TC.textPrimary, fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold", flex: 1 },
   centerFill: { paddingVertical: 32, alignItems: "center" },
-  emptyText: { color: "rgba(255,255,255,0.65)", fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 19, paddingVertical: 8 },
-  connectBtn: { backgroundColor: "#1D9E75", borderRadius: 10, paddingVertical: 12, alignItems: "center" },
+  emptyText: { color: TC.textSecondary, fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 19, paddingVertical: 8 },
+  connectBtn: { backgroundColor: TC.primaryGreen, borderRadius: 10, paddingVertical: 12, alignItems: "center" },
   connectBtnText: { color: "#fff", fontSize: 14, fontWeight: "700", fontFamily: "Inter_700Bold" },
   personRow: {
     flexDirection: "row", alignItems: "center", gap: 12,
-    backgroundColor: "#1A241E", borderRadius: 14, padding: 12, marginBottom: 8,
+    backgroundColor: TC.surfaceElevated, borderRadius: 14, padding: 12, marginBottom: 8,
   },
   avatar: { width: 40, height: 40, borderRadius: 20 },
-  avatarFallback: { backgroundColor: "#1D9E75", alignItems: "center", justifyContent: "center" },
-  avatarInitial: { color: "#fff", fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  personName: { color: "#fff", fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-  personRelationship: { color: "rgba(255,255,255,0.55)", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
-});
+  avatarFallback: { backgroundColor: TC.primaryGreen, alignItems: "center", justifyContent: "center" },
+  avatarInitial: { color: TC.textPrimary, fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  personName: { color: TC.textPrimary, fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+  personRelationship: { color: TC.textMuted, fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+}));

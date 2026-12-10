@@ -30,11 +30,13 @@ const m = mod.exports;
 
 // 1. layout
 const d = m.DEFAULT_LAYOUT;
-ok("default: all eleven widgets, discipleship first", d.order.length === 11 && d.order[0] === "journey" && d.order.includes("journal"));
+ok("default: nine widgets (Growth + Communities live elsewhere), discipleship first", d.order.length === 9 && !d.order.includes("growth") && !d.order.includes("communities") && d.order[0] === "journey" && d.order.includes("journal"));
 ok("default: journal preview hidden", d.journalPreview === false);
 const n = m.normalizeLayout({ order: ["bible", "nope", "bible", "journal"], hidden: ["journey", "journal", "updates", "zzz"], journalPreview: "yes" });
 ok("normalize: unknown + duplicate ids dropped", n.order[0] === "bible" && n.order[1] === "journal" && !n.order.includes("nope"));
-ok("normalize: missing widgets appended", n.order.length === 11);
+ok("normalize: missing widgets appended", n.order.length === 9);
+const old = m.normalizeLayout({ order: ["growth", "communities", "bible"], hidden: ["growth"] });
+ok("normalize: saved layouts with growth/communities still load", !old.order.includes("growth") && !old.order.includes("communities") && old.hidden.length === 0 && old.order[0] === "bible");
 ok("normalize: required widgets can't be hidden", !n.hidden.includes("journey") && !n.hidden.includes("journal") && n.hidden.join() === "updates");
 ok("normalize: preview only on explicit true", n.journalPreview === false);
 ok("normalize: garbage → default", JSON.stringify(m.normalizeLayout("x")) === JSON.stringify({ ...d, order: [...d.order] }));

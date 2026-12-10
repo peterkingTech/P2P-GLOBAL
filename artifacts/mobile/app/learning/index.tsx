@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from "react-native";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
@@ -8,6 +9,7 @@ import { COMPREHENSIVE_CHECKS } from "@/lib/terminology";
 import { getLearningOverview, SOURCE_LABEL, STATE_LABEL, needsAction, dueLabel, type LearningOverview, type WorkItem } from "@/lib/learningCentreApi";
 import { AppButton } from "@/components/ui";
 import LearningDashboard from "@/components/learning/LearningDashboard";
+import TC from "@/constants/colors";
 
 // Learning Centre: my Comprehensive Checks from Kingdom School, Kingdom
 // Stories, Family Circle and Church in one place — what to do, what waits
@@ -99,16 +101,16 @@ function makeStyles(c: AppColors) {
     title: { fontSize: 22, color: c.textDark, fontFamily: "Inter_700Bold" },
     section: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 12 },
     meta: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    overdue: { color: "#B91C1C", fontFamily: "Inter_600SemiBold" },
-    error: { fontSize: 13, color: "#B91C1C", fontFamily: "Inter_500Medium" },
+    overdue: { color: TC.error!, fontFamily: "Inter_600SemiBold" },
+    error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium" },
     card: { backgroundColor: c.card, borderRadius: 14, borderWidth: 1, borderColor: c.borderBeige, padding: 14, gap: 6 },
-    kicker: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
+    kicker: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
     cardTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
     feedback: { fontSize: 14, lineHeight: 20, color: c.textDark, fontFamily: "Inter_400Regular", borderLeftWidth: 3, borderLeftColor: c.accentGreen, paddingLeft: 10 },
     row: { flexDirection: "row", gap: 8, flexWrap: "wrap", alignItems: "center" },
-    pill: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: "rgba(29,158,117,0.1)" },
+    pill: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: withAlpha(c.accentGreen, 0.1) },
     pillUrgent: { backgroundColor: "rgba(217,164,65,0.18)" },
-    pillText: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    pillText: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     pillTextUrgent: { color: c.textDark },
   });
 }

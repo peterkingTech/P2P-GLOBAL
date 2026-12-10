@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { TreeStageDef } from "@/constants/treeStages";
 import type { FruitCatalogEntry, EarnedFruit } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 const CATEGORY_LABEL: Record<string, string> = {
   personal_growth: "Personal Growth",
@@ -54,7 +55,7 @@ export default function TreeAccessibleSummary({ stage, earnedFruits, fruitCatalo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { padding: 16, gap: 4 },
   stageName: { fontSize: 18, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   stageDescription: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular", marginBottom: 14, lineHeight: 19 },
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
   emptyText: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_400Regular", fontStyle: "italic" },
   fruitRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   fruitName: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
-  fruitCategory: { fontSize: 11, color: colors.accentGreen, fontFamily: "Inter_600SemiBold", marginTop: 1 },
+  fruitCategory: { fontSize: 11, color: colors.accentText!, fontFamily: "Inter_600SemiBold", marginTop: 1 },
   fruitDescription: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular", marginTop: 4, lineHeight: 17 },
   fruitDate: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 4 },
-});
+}));

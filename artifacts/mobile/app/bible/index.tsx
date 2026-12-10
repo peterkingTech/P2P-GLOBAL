@@ -40,6 +40,7 @@ import { useTranslation } from "react-i18next";
 import { deliverPick } from "@/lib/passagePick";
 import { emphasisColor, loadChapterEmphasis, verseCategories, type ChapterEmphasis, type EmphasisCategory } from "@/lib/scriptureEmphasis";
 import { overlayVerses, setStudyOverlay, useStudyOverlay } from "@/lib/studyOverlay";
+import TC from "@/constants/colors";
 
 // The P2P Bible reader. Scripture comes from the server (licensed API.Bible
 // translations only, never stored in our database); highlights, notes and
@@ -615,7 +616,7 @@ export default function BibleReaderScreen() {
         {error && <Text style={styles.inlineError}>{error.message}</Text>}
         {studyOverlay ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: c.accentGreen, marginBottom: 8 }} accessibilityLiveRegion="polite">
-            <Text style={{ color: c.accentGreen, fontSize: 16 }} importantForAccessibility="no">{"\u25C6"}</Text>
+            <Text style={{ color: c.accentText!, fontSize: 16 }} importantForAccessibility="no">{"\u25C6"}</Text>
             <Text style={{ flex: 1, color: c.textMid, fontSize: 13 }}>
               {overlayVerses(studyOverlay, data.book.code, data.chapter).size
                 ? tr("studyOverlay.marked", { defaultValue: "Your study “{{title}}”: {{count}} verse(s) marked ◆ in this chapter. Only you see this; your highlights are unchanged.", title: studyOverlay.title, count: overlayVerses(studyOverlay, data.book.code, data.chapter).size })
@@ -645,7 +646,7 @@ export default function BibleReaderScreen() {
         {error && <Text style={styles.inlineError}>{error.message}</Text>}
         {studyOverlay ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: c.accentGreen, marginBottom: 8 }} accessibilityLiveRegion="polite">
-            <Text style={{ color: c.accentGreen, fontSize: 16 }} importantForAccessibility="no">{"\u25C6"}</Text>
+            <Text style={{ color: c.accentText!, fontSize: 16 }} importantForAccessibility="no">{"\u25C6"}</Text>
             <Text style={{ flex: 1, color: c.textMid, fontSize: 13 }}>
               {overlayVerses(studyOverlay, data.book.code, data.chapter).size
                 ? tr("studyOverlay.marked", { defaultValue: "Your study “{{title}}”: {{count}} verse(s) marked ◆ in this chapter. Only you see this; your highlights are unchanged.", title: studyOverlay.title, count: overlayVerses(studyOverlay, data.book.code, data.chapter).size })
@@ -679,7 +680,7 @@ export default function BibleReaderScreen() {
                     accessibilityLabel={textMode ? undefined : `Verse ${v.verse}${v.through ? ` to ${v.through}` : ""}${h ? `, highlighted ${(palette[h.color] ?? palette.gold).label}` : ""}${notedVerses.has(v.verse) ? ", has a note" : ""}`}>
                     {notedVerses.has(v.verse) && <Text style={{ fontSize: Math.round(fontSize * 0.95) }}><Ionicons name="document-text" size={Math.round(fontSize * 0.95)} color={card ? card.ink : c.textMid} />{"\u00A0"}</Text>}
                     {speakingVerse === v.verse && <Text accessibilityLabel="Being read aloud"><Ionicons name="volume-medium" size={Math.round(fontSize * 0.9)} color={card ? card.ink : c.accentGreen} />{" "}</Text>}
-                    {inStudy && <Text accessibilityLabel={tr("studyOverlay.inStudy", { defaultValue: "In your study {{title}}", title: studyOverlay!.title })} style={{ color: c.accentGreen, fontSize: Math.round(fontSize * 0.75) }}>{"\u25C6\u00A0"}</Text>}
+                    {inStudy && <Text accessibilityLabel={tr("studyOverlay.inStudy", { defaultValue: "In your study {{title}}", title: studyOverlay!.title })} style={{ color: c.accentText!, fontSize: Math.round(fontSize * 0.75) }}>{"\u25C6\u00A0"}</Text>}
                     {cats.map((k) => <Text key={k} accessibilityLabel={tr(`bibleEmphasis.cat.${k}`)} style={{ color: emphasisColor(k, resolvedMode === "dark" ? "dark" : "light"), fontSize: Math.round(fontSize * 0.7) }}>{"\u25CF\u00A0"}</Text>)}
                     {prefs.verseNumbers && <Text style={[styles.verseNum, { fontSize: Math.round(fontSize * 0.62) }, card && { color: card.ink, opacity: 0.75 }]}>{v.through ? `${v.verse}\u2013${v.through}` : v.verse}{"\u00A0"}</Text>}
                     {runs.map((run) => !textMode
@@ -942,7 +943,7 @@ function makeStyles(c: AppColors) {
     header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingBottom: 6, gap: 2, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.borderBeige },
     iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
     refBtn: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", paddingHorizontal: 8 },
-    refText: { fontSize: 16, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    refText: { fontSize: 16, color: c.accentText!, fontFamily: "Inter_700Bold" },
     iconBtnSm: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
     titleBtn: { flex: 1, flexDirection: "row", alignItems: "center", gap: 4, minHeight: 44, paddingHorizontal: 6 },
     titleText: { fontSize: 18, color: c.textDark, fontFamily: "Inter_700Bold", flexShrink: 1 },
@@ -950,14 +951,14 @@ function makeStyles(c: AppColors) {
     trPillText: { fontSize: 12, color: c.textDark, fontFamily: "Inter_700Bold" },
     groupChip: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 12, marginTop: 8, paddingHorizontal: 12, minHeight: 44, borderRadius: 12, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     groupChipText: { flex: 1, fontSize: 14, color: c.textDark, fontFamily: "Inter_500Medium" },
-    groupChipGo: { fontSize: 14, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    groupChipGo: { fontSize: 14, color: c.accentText!, fontFamily: "Inter_700Bold" },
     loadingBar: { position: "absolute", alignSelf: "center", top: 120, zIndex: 2 },
     center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 10 },
     stateTitle: { fontSize: 17, color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
     stateMsg: { fontSize: 14, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center" },
     stateBtn: { marginTop: 6, minHeight: 44, paddingHorizontal: 22, borderRadius: 22, backgroundColor: c.accentGreen, alignItems: "center", justifyContent: "center" },
     stateBtnText: { color: "#fff", fontSize: 15, fontFamily: "Inter_700Bold" },
-    inlineError: { color: "#DC2626", fontSize: 13, fontFamily: "Inter_500Medium", marginBottom: 8 },
+    inlineError: { color: TC.error!, fontSize: 13, fontFamily: "Inter_500Medium", marginBottom: 8 },
     scroll: { width: "100%" },
     chapterTitle: { fontSize: 28, color: c.textDark, fontFamily: SCRIPTURE_FONT, marginTop: 12, marginBottom: 14 },
     heading: { fontSize: 14, color: c.textMid, fontFamily: "Inter_600SemiBold", marginTop: 14, marginBottom: 6, letterSpacing: 0.2 },
@@ -965,12 +966,12 @@ function makeStyles(c: AppColors) {
     poetry: { paddingLeft: 14 },
     // A whole highlighted verse: a rounded colour card that reaches slightly past the text margin.
     hlCard: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, marginHorizontal: -12, marginBottom: 6 },
-    verseNum: { color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    verseNum: { color: c.accentText!, fontFamily: "Inter_700Bold" },
     selected: { textDecorationLine: "underline", textDecorationStyle: "dotted", textDecorationColor: c.accentGreen },
     notesBox: { marginTop: 16, padding: 14, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, gap: 10 },
     notesTitle: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
     noteRow: { minHeight: 44, gap: 2 },
-    noteRef: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    noteRef: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     noteTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     noteBody: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 20 },
     footer: { marginTop: 24, gap: 16 },
@@ -1011,7 +1012,7 @@ function makeStyles(c: AppColors) {
     underlineGlyph: { fontSize: 15, fontFamily: "Inter_700Bold", textDecorationLine: "underline" },
     undoBar: { position: "absolute", left: 16, right: 16, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, minHeight: 48, borderRadius: 24, backgroundColor: c.textDark },
     undoText: { flex: 1, color: c.lightCream, fontSize: 14, fontFamily: "Inter_600SemiBold" },
-    undoBtn: { color: c.accentGreen, fontSize: 15, fontFamily: "Inter_700Bold", paddingVertical: 10 },
+    undoBtn: { color: c.accentText!, fontSize: 15, fontFamily: "Inter_700Bold", paddingVertical: 10 },
     modePill: { position: "absolute", alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     modePillText: { fontSize: 12, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     soon: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 4 },

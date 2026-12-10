@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, ScrollView, Modal } from "react-native";
 import { Stack, useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
@@ -15,6 +16,7 @@ import { setFamilyStudySource } from "@/lib/familyStudyPlanApi";
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton, IconButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 const STATUS_LABEL: Record<string, string> = { draft: "Draft", published: "Published", archived: "Archived" };
 
@@ -259,7 +261,7 @@ export default function CommunityStudyPlanScreen({ scope }: { scope: CommunitySc
                       <Ionicons name="chevron-down" size={18} color={index === items.length - 1 ? c.borderBeige : c.textMuted} />
                     </TouchableOpacity>
                     <TouchableOpacity accessibilityRole="button" hitSlop={10} onPress={() => handleRemove(item.itemId)} disabled={busy} accessibilityLabel="Remove lesson">
-                      <Ionicons name="close-circle-outline" size={18} color="#DC2626" />
+                      <Ionicons name="close-circle-outline" size={18} color={TC.error!} />
                     </TouchableOpacity>
                   </View>
                 )}
@@ -327,17 +329,17 @@ function makeStyles(c: AppColors) {
       flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: c.card,
       borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, padding: 12, marginBottom: 8,
     },
-    lessonNumber: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_700Bold", width: 22 },
+    lessonNumber: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_700Bold", width: 22 },
     lessonTitle: { flex: 1, fontSize: 13, color: c.textDark, fontFamily: "Inter_500Medium" },
     manageRow: { flexDirection: "row", gap: 10, marginBottom: 20 },
     statusPill: {
-      alignSelf: "flex-start", marginBottom: 6, fontSize: 10, fontFamily: "Inter_700Bold", color: c.accentGreen,
-      backgroundColor: "rgba(29,158,117,0.12)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2,
+      alignSelf: "flex-start", marginBottom: 6, fontSize: 10, fontFamily: "Inter_700Bold", color: c.accentText!,
+      backgroundColor: withAlpha(c.accentGreen, 0.12), borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2,
     },
     statusPillArchived: { color: c.textMuted, backgroundColor: "rgba(0,0,0,0.06)" },
     activePill: {
-      alignSelf: "flex-start", marginBottom: 6, fontSize: 10, fontFamily: "Inter_700Bold", color: c.primaryGreen,
-      backgroundColor: "rgba(29,158,117,0.12)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2,
+      alignSelf: "flex-start", marginBottom: 6, fontSize: 10, fontFamily: "Inter_700Bold", color: c.primaryText!,
+      backgroundColor: withAlpha(c.accentGreen, 0.12), borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2,
     },
     sheetOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
     sheetBox: { backgroundColor: c.lightCream, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, gap: 10, width: "100%", alignSelf: "center" },

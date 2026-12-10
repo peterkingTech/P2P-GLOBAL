@@ -12,6 +12,7 @@ import SkillsMultiSelect from "@/components/SkillsMultiSelect";
 import DiscoveryRadiusSlider, { DEFAULT_RADIUS_KM } from "@/components/DiscoveryRadiusSlider";
 import { skillLabel } from "@/constants/skillsTaxonomy";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { publicLocationLabel, calledToValue, NO_PUBLIC_LOCATION } from "@/lib/publicIdentity";
 import { AppButton, IconButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
@@ -179,7 +180,7 @@ export default function Discover() {
           <Ionicons name="location-outline" size={32} color={colors.textMuted} />
           <Text style={styles.emptyTitle}>{t("discovery.needsLocationTitle")}</Text>
           <Text style={styles.emptyText}>{t("discovery.needsLocationBody")}</Text>
-          <AppButton label={t("discovery.verifyLocation")} onPress={() => router.push("/settings/account?verifyLocation=1" as any)} icon="navigate-outline" style={{ marginTop: 8 }} palette="fixedLight" />
+          <AppButton label={t("discovery.verifyLocation")} onPress={() => router.push("/settings/account?verifyLocation=1" as any)} icon="navigate-outline" style={{ marginTop: 8 }} />
         </View>
       );
     }
@@ -189,7 +190,7 @@ export default function Discover() {
           <Ionicons name="cloud-offline-outline" size={32} color={colors.textMuted} />
           <Text style={styles.emptyTitle}>{t("discovery.errorTitle")}</Text>
           <Text style={styles.emptyText}>{t("discovery.errorBody")}</Text>
-          <AppButton label={t("discovery.retry")} onPress={() => load()} icon="refresh" style={{ marginTop: 8 }} palette="fixedLight" />
+          <AppButton label={t("discovery.retry")} onPress={() => load()} icon="refresh" style={{ marginTop: 8 }} />
         </View>
       );
     }
@@ -226,7 +227,7 @@ export default function Discover() {
         </View>
 
         <View style={styles.filterRow}>
-          <AppButton label={skillFilter.length > 0 ? `Skills (${skillFilter.length})` : "Filter by skill"} onPress={() => setSkillPickerOpen(true)} variant="secondary" size="sm" icon="options-outline" palette="fixedLight" />
+          <AppButton label={skillFilter.length > 0 ? `Skills (${skillFilter.length})` : "Filter by skill"} onPress={() => setSkillPickerOpen(true)} variant="secondary" size="sm" icon="options-outline" />
           {skillFilter.length > 0 && (
             <TouchableOpacity accessibilityRole="button" onPress={() => setSkillFilter([])}>
               <Text style={styles.clearFilterText}>Clear</Text>
@@ -321,7 +322,7 @@ export default function Discover() {
                     >
                       {responding === item.id ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="checkmark" size={16} color="#fff" />}
                     </TouchableOpacity>
-                    <IconButton icon="close" accessibilityLabel="Close" onPress={(e) => { e.stopPropagation(); handleRespond(item, "declined"); }} variant="tinted" size="sm" color={colors.accentGreen} disabled={responding === item.id} palette="fixedLight" />
+                    <IconButton icon="close" accessibilityLabel="Close" onPress={(e) => { e.stopPropagation(); handleRespond(item, "declined"); }} variant="tinted" size="sm" color={colors.accentGreen} disabled={responding === item.id} />
                   </View>
                 ) : item.canContact ? (
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -377,7 +378,7 @@ export default function Discover() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   searchRow: {
     flexDirection: "row", alignItems: "center", gap: 8,
@@ -393,7 +394,7 @@ const styles = StyleSheet.create({
   chipsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginHorizontal: 20, marginTop: 8 },
   skillChip: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
   skillChipText: { fontSize: 11, color: colors.textDark, fontFamily: "Inter_500Medium" },
-  skillsMeta: { fontSize: 11, color: colors.accentGreen, marginTop: 2, fontFamily: "Inter_500Medium" },
+  skillsMeta: { fontSize: 11, color: colors.accentText!, marginTop: 2, fontFamily: "Inter_500Medium" },
   row: {
     flexDirection: "row", alignItems: "center", gap: 12,
     backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.borderBeige,
@@ -402,9 +403,9 @@ const styles = StyleSheet.create({
   rowHighlight: { borderColor: colors.primaryGreen, borderWidth: 2 },
   avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primaryGreen, alignItems: "center", justifyContent: "center" },
   avatarText: { color: "#fff", fontWeight: "700", fontFamily: "Inter_700Bold" },
-  msgBtn: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(29,158,117,0.08)" },
-  connectedPill: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4 },
-  connectedPillText: { fontSize: 11, fontWeight: "700", color: colors.primaryGreen, fontFamily: "Inter_700Bold" },
+  msgBtn: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: `${colors.accentGreen}14` },
+  connectedPill: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: `${colors.accentGreen}1a`, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4 },
+  connectedPillText: { fontSize: 11, fontWeight: "700", color: colors.primaryText!, fontFamily: "Inter_700Bold" },
   acceptBtn: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: colors.primaryGreen },
   connectBtn: {
     flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 12, paddingVertical: 8,
@@ -437,6 +438,6 @@ const styles = StyleSheet.create({
     borderRadius: 9, paddingVertical: 8, minHeight: 40,
   },
   segmentItemActive: { backgroundColor: colors.primaryGreen },
-  segmentText: { fontSize: 13, color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  segmentText: { fontSize: 13, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
   segmentTextActive: { color: "#fff" },
-});
+}));

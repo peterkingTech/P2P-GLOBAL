@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
@@ -9,6 +10,7 @@ import type { AppColors } from "@/constants/themes";
 import { resolveRoomInvitation, type RoomInvitationPreview, type RoomType } from "@/lib/roomInvitationsApi";
 import { joinChurchCall } from "@/lib/churchCallApi";
 import { AppButton } from "@/components/ui";
+import TC from "@/constants/colors";
 
 // P2P Rooms — Shareable Room Links (Stage C).
 //
@@ -186,8 +188,8 @@ function makeStyles(c: AppColors) {
     card: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 18, padding: 22, alignItems: "center", gap: 8, marginTop: 24 },
     cardTitle: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
     cardBody: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 19 },
-    typeBadge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
-    typeBadgeText: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    typeBadge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: withAlpha(c.accentGreen, 0.1), borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
+    typeBadgeText: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_700Bold" },
     roomTitle: { fontSize: 19, color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center", marginTop: 6 },
     roomSubtitle: { fontSize: 13, color: c.textMid, fontFamily: "Inter_500Medium", textAlign: "center" },
     hostText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
@@ -195,7 +197,7 @@ function makeStyles(c: AppColors) {
     stateDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.textMuted },
     stateDotLive: { backgroundColor: "#DC2626" },
     stateText: { fontSize: 13, color: c.textMid, fontFamily: "Inter_500Medium" },
-    errorText: { fontSize: 12, color: "#B91C1C", fontFamily: "Inter_500Medium", textAlign: "center" },
+    errorText: { fontSize: 12, color: TC.error!, fontFamily: "Inter_500Medium", textAlign: "center" },
     authNote: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 10, lineHeight: 16 },
   });
 }

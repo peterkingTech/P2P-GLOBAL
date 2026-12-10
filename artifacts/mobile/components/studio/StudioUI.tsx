@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, TextInput } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { describeError } from "@/lib/studioModel";
 import { AppButton, FilterChip, FixedLightButtons } from "@/components/ui";
 
@@ -173,7 +174,7 @@ export function Card({ children, style }: { children: React.ReactNode; style?: o
   return <View style={[s.card, style]}>{children}</View>;
 }
 
-export const studioStyles = StyleSheet.create({
+export const studioStyles = themedStyles(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.lightCream },
   content: { padding: 14, gap: 12, paddingBottom: 40 },
   h2: { fontSize: 15, color: colors.textDark, fontFamily: "Inter_700Bold" },
@@ -182,10 +183,10 @@ export const studioStyles = StyleSheet.create({
   title: { fontSize: 14, color: colors.textDark, fontFamily: "Inter_700Bold" },
   row: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   label: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_600SemiBold", marginTop: 4 },
-  input: { borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: "#fff", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular" },
-});
+  input: { borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: colors.card, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular" },
+}));
 
-const s = StyleSheet.create({
+const s = themedStyles(() => StyleSheet.create({
   state: { alignItems: "center", justifyContent: "center", padding: 32, gap: 8 },
   stateTitle: { fontSize: 15, color: colors.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
   stateText: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", maxWidth: 460 },
@@ -199,8 +200,8 @@ const s = StyleSheet.create({
   dialogText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular", lineHeight: 19 },
   dialogRow: { flexDirection: "row", justifyContent: "flex-end", gap: 8, marginTop: 6 },
   label: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_600SemiBold" },
-  input: { borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: "#fff", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular", textAlignVertical: "top" },
+  input: { borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: colors.card, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular", textAlignVertical: "top" },
   card: { backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.borderBeige, padding: 14, gap: 8 },
   pager: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, paddingVertical: 6 },
   pagerText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium" },
-});
+}));

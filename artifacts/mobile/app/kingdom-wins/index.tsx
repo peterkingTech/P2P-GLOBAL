@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, FlatList } from "react-native";
 import { Stack, useRouter, useFocusEffect } from "expo-router";
@@ -121,10 +122,10 @@ function makeStyles(c: AppColors) {
     emptyCtaText: { color: "#fff", fontSize: 13, fontFamily: "Inter_700Bold" },
     card: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14, padding: 14, gap: 5 },
     cardHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
-    entryBadge: { backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
-    entryBadgeTestimony: { backgroundColor: "rgba(224,164,65,0.15)" },
+    entryBadge: { backgroundColor: withAlpha(c.accentGreen, 0.1), borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
+    entryBadgeTestimony: { backgroundColor: withAlpha(c.amber, 0.15) },
     entryBadgeImpact: { backgroundColor: "rgba(94,114,228,0.15)" },
-    entryBadgeText: { fontSize: 10, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    entryBadgeText: { fontSize: 10, color: c.accentText!, fontFamily: "Inter_700Bold" },
     categoryText: { flex: 1, fontSize: 11, color: c.textMuted, fontFamily: "Inter_500Medium" },
     timeText: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular" },
     cardTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 2 },

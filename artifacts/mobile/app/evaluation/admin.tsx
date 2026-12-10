@@ -227,7 +227,7 @@ function makeStyles(c: AppColors) {
     title: { fontSize: 14.5, color: c.textDark, fontFamily: "Inter_700Bold" },
     body: { fontSize: 14, lineHeight: 20, color: c.textDark, fontFamily: "Inter_400Regular" },
     meta: { fontSize: 12.5, lineHeight: 17, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    notice: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    notice: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     panel: { gap: 8, padding: 14, borderRadius: 16, backgroundColor: c.card },
     stats: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     stat: { flexGrow: 1, flexBasis: 100, alignItems: "center", padding: 12, borderRadius: 14, backgroundColor: c.card },

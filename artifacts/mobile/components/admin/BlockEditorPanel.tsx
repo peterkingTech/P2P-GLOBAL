@@ -17,6 +17,7 @@ import * as ImagePicker from "expo-image-picker";
 import { supabase } from "@/contexts/AuthContext";
 import { resolveMediaUpload } from "@/lib/mediaUpload";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import {
   LessonBlock, BlockType, BLOCK_TYPE_META, BLOCK_SECTIONS, QUICK_TOOLBAR_TYPES,
   checkPublishRequirements, estimateReadingMinutes,
@@ -361,7 +362,7 @@ export default function BlockEditorPanel({ lessonId, onLessonChanged }: { lesson
           <SaveIndicator state={saveState} />
           {/* The real learner lesson screen (sections, Scripture, questions, assignment) — an unpublished
               plan/curriculum opens there as a read-only preview (lib/contentPreview). */}
-          <AppButton label="Preview as learner" onPress={() => router.push(`/lesson/${lessonId}` as any)} variant="secondary" size="sm" icon="eye-outline" palette="fixedLight" />
+          <AppButton label="Preview as learner" onPress={() => router.push(`/lesson/${lessonId}` as any)} variant="secondary" size="sm" icon="eye-outline" />
         </View>
       </View>
 
@@ -462,7 +463,7 @@ function SaveIndicator({ state }: { state: SaveState }) {
   if (state === "idle") return null;
   const map = {
     saving: { text: "Saving...", color: colors.textMuted, icon: "sync-outline" },
-    saved: { text: "Saved", color: colors.accentGreen, icon: "checkmark-circle-outline" },
+    saved: { text: "Saved", color: colors.accentText!, icon: "checkmark-circle-outline" },
     error: { text: "Save failed", color: "#B91C1C", icon: "alert-circle-outline" },
   } as const;
   const m = map[state];
@@ -481,7 +482,7 @@ function QuickToolbar({ onAdd }: { onAdd: (t: BlockType) => void }) {
         {QUICK_TOOLBAR_TYPES.map((t) => {
           const meta = BLOCK_TYPE_META[t];
           return (
-            <AppButton label={`${meta.label}`} onPress={() => onAdd(t)} variant="outline" size="sm" icon={meta.icon as any} key={t} palette="fixedLight" />
+            <AppButton label={`${meta.label}`} onPress={() => onAdd(t)} variant="outline" size="sm" icon={meta.icon as any} key={t} />
           );
         })}
       </ScrollView>
@@ -674,13 +675,13 @@ function PreviewTab({
         </View>
       ))}
       {lesson.status !== "published" && (
-        <AppButton label="Publish" onPress={onPublish} disabled={publishing} loading={publishing} style={{ marginTop: 8 }} palette="fixedLight" />
+        <AppButton label="Publish" onPress={onPublish} disabled={publishing} loading={publishing} style={{ marginTop: 8 }} />
       )}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center" },
   coverWrap: { width: "100%", height: 120 },
@@ -698,7 +699,7 @@ const styles = StyleSheet.create({
   tabBtn: { paddingVertical: 10, paddingHorizontal: 14 },
   tabBtnActive: { borderBottomWidth: 2, borderBottomColor: colors.primaryGreen },
   tabBtnText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.textMuted },
-  tabBtnTextActive: { color: colors.primaryGreen },
+  tabBtnTextActive: { color: colors.primaryText! },
   blockRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: colors.card, borderRadius: 10, padding: 10, marginBottom: 8, borderWidth: 1, borderColor: colors.borderBeige },
   blockRowActive: { borderColor: colors.primaryGreen, shadowOpacity: 0.15 },
   dragHandle: { paddingTop: 3, paddingRight: 2 },
@@ -709,13 +710,13 @@ const styles = StyleSheet.create({
   quickToolbar: { borderTopWidth: 1, borderTopColor: colors.borderBeige, paddingVertical: 8, backgroundColor: colors.lightCream },
   fab: { position: "absolute", right: 20, bottom: 76, width: 52, height: 52, borderRadius: 26, backgroundColor: colors.primaryGreen, alignItems: "center", justifyContent: "center", elevation: 4, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
   modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", alignItems: "center", justifyContent: "center", padding: 20 },
-  pickerCard: { width: "100%", maxWidth: 420, backgroundColor: "#fff", borderRadius: 16, padding: 16 },
+  pickerCard: { width: "100%", maxWidth: 420, backgroundColor: colors.card, borderRadius: 16, padding: 16 },
   pickerTitle: { fontSize: 16, fontFamily: "Inter_700Bold", color: colors.textDark, marginBottom: 8 },
   pickerSectionLabel: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: colors.textMuted, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 4, marginTop: 4 },
   pickerRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9 },
   pickerRowLabel: { fontSize: 14, fontFamily: "Inter_500Medium", color: colors.textDark, flex: 1 },
   pickerShortcut: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: colors.textMutedLight, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
-  menuCard: { width: "100%", maxWidth: 360, backgroundColor: "#fff", borderRadius: 16, padding: 8 },
+  menuCard: { width: "100%", maxWidth: 360, backgroundColor: colors.card, borderRadius: 16, padding: 8 },
   menuRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, paddingHorizontal: 10 },
   menuRowText: { fontSize: 14, fontFamily: "Inter_500Medium", color: colors.textDark },
   settingsLabel: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: colors.textMuted, marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.4 },
@@ -729,4 +730,4 @@ const styles = StyleSheet.create({
   previewCover: { width: "100%", height: 160, borderRadius: 10 },
   previewTitle: { fontSize: 22, fontFamily: "Inter_700Bold", color: colors.textDark },
   previewSubtitle: { fontSize: 14, fontFamily: "Inter_400Regular", color: colors.textMuted },
-});
+}));

@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
@@ -42,16 +43,13 @@ import { withScreenBoundary } from "@/components/ScreenErrorBoundary";
 import { GUIDE_VERSION, loadIntroSeen, markIntroSeen } from "@/lib/getStarted";
 import { dailyWordByRef } from "@/lib/dailyWord";
 import SyncStatusBanner from "@/components/offline/SyncStatusBanner";
+import { heroPalette } from "@/constants/themeTokens";
 
 // Time-of-day palette for the greeting header. No stock imagery exists in
 // the project, so the "sunrise / daylight / night" feeling comes from
-// gradients, always dark enough for white text to stay readable.
+// gradients in the selected theme's own colour (constants/themeTokens heroPalette), always dark enough for white
+// text to stay readable.
 type DayPart = "morning" | "afternoon" | "evening";
-const HERO_GRADIENTS: Record<DayPart, [string, string, string]> = {
-  morning: ["#5A3E16", "#1E3A2A", "#0A1712"],
-  afternoon: ["#2F4A24", "#163327", "#0A1712"],
-  evening: ["#1B2747", "#101B30", "#08101A"],
-};
 const HERO_ICON: Record<DayPart, keyof typeof Ionicons.glyphMap> = {
   morning: "sunny-outline",
   afternoon: "partly-sunny-outline",
@@ -61,20 +59,20 @@ const HERO_ICON: Record<DayPart, keyof typeof Ionicons.glyphMap> = {
 // Greeting and Daily Word as ONE spiritual welcome. The verse comes from the
 // existing dailyVerse in DataContext; tapping it opens Daily Word (/daily-word:
 // the verse in the person's translation + Today's Instruction, 2026-11-18).
-function HomeHero({ dayPart, greetingLine, firstName, verse, photoUrl, onPressAvatar, onPressVerse, styles }: {
-  dayPart: DayPart; greetingLine: string; firstName: string;
+function HomeHero({ dayPart, greetingLine, firstName, verse, photoUrl, onPressAvatar, onPressVerse, styles, palette }: {
+  dayPart: DayPart; greetingLine: string; firstName: string; palette: ReturnType<typeof heroPalette>;
   verse: { text: string; ref: string } | null; photoUrl: string | null;
   onPressAvatar: () => void; onPressVerse: () => void; styles: ReturnType<typeof makeStyles>;
 }) {
   // The catalogue entry for the verse Home shows (looked up by reference, so Home, widgets and /daily-word agree).
   const instruction = verse ? dailyWordByRef(verse.ref) : null;
   return (
-    <LinearGradient colors={HERO_GRADIENTS[dayPart]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={styles.hero}>
+    <LinearGradient colors={palette.gradient} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={styles.hero}>
       <View style={styles.heroTopRow}>
         <TouchableOpacity onPress={onPressAvatar} accessibilityRole="button" accessibilityLabel="Open your profile" hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
           <Avatar photoUrl={photoUrl} name={firstName || "You"} size={40} />
         </TouchableOpacity>
-        <Ionicons name={HERO_ICON[dayPart]} size={26} color="rgba(242,201,120,0.9)" />
+        <Ionicons name={HERO_ICON[dayPart]} size={26} color={palette.highlight} />
       </View>
       {/* One line (owner 2026-11-27): "Good morning, Peter 👋" — the name stays bold */}
       <Text style={styles.heroGreeting} accessibilityRole="header">
@@ -82,20 +80,20 @@ function HomeHero({ dayPart, greetingLine, firstName, verse, photoUrl, onPressAv
         {!!firstName && <Text style={styles.heroName}>{firstName}{" "}👋</Text>}
       </Text>
       {verse && (
-        <TouchableOpacity style={styles.heroVerseWrap} onPress={onPressVerse} accessibilityRole="button"
+        <TouchableOpacity style={[styles.heroVerseWrap, { borderLeftColor: palette.highlightFaint }]} onPress={onPressVerse} accessibilityRole="button"
           accessibilityLabel={`Daily Word, ${verse.ref}`} accessibilityHint="Opens the verse in your translation with Today's Instruction">
-          <Text style={styles.heroDwLabel}>DAILY WORD{instruction?.theme ? ` · ${instruction.theme.toUpperCase()}` : ""}</Text>
+          <Text style={[styles.heroDwLabel, { color: palette.highlight }]}>DAILY WORD{instruction?.theme ? ` · ${instruction.theme.toUpperCase()}` : ""}</Text>
           <Text style={styles.heroVerseText}>"{verse.text}"</Text>
-          <ReadableText style={styles.heroVerseRef}>— {verse.ref}</ReadableText>
+          <ReadableText style={[styles.heroVerseRef, { color: palette.highlight }]}>— {verse.ref}</ReadableText>
           {instruction?.instruction ? (
             <View style={styles.heroInstr}>
               <Text style={styles.heroInstrLabel}>Today's Instruction</Text>
               <Text style={styles.heroInstrText}>{instruction.instruction}</Text>
             </View>
           ) : null}
-          <View style={styles.heroDwBtn}>
-            <Ionicons name="book-outline" size={15} color="#0B1F19" />
-            <Text style={styles.heroDwBtnText}>Open Daily Word</Text>
+          <View style={[styles.heroDwBtn, { backgroundColor: palette.highlight }]}>
+            <Ionicons name="book-outline" size={15} color={palette.onHighlight} />
+            <Text style={[styles.heroDwBtnText, { color: palette.onHighlight }]}>Open Daily Word</Text>
           </View>
         </TouchableOpacity>
       )}
@@ -127,7 +125,7 @@ function ContinueJourneyCard({ module, status, onOpenModule, onExplore, styles, 
         {module.imageUrl ? (
           <Image source={{ uri: module.imageUrl }} style={styles.ksThumb} resizeMode="cover" />
         ) : (
-          <LinearGradient colors={["#1D9E75", "#0F6E56"]} style={[styles.ksThumb, styles.ksThumbFallback]}>
+          <LinearGradient colors={colors.monochrome ? ["#3A3A3A", "#1A1A1A"] : [colors.accentGreen, colors.primaryGreen]} style={[styles.ksThumb, styles.ksThumbFallback]}>
             <Ionicons name="book" size={26} color="#fff" />
           </LinearGradient>
         )}
@@ -158,7 +156,7 @@ function ContinueJourneyCard({ module, status, onOpenModule, onExplore, styles, 
           {complete ? KINGDOM_SCHOOL_STATUS_LABELS[status] : t("home.beginJourney")}
         </Text>
         <Text style={styles.ksModuleMeta}>{complete ? t("home.foundationCompleteSub") : t("home.beginJourneySub")}</Text>
-        <Text style={[styles.ksExploreText, { color: colors.accentGreen }]}>{t("home.exploreKingdomSchool")} →</Text>
+        <Text style={[styles.ksExploreText, { color: colors.accentText! }]}>{t("home.exploreKingdomSchool")} →</Text>
       </View>
     </TouchableOpacity>
   );
@@ -252,16 +250,16 @@ function makeStyles(c: AppColors) {
     stageLine: { fontSize: 14, color: c.textDark, fontFamily: "Inter_500Medium" },
     stageLineName: { fontFamily: "Inter_700Bold" },
     botanyLine: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17, marginBottom: 4 },
-    stageOverlay: { position: "absolute", bottom: 14, left: 14, backgroundColor: "rgba(0,0,0,0.45)", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 8 },
+    stageOverlay: { position: "absolute", bottom: 14, left: 14, backgroundColor: "rgba(0,0,0,0.62)", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 8 },
     stageOverlayText: { color: "#fff", fontSize: 18, fontFamily: "Inter_700Bold" },
-    stageOfText: { color: "rgba(255,255,255,0.75)", fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 1 },
+    stageOfText: { color: "rgba(255,255,255,0.92)", fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 1 },
     arrowOverlay: {
       position: "absolute", top: 14, right: 14, backgroundColor: "rgba(0,0,0,0.35)",
       width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center",
     },
     progressLabelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
     progressToward: { flex: 1, fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
-    progressCount: { fontSize: 14, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    progressCount: { fontSize: 14, color: c.accentText!, fontFamily: "Inter_700Bold" },
     progressBarBg: { height: 8, backgroundColor: c.progressTrack, borderRadius: 4, overflow: "hidden" },
     progressBarFill: { height: 8, backgroundColor: c.progressFill, borderRadius: 4 },
     progressHint: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
@@ -297,24 +295,24 @@ function makeStyles(c: AppColors) {
 
     elijahCard: {
       flexDirection: "row", alignItems: "center", gap: 12,
-      backgroundColor: "rgba(224,164,65,0.08)", borderRadius: 16, borderWidth: 1, borderColor: "rgba(224,164,65,0.25)",
+      backgroundColor: withAlpha(c.amber, 0.08), borderRadius: 16, borderWidth: 1, borderColor: withAlpha(c.amber, 0.25),
       padding: 14, marginBottom: 16,
     },
-    elijahIconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(224,164,65,0.15)", alignItems: "center", justifyContent: "center" },
+    elijahIconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: withAlpha(c.amber, 0.15), alignItems: "center", justifyContent: "center" },
     elijahTitle: { fontSize: 14, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold" },
     elijahSub: { fontSize: 12, color: c.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
 
     guideInviteCard: {
-      backgroundColor: "#0B1F19", borderRadius: 16, padding: 16, marginBottom: 16, position: "relative",
+      backgroundColor: heroPalette(c, "afternoon").gradient[1], borderRadius: 16, padding: 16, marginBottom: 16, position: "relative",
     },
     guideInviteTitle: { fontSize: 15, fontWeight: "700", color: "#fff", fontFamily: "Inter_700Bold", paddingRight: 20 },
     guideInviteSub: { fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "Inter_400Regular", marginTop: 4 },
-    guideInviteBtn: { backgroundColor: c.upperRoomAmber, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 10, alignSelf: "flex-start", marginTop: 14 },
-    guideInviteBtnText: { fontSize: 13, fontWeight: "700", color: "#0B1F19", fontFamily: "Inter_700Bold" },
+    guideInviteBtn: { backgroundColor: heroPalette(c, "afternoon").highlight, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 10, alignSelf: "flex-start", marginTop: 14 },
+    guideInviteBtnText: { fontSize: 13, fontWeight: "700", color: heroPalette(c, "afternoon").onHighlight, fontFamily: "Inter_700Bold" },
 
     evalCard: {
-      backgroundColor: "rgba(224,164,65,0.1)",
-      borderRadius: 14, borderWidth: 1, borderColor: "rgba(224,164,65,0.3)",
+      backgroundColor: withAlpha(c.amber, 0.1),
+      borderRadius: 14, borderWidth: 1, borderColor: withAlpha(c.amber, 0.3),
       padding: 14, flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12,
     },
     evalIconWrap: { position: "relative" },
@@ -464,6 +462,7 @@ function HomeTab() {
       <SyncStatusBanner />
       {/* 1. Greeting + Daily Word, one spiritual welcome */}
       <HomeHero
+        palette={heroPalette(colors, dayPart)}
         onPressVerse={() => router.push("/daily-word" as any)}
         dayPart={dayPart}
         greetingLine={timeGreeting}

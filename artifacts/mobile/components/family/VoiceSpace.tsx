@@ -6,6 +6,7 @@ import FamilyIcon from "./FamilyIcon";
 import { colors, radii, spacing, type, MIN_TOUCH_TARGET } from "@/lib/togetherTheme";
 import type { VoicePhase } from "@/hooks/useVoiceSpace";
 import { AppButton } from "@/components/ui";
+import { themedStyles } from "@/lib/themedStyles";
 
 interface Props {
   phase: VoicePhase;
@@ -83,7 +84,7 @@ export default function VoiceSpace({ phase, error, onJoin, onRetry, onLeave, mic
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   sectionLabel: { color: colors.textTertiary, ...type.label, marginBottom: spacing.sm },
 
   joinBtn: {
@@ -102,4 +103,4 @@ const styles = StyleSheet.create({
   controlsRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   iconBtn: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, borderRadius: MIN_TOUCH_TARGET / 2, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
   iconBtnActive: { backgroundColor: colors.rest },
-});
+}));

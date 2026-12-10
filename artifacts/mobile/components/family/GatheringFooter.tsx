@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import ExpressionBar from "./ExpressionBar";
 import FamilyIcon from "./FamilyIcon";
 import { colors, MIN_TOUCH_TARGET } from "@/lib/togetherTheme";
+import { themedStyles } from "@/lib/themedStyles";
 
 interface Props {
   reactionEmojis: string[];
@@ -73,11 +74,11 @@ export default function GatheringFooter({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   scroll: { flexGrow: 0 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 14, paddingTop: 10, paddingHorizontal: 16, minWidth: "100%" },
   iconBtn: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, borderRadius: MIN_TOUCH_TARGET / 2, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
   // Active = the Gathering's accent tint with an accent glyph (not a solid
   // fill), the same treatment as the Guide's selected mode.
   iconBtnActive: { backgroundColor: colors.lightSoft },
-});
+}));

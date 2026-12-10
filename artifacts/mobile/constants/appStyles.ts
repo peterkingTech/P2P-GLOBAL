@@ -1,5 +1,7 @@
 import { ThemeName, AppColors, THEMES } from "./themes";
 import { lighten, darken, withAlpha } from "../lib/colorUtils";
+import { completeColors } from "./themeTokens";
+import { THEME_CATALOG, DEFAULT_THEME_ID, buildThemeColors, type ThemeDefinition } from "./themeCatalog";
 
 // ── The approved design-token list (App Style spec §31) ─────────────────────
 // Every non-Original style is defined purely in these tokens; deriveLegacyColors
@@ -31,7 +33,7 @@ export interface StyleTokens {
   focusRing: string;
 }
 
-export type AppStyleCategory = "original" | "fruits" | "nature" | "p2p_global" | "seasonal";
+export type AppStyleCategory = "theme" | "original" | "fruits" | "nature" | "p2p_global" | "seasonal";
 
 interface AppStyleBase {
   id: string;
@@ -59,7 +61,18 @@ export interface PairedAppStyle extends AppStyleBase {
   dark: StyleTokens;
 }
 
-export type AppStyle = OriginalAppStyle | PairedAppStyle;
+/** One of the 15 themes (constants/themeCatalog.ts) — each has a fixed light or dark look. */
+export interface CatalogAppStyle extends AppStyleBase {
+  category: "theme";
+  isExisting?: false;
+  isCatalog: true;
+  definition: ThemeDefinition;
+}
+
+export type AppStyle = OriginalAppStyle | PairedAppStyle | CatalogAppStyle;
+export const isCatalogStyle = (s: AppStyle): s is CatalogAppStyle => (s as CatalogAppStyle).isCatalog === true;
+/** Earlier App Styles: still applied for anyone who saved one, offered under "Earlier styles". */
+export const isLegacyStyle = (s: AppStyle) => !isCatalogStyle(s);
 
 // ── Shared semantic colors ───────────────────────────────────────────────────
 // Success/warning/error/info stay consistent across every style — these are
@@ -139,8 +152,8 @@ function paired(
 // forced into a light/dark pair — "do not change their existing behavior
 // unnecessarily."
 const ORIGINAL_STYLES: OriginalAppStyle[] = [
-  { id: "original-light", name: "Light", emoji: "☀️", category: "original", isExisting: true, legacyThemeName: "light", description: "The classic P2P Global look.", personality: "Warm and familiar.", illustrationAccent: "☀️" },
-  { id: "original-dark", name: "Dark", emoji: "🌙", category: "original", isExisting: true, legacyThemeName: "dark", description: "The classic P2P Global look, after dark.", personality: "Warm and familiar.", illustrationAccent: "🌙" },
+  { id: "original-light", name: "Light", emoji: "☀️", category: "original", isExisting: true, legacyThemeName: "light", description: "White, with a touch of black and grey.", personality: "Clean · Bright · Modern", illustrationAccent: "☀️" },
+  { id: "original-dark", name: "Dark", emoji: "🌙", category: "original", isExisting: true, legacyThemeName: "dark", description: "All black, with a touch of white and grey — the default.", personality: "Calm · Focused · Modern", illustrationAccent: "🌙" },
   { id: "original-sepia", name: "Sepia", emoji: "📜", category: "original", isExisting: true, legacyThemeName: "sepia", description: "A warm, paper-like reading tone.", personality: "Gentle and timeless.", illustrationAccent: "📜" },
   { id: "original-midnight", name: "Midnight", emoji: "🌌", category: "original", isExisting: true, legacyThemeName: "midnight", description: "A cool, deep-blue night mode.", personality: "Calm and focused.", illustrationAccent: "🌌" },
 ];
@@ -233,7 +246,18 @@ const SEASONAL_STYLES: PairedAppStyle[] = [
   ),
 ];
 
+const THEME_EMOJI: Record<string, string> = {
+  "theme-midnight": "🌙", "theme-ivory": "🕊️", "theme-ocean": "🌊", "theme-forest": "🌲", "theme-royal": "👑",
+  "theme-earth": "🏺", "theme-lavender": "💜", "theme-pure": "⚪", "theme-gold": "✨", "theme-sky": "☁️",
+  "theme-teal": "🐚", "theme-rose": "🌹", "theme-graphite": "✏️", "theme-sunset": "🌅", "theme-indigo": "🔮",
+};
+const CATALOG_STYLES: CatalogAppStyle[] = THEME_CATALOG.map((d) => ({
+  id: d.id, name: d.name, emoji: THEME_EMOJI[d.id] ?? "🎨", category: "theme", description: d.description,
+  personality: d.description, illustrationAccent: THEME_EMOJI[d.id] ?? "🎨", isCatalog: true, definition: d,
+}));
+
 export const APP_STYLES: AppStyle[] = [
+  ...CATALOG_STYLES,
   ...ORIGINAL_STYLES,
   ...FRUIT_STYLES,
   ...NATURE_STYLES,
@@ -241,7 +265,8 @@ export const APP_STYLES: AppStyle[] = [
   ...SEASONAL_STYLES,
 ];
 
-export const DEFAULT_APP_STYLE_ID = "original-dark";
+// Midnight — only for people who have never chosen a theme (saved choices are never overwritten).
+export const DEFAULT_APP_STYLE_ID = DEFAULT_THEME_ID;
 
 export function getAppStyle(id: string | null | undefined): AppStyle {
   return APP_STYLES.find((s) => s.id === id) ?? APP_STYLES.find((s) => s.id === DEFAULT_APP_STYLE_ID)!;
@@ -296,8 +321,12 @@ export function deriveLegacyColors(tokens: StyleTokens, mode: "light" | "dark"):
 
 // The single entry point ThemeContext uses to go from (style, mode) ->
 // the AppColors object every existing screen renders with.
+// Every style comes out COMPLETE (constants/themeTokens.ts): all semantic tokens, Prayer following the theme.
 export function resolveAppStyleColors(style: AppStyle, resolvedMode: "light" | "dark"): AppColors {
-  if (style.isExisting) return THEMES[style.legacyThemeName];
+  if (isCatalogStyle(style)) return completeColors(buildThemeColors(style.definition));
+  if (style.isExisting) return completeColors(THEMES[style.legacyThemeName]);
   const tokens = resolvedMode === "dark" ? style.dark : style.light;
-  return deriveLegacyColors(tokens, resolvedMode);
+  return completeColors({ ...deriveLegacyColors(tokens, resolvedMode), success: tokens.success, warning: tokens.warning, error: tokens.error,
+    accent: tokens.accent, navigationBackground: tokens.navigation, navigationActive: tokens.navigationActive, inputBackground: tokens.input,
+    border: tokens.border, divider: tokens.divider, surface: tokens.surface });
 }

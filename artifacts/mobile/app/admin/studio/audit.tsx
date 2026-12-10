@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, FlatList, StyleSheet } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { useStudioQuery } from "@/components/studio/useStudioQuery";
 import { Card, Chip, Pager, Pill, StateView, studioStyles as ss } from "@/components/studio/StudioUI";
 import { getAuditLog } from "@/lib/studioApi";
@@ -58,7 +59,7 @@ export default function StudioAudit() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   filters: { padding: 14, gap: 8, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   detail: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular" },
-});
+}));

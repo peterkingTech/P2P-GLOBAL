@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
@@ -89,13 +90,13 @@ function makeStyles(c: AppColors) {
     cardTitle: { fontSize: 15.5, color: c.textDark, fontFamily: "Inter_700Bold" },
     rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
     pill: { fontSize: 11.5, fontFamily: "Inter_700Bold", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: "hidden", color: c.textDark, backgroundColor: c.cardBeige },
-    pill_direct: { backgroundColor: "rgba(29,158,117,0.16)", color: c.primaryGreen },
+    pill_direct: { backgroundColor: withAlpha(c.accentGreen, 0.16), color: c.primaryText! },
     pill_supporting: { backgroundColor: "rgba(201,149,42,0.18)", color: c.textDark },
     pill_further: { backgroundColor: c.cardBeige, color: c.textMid },
     reasonRow: { flexDirection: "row", gap: 6, alignItems: "flex-start" },
     reason: { flex: 1, fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 18 },
     buttons: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 2 },
     toggle: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, justifyContent: "center" },
-    toggleText: { fontSize: 14, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    toggleText: { fontSize: 14, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
   });
 }

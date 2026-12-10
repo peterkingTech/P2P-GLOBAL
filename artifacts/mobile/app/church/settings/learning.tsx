@@ -5,10 +5,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData, LearningGoal, LearningGoalLevel, LearningGoalTimeframe, LearningGoalTargetType } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
+import TC from "@/constants/colors";
 const TIMEFRAME_OPTIONS: { value: LearningGoalTimeframe; label: string }[] = [
   { value: "today", label: "Today" }, { value: "this_week", label: "This Week" },
   { value: "this_month", label: "This Month" }, { value: "custom", label: "Custom" },
@@ -101,7 +103,7 @@ export default function ChurchLearningGoalsScreen() {
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
           {!creating ? (
-            <AppButton label="Create Learning Goal" onPress={() => setCreating(true)} icon="add" style={{ marginBottom: 20 }} palette="fixedLight" />
+            <AppButton label="Create Learning Goal" onPress={() => setCreating(true)} icon="add" style={{ marginBottom: 20 }} />
           ) : (
             <View style={styles.form}>
               <Text style={styles.label}>Goal Name</Text>
@@ -117,10 +119,10 @@ export default function ChurchLearningGoalsScreen() {
               </View>
 
               {(level === "module" || level === "lesson") && (
-                <AppButton label={`${modules.find((m) => m.id === moduleId)?.title ?? "Choose a module"}`} onPress={() => setModulePickerOpen(true)} variant="secondary" icon="chevron-down" iconPosition="trailing" style={{ marginBottom: 8 }} palette="fixedLight" />
+                <AppButton label={`${modules.find((m) => m.id === moduleId)?.title ?? "Choose a module"}`} onPress={() => setModulePickerOpen(true)} variant="secondary" icon="chevron-down" iconPosition="trailing" style={{ marginBottom: 8 }} />
               )}
               {level === "lesson" && moduleId && (
-                <AppButton label={`${lessons.find((l) => l.id === lessonId)?.title ?? "Choose a lesson"}`} onPress={() => setLessonPickerOpen(true)} variant="secondary" icon="chevron-down" iconPosition="trailing" style={{ marginBottom: 8 }} palette="fixedLight" />
+                <AppButton label={`${lessons.find((l) => l.id === lessonId)?.title ?? "Choose a lesson"}`} onPress={() => setLessonPickerOpen(true)} variant="secondary" icon="chevron-down" iconPosition="trailing" style={{ marginBottom: 8 }} />
               )}
               {level === "curriculum" && !curriculumId && (
                 <Text style={styles.warnText}>Curriculum content hasn't loaded yet — try again shortly.</Text>
@@ -153,8 +155,8 @@ export default function ChurchLearningGoalsScreen() {
               <TextInput style={styles.input} value={targetValue} onChangeText={setTargetValue} keyboardType="number-pad" placeholder={targetType === "percentage" ? "80" : "20"} placeholderTextColor={colors.textMuted} />
 
               <View style={styles.formBtnRow}>
-                <AppButton label="Cancel" onPress={() => { setCreating(false); resetForm(); }} variant="outline" style={{ flex: 1 }} palette="fixedLight" />
-                <AppButton label="Create Goal" onPress={handleCreate} disabled={submitting || !title.trim()} loading={submitting} style={{ flex: 1 }} palette="fixedLight" />
+                <AppButton label="Cancel" onPress={() => { setCreating(false); resetForm(); }} variant="outline" style={{ flex: 1 }} />
+                <AppButton label="Create Goal" onPress={handleCreate} disabled={submitting || !title.trim()} loading={submitting} style={{ flex: 1 }} />
               </View>
             </View>
           )}
@@ -212,7 +214,7 @@ export default function ChurchLearningGoalsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   backBtn: { padding: 4 },
@@ -230,7 +232,7 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: colors.accentGreen, borderColor: colors.accentGreen },
   chipText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium" },
   chipTextActive: { color: "#fff", fontWeight: "700" },
-  warnText: { fontSize: 12, color: "#D97706", marginBottom: 8, fontFamily: "Inter_400Regular" },
+  warnText: { fontSize: 12, color: TC.warning!, marginBottom: 8, fontFamily: "Inter_400Regular" },
   dateRow: { flexDirection: "row", gap: 8 },
   formBtnRow: { flexDirection: "row", gap: 10, marginTop: 16 },
   sectionLabel: { fontSize: 13, fontWeight: "700", color: colors.textDark, marginBottom: 10, fontFamily: "Inter_700Bold" },
@@ -242,10 +244,10 @@ const styles = StyleSheet.create({
   progressFill: { height: "100%", backgroundColor: colors.accentGreen, borderRadius: 4 },
   progressFillAchieved: { backgroundColor: "#D97706" },
   goalProgressText: { fontSize: 12, color: colors.textMid, marginTop: 6, fontFamily: "Inter_400Regular" },
-  archiveText: { fontSize: 12, color: "#B91C1C", marginTop: 8, fontFamily: "Inter_500Medium" },
+  archiveText: { fontSize: 12, color: TC.error!, marginTop: 8, fontFamily: "Inter_500Medium" },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
   modalSheet: { backgroundColor: colors.lightCream, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, width: "100%", alignSelf: "center" },
   modalTitle: { fontSize: 16, fontWeight: "700", color: colors.textDark, marginBottom: 10, fontFamily: "Inter_700Bold" },
   optionRow: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   optionRowText: { color: colors.textDark, fontSize: 14, fontFamily: "Inter_400Regular" },
-});
+}));

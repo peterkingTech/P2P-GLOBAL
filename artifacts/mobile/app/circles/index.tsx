@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState, useCallback, useEffect } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
 import { Stack, useRouter, useFocusEffect } from "expo-router";
@@ -113,13 +114,13 @@ function makeStyles(c: AppColors) {
     scroll: { padding: 20 },
     actionsRow: { flexDirection: "row", gap: 10, marginBottom: 20 },
     primaryActionText: { color: "#fff", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
-    secondaryActionText: { color: c.accentGreen, fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
+    secondaryActionText: { color: c.accentText!, fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
     emptyState: { alignItems: "center", paddingVertical: 40, gap: 12 },
     emptyStateText: { fontSize: 13, color: c.textMuted, textAlign: "center", fontFamily: "Inter_400Regular", paddingHorizontal: 20, lineHeight: 19 },
     circleCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14, padding: 14, marginBottom: 10 },
-    circleIconWrap: { width: 44, height: 44, borderRadius: 12, backgroundColor: "rgba(29,158,117,0.1)", alignItems: "center", justifyContent: "center" },
+    circleIconWrap: { width: 44, height: 44, borderRadius: 12, backgroundColor: withAlpha(c.accentGreen, 0.1), alignItems: "center", justifyContent: "center" },
     circleName: { fontSize: 14, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     circleMeta: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 3 },
-    circleNextSession: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_500Medium", marginTop: 3 },
+    circleNextSession: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_500Medium", marginTop: 3 },
   });
 }

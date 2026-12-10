@@ -383,7 +383,7 @@ function makeStyles(c: AppColors) {
     answeredRow: { flexDirection: "row", alignItems: "flex-start", gap: 6, marginBottom: 2 },
     answeredText: { flex: 1 },
     emptyText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 19 },
-    linkText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    linkText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     textArea: {
       minHeight: 90, backgroundColor: c.lightCream, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12,
       paddingHorizontal: 14, paddingVertical: 12, fontSize: 13, color: c.textDark, fontFamily: "Inter_400Regular", textAlignVertical: "top",
@@ -392,6 +392,6 @@ function makeStyles(c: AppColors) {
     primaryBtnSmall: { backgroundColor: c.primaryGreen, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
     primaryBtnSmallText: { color: "#fff", fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
     secondaryBtnSmall: { borderWidth: 1.5, borderColor: c.accentGreen, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
-    secondaryBtnSmallText: { color: c.accentGreen, fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
+    secondaryBtnSmallText: { color: c.accentText!, fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
   });
 }

@@ -502,8 +502,8 @@ export default function PlansHubScreen() {
                 <EmptyState
                   colors={colors}
                   icon="compass-outline"
-                  text="You have not started any electives yet. Find your first one below."
-                  actionLabel="Find Electives"
+                  text="You have not started any Further Studies yet. Find your first one below."
+                  actionLabel="Find Further Studies"
                   onAction={() => setTab("find")}
                 />
               ) : (
@@ -768,7 +768,7 @@ function makeStyles(c: AppColors) {
     tabBtn: { flex: 1, paddingVertical: 12, alignItems: "center", borderBottomWidth: 2, borderBottomColor: "transparent" },
     tabBtnActive: { borderBottomColor: c.accentGreen },
     tabBtnText: { fontSize: 12, fontWeight: "600", color: c.textMuted, fontFamily: "Inter_600SemiBold" },
-    tabBtnTextActive: { color: c.accentGreen },
+    tabBtnTextActive: { color: c.accentText! },
 
     scroll: { padding: 20 },
     sectionHeading: { fontSize: 13, fontWeight: "700", color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 16, marginTop: 12 },
@@ -803,7 +803,7 @@ function makeStyles(c: AppColors) {
     searchInput: { flex: 1, fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular" },
 
     recommendedHeaderRow: { marginBottom: 4 },
-    recommendedTag: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_500Medium", marginBottom: 12, marginTop: -8 },
+    recommendedTag: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_500Medium", marginBottom: 12, marginTop: -8 },
 
     findSubTabRow: { flexDirection: "row", gap: 6, marginHorizontal: 20, marginTop: 12, marginBottom: 4 },
     findSubTabBtn: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
@@ -811,7 +811,7 @@ function makeStyles(c: AppColors) {
     findSubTabText: { fontSize: 12, fontWeight: "600", color: c.textMid, fontFamily: "Inter_600SemiBold" },
     findSubTabTextActive: { color: "#fff" },
 
-    azLetterHeading: { fontSize: 13, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold", marginTop: 16, marginBottom: 6 },
+    azLetterHeading: { fontSize: 13, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold", marginTop: 16, marginBottom: 6 },
     azRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 12, marginBottom: 8 },
     azRowLocked: { opacity: 0.55 },
     azRowTitle: { fontSize: 14, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold" },
@@ -821,7 +821,7 @@ function makeStyles(c: AppColors) {
     azRowCategoryText: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular" },
 
     alphabetStrip: { width: 22, paddingTop: 8, alignItems: "center", gap: 2 },
-    alphabetStripLetter: { fontSize: 10, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    alphabetStripLetter: { fontSize: 10, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold" },
     alphabetStripLetterMuted: { color: c.borderBeige },
 
     // Restored two-column colored category grid — see CategoryCard's own
@@ -865,7 +865,7 @@ function makeStyles(c: AppColors) {
     shareCard: { backgroundColor: "#0B1F19", borderRadius: 20, borderWidth: 1.5, padding: 28, alignItems: "center" },
     shareBadge: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", marginBottom: 14 },
     shareTitle: { fontSize: 17, fontWeight: "700", color: "#fff", fontFamily: "Inter_700Bold", textAlign: "center" },
-    shareSubtitle: { fontSize: 12, color: "#E0A441", fontFamily: "Inter_600SemiBold", textTransform: "uppercase", letterSpacing: 0.6, marginTop: 6 },
+    shareSubtitle: { fontSize: 12, color: c.amber, fontFamily: "Inter_600SemiBold", textTransform: "uppercase", letterSpacing: 0.6, marginTop: 6 },
     shareDate: { fontSize: 12, color: "rgba(255,255,255,0.6)", fontFamily: "Inter_400Regular", marginTop: 8 },
   });
 }

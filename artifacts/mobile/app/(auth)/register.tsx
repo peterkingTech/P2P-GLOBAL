@@ -18,6 +18,7 @@ import { getApiUrl } from "@/lib/apiUrl";
 import { useLayout, MAX_CONTENT_WIDTH } from "@/hooks/useLayout";
 import { isSmallPhone, fs } from "@/lib/responsive";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { MIN_SIGNUP_AGE, isValidCalendarDate, toISODate, ageFromISODate, parseDMY } from "@/lib/dateOfBirth";
 import DateOfBirthInput from "@/components/DateOfBirthInput";
 import { validateUsername, formatUsername, generateUsernameSuggestions } from "@/lib/username";
@@ -195,7 +196,7 @@ export default function RegisterScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <TouchableOpacity accessibilityLabel="Back" accessibilityRole="button" hitSlop={10} style={styles.backBtn} onPress={() => router.back()}>
-        <Ionicons name="arrow-back" size={22} color={colors.lightGreen} />
+        <Ionicons name="arrow-back" size={22} color={colors.textMid} />
       </TouchableOpacity>
 
       <View style={styles.header}>
@@ -275,7 +276,7 @@ export default function RegisterScreen() {
               autoCapitalize="none"
               autoCorrect={false}
             />
-            {usernameStatus === "checking" && <ActivityIndicator size="small" color={colors.lightGreen} style={styles.usernameStatusIcon} />}
+            {usernameStatus === "checking" && <ActivityIndicator size="small" color={colors.textMid} style={styles.usernameStatusIcon} />}
             {usernameStatus === "available" && <Ionicons name="checkmark-circle" size={20} color={colors.accentGreen} style={styles.usernameStatusIcon} />}
             {usernameStatus === "unavailable" && <Ionicons name="close-circle" size={20} color="#F87171" style={styles.usernameStatusIcon} />}
           </View>
@@ -287,7 +288,7 @@ export default function RegisterScreen() {
           {usernameSuggestions.length > 0 && (
             <View style={styles.suggestionsRow}>
               {usernameSuggestions.map((s) => (
-                <AppButton label={`@${s}`} onPress={() => setUsername(s)} variant="secondary" size="sm" key={s} palette="fixedLight" />
+                <AppButton label={`@${s}`} onPress={() => setUsername(s)} variant="secondary" size="sm" key={s} />
               ))}
             </View>
           )}
@@ -325,7 +326,7 @@ export default function RegisterScreen() {
               <Ionicons
                 name={showPassword ? "eye-off" : "eye"}
                 size={20}
-                color={colors.lightGreen}
+                color={colors.textMid}
               />
             </TouchableOpacity>
           </View>
@@ -356,7 +357,7 @@ export default function RegisterScreen() {
           )}
         </View>
 
-        <AppButton label="Create Account" onPress={handleRegister} size="lg" disabled={loading} loading={loading} style={{ marginTop: 8 }} palette="fixedLight" />
+        <AppButton label="Create Account" onPress={handleRegister} size="lg" disabled={loading} loading={loading} style={{ marginTop: 8 }} />
       </View>
 
       <View style={styles.footer}>
@@ -369,19 +370,19 @@ export default function RegisterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.darkBg },
+const styles = themedStyles(() => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.lightCream },
   content: { paddingHorizontal: 28 },
   backBtn: { marginBottom: 20 },
   header: { marginBottom: 36 },
   title: {
     fontSize: 28,
     fontWeight: "700",
-    color: colors.cream,
+    color: colors.textDark,
     fontFamily: "Inter_700Bold",
     marginBottom: 6,
   },
-  subtitle: { color: colors.lightGreen, fontSize: 14, opacity: 0.75, fontFamily: "Inter_400Regular" },
+  subtitle: { color: colors.textMid, fontSize: 14, opacity: 0.75, fontFamily: "Inter_400Regular" },
   form: { gap: 16 },
   errorBanner: {
     backgroundColor: "rgba(185,28,28,0.15)",
@@ -396,39 +397,39 @@ const styles = StyleSheet.create({
   errorText: { color: "#FCA5A5", fontSize: 13, flex: 1, fontFamily: "Inter_400Regular" },
   inviteNotice: {
     flexDirection: "row", alignItems: "center", gap: 12,
-    backgroundColor: "rgba(29,158,117,0.12)", borderRadius: 12,
-    borderWidth: 1, borderColor: "rgba(29,158,117,0.3)", padding: 14,
+    backgroundColor: `${colors.accentGreen}1f`, borderRadius: 12,
+    borderWidth: 1, borderColor: `${colors.accentGreen}4d`, padding: 14,
   },
   inviteNoticeEmoji: { fontSize: 22 },
   inviteNoticeTitle: { fontSize: 11, color: "rgba(255,255,255,0.6)", fontFamily: "Inter_400Regular" },
-  inviteNoticeUsername: { fontSize: 15, fontWeight: "700", color: colors.cream, fontFamily: "Inter_700Bold" },
+  inviteNoticeUsername: { fontSize: 15, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   inviteNoticeSub: { fontSize: 12, color: "rgba(255,255,255,0.6)", marginTop: 2, fontFamily: "Inter_400Regular" },
   inputGroup: { gap: 6 },
   usernameRow: { flexDirection: "row", alignItems: "center" },
-  usernamePrefix: { position: "absolute", left: 14, zIndex: 1, color: colors.lightGreen, fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  usernamePrefix: { position: "absolute", left: 14, zIndex: 1, color: colors.textMid, fontSize: 15, fontFamily: "Inter_600SemiBold" },
   usernameInput: { flex: 1, paddingLeft: 26 },
   usernameStatusIcon: { position: "absolute", right: 14 },
   usernameMessage: { fontSize: 12, marginTop: 2, fontFamily: "Inter_400Regular" },
-  usernameMessageOk: { color: colors.accentGreen },
+  usernameMessageOk: { color: colors.accentText! },
   usernameMessageBad: { color: "#F87171" },
   suggestionsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 },
-  suggestionChip: { backgroundColor: "rgba(29,158,117,0.15)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
-  suggestionChipText: { color: colors.accentGreen, fontSize: 12, fontFamily: "Inter_500Medium" },
+  suggestionChip: { backgroundColor: `${colors.accentGreen}26`, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
+  suggestionChipText: { color: colors.accentText!, fontSize: 12, fontFamily: "Inter_500Medium" },
   locationConfirmed: {
     flexDirection: "row", alignItems: "center", gap: 8,
     backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)",
     borderRadius: 12, padding: 14,
   },
-  locationConfirmedText: { color: colors.cream, fontSize: 14, fontFamily: "Inter_400Regular", flex: 1 },
-  locationChangeText: { color: colors.accentGreen, fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  label: { color: colors.lightGreen, fontSize: 13, opacity: 0.75, fontFamily: "Inter_500Medium" },
+  locationConfirmedText: { color: colors.textDark, fontSize: 14, fontFamily: "Inter_400Regular", flex: 1 },
+  locationChangeText: { color: colors.accentText!, fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  label: { color: colors.textMid, fontSize: 13, opacity: 0.75, fontFamily: "Inter_500Medium" },
   input: {
     backgroundColor: "rgba(255,255,255,0.05)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.12)",
     borderRadius: 12,
     padding: 14,
-    color: colors.cream,
+    color: colors.textDark,
     fontSize: 15,
     fontFamily: "Inter_400Regular",
   },
@@ -437,5 +438,5 @@ const styles = StyleSheet.create({
   dobNote: { color: colors.textMuted, fontSize: 12, marginTop: 2, fontFamily: "Inter_400Regular" },
   footer: { flexDirection: "row", justifyContent: "center", marginTop: 32 },
   footerText: { color: colors.textMuted, fontSize: 14, fontFamily: "Inter_400Regular" },
-  linkText: { color: colors.accentGreen, fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-});
+  linkText: { color: colors.accentText!, fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+}));

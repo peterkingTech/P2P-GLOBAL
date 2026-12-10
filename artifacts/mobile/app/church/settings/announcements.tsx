@@ -8,11 +8,13 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useData, ChurchAnnouncement, ChurchAnnouncementType } from "@/contexts/DataContext";
 import { resolveMediaUpload } from "@/lib/mediaUpload";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 import { useMessagePlaceholder } from "@/lib/messagePrivacy";
+import TC from "@/constants/colors";
 const TYPE_OPTIONS: { value: ChurchAnnouncementType; label: string }[] = [
   { value: "general", label: "General" }, { value: "bible_study", label: "Bible Study" },
   { value: "discipleship", label: "Discipleship" }, { value: "prayer", label: "Prayer" },
@@ -130,7 +132,7 @@ export default function ChurchAnnouncementsManagementScreen() {
         <View style={styles.content}><Text style={styles.lockedText}>Only church leadership can manage announcements.</Text></View>
       ) : (
         <>
-          <AppButton label="New Announcement" onPress={() => setComposerOpen(true)} icon="add" style={{ marginHorizontal: 16, marginTop: 16 }} palette="fixedLight" />
+          <AppButton label="New Announcement" onPress={() => setComposerOpen(true)} icon="add" style={{ marginHorizontal: 16, marginTop: 16 }} />
 
           {loading ? (
             <ActivityIndicator color={colors.accentGreen} style={{ marginTop: 20 }} />
@@ -168,12 +170,12 @@ export default function ChurchAnnouncementsManagementScreen() {
             <TextInput style={styles.input} value={title} onChangeText={setTitle} placeholder="Title" placeholderTextColor={colors.textMuted} />
             <TextInput style={[styles.input, styles.textArea]} value={body} onChangeText={setBody} placeholder={privacyPlaceholder} placeholderTextColor={colors.textMuted} multiline />
 
-            <AppButton label={`${TYPE_OPTIONS.find((t) => t.value === announcementType)?.label}`} onPress={() => setTypePickerOpen(true)} variant="secondary" icon="chevron-down" iconPosition="trailing" palette="fixedLight" />
+            <AppButton label={`${TYPE_OPTIONS.find((t) => t.value === announcementType)?.label}`} onPress={() => setTypePickerOpen(true)} variant="secondary" icon="chevron-down" iconPosition="trailing" />
             {announcementType === "other" && (
               <TextInput style={styles.input} value={announcementTypeOther} onChangeText={setAnnouncementTypeOther} placeholder="Example: Weekly Discipleship Challenge" placeholderTextColor={colors.textMuted} />
             )}
 
-            <AppButton label={imageUrl || videoUrl ? "Replace media" : "Add Image or Video"} onPress={handlePickMedia} variant="tertiary" size="sm" icon="attach" disabled={uploadingMedia} loading={uploadingMedia} palette="fixedLight" />
+            <AppButton label={imageUrl || videoUrl ? "Replace media" : "Add Image or Video"} onPress={handlePickMedia} variant="tertiary" size="sm" icon="attach" disabled={uploadingMedia} loading={uploadingMedia} />
             {imageUrl && <Image source={{ uri: imageUrl }} style={styles.mediaPreview} />}
             {videoUrl && <View style={styles.videoAttachedRow}><Ionicons name="videocam" size={16} color={colors.textMid} /><Text style={styles.helperText}>Video attached</Text></View>}
 
@@ -191,8 +193,8 @@ export default function ChurchAnnouncementsManagementScreen() {
             <TextInput style={styles.input} value={expiresAt} onChangeText={setExpiresAt} placeholder="Expires (optional, YYYY-MM-DD)" placeholderTextColor={colors.textMuted} />
 
             <View style={styles.modalBtnRow}>
-              <AppButton label="Cancel" onPress={() => { setComposerOpen(false); resetForm(); }} variant="outline" style={{ flex: 1 }} palette="fixedLight" />
-              <AppButton label={scheduleLater ? "Schedule" : "Publish"} onPress={handlePost} disabled={posting || !title.trim() || !body.trim()} loading={posting} style={{ flex: 1 }} palette="fixedLight" />
+              <AppButton label="Cancel" onPress={() => { setComposerOpen(false); resetForm(); }} variant="outline" style={{ flex: 1 }} />
+              <AppButton label={scheduleLater ? "Schedule" : "Publish"} onPress={handlePost} disabled={posting || !title.trim() || !body.trim()} loading={posting} style={{ flex: 1 }} />
             </View>
           </ScrollView>
         </View>
@@ -214,7 +216,7 @@ export default function ChurchAnnouncementsManagementScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   backBtn: { padding: 4 },
@@ -225,11 +227,11 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, padding: 14 },
   cardTopRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
   statusBadge: { fontSize: 10, fontWeight: "700", color: "#fff", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, fontFamily: "Inter_700Bold" },
-  featuredBadge: { fontSize: 11, color: "#D97706", fontWeight: "700", fontFamily: "Inter_700Bold" },
+  featuredBadge: { fontSize: 11, color: TC.warning!, fontWeight: "700", fontFamily: "Inter_700Bold" },
   cardTitle: { fontSize: 15, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   cardBody: { fontSize: 13, color: colors.textMid, marginTop: 4, fontFamily: "Inter_400Regular" },
   cardMeta: { fontSize: 11, color: colors.textMuted, marginTop: 8, fontFamily: "Inter_400Regular" },
-  archiveText: { fontSize: 12, color: "#B91C1C", marginTop: 8, fontFamily: "Inter_500Medium" },
+  archiveText: { fontSize: 12, color: TC.error!, marginTop: 8, fontFamily: "Inter_500Medium" },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
   modalSheet: { backgroundColor: colors.lightCream, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, maxHeight: "85%", width: "100%", alignSelf: "center" },
   modalTitle: { fontSize: 17, fontWeight: "700", color: colors.textDark, marginBottom: 6, fontFamily: "Inter_700Bold" },
@@ -246,4 +248,4 @@ const styles = StyleSheet.create({
   modalBtnRow: { flexDirection: "row", gap: 10, marginTop: 10, marginBottom: 20 },
   optionRow: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   optionRowText: { color: colors.textDark, fontSize: 14, fontFamily: "Inter_400Regular" },
-});
+}));

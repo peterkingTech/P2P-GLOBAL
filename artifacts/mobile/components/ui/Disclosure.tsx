@@ -79,7 +79,7 @@ export function FilterSheet({ groups, value, defaults, onChange, label = "Filter
     <>
       <Pressable style={[s.filterBtn, changed > 0 && s.filterBtnOn]} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`${label}${changed ? `, ${changed} chosen` : ""}`}>
         <Ionicons name="options-outline" size={16} color={changed ? c.accentGreen : c.textMid} />
-        <Text style={[s.filterBtnText, changed > 0 && { color: c.accentGreen }]}>{label}{changed ? ` · ${changed}` : ""}</Text>
+        <Text style={[s.filterBtnText, changed > 0 && { color: c.accentText! }]}>{label}{changed ? ` · ${changed}` : ""}</Text>
       </Pressable>
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         <Pressable style={s.backdrop} onPress={() => setOpen(false)} accessibilityLabel="Close filters" />
@@ -125,7 +125,7 @@ function makeStyles(c: AppColors) {
     headerTitle: { flexShrink: 1, fontSize: 17, color: c.textDark, fontFamily: "Inter_700Bold" },
     headerCount: { fontSize: 14, color: c.textMuted, fontFamily: "Inter_600SemiBold" },
     seeAll: { flexDirection: "row", alignItems: "center", gap: 2, minHeight: 32 },
-    seeAllText: { fontSize: 13.5, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    seeAllText: { fontSize: 13.5, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     collapsible: { borderRadius: 14, backgroundColor: c.card, overflow: "hidden" },
     collapsibleHead: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, minHeight: 52 },
     collapsibleTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_600SemiBold" },
@@ -141,6 +141,6 @@ function makeStyles(c: AppColors) {
     grabber: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: c.borderBeige },
     sheetHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     sheetTitle: { fontSize: 18, color: c.textDark, fontFamily: "Inter_700Bold" },
-    groupTitle: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    groupTitle: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
   });
 }

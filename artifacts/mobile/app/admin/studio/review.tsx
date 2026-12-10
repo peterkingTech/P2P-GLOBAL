@@ -3,6 +3,7 @@ import { View, Text, ScrollView, StyleSheet, useWindowDimensions } from "react-n
 import { useRouter } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { useStudioQuery } from "@/components/studio/useStudioQuery";
 import { Banner, Button, Card, Chip, Pager, Pill, StateView, nativeTone, reviewTone, studioStyles as ss } from "@/components/studio/StudioUI";
 import { StudioSteps, guardTap } from "@/components/studio/StudioSteps";
@@ -97,6 +98,6 @@ export default function StudioReview() {
   );
 }
 
-const styles = StyleSheet.create({
-  note: { backgroundColor: "#fff", borderRadius: 8, padding: 8, borderWidth: 1, borderColor: colors.borderBeige },
-});
+const styles = themedStyles(() => StyleSheet.create({
+  note: { backgroundColor: colors.card, borderRadius: 8, padding: 8, borderWidth: 1, borderColor: colors.borderBeige },
+}));

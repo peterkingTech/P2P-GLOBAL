@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState, useCallback } from "react";
 import {
   View,
@@ -396,7 +397,7 @@ function makeStyles(c: AppColors) {
     headerBarTitle: { flex: 1, fontSize: 16, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
 
     breadcrumbRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, paddingVertical: 10 },
-    breadcrumbLink: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    breadcrumbLink: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     breadcrumbCurrent: { flex: 1, fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
 
     lockedScreen: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 14 },
@@ -453,8 +454,8 @@ function makeStyles(c: AppColors) {
     lessonRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: c.card, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, padding: 12, marginBottom: 8 },
     lessonTitle: { flex: 1, fontSize: 13, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold" },
 
-    teacherBlock: { marginTop: 20, marginBottom: 4, backgroundColor: "rgba(29,158,117,0.06)", borderRadius: 14, borderWidth: 1, borderColor: "rgba(29,158,117,0.2)", padding: 16 },
-    teacherBlockHeading: { fontSize: 11, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold", letterSpacing: 0.8, marginBottom: 10, textTransform: "uppercase" },
+    teacherBlock: { marginTop: 20, marginBottom: 4, backgroundColor: withAlpha(c.accentGreen, 0.06), borderRadius: 14, borderWidth: 1, borderColor: withAlpha(c.accentGreen, 0.2), padding: 16 },
+    teacherBlockHeading: { fontSize: 11, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold", letterSpacing: 0.8, marginBottom: 10, textTransform: "uppercase" },
     teacherName: { fontSize: 15, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     teacherDetail: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
     teacherSocials: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 8 },

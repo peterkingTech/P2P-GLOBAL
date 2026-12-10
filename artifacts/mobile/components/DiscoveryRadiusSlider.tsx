@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, PanResponder, I18nManager, LayoutChangeEvent, Platform } from "react-native";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 // Discovery Search radius. Snaps to fixed stops (evenly spaced on the track,
 // so the short distances stay easy to pick) and reports a new value only
@@ -125,7 +126,7 @@ export default function DiscoveryRadiusSlider({ valueKm, onChange, label, format
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   wrap: { marginTop: 10 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   label: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_500Medium" },
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
   track: { position: "absolute", height: 4, borderRadius: 2, backgroundColor: colors.borderBeige },
   fill: { position: "absolute", height: 4, borderRadius: 2, backgroundColor: colors.primaryGreen },
   tick: { position: "absolute", width: 4, height: 4, borderRadius: 2, backgroundColor: colors.textMuted, opacity: 0.5 },
-  tickActive: { backgroundColor: "#fff", opacity: 1 },
+  tickActive: { backgroundColor: colors.card, opacity: 1 },
   thumb: {
     position: "absolute", width: THUMB, height: THUMB, borderRadius: THUMB / 2,
     backgroundColor: colors.card, borderWidth: 2, borderColor: colors.primaryGreen,
@@ -146,4 +147,4 @@ const styles = StyleSheet.create({
   thumbActive: { transform: [{ scale: 1.12 }] },
   ends: { flexDirection: "row", justifyContent: "space-between" },
   endText: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
-});
+}));

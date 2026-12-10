@@ -284,7 +284,7 @@ function makeStyles(c: AppColors) {
     pos: { width: 22, fontSize: 13, color: c.textMuted, fontFamily: "Inter_700Bold", textAlign: "center", marginTop: 2 },
     badgeRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 6 },
     badge: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: `${c.accentGreen}1A` },
-    badgeText: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    badgeText: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold" },
     kind: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_700Bold", letterSpacing: 1, textTransform: "uppercase" },
     title: { fontSize: 24, lineHeight: 30, color: c.textDark, fontFamily: "Inter_700Bold", letterSpacing: -0.4 },
     status: { fontSize: 13, lineHeight: 18, color: c.textMid, fontFamily: "Inter_500Medium", marginTop: 4 },

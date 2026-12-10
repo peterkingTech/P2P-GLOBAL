@@ -236,7 +236,7 @@ function makeStyles(c: AppColors) {
     screen: { flex: 1, backgroundColor: c.lightCream },
     center: { alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
     content: { padding: 16, gap: 10, paddingBottom: 48 },
-    kicker: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
+    kicker: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
     title: { fontSize: 22, color: c.textDark, fontFamily: "Inter_700Bold" },
     section: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 10 },
     body: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 20 },

@@ -156,7 +156,7 @@ const makeStyles = (c: AppColors) => StyleSheet.create({
   cardBody: { padding: 12, gap: 4 },
   cardTitle: { fontFamily: "Inter_600SemiBold", fontSize: 15, color: c.textDark },
   cardDesc: { fontFamily: "Inter_400Regular", fontSize: 13, lineHeight: 18, color: c.textMuted },
-  watched: { fontFamily: "Inter_500Medium", fontSize: 12, color: c.accentGreen, marginTop: 2 },
+  watched: { fontFamily: "Inter_500Medium", fontSize: 12, color: c.accentText!, marginTop: 2 },
   thumb: { width: "100%", aspectRatio: 16 / 9, backgroundColor: "#0B120E", alignItems: "center", justifyContent: "center" },
   thumbBig: {},
   thumbShade: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.18)" },

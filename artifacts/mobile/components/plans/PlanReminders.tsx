@@ -96,7 +96,7 @@ export default function PlanReminders({ planId, planTitle, disabled }: { planId:
 function makeStyles(c: AppColors) {
   return StyleSheet.create({
     box: { gap: 8 },
-    label: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    label: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
     row: { flexDirection: "row", alignItems: "center", gap: 2 },
     text: { fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     muted: { color: c.textMuted },

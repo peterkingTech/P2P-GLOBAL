@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Share, Alert, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -10,6 +11,7 @@ import { AppButton, IconButton } from "@/components/ui";
 import { Avatar } from "@/components/Avatar";
 import PeoplePicker from "@/components/messages/PeoplePicker";
 import { EvaluationModePicker } from "@/components/learning/EvaluationModePicker";
+import { LeadershipLink, SharedReflectionsLink, TitleBadges } from "@/components/leadership/LeadershipBits";
 import type { MailPerson } from "@/lib/mailApi";
 import {
   addGroupMembers, createLink, decideRequest, getGroup, invite, joinRequests, listLinks, removeGroupMember, revokeLink, setGroupAdmin, updateGroup,
@@ -153,6 +155,7 @@ export default function GroupInfo() {
             <View style={{ flex: 1 }}>
               <Text style={s.memberName}>{m.isMe ? `${m.name} (you)` : m.name}</Text>
               {m.role === "admin" ? <Text style={s.role}>Administrator</Text> : null}
+              <TitleBadges titles={m.titles} />
             </View>
             {admin && !m.isMe ? (
               <>
@@ -165,6 +168,8 @@ export default function GroupInfo() {
         ))}
       </View>
 
+      <LeadershipLink kind="private_group" id={g.id} name={g.name} manage={admin} />
+      <SharedReflectionsLink kind="private_group" id={g.id} name={g.name} />
       <EvaluationModePicker mode={g.evaluationMode ?? "leader"} canChange={admin} group="group"
         onChange={async (mode) => { await updateGroup(g.id, { evaluationMode: mode }); setG((x) => (x ? { ...x, evaluationMode: mode } : x)); }} />
       {admin ? (
@@ -193,13 +198,13 @@ function makeStyles(c: AppColors) {
     header: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingBottom: 6 },
     headerTitle: { flex: 1, fontSize: 17, color: c.textDark, fontFamily: "Inter_700Bold" },
     hero: { alignItems: "center", gap: 8, paddingHorizontal: 20, paddingVertical: 12 },
-    heroIcon: { width: 68, height: 68, borderRadius: 34, backgroundColor: "rgba(29,158,117,0.12)", alignItems: "center", justifyContent: "center" },
+    heroIcon: { width: 68, height: 68, borderRadius: 34, backgroundColor: withAlpha(c.accentGreen, 0.12), alignItems: "center", justifyContent: "center" },
     name: { fontSize: 22, color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
     desc: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 20 },
     badges: { flexDirection: "row", gap: 6, flexWrap: "wrap", justifyContent: "center" },
     badge: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     badgeText: { fontSize: 11.5, color: c.textMid, fontFamily: "Inter_600SemiBold" },
-    link: { fontSize: 13.5, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    link: { fontSize: 13.5, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     notice: { marginHorizontal: 20, fontSize: 13, color: c.textDark, fontFamily: "Inter_500Medium" },
     card: { marginHorizontal: 16, marginTop: 14, padding: 14, gap: 10, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     cardTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
@@ -209,6 +214,6 @@ function makeStyles(c: AppColors) {
     linkText: { fontSize: 13, color: c.textDark, fontFamily: "Inter_500Medium", flex: 1 },
     member: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48 },
     memberName: { fontSize: 14.5, color: c.textDark, fontFamily: "Inter_600SemiBold" },
-    role: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    role: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
   });
 }

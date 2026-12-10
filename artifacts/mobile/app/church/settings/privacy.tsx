@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { showAlert } from "@/lib/alerts";
 
 export default function ChurchPrivacySettingsScreen() {
@@ -62,7 +63,7 @@ export default function ChurchPrivacySettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   backBtn: { padding: 4 },
@@ -82,4 +83,4 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: colors.borderBeige, marginVertical: 24 },
   sectionLabel: { fontSize: 13, fontWeight: "700", color: colors.textDark, marginBottom: 6, fontFamily: "Inter_700Bold" },
   helperText: { fontSize: 12, color: colors.textMuted, lineHeight: 18, fontFamily: "Inter_400Regular" },
-});
+}));

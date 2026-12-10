@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, Platform } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -132,7 +133,7 @@ function makeStyles(c: AppColors) {
       alignItems: "center", gap: 4, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 12,
       borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card, minWidth: 62,
     },
-    ratingChipActive: { borderColor: c.accentGreen, backgroundColor: "rgba(29,158,117,0.1)" },
+    ratingChipActive: { borderColor: c.accentGreen, backgroundColor: withAlpha(c.accentGreen, 0.1) },
     ratingEmoji: { fontSize: 22 },
     ratingLabel: { fontSize: 10, color: c.textMid, fontFamily: "Inter_500Medium" },
     checkRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 },

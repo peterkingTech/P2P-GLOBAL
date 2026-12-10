@@ -337,7 +337,7 @@ function makeStyles(c: AppColors) {
     card: { backgroundColor: c.card, borderRadius: 14, borderWidth: 1, borderColor: c.borderBeige, padding: 18, marginBottom: 16 },
     cardTitle: { fontSize: 18, fontWeight: "700", color: c.textDark, marginBottom: 10, fontFamily: "Inter_700Bold" },
     approvedHeaderRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 8 },
-    checkCircle: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#1D9E75", alignItems: "center", justifyContent: "center" },
+    checkCircle: { width: 26, height: 26, borderRadius: 13, backgroundColor: c.accentGreen, alignItems: "center", justifyContent: "center" },
     approvedTitle: { fontSize: 18, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     bodyText: { fontSize: 14, color: c.textMid, lineHeight: 20, marginTop: 4, marginBottom: 8, fontFamily: "Inter_400Regular" },
     mutedLine: { fontSize: 12, color: c.textMuted, marginBottom: 4, fontFamily: "Inter_400Regular" },

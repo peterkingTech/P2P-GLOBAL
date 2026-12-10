@@ -18,7 +18,11 @@
 //    never as a dominant UI color the way most call apps use blue.
 //  - rest (muted brick red): closing/ending actions — a quiet stop, not
 //    an alarm red.
-export const colors = {
+import type { AppColors } from "@/constants/themes";
+import { isDarkColor } from "@/constants/themeTokens";
+import { liveColors, liveVersion } from "@/lib/liveColors";
+
+const ROOM = {
   background: "#0B120E",
   sheet: "#141F19",
   surface: "rgba(255,255,255,0.05)",
@@ -39,9 +43,31 @@ export const colors = {
   textPrimary: "#FFFFFF",
   textSecondary: "rgba(255,255,255,0.72)",
   textTertiary: "rgba(255,255,255,0.52)",
-  textFaint: "rgba(255,255,255,0.36)",
+  textFaint: "rgba(255,255,255,0.58)", // readable at 4.5:1 (owner brief 2026-12-10)
   onLight: "#1A1200", // dark text for use on light/gold-tinted surfaces
 } as const;
+
+// The room follows the selected theme (owner brief 2026-12-10): in a DARK theme it takes that theme's own
+// background, sheets and accent (a deep-blue room in Ocean, plum in Royal…); in a LIGHT theme it stays this dark,
+// immersive gathering room — like a call screen. Read live, so a theme change shows at once (styles that use it are
+// wrapped in themedStyles).
+type RoomColors = { -readonly [K in keyof typeof ROOM]: string };
+function roomFor(c: AppColors): RoomColors {
+  const bg = c.background ?? c.lightCream;
+  if (!isDarkColor(bg)) return { ...ROOM };
+  const accent = c.accentText ?? ROOM.growth;
+  const hex = (x: string) => (/^#[0-9a-f]{6}$/i.test(x) ? x : null);
+  const soft = (x: string) => (hex(x) ? `${x}2E` : ROOM.growthSoft);
+  return { ...ROOM, background: bg, sheet: c.surface ?? c.card, growth: accent, growthSoft: soft(accent),
+    textSecondary: c.textSecondary ?? ROOM.textSecondary, textTertiary: c.textMuted, textFaint: c.textMuted };
+}
+let cache: { at: number; v: RoomColors } | null = null;
+export const colors: RoomColors = new Proxy({} as RoomColors, {
+  get: (_t, p) => { const v = liveVersion(); if (!cache || cache.at !== v) cache = { at: v, v: roomFor(liveColors()) }; return (cache.v as Record<string | symbol, unknown>)[p]; },
+  has: (_t, p) => p in ROOM,
+  ownKeys: () => Reflect.ownKeys(ROOM),
+  getOwnPropertyDescriptor: (_t, p) => ({ configurable: true, enumerable: true, value: (roomFor(liveColors()) as Record<string | symbol, unknown>)[p] }),
+});
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 } as const;
 export const radii = { sm: 8, md: 10, lg: 12, xl: 16, pill: 999 } as const;

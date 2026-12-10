@@ -3,6 +3,7 @@ import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { FruitCatalogEntry, EarnedFruit } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import ReadableText from "@/components/ReadableText";
 import { AppButton } from "@/components/ui";
 
@@ -49,26 +50,26 @@ export default function FruitDetailCard({ visible, catalogEntry, earnedFruit, on
             </View>
           )}
           {earnedDate && <Text style={styles.earnedDate}>Earned {earnedDate}</Text>}
-          <AppButton label="Close" onPress={onClose} accessibilityLabel="Close" style={{ marginTop: 14 }} palette="fixedLight" />
+          <AppButton label="Close" onPress={onClose} accessibilityLabel="Close" style={{ marginTop: 14 }} />
         </TouchableOpacity>
       </TouchableOpacity>
     </Modal>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", alignItems: "center", justifyContent: "center", padding: 30 },
   card: { backgroundColor: colors.card, borderRadius: 18, padding: 22, width: "100%", maxWidth: 340, alignItems: "center", gap: 6 },
   iconWrap: {
-    width: 52, height: 52, borderRadius: 26, backgroundColor: "rgba(29,158,117,0.12)",
+    width: 52, height: 52, borderRadius: 26, backgroundColor: `${colors.accentGreen}1f`,
     alignItems: "center", justifyContent: "center", marginBottom: 6,
   },
   name: { fontSize: 17, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
-  category: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_600SemiBold", marginBottom: 6 },
+  category: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_600SemiBold", marginBottom: 6 },
   description: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 19 },
   meaning: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", fontStyle: "italic", textAlign: "center", marginTop: 6, lineHeight: 18 },
   verseBlock: { marginTop: 10, alignItems: "center" },
   verseText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular", fontStyle: "italic", textAlign: "center" },
   verseRef: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_600SemiBold", marginTop: 2 },
   earnedDate: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 10 },
-});
+}));

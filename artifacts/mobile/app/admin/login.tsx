@@ -16,6 +16,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useAuth, supabase } from "@/contexts/AuthContext";
 import { startAdminSession } from "@/lib/adminSession";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 const LOGO = require("@/assets/images/logo.png");
 
@@ -237,7 +238,7 @@ export default function AdminLoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: "#05100C" },
   content: { paddingHorizontal: 28 },
 
@@ -280,7 +281,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "700",
-    color: colors.cream,
+    color: colors.textDark,
     fontFamily: "Inter_700Bold",
     marginBottom: 4,
   },
@@ -347,7 +348,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
     borderRadius: 12,
     padding: 14,
-    color: colors.cream,
+    color: colors.textDark,
     fontSize: 15,
     fontFamily: "Inter_400Regular",
   },
@@ -379,4 +380,4 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     fontFamily: "Inter_400Regular",
   },
-});
+}));

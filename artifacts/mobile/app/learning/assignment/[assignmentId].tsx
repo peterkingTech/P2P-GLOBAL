@@ -194,7 +194,7 @@ function makeStyles(c: AppColors) {
     card: { backgroundColor: c.card, borderRadius: 14, borderWidth: 1, borderColor: c.borderBeige, padding: 14, gap: 8 },
     attempt: { gap: 4, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.borderBeige, paddingTop: 8 },
     author: { fontSize: 14, color: c.textDark, fontFamily: "Inter_700Bold" },
-    feedback: { fontSize: 13, color: c.primaryGreen, fontFamily: "Inter_500Medium" },
+    feedback: { fontSize: 13, color: c.primaryText!, fontFamily: "Inter_500Medium" },
     input: { backgroundColor: c.lightCream, borderRadius: 10, borderWidth: 1, borderColor: c.borderBeige, padding: 10, minHeight: 120, fontSize: 15, color: c.textDark, fontFamily: "Inter_400Regular" },
     primary: { backgroundColor: c.primaryGreen, borderRadius: 12, minHeight: 48, alignItems: "center", justifyContent: "center" },
     primaryText: { color: "#fff", fontSize: 15, fontFamily: "Inter_700Bold" },

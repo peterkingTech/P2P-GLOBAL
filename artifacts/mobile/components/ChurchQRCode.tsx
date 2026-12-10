@@ -14,6 +14,7 @@ import * as Sharing from "expo-sharing";
 const MediaLibrary = Platform.OS !== "web" ? (require("expo-media-library") as typeof import("expo-media-library")) : null;
 import { shareChurchInvite } from "@/lib/sharing";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
@@ -78,7 +79,7 @@ export function ChurchQRCode({ church }: ChurchQRCodeProps) {
 
   return (
     <>
-      <AppButton label="Show QR Code" onPress={() => setVisible(true)} variant="outline" icon="grid-outline" palette="fixedLight" />
+      <AppButton label="Show QR Code" onPress={() => setVisible(true)} variant="outline" icon="grid-outline" />
 
       <Modal visible={visible} transparent animationType="slide" onRequestClose={() => setVisible(false)}>
         <View style={styles.overlay}>
@@ -120,8 +121,8 @@ export function ChurchQRCode({ church }: ChurchQRCodeProps) {
             </Text>
 
             <View style={styles.actions}>
-              <AppButton label="Save to Photos" onPress={handleSave} variant="outline" icon="download-outline" disabled={busy !== null} loading={busy === "save"} style={{ flex: 1 }} palette="fixedLight" />
-              <AppButton label="Share" onPress={handleShare} icon="share-outline" disabled={busy !== null} loading={busy === "share"} style={{ flex: 1 }} palette="fixedLight" />
+              <AppButton label="Save to Photos" onPress={handleSave} variant="outline" icon="download-outline" disabled={busy !== null} loading={busy === "save"} style={{ flex: 1 }} />
+              <AppButton label="Share" onPress={handleShare} icon="share-outline" disabled={busy !== null} loading={busy === "share"} style={{ flex: 1 }} />
             </View>
 
             <Text style={styles.printTip}>💡 Save and print this QR code to display in your church</Text>
@@ -132,18 +133,18 @@ export function ChurchQRCode({ church }: ChurchQRCodeProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   trigger: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
     borderWidth: 1, borderColor: colors.accentGreen, borderRadius: 12, height: 46,
   },
-  triggerText: { color: colors.accentGreen, fontWeight: "700", fontSize: 14, fontFamily: "Inter_700Bold" },
+  triggerText: { color: colors.accentText!, fontWeight: "700", fontSize: 14, fontFamily: "Inter_700Bold" },
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
   sheet: { backgroundColor: colors.lightCream, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, alignItems: "center", width: "100%", alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: "100%", marginBottom: 16 },
   title: { fontSize: 17, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   qrCard: {
-    backgroundColor: "#fff", borderRadius: 20, padding: 24, alignItems: "center",
+    backgroundColor: colors.card, borderRadius: 20, padding: 24, alignItems: "center",
     borderWidth: 1, borderColor: colors.borderBeige, width: 280,
   },
   churchName: { fontSize: 17, fontWeight: "700", color: colors.textDark, textAlign: "center", fontFamily: "Inter_700Bold" },
@@ -151,10 +152,10 @@ const styles = StyleSheet.create({
   qrWrap: { marginVertical: 18 },
   scanLabel: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular" },
   codeBox: { backgroundColor: colors.lightCream, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, marginTop: 6 },
-  codeText: { fontSize: 13, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  codeText: { fontSize: 13, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
   branding: { fontSize: 11, color: colors.textMuted, marginTop: 16, fontFamily: "Inter_600SemiBold" },
   verse: { fontSize: 10, color: colors.textMuted, fontStyle: "italic", marginTop: 2, fontFamily: "Inter_400Regular" },
   instructions: { fontSize: 12, color: colors.textMuted, textAlign: "center", marginTop: 16, lineHeight: 17, fontFamily: "Inter_400Regular" },
   actions: { flexDirection: "row", gap: 10, marginTop: 16, width: "100%" },
   printTip: { fontSize: 11, color: colors.textMuted, textAlign: "center", marginTop: 14, marginBottom: 4, fontFamily: "Inter_400Regular" },
-});
+}));

@@ -101,7 +101,7 @@ export default function FocusSelections({ value, onChange, onPickPassage }: {
 function makeStyles(c: AppColors) {
   return StyleSheet.create({
     box: { gap: 8 },
-    label: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 6 },
+    label: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 6 },
     hint: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
     group: { fontSize: 12, color: c.textMid, fontFamily: "Inter_700Bold", marginTop: 2 },
     item: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, minHeight: 44 },

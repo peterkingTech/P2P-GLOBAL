@@ -5,6 +5,7 @@ import { colors, radii, spacing, type } from "@/lib/togetherTheme";
 import { getGatheringLesson, type GatheringLesson, type GatheringLessonRef } from "@/lib/familyApi";
 import { getChurchCallLesson } from "@/lib/churchCallApi";
 import { AppButton } from "@/components/ui";
+import { themedStyles } from "@/lib/themedStyles";
 
 export type LessonScriptureRef = GatheringLesson["scripture"][number];
 
@@ -129,7 +130,7 @@ export default function GatheringLessonPanel({ gathering, lessonRef, isGuide, on
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   wrap: { gap: spacing.sm, marginTop: spacing.xs },
   empty: { gap: spacing.sm, marginTop: spacing.xs },
   headRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm },
@@ -147,4 +148,4 @@ const styles = StyleSheet.create({
   chip: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: radii.xl, backgroundColor: colors.lightSoft },
   chipText: { color: colors.textPrimary, fontSize: 13, fontFamily: "Inter_600SemiBold" },
   link: { color: colors.connection, fontSize: 14, fontFamily: "Inter_600SemiBold", paddingVertical: 6 },
-});
+}));

@@ -1,6 +1,7 @@
 import React from "react";
 import { View, TouchableOpacity, Text, StyleSheet } from "react-native";
 import { colors, radii, MIN_TOUCH_TARGET } from "@/lib/togetherTheme";
+import { themedStyles } from "@/lib/themedStyles";
 
 interface Props {
   emojis: string[];
@@ -24,8 +25,8 @@ export default function ExpressionBar({ emojis, onSend }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   row: { flexDirection: "row", gap: 10 },
   btn: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, borderRadius: MIN_TOUCH_TARGET / 2, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
   emoji: { fontSize: 18 },
-});
+}));

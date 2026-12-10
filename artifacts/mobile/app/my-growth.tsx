@@ -278,7 +278,7 @@ function MyGrowthScreen() {
       {/* The person's real Meshy tree from the shared tree data — the same one Home and My Tree show. */}
       <LivingTreeView stageIndex={stageIndex} mode="tree" showViewControls style={{ flex: 1 }} background={c.lightCream}
         requestedView={section === "roots" ? "roots" : section === "contributions" ? "canopy" : "full"} onSelect={setSelected}
-        extraControls={<IconButton variant="tinted" palette="fixedLight" icon="expand-outline" accessibilityLabel="Open full screen"
+        extraControls={<IconButton variant="tinted" icon="expand-outline" accessibilityLabel="Open full screen"
           onPress={() => router.push({ pathname: "/tree-3d", params: { stage: String(stageIndex), mine: "1" } } as any)} />} />
     </View>
   );
@@ -323,8 +323,8 @@ function makeStyles(c: AppColors) {
     header: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingBottom: 6 },
     title: { flex: 1, fontSize: 18, color: c.textDark, fontFamily: "Inter_700Bold" },
     scroll: { padding: 16, gap: 14, width: "100%", maxWidth: 1180, alignSelf: "center" },
-    vision: { fontSize: 15, color: c.primaryGreen, fontFamily: "Inter_600SemiBold", fontStyle: "italic" },
-    motto: { fontSize: 14, color: c.primaryGreen, fontFamily: "Inter_700Bold", textAlign: "center", marginTop: 8 },
+    vision: { fontSize: 15, color: c.primaryText!, fontFamily: "Inter_600SemiBold", fontStyle: "italic" },
+    motto: { fontSize: 14, color: c.primaryText!, fontFamily: "Inter_700Bold", textAlign: "center", marginTop: 8 },
     body: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 20 },
     meta: { fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 18 },
     small: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
@@ -335,7 +335,7 @@ function makeStyles(c: AppColors) {
     wideRow: { flexDirection: "row", gap: 16, alignItems: "flex-start" },
     card: { padding: 14, gap: 6, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     cardTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
-    kicker: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    kicker: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
     stageName: { fontSize: 22, color: c.textDark, fontFamily: "Inter_700Bold" },
     subhead: { fontSize: 14, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 8 },
     rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" },
@@ -358,7 +358,7 @@ function makeStyles(c: AppColors) {
     lesson: { paddingVertical: 8, paddingHorizontal: 6, gap: 2, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.borderBeige, minHeight: 44 },
     lessonTitle: { fontSize: 13.5, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     status: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
-    statusPassed: { color: c.primaryGreen },
+    statusPassed: { color: c.primaryText! },
     statusOpen: { color: c.textMid },
     record: { padding: 12, gap: 3, borderRadius: 12, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     recordPicked: { borderColor: "#B8322A", borderWidth: 2 },

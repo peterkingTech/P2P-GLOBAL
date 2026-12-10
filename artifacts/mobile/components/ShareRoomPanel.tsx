@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, Platform } from "react-native";
 import * as Clipboard from "expo-clipboard";
@@ -27,6 +28,7 @@ import { shareRoomInvitation } from "@/lib/sharing";
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { showAlert, confirmAction } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 // P2P Rooms — Share panel (Stage D). Host-only entry point wired into the
 // three supported room screens. Every action here is explicit — nothing
@@ -265,9 +267,9 @@ function makeStyles(c: AppColors) {
     statusLine: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_500Medium", marginTop: 2, marginBottom: 8 },
     centerBox: { alignItems: "center", gap: 10, paddingVertical: 24 },
     helperText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    errorText: { fontSize: 13, color: "#B91C1C", fontFamily: "Inter_500Medium", textAlign: "center" },
-    statusPill: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
-    statusPillText: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    errorText: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium", textAlign: "center" },
+    statusPill: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: withAlpha(c.accentGreen, 0.1), borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
+    statusPillText: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_700Bold" },
     // High-contrast, plain white card — deliberately no decorative
     // background/texture behind the QR code itself, so it stays reliably
     // scannable (matches components/ChurchQRCode.tsx's identical choice).

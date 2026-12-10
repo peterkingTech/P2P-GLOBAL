@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform, ActivityIndicator, Image, Switch } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -338,7 +339,7 @@ export default function AccountSettingsScreen() {
                 {profile?.locationVerified ? (
                   <>
                     <Text style={styles.locationText}>
-                      {getFlagEmoji(profile.country)} {profile.country}{profile.city ? ` · ${profile.city}` : ""} <Text style={{ color: colors.accentGreen }}>✓ Verified</Text>
+                      {getFlagEmoji(profile.country)} {profile.country}{profile.city ? ` · ${profile.city}` : ""} <Text style={{ color: colors.accentText! }}>✓ Verified</Text>
                     </Text>
                     {profile.locationVerifiedAt && (
                       <Text style={styles.locationSub}>Verified {timeAgo(profile.locationVerifiedAt, "long")}</Text>
@@ -375,11 +376,11 @@ function makeStyles(c: AppColors) {
     avatarWrap: { position: "relative" },
     avatarCircle: {
       width: 84, height: 84, borderRadius: 42,
-      backgroundColor: "rgba(29,158,117,0.15)", borderWidth: 3, borderColor: c.accentGreen,
+      backgroundColor: withAlpha(c.accentGreen, 0.15), borderWidth: 3, borderColor: c.accentGreen,
       alignItems: "center", justifyContent: "center",
     },
     avatarImg: { width: 84, height: 84, borderRadius: 42, borderWidth: 3, borderColor: c.accentGreen },
-    avatarInitial: { fontSize: 32, fontWeight: "700", color: c.primaryGreen, fontFamily: "Inter_700Bold" },
+    avatarInitial: { fontSize: 32, fontWeight: "700", color: c.primaryText!, fontFamily: "Inter_700Bold" },
     cameraBadge: {
       position: "absolute", bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
       backgroundColor: c.accentGreen, alignItems: "center", justifyContent: "center",
@@ -392,8 +393,8 @@ function makeStyles(c: AppColors) {
     },
     fieldLabel: { fontSize: 12, fontWeight: "600", color: c.textMid, marginBottom: 8, fontFamily: "Inter_600SemiBold" },
     usernameRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-    usernameValue: { fontSize: 15, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold" },
-    changeLinkText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    usernameValue: { fontSize: 15, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold" },
+    changeLinkText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 8 },
     toggleLabel: { fontSize: 14, color: c.textDark, fontFamily: "Inter_500Medium", flex: 1, marginRight: 10 },
     input: {

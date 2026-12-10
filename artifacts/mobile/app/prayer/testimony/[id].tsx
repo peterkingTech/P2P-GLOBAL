@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -158,15 +159,15 @@ function makeStyles(c: AppColors) {
     centerFill: { alignItems: "center", justifyContent: "center" },
     notFound: { fontSize: 14, color: c.textMuted, fontFamily: "Inter_400Regular" },
     header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginBottom: 12 },
-    headerType: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    headerType: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     title: { fontSize: 20, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 4 },
     author: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_500Medium", marginTop: 4 },
     body: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 21, marginTop: 16 },
     scriptureRow: {
       flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start",
-      backgroundColor: "rgba(29,158,117,0.08)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, marginTop: 14,
+      backgroundColor: withAlpha(c.accentGreen, 0.08), borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, marginTop: 14,
     },
-    scriptureText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    scriptureText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     actionsWrap: { gap: 10, marginTop: 28 },
     actionsTitle: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_600SemiBold", marginBottom: 2 },
     actionRow: {

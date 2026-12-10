@@ -87,6 +87,6 @@ function makeStyles(c: AppColors) {
     hubCardTitle: { fontSize: 18, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", marginBottom: 6 },
     hubCardSub: { fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 19, marginBottom: 16 },
     hubCardBtn: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" },
-    hubCardBtnText: { fontSize: 13, fontWeight: "700", color: c.primaryGreen, fontFamily: "Inter_700Bold" },
+    hubCardBtnText: { fontSize: 13, fontWeight: "700", color: c.primaryText!, fontFamily: "Inter_700Bold" },
   });
 }

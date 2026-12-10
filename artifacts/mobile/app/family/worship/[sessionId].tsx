@@ -43,6 +43,7 @@ import type { FamilyIconName } from "@/components/family/FamilyIcon";
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { showAlert, confirmAction } from "@/lib/alerts";
+import { themedStyles } from "@/lib/themedStyles";
 // "Expand" on a Gathering resource panel (Bible, Media, Study Workspace).
 function ExpandButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
@@ -1034,7 +1035,7 @@ export default function FamilyWorshipScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
 
   scroll: { paddingHorizontal: spacing.lg, paddingBottom: 20, gap: spacing.lg },
@@ -1073,4 +1074,4 @@ const styles = StyleSheet.create({
   transferName: { color: colors.textPrimary, ...type.body },
   cancelBtn: { alignItems: "center", paddingVertical: spacing.md, marginTop: spacing.xs, minHeight: 44, justifyContent: "center" },
   cancelBtnText: { color: colors.textSecondary, ...type.bodyEmph },
-});
+}));

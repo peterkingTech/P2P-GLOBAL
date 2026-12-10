@@ -46,6 +46,9 @@ const mocks = {
   "@expo/vector-icons": { Ionicons: host("Ionicons") },
   "@/contexts/ThemeContext": { useTheme: () => ({ colors }) },
   "@/constants/colors": { default: colors, __esModule: true },
+  "react-i18next": { useTranslation: () => ({ t: (k, o) => (o && o.defaultValue) || k, i18n: { language: "en" } }) },
+  "expo-router": { useRouter: () => ({ push() {}, back() {}, replace() {} }), router: { push() {}, back() {}, replace() {} }, useLocalSearchParams: () => ({}), Stack: { Screen: () => null } },
+  "@/lib/themedStyles": { themedStyles: (f) => { let v; return new Proxy({}, { get: (_t, k) => (v ??= f())[k] }); } },
 };
 const cache = new Map();
 function resolveFile(spec, fromDir) {

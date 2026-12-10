@@ -108,7 +108,7 @@ function makeStyles(c: AppColors) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.lightCream },
     content: { padding: 16, gap: 10, paddingBottom: 120 },
-    h1: { fontSize: 22, color: c.primaryGreen, fontFamily: "Inter_700Bold" },
+    h1: { fontSize: 22, color: c.primaryText!, fontFamily: "Inter_700Bold" },
     section: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 10 },
     title: { fontSize: 14.5, color: c.textDark, fontFamily: "Inter_700Bold" },
     body: { fontSize: 14, lineHeight: 20, color: c.textDark, fontFamily: "Inter_400Regular" },

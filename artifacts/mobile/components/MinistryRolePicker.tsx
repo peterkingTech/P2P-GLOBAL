@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MinistryRole } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 export const MINISTRY_ROLE_OPTIONS: { key: MinistryRole; emoji: string; label: string; description: string }[] = [
   { key: "new_believer", emoji: "🌱", label: "New to faith", description: "I just started my journey with God" },
@@ -30,7 +31,7 @@ export default function MinistryRolePicker({ value, onSelect }: { value: Ministr
             <Text style={[styles.description, selected && styles.descriptionSelected]}>{opt.description}</Text>
             {selected && (
               <View style={styles.checkmark}>
-                <Ionicons name="checkmark" size={12} color={colors.cream} />
+                <Ionicons name="checkmark" size={12} color={colors.textDark} />
               </View>
             )}
           </TouchableOpacity>
@@ -40,7 +41,7 @@ export default function MinistryRolePicker({ value, onSelect }: { value: Ministr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center" },
   card: {
     width: "45%",
@@ -56,11 +57,11 @@ const styles = StyleSheet.create({
   cardSelected: { backgroundColor: colors.accentGreen, borderColor: colors.primaryGreen },
   emoji: { fontSize: 26 },
   label: { fontSize: 13, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
-  labelSelected: { color: colors.cream },
+  labelSelected: { color: colors.textDark },
   description: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", textAlign: "center" },
   descriptionSelected: { color: "rgba(255,255,255,0.85)" },
   checkmark: {
     position: "absolute", top: 8, right: 8, width: 20, height: 20, borderRadius: 10,
     backgroundColor: colors.primaryGreen, alignItems: "center", justifyContent: "center",
   },
-});
+}));

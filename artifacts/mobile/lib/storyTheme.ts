@@ -20,12 +20,12 @@ export function lightStoryPalette(c: AppColors): StoryPalette {
     surfaceInset: "rgba(0,0,0,0.05)",
     border: c.borderBeige,
     borderFaint: c.borderBeige,
-    growth: c.primaryGreen,
-    light: c.amber,
+    growth: c.primaryText ?? c.primaryGreen, // used for text + small marks: the readable form
+    light: c.warning ?? c.amber,
     textPrimary: c.textDark,
     textSecondary: c.textMid,
     textTertiary: c.textMuted,
-    textFaint: c.textMutedLight,
+    textFaint: c.textMuted, // readable (owner brief 2026-12-10: muted text must never be nearly invisible)
   };
 }
 

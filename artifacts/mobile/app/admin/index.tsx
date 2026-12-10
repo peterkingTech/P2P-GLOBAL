@@ -8,7 +8,9 @@ import { apiFetch } from "@/lib/apiClient";
 import PlatformOverview from "@/components/admin/PlatformOverview";
 import NotificationSummary from "@/components/admin/NotificationSummary";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
+import TC from "@/constants/colors";
 
 const ROLE_LABELS: Record<string, string> = {
   super_admin: "Super Admin",
@@ -58,7 +60,7 @@ function StatsRow({ stats }: { stats: { label: string; value: string | number }[
 function SubmitReportButton() {
   const router = useRouter();
   return (
-    <AppButton label="Submit Report" onPress={() => router.push("/admin/submit-report" as any)} icon="document-text-outline" style={{ marginTop: 10 }} palette="fixedLight" />
+    <AppButton label="Submit Report" onPress={() => router.push("/admin/submit-report" as any)} icon="document-text-outline" style={{ marginTop: 10 }} />
   );
 }
 
@@ -360,7 +362,7 @@ function SuperAdminDashboard() {
                 </>
               )}
               <Text style={styles.sectionTitle}>Admins</Text>
-              <AppButton label="Add New Admin" onPress={() => router.push("/admin/appoint-admin" as any)} icon="person-add-outline" style={{ marginTop: 10 }} palette="fixedLight" />
+              <AppButton label="Add New Admin" onPress={() => router.push("/admin/appoint-admin" as any)} icon="person-add-outline" style={{ marginTop: 10 }} />
               {admins.map((item) => (
                 <View key={item.id} style={styles.adminRow}>
                   <View style={{ flex: 1 }}>
@@ -426,7 +428,7 @@ export default function AdminHome() {
   }
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   content: { padding: 16, gap: 10 },
   centerFill: { alignItems: "center", justifyContent: "center", gap: 10 },
@@ -439,17 +441,17 @@ const styles = StyleSheet.create({
     flex: 1, minWidth: 90, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige,
     borderRadius: 12, padding: 12, alignItems: "center",
   },
-  statValue: { fontSize: 20, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  statValue: { fontSize: 20, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
   statLabel: { fontSize: 11, color: colors.textMuted, marginTop: 2, textAlign: "center", fontFamily: "Inter_400Regular" },
   queueCard: {
     flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.card,
     borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 14, padding: 14,
   },
-  queueIconWrap: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(29,158,117,0.1)", alignItems: "center", justifyContent: "center" },
+  queueIconWrap: { width: 36, height: 36, borderRadius: 18, backgroundColor: `${colors.accentGreen}1a`, alignItems: "center", justifyContent: "center" },
   queueLabel: { fontSize: 15, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   queueSub: { fontSize: 12, color: colors.textMuted, marginTop: 1, fontFamily: "Inter_400Regular" },
   noteCard: { backgroundColor: "rgba(184,134,11,0.1)", borderWidth: 1, borderColor: "rgba(184,134,11,0.3)", borderRadius: 10, padding: 12 },
-  noteText: { fontSize: 12, color: "#B8860B", fontFamily: "Inter_500Medium" },
+  noteText: { fontSize: 12, color: TC.warning!, fontFamily: "Inter_500Medium" },
   emptyCard: { alignItems: "center", gap: 8, padding: 24, backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.borderBeige },
   emptyText: { fontSize: 13, color: colors.textMuted, textAlign: "center", fontFamily: "Inter_400Regular" },
   subAdminRow: {
@@ -457,7 +459,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, padding: 12,
   },
   subAdminName: { fontSize: 13, fontWeight: "600", color: colors.textDark, fontFamily: "Inter_600SemiBold" },
-  subAdminStatus: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_500Medium" },
+  subAdminStatus: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_500Medium" },
   observerBanner: {
     flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginBottom: 6, padding: 10,
     backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.borderBeige,
@@ -479,5 +481,5 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, padding: 12, marginBottom: 8,
   },
-  actionLink: { fontSize: 12, color: "#B91C1C", fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-});
+  actionLink: { fontSize: 12, color: TC.error!, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+}));

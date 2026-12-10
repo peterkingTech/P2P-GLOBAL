@@ -7,6 +7,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import type { AppColors } from "@/constants/themes";
 import { AppButton, IconButton } from "@/components/ui";
 import { answerInvitation, myInvitations, type Invitation } from "@/lib/groupsApi";
+import TC from "@/constants/colors";
 
 // Invitations to private groups and Communities. Nothing is joined until the person accepts.
 export default function InvitationsScreen() {
@@ -80,7 +81,7 @@ function makeStyles(c: AppColors) {
     title: { flex: 1, fontSize: 18, color: c.textDark, fontFamily: "Inter_700Bold" },
     empty: { alignItems: "center", gap: 10, paddingTop: 60 },
     muted: { fontSize: 14, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center" },
-    error: { fontSize: 13, color: "#C0392B", fontFamily: "Inter_500Medium" },
+    error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium" },
     card: { padding: 14, gap: 10, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     row: { flexDirection: "row", gap: 12, alignItems: "center" },
     icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.lightCream, alignItems: "center", justifyContent: "center" },

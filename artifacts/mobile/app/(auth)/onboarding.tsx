@@ -17,6 +17,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTranslation } from "react-i18next";
 import i18next from "i18next";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { useLayout, MAX_CONTENT_WIDTH, useSheetWidth } from "@/hooks/useLayout";
 import { isSmallPhone, fs } from "@/lib/responsive";
 import { SUPPORTED_LANGUAGES, LANGUAGE_DISPLAY, setAppLanguage } from "@/lib/i18n";
@@ -249,13 +250,13 @@ export default function OnboardingScreen() {
         {isLast && (
           <ReadableText style={styles.kingdomSchoolIntro}>{t("onboarding.kingdomSchoolIntro")}</ReadableText>
         )}
-        <AppButton label={isLast ? t("onboarding.createAccount") : t("onboarding.continue")} onPress={goNext} size="lg" icon="arrow-forward" iconPosition="trailing" palette="fixedLight" />
+        <AppButton label={isLast ? t("onboarding.createAccount") : t("onboarding.continue")} onPress={goNext} size="lg" icon="arrow-forward" iconPosition="trailing" />
 
         {current === 0 && (
-          <AppButton label={t("onboarding.discoverMore")} onPress={() => setCurrent(1)} variant="secondary" icon="compass-outline" palette="fixedLight" />
+          <AppButton label={t("onboarding.discoverMore")} onPress={() => setCurrent(1)} variant="secondary" icon="compass-outline" />
         )}
         {(current === 0 || isLast) && (
-          <AppButton label={t("onboarding.alreadyHaveAccount")} onPress={() => router.replace("/(auth)/login")} variant="tertiary" size="sm" palette="fixedLight" />
+          <AppButton label={t("onboarding.alreadyHaveAccount")} onPress={() => router.replace("/(auth)/login")} variant="tertiary" size="sm" />
         )}
       </View>
 
@@ -265,8 +266,8 @@ export default function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.darkBg },
+const styles = themedStyles(() => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.lightCream },
   langRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -281,17 +282,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "rgba(29,158,117,0.12)",
+    backgroundColor: `${colors.accentGreen}1f`,
     borderWidth: 1,
-    borderColor: "rgba(29,158,117,0.3)",
+    borderColor: `${colors.accentGreen}4d`,
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 6,
     marginLeft: "auto",
   },
   langBtnFlag: { fontSize: 15 },
-  langBtnLabel: { fontSize: 13, color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
-  slideScroll: { flex: 1, backgroundColor: colors.darkBg },
+  langBtnLabel: { fontSize: 13, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
+  slideScroll: { flex: 1, backgroundColor: colors.lightCream },
   // flexGrow (not flex) so the content centres when it fits and scrolls
   // when it doesn't. Text widths come from READABLE_WIDTH maxWidths below.
   slide: {
@@ -308,14 +309,14 @@ const styles = StyleSheet.create({
   logoImgSmall: { width: 150, height: 100 },
   iconRing: {
     width: 110, height: 110, borderRadius: 55,
-    backgroundColor: "rgba(29,158,117,0.12)",
-    borderWidth: 1.5, borderColor: "rgba(29,158,117,0.3)",
+    backgroundColor: `${colors.accentGreen}1f`,
+    borderWidth: 1.5, borderColor: `${colors.accentGreen}4d`,
     alignItems: "center", justifyContent: "center",
     marginBottom: 36,
   },
   iconRingSmall: { width: 84, height: 84, borderRadius: 42, marginBottom: 24 },
   title: {
-    fontSize: 26, fontWeight: "700", color: colors.cream,
+    fontSize: 26, fontWeight: "700", color: colors.textDark,
     textAlign: "center", marginBottom: 16, lineHeight: 34,
     fontFamily: "Inter_700Bold", maxWidth: READABLE_WIDTH.heading,
   },
@@ -324,7 +325,7 @@ const styles = StyleSheet.create({
     lineHeight: 30, marginBottom: 8,
   },
   poweredBy: {
-    fontSize: 9, fontWeight: "600", color: colors.accentGreen,
+    fontSize: 9, fontWeight: "600", color: colors.accentText!,
     textAlign: "center", letterSpacing: 0.8,
     fontFamily: "Inter_600SemiBold", marginTop: 14,
     textTransform: "uppercase",
@@ -338,17 +339,17 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   footer: { paddingHorizontal: 24, gap: 14 },
   kingdomSchoolIntro: {
-    fontSize: 12, color: colors.lightGreen, textAlign: "center",
+    fontSize: 12, color: colors.textMid, textAlign: "center",
     fontFamily: "Inter_400Regular", opacity: 0.8, lineHeight: 18,
     maxWidth: READABLE_WIDTH.caption, alignSelf: "center",
   },
-  skipText: { color: colors.lightGreen, fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center" },
+  skipText: { color: colors.textMid, fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center" },
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
   sheet: {
-    backgroundColor: colors.darkBg,
+    backgroundColor: colors.lightCream,
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
     padding: 20, maxHeight: "75%",
-    borderTopWidth: 1, borderTopColor: "rgba(29,158,117,0.2)",
+    borderTopWidth: 1, borderTopColor: `${colors.accentGreen}33`,
     // Width follows the window: full width when narrow, a centered
       // panel of at most 600pt once tablet-wide (useSheetWidth).
     width: "100%", alignSelf: "center",
@@ -358,7 +359,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   sheetTitle: {
-    flex: 1, fontSize: 17, fontWeight: "700", color: colors.cream,
+    flex: 1, fontSize: 17, fontWeight: "700", color: colors.textDark,
     fontFamily: "Inter_700Bold",
   },
   closeBtn: { padding: 4 },
@@ -373,5 +374,5 @@ const styles = StyleSheet.create({
     flex: 1, fontSize: 15, color: colors.textMutedLight,
     fontFamily: "Inter_400Regular",
   },
-  langOptionLabelActive: { color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
-});
+  langOptionLabelActive: { color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
+}));

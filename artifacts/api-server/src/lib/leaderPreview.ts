@@ -1,5 +1,6 @@
 import { supabaseServiceRole as db } from "./supabase";
 import { CHURCH_LEADERSHIP } from "./groupLearning";
+import { communitiesGranted } from "./communityLeadership";
 
 // Leader Preview (owner brief 2026-12-08 §1): the people who lead a learning community may READ the complete
 // Learning Plans that community uses — every module and lesson, without the participant's sequential locks — so
@@ -47,10 +48,18 @@ async function compute(userId: string): Promise<LeaderScope> {
     db.from("p2p_peer_circle_members").select("circle_id").eq("user_id", userId).eq("status", "active").eq("role", "leader"),
     db.from("p2p_shared_studies").select("id,title,content_type,content_id,destination_type,status").eq("host_id", userId).neq("destination_type", "peer"),
   ]);
-  const churchIds = [...new Set(rows<{ church_id: string }>(churchRoles).map((r) => r.church_id))];
-  const familyIds = [...new Set([...rows<{ id: string }>(ownFamilies).map((r) => r.id), ...rows<{ family_id: string }>(familyRoles).map((r) => r.family_id)])];
-  const circleIds = [...new Set([...rows<{ id: string }>(ownCircles).map((r) => r.id), ...rows<{ circle_id: string }>(circleRoles).map((r) => r.circle_id)])];
-  const studies = rows<{ id: string; title: string | null; content_type: string; content_id: string | null; destination_type: string; status: string | null }>(hosted);
+  // Also: communities where the person was given "Preview lessons" with a leadership title (brief 2026-12-09).
+  const granted = await communitiesGranted(userId, "learning.preview").catch(() => [] as { type: string; id: string }[]);
+  const grantedOf = (t: string) => granted.filter((g) => g.type === t).map((g) => g.id);
+  const churchIds = [...new Set([...rows<{ church_id: string }>(churchRoles).map((r) => r.church_id), ...grantedOf("church")])];
+  const familyIds = [...new Set([...rows<{ id: string }>(ownFamilies).map((r) => r.id), ...rows<{ family_id: string }>(familyRoles).map((r) => r.family_id), ...grantedOf("family")])];
+  const circleIds = [...new Set([...rows<{ id: string }>(ownCircles).map((r) => r.id), ...rows<{ circle_id: string }>(circleRoles).map((r) => r.circle_id), ...grantedOf("circle")])];
+  type StudyLite = { id: string; title: string | null; content_type: string; content_id: string | null; destination_type: string; status: string | null };
+  const groupIds = grantedOf("private_group");
+  const groupStudies = groupIds.length
+    ? rows<StudyLite>(await db.from("p2p_shared_studies").select("id,title,content_type,content_id,destination_type,status").eq("destination_type", "private_group").in("destination_id", groupIds))
+    : [];
+  const studies = [...rows<StudyLite>(hosted), ...groupStudies.filter((g) => !rows<StudyLite>(hosted).some((h) => h.id === g.id))];
   if (!churchIds.length && !familyIds.length && !circleIds.length && !studies.length) return scope;
 
   const none = Promise.resolve({ data: [] as unknown[] });

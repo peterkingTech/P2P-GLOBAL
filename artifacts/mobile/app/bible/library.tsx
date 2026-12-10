@@ -11,6 +11,7 @@ import {
 } from "@/lib/bibleReaderApi";
 import { AppButton, IconButton } from "@/components/ui";
 import AddToCollectionSheet from "@/components/scripture/AddToCollectionSheet";
+import TC from "@/constants/colors";
 
 // The reader's own Bible library: notes, highlights and saved passages.
 // Private to the signed-in person (owner-only RLS); never shown to leaders.
@@ -163,7 +164,7 @@ function makeStyles(c: AppColors) {
     tabOn: { backgroundColor: c.accentGreen, borderColor: c.accentGreen },
     tabText: { fontSize: 13, color: c.textMid, fontFamily: "Inter_600SemiBold" },
     tabTextOn: { color: "#fff" },
-    error: { color: "#DC2626", fontSize: 13, fontFamily: "Inter_500Medium", paddingHorizontal: 18, paddingBottom: 6 },
+    error: { color: TC.error!, fontSize: 13, fontFamily: "Inter_500Medium", paddingHorizontal: 18, paddingBottom: 6 },
     center: { padding: 32, alignItems: "center" },
     muted: { fontSize: 14, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 20 },
     row: { flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 18, paddingRight: 8, paddingVertical: 12, minHeight: 56, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.borderBeige },
@@ -173,8 +174,8 @@ function makeStyles(c: AppColors) {
     noteTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     noteBody: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 20 },
     confirm: { minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: "rgba(220,38,38,0.12)", justifyContent: "center" },
-    confirmText: { color: "#DC2626", fontSize: 13, fontFamily: "Inter_700Bold" },
+    confirmText: { color: TC.error!, fontSize: 13, fontFamily: "Inter_700Bold" },
     more: { minHeight: 52, alignItems: "center", justifyContent: "center" },
-    moreText: { color: c.accentGreen, fontSize: 15, fontFamily: "Inter_600SemiBold" },
+    moreText: { color: c.accentText!, fontSize: 15, fontFamily: "Inter_600SemiBold" },
   });
 }

@@ -11,6 +11,8 @@ import { getApiUrl } from "@/lib/apiUrl";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 import { EvaluationModePicker, type EvaluationMode } from "@/components/learning/EvaluationModePicker";
+import LeadershipTitlePicker from "@/components/leadership/LeadershipTitlePicker";
+import { DEFAULT_CREATOR_TITLE, saveCreatorTitle, type TitleChoice } from "@/lib/leadershipApi";
 
 const CIRCLE_TYPES: { value: string; label: string }[] = [
   { value: "open", label: "Open — anyone can request to join" },
@@ -44,6 +46,8 @@ export default function CreateCircleScreen() {
   const [meetingPreference, setMeetingPreference] = useState("flexible");
   // Who evaluates members' work (brief 2026-12-08 §2B) — "peer" is the original circle rule.
   const [evaluationMode, setEvaluationModeChoice] = useState<EvaluationMode>("peer");
+  // The creator's leadership title (display only — creating the circle still makes them its leader).
+  const [myTitle, setMyTitle] = useState<TitleChoice | null>(DEFAULT_CREATOR_TITLE.circle);
   const [saving, setSaving] = useState(false);
 
   async function handleCreate() {
@@ -73,6 +77,7 @@ export default function CreateCircleScreen() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "Could not create circle");
+      await saveCreatorTitle("circle", data.id, profile.id, myTitle);
       router.replace(`/circles/${data.id}` as any);
     } catch (e: any) {
       showAlert("Couldn't create circle", e.message ?? "Something went wrong.");
@@ -158,6 +163,11 @@ export default function CreateCircleScreen() {
         </View>
 
         <View style={{ marginTop: 20 }}>
+          <LeadershipTitlePicker kind="circle" value={myTitle} onChange={setMyTitle} allowClear label="Your leadership title"
+            help="How members will see you. You'll still be the circle's leader, whatever title you choose." />
+        </View>
+
+        <View style={{ marginTop: 20 }}>
           <EvaluationModePicker mode={evaluationMode} canChange group="circle" onChange={(m) => setEvaluationModeChoice(m)} />
         </View>
 
@@ -185,10 +195,10 @@ function makeStyles(c: AppColors) {
     pickRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 10, padding: 12 },
     pickRowActive: { borderColor: c.accentGreen },
     pickRowText: { flex: 1, fontSize: 13, color: c.textDark, fontFamily: "Inter_500Medium" },
-    pickRowTextActive: { color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    pickRowTextActive: { color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     optionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 14 },
     optionRowActive: { borderColor: c.accentGreen },
     optionRowText: { flex: 1, fontSize: 13, color: c.textDark, fontFamily: "Inter_500Medium" },
-    optionRowTextActive: { color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    optionRowTextActive: { color: c.accentText!, fontFamily: "Inter_600SemiBold" },
   });
 }

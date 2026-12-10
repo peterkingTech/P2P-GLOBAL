@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData, ChurchMemberProfile } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 
@@ -100,7 +101,7 @@ export default function ChurchMemberProfileScreen() {
         placeholderTextColor={colors.textMuted}
         multiline
       />
-      <AppButton label="Save Note" onPress={handleSaveNotes} disabled={savingNotes} loading={savingNotes} style={{ marginTop: 10 }} palette="fixedLight" />
+      <AppButton label="Save Note" onPress={handleSaveNotes} disabled={savingNotes} loading={savingNotes} style={{ marginTop: 10 }} />
 
       <View style={styles.privacyNote}>
         <Ionicons name="lock-closed-outline" size={14} color={colors.textMuted} />
@@ -110,15 +111,15 @@ export default function ChurchMemberProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { alignItems: "center", justifyContent: "center" },
-  avatarCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: "rgba(29,158,117,0.12)", alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  avatarCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: `${colors.accentGreen}1f`, alignItems: "center", justifyContent: "center", marginBottom: 10 },
   username: { fontSize: 18, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   displayName: { fontSize: 13, color: colors.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
   sectionTitle: { fontSize: 12, fontWeight: "700", color: colors.textMid, marginTop: 20, marginBottom: 8, textTransform: "uppercase", fontFamily: "Inter_700Bold" },
   card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, padding: 14, gap: 6 },
-  stageText: { fontSize: 15, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  stageText: { fontSize: 15, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
   metaText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular" },
   notesInput: {
     backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12,
@@ -126,4 +127,4 @@ const styles = StyleSheet.create({
   },
   privacyNote: { flexDirection: "row", gap: 8, alignItems: "flex-start", marginTop: 24, padding: 12, backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.borderBeige },
   privacyNoteText: { flex: 1, fontSize: 11, color: colors.textMuted, lineHeight: 16, fontFamily: "Inter_400Regular" },
-});
+}));

@@ -66,7 +66,7 @@ export function CircleCard({
   );
 }
 
-function makeStyles(c: { card: string; borderBeige: string; textDark: string; textMuted: string; accentGreen: string }) {
+function makeStyles(c: { card: string; borderBeige: string; textDark: string; textMuted: string; accentGreen: string; accentText?: string }) {
   return StyleSheet.create({
     card: {
       backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14,
@@ -77,10 +77,10 @@ function makeStyles(c: { card: string; borderBeige: string; textDark: string; te
     titleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
     name: { flex: 1, fontSize: 14, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     meta: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 3 },
-    nextSession: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_500Medium", marginTop: 3 },
+    nextSession: { fontSize: 11, color: c.accentText ?? c.accentGreen, fontFamily: "Inter_500Medium", marginTop: 3 },
     statusPill: { backgroundColor: "rgba(29,158,117,0.12)", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, flexShrink: 0 },
     statusPillForming: { backgroundColor: "rgba(224,164,65,0.18)" },
-    statusPillText: { fontSize: 10, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    statusPillText: { fontSize: 10, fontWeight: "700", color: c.accentText ?? c.accentGreen, fontFamily: "Inter_700Bold" },
     description: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 8, lineHeight: 17 },
   });
 }

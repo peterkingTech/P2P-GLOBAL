@@ -198,7 +198,7 @@ const makeStyles = (c: AppColors) => StyleSheet.create({
   note: { color: c.textMuted, fontSize: 13, lineHeight: 18 },
   flash: { color: c.textDark, fontSize: 14, fontWeight: "600" },
   recTitle: { color: c.textDark, fontSize: 15, fontWeight: "700" },
-  status: { color: c.accentGreen, fontSize: 13, fontWeight: "700" },
+  status: { color: c.accentText!, fontSize: 13, fontWeight: "700" },
   input: { minHeight: 44, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 10, paddingHorizontal: 12, fontSize: 15, color: c.textDark, backgroundColor: c.lightCream },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" },
 });

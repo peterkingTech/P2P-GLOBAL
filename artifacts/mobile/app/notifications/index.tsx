@@ -219,8 +219,8 @@ function makeStyles(c: AppColors) {
     emptyText: { color: c.textMuted, fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 40 },
     markAllRow: { alignItems: "flex-end", justifyContent: "center", paddingHorizontal: 20, minHeight: 44 },
     loadMore: { alignItems: "center", justifyContent: "center", minHeight: 44 },
-    markAllText: { color: c.accentGreen, fontSize: 13, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-    categoryLabel: { fontSize: 11, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold", marginBottom: 2 },
+    markAllText: { color: c.accentText!, fontSize: 13, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+    categoryLabel: { fontSize: 11, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold", marginBottom: 2 },
     row: {
       backgroundColor: c.card, borderRadius: 14, borderWidth: 1, borderColor: c.borderBeige, padding: 14,
     },
@@ -234,6 +234,6 @@ function makeStyles(c: AppColors) {
     unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.accentGreen },
     connectionActionsRow: { flexDirection: "row", gap: 8 },
     connectionAcceptText: { color: "#fff", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
-    connectionDeclineText: { color: c.accentGreen, fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
+    connectionDeclineText: { color: c.accentText!, fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
   });
 }

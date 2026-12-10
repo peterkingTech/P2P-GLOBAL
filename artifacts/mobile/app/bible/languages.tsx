@@ -148,6 +148,6 @@ function makeStyles(c: AppColors) {
     muted: { fontSize: 14, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center" },
     index: { width: 26, justifyContent: "center", alignItems: "center", paddingVertical: 8 },
     indexHit: { paddingVertical: 1, minWidth: 24, alignItems: "center" },
-    indexText: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    indexText: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_700Bold" },
   });
 }

@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Switch } from "react-native";
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -320,8 +321,8 @@ function makeStyles(c: AppColors) {
     meta: { fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 18 },
     small: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
     warn: { color: c.amber, fontFamily: "Inter_600SemiBold", fontSize: 13 },
-    kicker: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
-    label: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 4 },
+    kicker: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    label: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 4 },
     section: { fontSize: 18, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 8 },
     card: { padding: 14, gap: 6, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     deeper: { borderColor: c.primaryGreen, borderWidth: 1.5, gap: 8 },
@@ -333,7 +334,7 @@ function makeStyles(c: AppColors) {
     rowLabel: { width: 130, fontSize: 13, color: c.textMuted, fontFamily: "Inter_600SemiBold" },
     rowValue: { flex: 1, fontSize: 13.5, color: c.textDark, fontFamily: "Inter_400Regular" },
     pill: { fontSize: 11.5, color: c.textDark, fontFamily: "Inter_600SemiBold", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: c.cardBeige, overflow: "hidden" },
-    pillOfficial: { backgroundColor: "rgba(29,158,117,0.14)", color: c.primaryGreen },
+    pillOfficial: { backgroundColor: withAlpha(c.accentGreen, 0.14), color: c.primaryText! },
     notice: { padding: 10, gap: 6, borderRadius: 10, backgroundColor: c.cardBeige },
     noticeText: { fontSize: 13.5, color: c.textDark, fontFamily: "Inter_600SemiBold", padding: 10, borderRadius: 10, backgroundColor: c.cardBeige },
     input: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.lightCream, paddingHorizontal: 12, color: c.textDark, fontFamily: "Inter_400Regular", fontSize: 14 },

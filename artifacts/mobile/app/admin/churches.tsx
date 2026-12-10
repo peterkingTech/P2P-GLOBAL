@@ -3,7 +3,9 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Activity
 import { Ionicons } from "@expo/vector-icons";
 import { apiFetch } from "@/lib/apiClient";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
+import TC from "@/constants/colors";
 
 interface AdminChurch {
   id: string; name: string; city: string | null; country: string; status: string;
@@ -101,7 +103,7 @@ export default function AdminChurchesScreen() {
 
               {!item.isVerified ? (
                 <View style={styles.actionsRow}>
-                  <AppButton label="Verify" icon="checkmark" iconPosition="trailing" onPress={() => handleVerify(item.id, true)} size="sm" palette="fixedLight" />
+                  <AppButton label="Verify" icon="checkmark" iconPosition="trailing" onPress={() => handleVerify(item.id, true)} size="sm" />
                 </View>
               ) : (
                 <TouchableOpacity accessibilityRole="button" style={styles.unverifyLink} onPress={() => handleVerify(item.id, false)}>
@@ -125,7 +127,7 @@ function StatRow({ label, value }: { label: string; value: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   content: { padding: 16, gap: 10 },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center" },
@@ -144,16 +146,16 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   churchName: { fontSize: 15, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   badge: { fontSize: 11, fontWeight: "700", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden", fontFamily: "Inter_700Bold" },
-  badgeVerified: { backgroundColor: "rgba(29,158,117,0.15)", color: colors.accentGreen },
-  badgePending: { backgroundColor: "rgba(217,119,6,0.15)", color: "#D97706" },
+  badgeVerified: { backgroundColor: `${colors.accentGreen}26`, color: colors.accentText! },
+  badgePending: { backgroundColor: "rgba(217,119,6,0.15)", color: TC.warning! },
   cardMeta: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular" },
   actionsRow: { flexDirection: "row", gap: 8, marginTop: 8 },
   unverifyLink: { marginTop: 8 },
-  unverifyLinkText: { fontSize: 12, color: "#B91C1C", fontFamily: "Inter_500Medium" },
+  unverifyLinkText: { fontSize: 12, color: TC.error!, fontFamily: "Inter_500Medium" },
   statRow: {
     flexDirection: "row", justifyContent: "space-between", backgroundColor: colors.card,
     borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, padding: 14,
   },
   statLabel: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular" },
-  statValue: { fontSize: 15, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
-});
+  statValue: { fontSize: 15, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
+}));

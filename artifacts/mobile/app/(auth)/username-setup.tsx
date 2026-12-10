@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useAuth } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { validateUsername, formatUsername, generateUsernameSuggestions } from "@/lib/username";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
@@ -106,7 +107,7 @@ export default function UsernameSetupScreen() {
             autoCorrect={false}
             autoFocus
           />
-          {status === "checking" && <ActivityIndicator size="small" color={colors.lightGreen} style={styles.statusIcon} />}
+          {status === "checking" && <ActivityIndicator size="small" color={colors.textMid} style={styles.statusIcon} />}
           {status === "available" && <Ionicons name="checkmark-circle" size={20} color={colors.accentGreen} style={styles.statusIcon} />}
           {status === "unavailable" && <Ionicons name="close-circle" size={20} color="#F87171" style={styles.statusIcon} />}
         </View>
@@ -116,20 +117,20 @@ export default function UsernameSetupScreen() {
         {suggestions.length > 0 && (
           <View style={styles.suggestionRow}>
             {suggestions.map((s) => (
-              <AppButton label={`@${s}`} onPress={() => setUsername(s)} variant="secondary" size="sm" key={s} palette="fixedLight" />
+              <AppButton label={`@${s}`} onPress={() => setUsername(s)} variant="secondary" size="sm" key={s} />
             ))}
           </View>
         )}
       </View>
 
-      <AppButton label="Continue" onPress={handleContinue} size="lg" disabled={status !== "available" || saving} loading={saving} palette="fixedLight" />
+      <AppButton label="Continue" onPress={handleContinue} size="lg" disabled={status !== "available" || saving} loading={saving} />
 
-      <AppButton label="Sign out" onPress={signOut} variant="tertiary" style={{ marginTop: 20 }} palette="fixedLight" />
+      <AppButton label="Sign out" onPress={signOut} variant="tertiary" style={{ marginTop: 20 }} />
     </KeyboardAwareScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   iconWrap: { alignItems: "center", marginBottom: 16 },
   title: { fontSize: 22, fontWeight: "700", color: colors.textDark, textAlign: "center", marginBottom: 8, fontFamily: "Inter_700Bold" },
@@ -144,12 +145,12 @@ const styles = StyleSheet.create({
   input: { flex: 1, paddingVertical: 14, color: colors.textDark, fontSize: 16, fontFamily: "Inter_400Regular" },
   statusIcon: { marginLeft: 8 },
   message: { fontSize: 12, marginTop: 6, fontFamily: "Inter_400Regular" },
-  messageOk: { color: colors.accentGreen },
+  messageOk: { color: colors.accentText! },
   messageBad: { color: "#F87171" },
   suggestionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
   suggestionChip: {
-    backgroundColor: "rgba(29,158,117,0.08)", borderWidth: 1, borderColor: "rgba(29,158,117,0.3)",
+    backgroundColor: `${colors.accentGreen}14`, borderWidth: 1, borderColor: `${colors.accentGreen}4d`,
     borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6,
   },
-  suggestionChipText: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_500Medium" },
-});
+  suggestionChipText: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_500Medium" },
+}));

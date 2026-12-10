@@ -80,8 +80,8 @@ function makeStyles(c: AppColors) {
     title: { flex: 1, fontSize: 18, color: c.textDark, fontFamily: "Inter_700Bold" },
     scroll: { padding: 16, gap: 12, width: "100%", maxWidth: 760, alignSelf: "center" },
     h1: { fontSize: 22, color: c.textDark, fontFamily: "Inter_700Bold" },
-    kicker: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
-    label: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 6 },
+    kicker: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    label: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 6 },
     small: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
     error: { fontSize: 13, color: c.amber, fontFamily: "Inter_600SemiBold" },
   });

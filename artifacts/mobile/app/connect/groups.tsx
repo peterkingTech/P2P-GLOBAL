@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useData, PeerGroup } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
@@ -145,7 +146,7 @@ export default function Groups() {
               maxLength={200}
             />
             {!!createError && <Text style={styles.errorText}>{createError}</Text>}
-            <AppButton label={creating ? "Creating..." : "Create Group"} onPress={handleCreate} disabled={!newName.trim() || creating} palette="fixedLight" />
+            <AppButton label={creating ? "Creating..." : "Create Group"} onPress={handleCreate} disabled={!newName.trim() || creating} />
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -153,22 +154,22 @@ export default function Groups() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1 },
   createBar: {
     flexDirection: "row", alignItems: "center", gap: 8,
     marginHorizontal: 20, marginTop: 16, marginBottom: 4,
-    backgroundColor: "rgba(29,158,117,0.08)", borderRadius: 12, borderWidth: 1, borderColor: "rgba(29,158,117,0.2)",
+    backgroundColor: `${colors.accentGreen}14`, borderRadius: 12, borderWidth: 1, borderColor: `${colors.accentGreen}33`,
     paddingVertical: 12, paddingHorizontal: 14,
   },
-  createBarText: { color: colors.primaryGreen, fontWeight: "700", fontSize: 14, fontFamily: "Inter_700Bold" },
+  createBarText: { color: colors.primaryText!, fontWeight: "700", fontSize: 14, fontFamily: "Inter_700Bold" },
   card: {
     flexDirection: "row", alignItems: "center", gap: 12,
     backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.borderBeige,
     padding: 14, marginBottom: 10,
   },
   cardIcon: {
-    width: 42, height: 42, borderRadius: 12, backgroundColor: "rgba(29,158,117,0.1)",
+    width: 42, height: 42, borderRadius: 12, backgroundColor: `${colors.accentGreen}1a`,
     alignItems: "center", justifyContent: "center",
   },
   name: { fontSize: 14, fontWeight: "600", color: colors.textDark, fontFamily: "Inter_600SemiBold" },
@@ -190,4 +191,4 @@ const styles = StyleSheet.create({
   },
   inputMulti: { minHeight: 80, textAlignVertical: "top" },
   errorText: { color: "#D64545", fontSize: 12, marginBottom: 10, fontFamily: "Inter_400Regular" },
-});
+}));

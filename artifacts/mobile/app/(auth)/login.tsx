@@ -19,6 +19,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLayout, MAX_CONTENT_WIDTH } from "@/hooks/useLayout";
 import { isSmallPhone, fs } from "@/lib/responsive";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 
 // An email always contains an @ with something on both sides; a username
@@ -129,7 +130,7 @@ export default function LoginScreen() {
               <Ionicons
                 name={showPassword ? "eye-off" : "eye"}
                 size={20}
-                color={colors.lightGreen}
+                color={colors.textMid}
               />
             </TouchableOpacity>
           </View>
@@ -139,7 +140,7 @@ export default function LoginScreen() {
           <Text style={styles.linkText}>Forgot password?</Text>
         </TouchableOpacity>
 
-        <AppButton label="Sign In" onPress={handleLogin} size="lg" disabled={loading} loading={loading} style={{ marginTop: 8 }} palette="fixedLight" />
+        <AppButton label="Sign In" onPress={handleLogin} size="lg" disabled={loading} loading={loading} style={{ marginTop: 8 }} />
       </View>
 
       <View style={styles.footer}>
@@ -161,8 +162,8 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.darkBg },
+const styles = themedStyles(() => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.lightCream },
   content: { paddingHorizontal: 28 },
   logoArea: { alignItems: "center", marginBottom: 40 },
   logoImg: {
@@ -174,14 +175,14 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: 19,
     fontWeight: "700",
-    color: colors.cream,
+    color: colors.textDark,
     fontFamily: "Inter_700Bold",
     textAlign: "center",
     paddingHorizontal: 24,
   },
   tagline: {
     fontSize: 14,
-    color: colors.lightGreen,
+    color: colors.textMid,
     marginTop: 4,
     opacity: 0.7,
     fontFamily: "Inter_400Regular",
@@ -199,10 +200,10 @@ const styles = StyleSheet.create({
   },
   errorText: { color: "#FCA5A5", fontSize: 13, flex: 1, fontFamily: "Inter_400Regular" },
   inputGroup: { gap: 6 },
-  label: { color: colors.lightGreen, fontSize: 13, opacity: 0.75, fontFamily: "Inter_500Medium" },
+  label: { color: colors.textMid, fontSize: 13, opacity: 0.75, fontFamily: "Inter_500Medium" },
   labelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  atBadge: { backgroundColor: "rgba(29,158,117,0.18)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
-  atBadgeText: { color: colors.accentGreen, fontSize: 11, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+  atBadge: { backgroundColor: `${colors.accentGreen}2e`, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+  atBadgeText: { color: colors.accentText!, fontSize: 11, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
   inputHint: { color: colors.textMuted, fontSize: 11, marginTop: 4, fontFamily: "Inter_400Regular" },
   forgotPasswordLink: { alignSelf: "flex-end", marginTop: -4 },
   input: {
@@ -211,7 +212,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.12)",
     borderRadius: 12,
     padding: 14,
-    color: colors.cream,
+    color: colors.textDark,
     fontSize: 15,
     fontFamily: "Inter_400Regular",
   },
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
   eyeBtn: { position: "absolute", right: 14 },
   footer: { flexDirection: "row", justifyContent: "center", marginTop: 32 },
   footerText: { color: colors.textMuted, fontSize: 14, fontFamily: "Inter_400Regular" },
-  linkText: { color: colors.accentGreen, fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+  linkText: { color: colors.accentText!, fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
   adminLink: {
     flexDirection: "row",
     alignItems: "center",
@@ -233,4 +234,4 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.25)",
     fontFamily: "Inter_400Regular",
   },
-});
+}));

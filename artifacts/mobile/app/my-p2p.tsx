@@ -13,7 +13,7 @@ export default function MyP2PScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.lightCream }} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]}>
       <Stack.Screen options={{ title: "My P2P" }} />
-      <Text style={[styles.sub, { color: c.textMuted }]}>Your learning, Bible reading, discipleship and communities in one place. Only you can see this page.</Text>
+      <Text style={[styles.sub, { color: c.textMuted }]}>Your learning, Bible reading and discipleship in one place. Only you can see this page.</Text>
       <MyP2PDashboard editable />
     </ScrollView>
   );

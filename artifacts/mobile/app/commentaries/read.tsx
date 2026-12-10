@@ -118,7 +118,7 @@ function makeStyles(c: AppColors) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.lightCream },
     header: { flexDirection: "row", alignItems: "center", gap: 2, paddingHorizontal: 8, paddingBottom: 6 },
-    kicker: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    kicker: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold" },
     title: { fontSize: 17, color: c.textDark, fontFamily: "Inter_700Bold" },
     card: { padding: 14, gap: 8, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     text: { fontSize: 15, color: c.textDark, fontFamily: "Inter_400Regular", lineHeight: 23 },

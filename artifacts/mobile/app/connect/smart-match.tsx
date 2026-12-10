@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/apiClient";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import { AppButton } from "@/components/ui";
 import { Avatar } from "@/components/Avatar";
@@ -93,7 +94,7 @@ export default function SmartMatch() {
             <Text style={styles.subtitle}>
               Your peer guide is someone one step ahead of you on the journey — ready to walk with you through every lesson.
             </Text>
-            <AppButton label="Find My Match" onPress={findMatch} size="lg" disabled={loading} loading={loading} style={{ marginTop: 24, minWidth: 200 }} palette="fixedLight" />
+            <AppButton label="Find My Match" onPress={findMatch} size="lg" disabled={loading} loading={loading} style={{ marginTop: 24, minWidth: 200 }} />
           </View>
         )}
 
@@ -155,7 +156,7 @@ export default function SmartMatch() {
                         </View>
                       )}
 
-                      <AppButton label="Connect" onPress={() => connect(c)} disabled={connecting === c.id} loading={connecting === c.id} palette="fixedLight" />
+                      <AppButton label="Connect" onPress={() => connect(c)} disabled={connecting === c.id} loading={connecting === c.id} />
                     </View>
                   ))}
                 </View>
@@ -180,12 +181,12 @@ export default function SmartMatch() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   introWrap: { alignItems: "center", paddingTop: 40 },
   introIconRing: {
-    width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(29,158,117,0.1)",
-    borderWidth: 1.5, borderColor: "rgba(29,158,117,0.25)", alignItems: "center", justifyContent: "center", marginBottom: 20,
+    width: 72, height: 72, borderRadius: 36, backgroundColor: `${colors.accentGreen}1a`,
+    borderWidth: 1.5, borderColor: `${colors.accentGreen}40`, alignItems: "center", justifyContent: "center", marginBottom: 20,
   },
   title: { fontSize: 22, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", textAlign: "center", marginBottom: 10 },
   filterToggle: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "center", marginBottom: 14 },
@@ -201,7 +202,7 @@ const styles = StyleSheet.create({
 
   noticeCard: {
     flexDirection: "row", gap: 8, alignItems: "flex-start",
-    backgroundColor: "rgba(186,117,23,0.08)", borderRadius: 12, borderWidth: 1, borderColor: "rgba(186,117,23,0.2)",
+    backgroundColor: `${colors.amber}14`, borderRadius: 12, borderWidth: 1, borderColor: `${colors.amber}33`,
     padding: 12, marginBottom: 14,
   },
   noticeText: { flex: 1, fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular", lineHeight: 18 },
@@ -220,6 +221,6 @@ const styles = StyleSheet.create({
   statItem: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium" },
 
   reasonsRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 12 },
-  reasonPill: { backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4 },
-  reasonPillText: { fontSize: 11, color: colors.primaryGreen, fontFamily: "Inter_500Medium" },
-});
+  reasonPill: { backgroundColor: `${colors.accentGreen}1a`, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4 },
+  reasonPillText: { fontSize: 11, color: colors.primaryText!, fontFamily: "Inter_500Medium" },
+}));

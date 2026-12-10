@@ -127,7 +127,7 @@ function makeStyles(c: AppColors) {
     scroll: { padding: 16, paddingBottom: 40 },
     emptyText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 40 },
     curriculumTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
-    moduleTitle: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold", marginBottom: 4 },
+    moduleTitle: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold", marginBottom: 4 },
     lessonRow: {
       flexDirection: "row", alignItems: "center", justifyContent: "space-between",
       paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.card, borderRadius: 10, marginBottom: 6,

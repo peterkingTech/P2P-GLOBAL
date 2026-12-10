@@ -152,7 +152,7 @@ const makeStyles = (c: AppColors, dark: boolean, scale: number, bible: boolean) 
     past: { color: c.textMuted },
     // Weight + a soft wash of the theme accent: never colour alone.
     now: { color: c.textDark, fontFamily: bible ? SCRIPTURE_FONT : "Inter_600SemiBold", fontWeight: "700", backgroundColor: withAlpha(c.accentGreen, dark ? 0.3 : 0.18) },
-    verseNum: { color: c.accentGreen, fontSize: Math.round(size * 0.62), fontFamily: "Inter_700Bold" },
+    verseNum: { color: c.accentText!, fontSize: Math.round(size * 0.62), fontFamily: "Inter_700Bold" },
     returnPill: {
       position: "absolute", alignSelf: "center", bottom: 12, flexDirection: "row", alignItems: "center", gap: 8,
       minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: c.accentGreen,

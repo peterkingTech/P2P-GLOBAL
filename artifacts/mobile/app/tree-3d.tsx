@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Platform } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { STAGES, PERSONAL_STAGE_COUNT, COLLECTIVE_STAGE_INDEX } from "@/constants/stages";
 import { IconButton } from "@/components/ui";
 import LivingTreeView, { bodyForStage } from "@/components/growth/LivingTreeView";
@@ -33,7 +34,7 @@ export default function Tree3DScreen() {
     <View style={[styles.screen, { paddingTop: topPad }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.header}>
-        <IconButton palette="fixedLight" icon="chevron-back" accessibilityLabel="Back" onPress={() => router.back()} />
+        <IconButton icon="chevron-back" accessibilityLabel="Back" onPress={() => router.back()} />
         <View style={{ flex: 1 }}>
           <Text style={styles.title} accessibilityRole="header">{forest ? stage.name : mine ? `Your tree · ${stage.name}` : stage.name}</Text>
           <Text style={styles.hint}>Drag to turn · pinch or use the buttons to zoom · two fingers to move</Text>
@@ -58,7 +59,7 @@ export default function Tree3DScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.lightCream },
   header: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingBottom: 8 },
   title: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.textDark },
@@ -67,4 +68,4 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: 16, paddingTop: 10, gap: 6 },
   desc: { fontSize: 14, fontFamily: "Inter_400Regular", color: colors.textMid },
   meta: { fontSize: 12, fontFamily: "Inter_400Regular", color: colors.textMuted },
-});
+}));

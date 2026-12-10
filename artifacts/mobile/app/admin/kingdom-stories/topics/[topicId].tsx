@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Activi
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import {
   getTopic, createTopic, updateTopic, createStoryFromTopic, linkStoryToTopic, unlinkStoryFromTopic,
   getKingdomStoryCategories, editorCategoryOrder, getKingdomStoriesAdminList,
@@ -11,6 +12,7 @@ import {
 } from "@/lib/kingdomStoriesApi";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 // One catalogue topic (editors): its category, tags, status and research
 // fields; its story — start one (an empty draft; nothing is generated) or
@@ -97,7 +99,7 @@ export default function TopicEditorScreen() {
         <Text style={styles.label}>Category</Text>
         {categoryChips(draft.categoryId, (categoryId) => setDraft({ ...draft, categoryId }))}
         <Text style={styles.hint}>New topics start with the status “Topic”. Add research details after creating it.</Text>
-        <AppButton label="Create topic" onPress={create} disabled={busy} loading={busy} style={{ marginTop: 8 }} palette="fixedLight" />
+        <AppButton label="Create topic" onPress={create} disabled={busy} loading={busy} style={{ marginTop: 8 }} />
       </ScrollView>
     );
   }
@@ -167,21 +169,21 @@ export default function TopicEditorScreen() {
             <Text style={styles.storyTitle}>{s.title}</Text>
             <Text style={styles.storyMeta}>{s.status}</Text>
           </View>
-          <AppButton label="Edit" onPress={() => router.push(`/admin/kingdom-stories/${s.id}` as any)} size="sm" palette="fixedLight" />
+          <AppButton label="Edit" onPress={() => router.push(`/admin/kingdom-stories/${s.id}` as any)} size="sm" />
           <TouchableOpacity accessibilityRole="button" hitSlop={10} onPress={() => router.push(`/kingdom-stories/${s.id}` as any)} style={styles.outlineBtn} accessibilityLabel="Preview as reader">
             <Ionicons name="eye-outline" size={14} color={colors.accentGreen} />
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" hitSlop={10} onPress={async () => { try { await unlinkStoryFromTopic(topic.id, s.id); await load(); } catch (e: any) { showAlert("Couldn't unlink", e?.message ?? ""); } }} accessibilityLabel="Unlink story">
-            <Ionicons name="unlink-outline" size={16} color="#B91C1C" />
+            <Ionicons name="unlink-outline" size={16} color={TC.error!} />
           </TouchableOpacity>
         </View>
       ))}
       {!(topic.stories ?? []).length && <Text style={styles.hint}>No story yet. Start an empty draft for this topic, or link a story that already exists.</Text>}
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
         {!(topic.stories ?? []).length && (
-          <AppButton label="Start story draft" onPress={startStory} disabled={busy} style={{ marginTop: 8 }} palette="fixedLight" />
+          <AppButton label="Start story draft" onPress={startStory} disabled={busy} style={{ marginTop: 8 }} />
         )}
-        <AppButton label={linking ? "Cancel" : "Link existing story"} onPress={linking ? () => setLinking(false) : openLinkPicker} variant="outline" style={{ marginTop: 8 }} palette="fixedLight" />
+        <AppButton label={linking ? "Cancel" : "Link existing story"} onPress={linking ? () => setLinking(false) : openLinkPicker} variant="outline" style={{ marginTop: 8 }} />
       </View>
       {linking && (
         <View style={{ gap: 6, marginTop: 6 }}>
@@ -206,7 +208,7 @@ export default function TopicEditorScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   content: { padding: 16, gap: 4, paddingBottom: 80 },
   back: { flexDirection: "row", alignItems: "center", gap: 2, alignSelf: "flex-start", paddingVertical: 4 },
@@ -229,4 +231,4 @@ const styles = StyleSheet.create({
   storyTitle: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_600SemiBold" },
   storyMeta: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", textTransform: "capitalize" },
   outlineBtn: { borderWidth: 1, borderColor: colors.accentGreen, borderRadius: 8, padding: 6 },
-});
+}));

@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Modal } from "react-native";
 import { Stack, useRouter, useFocusEffect } from "expo-router";
@@ -226,7 +227,7 @@ function makeStyles(c: AppColors) {
     heroSub: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 20, marginBottom: 16 },
 
     revisitCard: {
-      backgroundColor: "rgba(224,164,65,0.1)", borderWidth: 1, borderColor: "rgba(224,164,65,0.3)",
+      backgroundColor: withAlpha(c.amber, 0.1), borderWidth: 1, borderColor: withAlpha(c.amber, 0.3),
       borderRadius: 16, padding: 16, marginBottom: 20, gap: 6,
     },
     revisitLabel: { fontSize: 11, fontWeight: "700", color: c.amber, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
@@ -253,7 +254,7 @@ function makeStyles(c: AppColors) {
     },
     entryIcon: { fontSize: 20 },
     entryTopRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-    entryType: { fontSize: 10, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    entryType: { fontSize: 10, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
     entryDate: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular" },
     entryTitle: { fontSize: 14, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold", marginTop: 3 },
     entryPreview: { fontSize: 12, color: c.textMid, fontFamily: "Inter_400Regular", marginTop: 2, lineHeight: 17 },

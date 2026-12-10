@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, FlatList, Platform, ActivityIndicator, TouchableOpacity, ScrollView } from "react-native";
 import { Stack, useRouter, useFocusEffect } from "expo-router";
@@ -72,11 +73,11 @@ function makeStyles(c: AppColors) {
     emptyTitle: { fontSize: 14, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold", textAlign: "center" },
     emptyText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 18 },
     card: {
-      backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: "rgba(224,164,65,0.3)",
+      backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: withAlpha(c.amber, 0.3),
       padding: 14, marginBottom: 12,
     },
     cardHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10 },
-    avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(224,164,65,0.15)", alignItems: "center", justifyContent: "center" },
+    avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: withAlpha(c.amber, 0.15), alignItems: "center", justifyContent: "center" },
     cardName: { fontSize: 13, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold" },
     cardMeta: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 1 },
     cardBody: { fontSize: 14, color: c.textMid, lineHeight: 21, fontFamily: "Inter_400Regular", marginBottom: 10 },
@@ -84,7 +85,7 @@ function makeStyles(c: AppColors) {
     cardFooterText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
 
     featuredCard: { marginHorizontal: 20, backgroundColor: c.card, borderRadius: 18, borderWidth: 1, borderColor: c.borderBeige, padding: 18, gap: 8 },
-    featuredBadge: { fontSize: 10, color: c.accentGreen, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+    featuredBadge: { fontSize: 10, color: c.accentText!, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
     featuredTitle: { fontSize: 18, color: c.textDark, fontFamily: "Inter_700Bold" },
     featuredSummary: { fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 19 },
     storyCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14, padding: 14, marginBottom: 10, gap: 5 },
@@ -98,9 +99,9 @@ function makeStyles(c: AppColors) {
     focusChip: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8, marginRight: 8 },
     focusChipText: { fontSize: 12, color: c.textDark, fontFamily: "Inter_500Medium" },
     kingdomWinsHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingTop: 22 },
-    viewAllLink: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
-    kingdomWinsEmptyCard: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 20, backgroundColor: "rgba(29,158,117,0.08)", borderWidth: 1, borderColor: c.accentGreen, borderRadius: 14, padding: 16 },
-    kingdomWinsEmptyText: { flex: 1, fontSize: 13, color: c.accentGreen, fontFamily: "Inter_500Medium", lineHeight: 18 },
+    viewAllLink: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
+    kingdomWinsEmptyCard: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 20, backgroundColor: withAlpha(c.accentGreen, 0.08), borderWidth: 1, borderColor: c.accentGreen, borderRadius: 14, padding: 16 },
+    kingdomWinsEmptyText: { flex: 1, fontSize: 13, color: c.accentText!, fontFamily: "Inter_500Medium", lineHeight: 18 },
     kingdomWinCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14, padding: 14, marginBottom: 10, gap: 4 },
     kingdomWinTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_700Bold" },
     kingdomWinBody: { fontSize: 12, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 17 },
@@ -197,7 +198,7 @@ export default function MissionsScreen() {
                   {!!featured.mediaType && (
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
                       <Ionicons name="videocam" size={13} color={colors.accentGreen} />
-                      <Text style={{ fontSize: 11, color: colors.accentGreen, fontFamily: "Inter_500Medium" }}>Watch Story</Text>
+                      <Text style={{ fontSize: 11, color: colors.accentText!, fontFamily: "Inter_500Medium" }}>Watch Story</Text>
                     </View>
                   )}
                 </TouchableOpacity>

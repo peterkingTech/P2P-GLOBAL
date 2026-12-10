@@ -106,7 +106,7 @@ function makeStyles(c: AppColors) {
     emptyText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 19 },
     card: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 14, gap: 4 },
     cardHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
-    cardType: { flex: 1, fontSize: 11, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    cardType: { flex: 1, fontSize: 11, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     cardTime: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular" },
     cardTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 2 },
     cardSnippet: { fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 18 },

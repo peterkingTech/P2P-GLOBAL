@@ -3,9 +3,11 @@ import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, Activi
 import { Ionicons } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { listPlanCategories, createPlanCategory, type AdminPlanCategory } from "@/lib/adminPlanCategories";
 import { AppButton } from "@/components/ui";
 import { apiRequest } from "@/lib/apiClient";
+import TC from "@/constants/colors";
 
 // Admin PDF Plan Importer — upload one or more P2P Plan PDFs, then assign
 // each to a plan category (auto-detected from the PDF's text where
@@ -254,7 +256,7 @@ export default function PdfImportModal({ visible, onClose, onImported }: {
               <Text style={styles.uploadHint}>
                 Choose one PDF to preview before importing, or select up to 20 to bulk-import them. You'll assign a category to each on the next step.
               </Text>
-              <AppButton label="Choose PDF(s)" onPress={pickFiles} icon="folder-open-outline" disabled={busy} loading={busy} palette="fixedLight" />
+              <AppButton label="Choose PDF(s)" onPress={pickFiles} icon="folder-open-outline" disabled={busy} loading={busy} />
             </View>
           )}
 
@@ -306,7 +308,7 @@ export default function PdfImportModal({ visible, onClose, onImported }: {
                   </TouchableOpacity>
                 </View>
               ) : (
-                <AppButton label="Create a New Category" onPress={() => setCreatingCategory(true)} variant="tertiary" size="sm" icon="add" palette="fixedLight" />
+                <AppButton label="Create a New Category" onPress={() => setCreatingCategory(true)} variant="tertiary" size="sm" icon="add" />
               )}
 
               {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
@@ -355,7 +357,7 @@ export default function PdfImportModal({ visible, onClose, onImported }: {
                   </TouchableOpacity>
                 </View>
               ) : (
-                <AppButton label="Create a New Category" onPress={() => setCreatingCategory(true)} variant="tertiary" size="sm" icon="add" palette="fixedLight" />
+                <AppButton label="Create a New Category" onPress={() => setCreatingCategory(true)} variant="tertiary" size="sm" icon="add" />
               )}
 
               <TouchableOpacity accessibilityRole="button"
@@ -453,17 +455,17 @@ export default function PdfImportModal({ visible, onClose, onImported }: {
                 <Text style={styles.uploadHint}>"{importedTitle}" was imported as a draft plan.</Text>
               )}
               <View style={styles.successBtnRow}>
-                <AppButton label="Import another" onPress={reset} variant="outline" palette="fixedLight" />
-                <AppButton label="Done" onPress={close} palette="fixedLight" />
+                <AppButton label="Import another" onPress={reset} variant="outline" />
+                <AppButton label="Done" onPress={close} />
               </View>
             </View>
           )}
 
           {step === "error" && (
             <View style={styles.uploadBody}>
-              <Ionicons name="warning-outline" size={40} color="#B91C1C" />
+              <Ionicons name="warning-outline" size={40} color={TC.error!} />
               <Text style={styles.errorText}>{errorMsg}</Text>
-              <AppButton label="Try again" onPress={() => setStep("upload")} palette="fixedLight" />
+              <AppButton label="Try again" onPress={() => setStep("upload")} />
             </View>
           )}
         </View>
@@ -481,9 +483,9 @@ function PreviewField({ label, children }: { label: string; children: React.Reac
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center", padding: 20 },
-  box: { width: "100%", maxWidth: 520, maxHeight: "85%", backgroundColor: "#fff", borderRadius: 18, padding: 20, gap: 16 },
+  box: { width: "100%", maxWidth: 520, maxHeight: "85%", backgroundColor: colors.card, borderRadius: 18, padding: 20, gap: 16 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerTitle: { fontSize: 18, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
 
@@ -500,7 +502,7 @@ const styles = StyleSheet.create({
 
   changeCategoryRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: colors.lightCream, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, padding: 10 },
   changeCategoryText: { fontSize: 14, color: colors.textDark, fontFamily: "Inter_500Medium" },
-  changeCategoryLink: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  changeCategoryLink: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
 
   structureSummary: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_500Medium" },
   moduleBlock: { borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, overflow: "hidden" },
@@ -513,7 +515,7 @@ const styles = StyleSheet.create({
   bulkResultRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   bulkResultText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular", flex: 1 },
 
-  errorText: { fontSize: 13, color: "#B91C1C", textAlign: "center", fontFamily: "Inter_400Regular" },
+  errorText: { fontSize: 13, color: TC.error!, textAlign: "center", fontFamily: "Inter_400Regular" },
 
   categoryChipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   categoryChip: { flexDirection: "row", alignItems: "center", borderWidth: 1.5, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7 },
@@ -523,10 +525,10 @@ const styles = StyleSheet.create({
   categoryChipTextSm: { fontSize: 11, fontFamily: "Inter_600SemiBold" },
 
   inlineCreateRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  addInlineText: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_500Medium" },
+  addInlineText: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_500Medium" },
 
   bulkRow: { gap: 8, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, padding: 10 },
   bulkRowWarn: { borderColor: "#B45309", borderStyle: "dashed" },
   bulkRowTitle: { flex: 1, fontSize: 13, color: colors.textDark, fontFamily: "Inter_600SemiBold" },
-  bulkRowError: { fontSize: 12, color: "#B91C1C", fontFamily: "Inter_400Regular" },
-});
+  bulkRowError: { fontSize: 12, color: TC.error!, fontFamily: "Inter_400Regular" },
+}));

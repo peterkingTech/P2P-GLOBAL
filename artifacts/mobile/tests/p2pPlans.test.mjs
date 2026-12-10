@@ -13,7 +13,7 @@ const ts = require("typescript");
 let pass = 0, fail = 0;
 const ok = (n, c, d = "") => { if (c) pass++; else { fail++; console.log(`FAIL ${n} ${d}`); } };
 const src = (f) => readFileSync(path.join(root, f), "utf8");
-const mods = { "react-native": { Platform: { select: (o) => o.default } }, "@/lib/apiClient": { apiRequest: async () => ({}) } };
+const mods = { "react-native": { Platform: { select: (o) => o.default } }, "@/lib/apiClient": { apiRequest: async () => ({}) }, "@/lib/offline": { cached: async (_k, f) => f(), isNetworkError: () => false, kvGet: async () => null, kvRemove: async () => {}, kvSet: async () => {} } };
 const load = (f) => {
   const js = ts.transpileModule(src(f), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const mod = { exports: {} };

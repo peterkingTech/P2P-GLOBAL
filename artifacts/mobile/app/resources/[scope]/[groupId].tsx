@@ -13,6 +13,7 @@ import {
   type GroupResource, type GroupScope, type UploadHandle,
 } from "@/lib/groupResourcesApi";
 import { AppButton, IconButton } from "@/components/ui";
+import TC from "@/constants/colors";
 
 // Files & Resources of ONE Family Circle or Church. Only its active members
 // can see or open anything here (checked by the server on every request);
@@ -194,19 +195,19 @@ function makeStyles(c: AppColors) {
     addText: { color: "#fff", fontSize: 14, fontFamily: "Inter_700Bold" },
     privacy: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 18, paddingVertical: 8 },
     privacyText: { flex: 1, fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    error: { color: "#C0392B", fontSize: 13, fontFamily: "Inter_500Medium", paddingHorizontal: 18, paddingBottom: 6 },
+    error: { color: TC.error!, fontSize: 13, fontFamily: "Inter_500Medium", paddingHorizontal: 18, paddingBottom: 6 },
     row: { flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 14, paddingRight: 6, minHeight: 64, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.borderBeige },
     rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
     icon: { width: 40, height: 40, borderRadius: 10, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, alignItems: "center", justifyContent: "center" },
     name: { fontSize: 15, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     meta: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
     confirm: { minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: "rgba(220,38,38,0.12)", justifyContent: "center" },
-    confirmText: { color: "#DC2626", fontSize: 13, fontFamily: "Inter_700Bold" },
+    confirmText: { color: TC.error!, fontSize: 13, fontFamily: "Inter_700Bold" },
     pending: { marginHorizontal: 16, marginBottom: 8, padding: 12, borderRadius: 12, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, gap: 6 },
     pendingRow: { flexDirection: "row", alignItems: "center", gap: 10 },
     track: { flex: 1, height: 6, borderRadius: 3, backgroundColor: c.progressTrack, overflow: "hidden" },
     fill: { height: 6, borderRadius: 3, backgroundColor: c.accentGreen },
-    link: { color: c.accentGreen, fontSize: 14, fontFamily: "Inter_600SemiBold", minHeight: 32, textAlignVertical: "center" },
+    link: { color: c.accentText!, fontSize: 14, fontFamily: "Inter_600SemiBold", minHeight: 32, textAlignVertical: "center" },
     empty: { textAlign: "center", color: c.textMuted, fontSize: 14, fontFamily: "Inter_400Regular", padding: 32 },
     overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" },
     sheet: { backgroundColor: c.lightCream, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, paddingBottom: 32, gap: 6 },

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Linking, Platform
 import { Ionicons } from "@expo/vector-icons";
 import { WebView } from "react-native-webview";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { getApiUrl } from "@/lib/apiUrl";
 import { passageLabel, readPassages, readQuestions } from "@/lib/customLessonModel";
 import { openScripture } from "@/lib/openScripture";
@@ -148,12 +149,12 @@ export function CustomLessonViewer({ lesson, footer }: { lesson: CustomLessonCon
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   content: { padding: 16, paddingBottom: 60, gap: 6 },
   title: { fontSize: 20, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   description: { fontSize: 14, color: colors.textMid, fontFamily: "Inter_400Regular", marginTop: 4, lineHeight: 20 },
   scriptureCard: {
-    flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(29,158,117,0.1)",
+    flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: `${colors.accentGreen}1a`,
     borderWidth: 1, borderColor: colors.accentGreen, borderRadius: 12, padding: 12, marginTop: 14,
   },
   scriptureText: { flex: 1, color: colors.textDark, fontSize: 14, fontFamily: "Inter_600SemiBold" },
@@ -163,14 +164,14 @@ const styles = StyleSheet.create({
   sectionLabel: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_700Bold", letterSpacing: 0.5, marginBottom: 8 },
   bodyText: { fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular", lineHeight: 21 },
   questionRow: { flexDirection: "row", gap: 10, marginBottom: 10 },
-  questionNumber: { color: colors.accentGreen, fontSize: 13, fontFamily: "Inter_700Bold", width: 18 },
+  questionNumber: { color: colors.accentText!, fontSize: 13, fontFamily: "Inter_700Bold", width: 18 },
   questionText: { flex: 1, color: colors.textDark, fontSize: 14, fontFamily: "Inter_400Regular", lineHeight: 20 },
   previewBanner: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FFF4DB", borderRadius: 10, padding: 10, marginBottom: 6 },
   previewText: { flex: 1, color: "#7A4B00", fontSize: 13, fontFamily: "Inter_600SemiBold" },
   ownerNote: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_600SemiBold", letterSpacing: 0.3 },
-  tags: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_500Medium", marginTop: 4 },
+  tags: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_500Medium", marginTop: 4 },
   scriptureCardMinor: { marginTop: 8, backgroundColor: "transparent" },
   sectionNote: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: -4, marginBottom: 8 },
   linkRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderBeige },
   linkText: { flex: 1, color: colors.textDark, fontSize: 14, fontFamily: "Inter_500Medium" },
-});
+}));

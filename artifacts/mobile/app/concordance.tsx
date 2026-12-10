@@ -159,9 +159,9 @@ const makeStyles = (c: AppColors) => StyleSheet.create({
   card: { backgroundColor: c.card, borderRadius: 14, padding: 14, gap: 6, borderWidth: 1, borderColor: c.borderBeige },
   cardTitle: { color: c.textDark, fontSize: 16, fontWeight: "700" },
   term: { paddingVertical: 8, borderTopWidth: 1, borderTopColor: c.borderBeige, minHeight: 44 },
-  termTitle: { color: c.accentGreen, fontSize: 15, fontWeight: "700" },
+  termTitle: { color: c.accentText!, fontSize: 15, fontWeight: "700" },
   row: { backgroundColor: c.card, borderRadius: 12, padding: 12, gap: 4, borderWidth: 1, borderColor: c.borderBeige },
-  ref: { color: c.accentGreen, fontSize: 14, fontWeight: "700" },
+  ref: { color: c.accentText!, fontSize: 14, fontWeight: "700" },
   verse: { color: c.textDark, fontSize: 16, lineHeight: 24, fontFamily: SCRIPTURE_FONT },
   hit: { fontWeight: "700", backgroundColor: c.brightYellow, color: "#111318" },
 });

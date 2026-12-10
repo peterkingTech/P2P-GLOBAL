@@ -19,8 +19,10 @@ import { AttachmentList } from "@/components/handwriting/AttachmentTray";
 import { isAttachedOnlyText } from "@/lib/learningAttachmentsApi";
 import ReviewPrompts from "@/components/ReviewPrompts";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { Avatar } from "@/components/Avatar";
+import TC from "@/constants/colors";
 
 // Compact context card for the reviewer — just enough to evaluate the
 // submission fairly (who they are, how far along they are, momentum).
@@ -153,8 +155,8 @@ function EvaluationCard({ evaluation }: { evaluation: PendingEvaluation }) {
       {error && <Text style={styles.errorText}>{error}</Text>}
 
       <View style={styles.actionRow}>
-        <AppButton label="Ask for Revision" onPress={() => handleResolve("needs_revision")} variant="secondary" icon="refresh" disabled={submitting !== null} loading={submitting === "needs_revision"} style={{ flex: 1 }} palette="fixedLight" />
-        <AppButton label="Approve" onPress={() => handleResolve("approved")} icon="checkmark" disabled={submitting !== null} loading={submitting === "approved"} style={{ flex: 1 }} palette="fixedLight" />
+        <AppButton label="Ask for Revision" onPress={() => handleResolve("needs_revision")} variant="secondary" icon="refresh" disabled={submitting !== null} loading={submitting === "needs_revision"} style={{ flex: 1 }} />
+        <AppButton label="Approve" onPress={() => handleResolve("approved")} icon="checkmark" disabled={submitting !== null} loading={submitting === "approved"} style={{ flex: 1 }} />
       </View>
     </View>
   );
@@ -180,7 +182,7 @@ export default function EvaluationsScreen() {
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open My Evaluations" onPress={() => router.push("/evaluation" as any)}
         style={{ marginHorizontal: 16, marginTop: 12, flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Ionicons name="albums-outline" size={16} color={colors.accentGreen} />
-        <Text style={{ flex: 1, color: colors.accentGreen, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>Your own submissions, invitations and feedback are in My Evaluations</Text>
+        <Text style={{ flex: 1, color: colors.accentText!, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>Your own submissions, invitations and feedback are in My Evaluations</Text>
       </TouchableOpacity>
 
       {pendingEvaluations.length === 0 ? (
@@ -202,7 +204,7 @@ export default function EvaluationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   header: {
     flexDirection: "row", alignItems: "center", gap: 12,
@@ -221,7 +223,7 @@ const styles = StyleSheet.create({
     padding: 10, marginBottom: 12,
   },
   contextAvatar: { width: 40, height: 40, borderRadius: 20 },
-  contextAvatarFallback: { backgroundColor: "rgba(29,158,117,0.12)", alignItems: "center", justifyContent: "center" },
+  contextAvatarFallback: { backgroundColor: `${colors.accentGreen}1f`, alignItems: "center", justifyContent: "center" },
   contextName: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   contextMetaRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 },
   contextMeta: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular" },
@@ -230,7 +232,7 @@ const styles = StyleSheet.create({
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
   avatarCircle: {
     width: 36, height: 36, borderRadius: 18,
-    backgroundColor: "rgba(29,158,117,0.12)", alignItems: "center", justifyContent: "center",
+    backgroundColor: `${colors.accentGreen}1f`, alignItems: "center", justifyContent: "center",
   },
   submitterName: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   lessonTitle: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 1 },
@@ -256,6 +258,6 @@ const styles = StyleSheet.create({
     fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular",
     marginBottom: 12, backgroundColor: colors.lightCream,
   },
-  errorText: { fontSize: 12, color: "#C0392B", marginBottom: 10, fontFamily: "Inter_400Regular" },
+  errorText: { fontSize: 12, color: TC.error!, marginBottom: 10, fontFamily: "Inter_400Regular" },
   actionRow: { flexDirection: "row", gap: 10 },
-});
+}));

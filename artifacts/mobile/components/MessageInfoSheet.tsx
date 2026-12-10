@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Modal, TouchableOpacity, ScrollView, ActivityIn
 import { Ionicons } from "@expo/vector-icons";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { Avatar } from "@/components/Avatar";
 import { useSheetWidth } from "@/hooks/useLayout";
 import { fetchReceiptDetails, type ReceiptDetailRow } from "@/lib/messageReceiptsApi";
@@ -67,7 +68,7 @@ export function MessageInfoSheet({
         <TouchableOpacity activeOpacity={1} style={[styles.sheet, sheetWidth]}>
           <View style={styles.header}>
             <Text style={styles.title} accessibilityRole="header">Message info</Text>
-            <IconButton icon="close" accessibilityLabel="Close" onPress={onClose} color={colors.textMid} style={{ marginRight: -10 }} palette="fixedLight" />
+            <IconButton icon="close" accessibilityLabel="Close" onPress={onClose} color={colors.textMid} style={{ marginRight: -10 }} />
           </View>
           {sentAt ? <Text style={styles.sentAt}>Sent {formatReceiptTime(sentAt)}</Text> : null}
 
@@ -117,7 +118,7 @@ function StateIcon({ state }: { state: RecipientState }) {
   return <Ionicons name="checkmark" size={14} color={colors.textMuted} />;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" },
   sheet: {
     backgroundColor: colors.lightCream, borderTopLeftRadius: 22, borderTopRightRadius: 22,
@@ -133,4 +134,4 @@ const styles = StyleSheet.create({
   stateRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
   stateText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_500Medium" },
   time: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
-});
+}));

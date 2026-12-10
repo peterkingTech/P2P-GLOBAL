@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, 
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import {
   getTopics, reorderTopics, getKingdomStoryCategories, editorCategoryOrder,
   TOPIC_STATUSES, TOPIC_STATUS_LABELS, TOPIC_PRIORITIES,
@@ -87,7 +88,7 @@ export default function TopicsScreen() {
             <Ionicons name="search" size={15} color={colors.textMuted} />
             <TextInput style={styles.searchInput} value={q} onChangeText={setQ} placeholder="Search topic titles" placeholderTextColor={colors.textMuted} accessibilityLabel="Search topic titles" />
           </View>
-          <AppButton label="New" onPress={() => router.push(`/admin/kingdom-stories/topics/new${category ? `?category=${category}` : ""}` as any)} icon="add" palette="fixedLight" />
+          <AppButton label="New" onPress={() => router.push(`/admin/kingdom-stories/topics/new${category ? `?category=${category}` : ""}` as any)} icon="add" />
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
           <Chip active={!category} label="All categories" onPress={() => setCategory(undefined)} />
@@ -148,7 +149,7 @@ export default function TopicsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   top: { padding: 14, gap: 8, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   back: { flexDirection: "row", alignItems: "center", gap: 2, alignSelf: "flex-start" },
@@ -161,7 +162,7 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: colors.primaryGreen, borderColor: colors.primaryGreen },
   chipText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium" },
   chipTextActive: { color: "#fff", fontFamily: "Inter_600SemiBold" },
-  link: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  link: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
   input: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular" },
   count: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_500Medium" },
   empty: { textAlign: "center", color: colors.textMuted, marginTop: 30, fontFamily: "Inter_400Regular" },
@@ -170,4 +171,4 @@ const styles = StyleSheet.create({
   cardMeta: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   overlap: { fontSize: 11, color: "#92400E", fontFamily: "Inter_500Medium" },
   arrow: { borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 6, padding: 5 },
-});
+}));

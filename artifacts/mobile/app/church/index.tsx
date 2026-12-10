@@ -7,9 +7,11 @@ import { useData, ChurchCohort, ChurchAnnouncement, LearningGoal } from "@/conte
 import { ChurchQRCode } from "@/components/ChurchQRCode";
 import { churchRoleLabel } from "@/constants/churchRoles";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 import { IntroVideoGate } from "@/components/introVideo/useIntroVideo";
+import TC from "@/constants/colors";
 
 export default function ChurchHomeScreen() {
   const insets = useSafeAreaInsets();
@@ -83,9 +85,9 @@ export default function ChurchHomeScreen() {
           Connect your local church to P2P Global Kingdom School. Track discipleship. Support your congregation. See your church community grow.
         </Text>
         <Text style={styles.freeText}>Completely free. Always.{"\n"}No subscription. No payment. No catch.</Text>
-        <AppButton label="Register Your Church" onPress={() => router.push("/church/register" as any)} size="lg" icon="arrow-forward" iconPosition="trailing" style={{ width: "100%" }} palette="fixedLight" />
+        <AppButton label="Register Your Church" onPress={() => router.push("/church/register" as any)} size="lg" icon="arrow-forward" iconPosition="trailing" style={{ width: "100%" }} />
         <Text style={styles.orText}>Already have a code?</Text>
-        <AppButton label="Join with Invite Code" onPress={() => router.push("/church/join" as any)} variant="outline" style={{ width: "100%" }} palette="fixedLight" />
+        <AppButton label="Join with Invite Code" onPress={() => router.push("/church/join" as any)} variant="outline" style={{ width: "100%" }} />
       </ScrollView>
     );
   }
@@ -245,7 +247,7 @@ export default function ChurchHomeScreen() {
             ))
           )}
 
-          <AppButton label="View all announcements" onPress={() => router.push("/church/announcements" as any)} variant="tertiary" style={{ marginTop: 4 }} palette="fixedLight" />
+          <AppButton label="View all announcements" onPress={() => router.push("/church/announcements" as any)} variant="tertiary" style={{ marginTop: 4 }} />
         </>
       )}
     </ScrollView>
@@ -273,58 +275,58 @@ function NavRow({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   switchRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 },
   switchChip: { minHeight: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: colors.card, justifyContent: "center", maxWidth: "100%" },
   switchChipActive: { backgroundColor: colors.accentGreen, borderColor: colors.accentGreen },
   switchChipText: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_600SemiBold" },
   switchChipTextActive: { color: "#fff" },
-  container: { flex: 1, backgroundColor: colors.darkBg },
+  container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { alignItems: "center", justifyContent: "center" },
   emptyContent: { paddingHorizontal: 32, alignItems: "center", paddingBottom: 60 },
   emptyEmoji: { fontSize: 48, marginBottom: 16 },
-  emptyTitle: { fontSize: 22, fontWeight: "700", color: colors.cream, textAlign: "center", fontFamily: "Inter_700Bold", marginBottom: 12 },
-  emptyBody: { fontSize: 14, color: colors.lightGreen, textAlign: "center", lineHeight: 21, opacity: 0.85, fontFamily: "Inter_400Regular", marginBottom: 16 },
-  freeText: { fontSize: 13, color: colors.accentGreen, textAlign: "center", fontWeight: "700", fontFamily: "Inter_700Bold", marginBottom: 28, lineHeight: 19 },
+  emptyTitle: { fontSize: 22, fontWeight: "700", color: colors.textDark, textAlign: "center", fontFamily: "Inter_700Bold", marginBottom: 12 },
+  emptyBody: { fontSize: 14, color: colors.textMid, textAlign: "center", lineHeight: 21, opacity: 0.85, fontFamily: "Inter_400Regular", marginBottom: 16 },
+  freeText: { fontSize: 13, color: colors.accentText!, textAlign: "center", fontWeight: "700", fontFamily: "Inter_700Bold", marginBottom: 28, lineHeight: 19 },
   orText: { color: colors.textMuted, fontSize: 13, marginTop: 24, marginBottom: 10, fontFamily: "Inter_400Regular" },
   churchHeader: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 24 },
   logo: { width: 56, height: 56, borderRadius: 12 },
   logoPlaceholder: { width: 56, height: 56, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
-  churchName: { fontSize: 19, fontWeight: "700", color: colors.cream, fontFamily: "Inter_700Bold" },
-  churchLocation: { fontSize: 13, color: colors.lightGreen, opacity: 0.8, marginTop: 2, fontFamily: "Inter_400Regular" },
+  churchName: { fontSize: 19, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
+  churchLocation: { fontSize: 13, color: colors.textMid, opacity: 0.8, marginTop: 2, fontFamily: "Inter_400Regular" },
   roleBadge: {
     flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start",
-    backgroundColor: "rgba(29,158,117,0.12)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, marginTop: 6,
+    backgroundColor: `${colors.accentGreen}1f`, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, marginTop: 6,
   },
   roleBadgeOverseer: { backgroundColor: "rgba(217,119,6,0.15)" },
-  roleBadgeText: { fontSize: 11, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
-  roleBadgeTextOverseer: { color: "#D97706" },
-  sectionTitle: { fontSize: 12, fontWeight: "700", color: colors.lightGreen, opacity: 0.7, marginTop: 20, marginBottom: 10, textTransform: "uppercase", fontFamily: "Inter_700Bold" },
+  roleBadgeText: { fontSize: 11, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
+  roleBadgeTextOverseer: { color: TC.warning! },
+  sectionTitle: { fontSize: 12, fontWeight: "700", color: colors.textMid, opacity: 0.7, marginTop: 20, marginBottom: 10, textTransform: "uppercase", fontFamily: "Inter_700Bold" },
   statsCard: { backgroundColor: "rgba(255,255,255,0.05)", borderRadius: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", padding: 14, gap: 10 },
   statRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  statLabel: { flex: 1, fontSize: 13, color: colors.cream, fontFamily: "Inter_400Regular" },
-  statValue: { fontSize: 15, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  statLabel: { flex: 1, fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular" },
+  statValue: { fontSize: 15, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
   attentionCard: { backgroundColor: "rgba(217,119,6,0.1)", borderWidth: 1, borderColor: "rgba(217,119,6,0.35)", borderRadius: 14, padding: 14, marginTop: 14, gap: 4 },
-  attentionTitle: { fontSize: 13, fontWeight: "700", color: "#D97706", fontFamily: "Inter_700Bold" },
-  attentionLine: { fontSize: 12, color: colors.cream, opacity: 0.85, fontFamily: "Inter_400Regular" },
-  attentionLink: { fontSize: 12, color: "#D97706", fontWeight: "600", marginTop: 4, fontFamily: "Inter_600SemiBold" },
+  attentionTitle: { fontSize: 13, fontWeight: "700", color: TC.warning!, fontFamily: "Inter_700Bold" },
+  attentionLine: { fontSize: 12, color: colors.textDark, opacity: 0.85, fontFamily: "Inter_400Regular" },
+  attentionLink: { fontSize: 12, color: TC.warning!, fontWeight: "600", marginTop: 4, fontFamily: "Inter_600SemiBold" },
   goalCard: { backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", borderRadius: 14, padding: 14, marginBottom: 10 },
-  goalTitle: { fontSize: 14, fontWeight: "700", color: colors.cream, fontFamily: "Inter_700Bold" },
+  goalTitle: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   goalProgressTrack: { height: 8, backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 4, marginTop: 10, overflow: "hidden" },
   goalProgressFill: { height: "100%", backgroundColor: colors.accentGreen, borderRadius: 4 },
   goalProgressFillAchieved: { backgroundColor: "#D97706" },
-  goalProgressText: { fontSize: 12, color: colors.lightGreen, opacity: 0.85, marginTop: 8, lineHeight: 17, fontFamily: "Inter_400Regular" },
+  goalProgressText: { fontSize: 12, color: colors.textMid, opacity: 0.85, marginTop: 8, lineHeight: 17, fontFamily: "Inter_400Regular" },
   navRow: {
     flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "rgba(255,255,255,0.05)",
     borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", borderRadius: 12, padding: 14,
   },
-  navRowText: { flex: 1, fontSize: 14, color: colors.cream, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+  navRowText: { flex: 1, fontSize: 14, color: colors.textDark, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
   emptyInlineText: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   cohortRow: { backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", borderRadius: 12, padding: 14, marginBottom: 8 },
-  cohortName: { fontSize: 14, fontWeight: "700", color: colors.cream, fontFamily: "Inter_700Bold" },
-  cohortSub: { fontSize: 12, color: colors.lightGreen, opacity: 0.7, marginTop: 2, fontFamily: "Inter_400Regular" },
+  cohortName: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
+  cohortSub: { fontSize: 12, color: colors.textMid, opacity: 0.7, marginTop: 2, fontFamily: "Inter_400Regular" },
   announcementRow: { backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", borderRadius: 12, padding: 14, marginBottom: 8 },
-  announcementTitle: { fontSize: 14, fontWeight: "700", color: colors.cream, fontFamily: "Inter_700Bold" },
-  announcementBody: { fontSize: 12, color: colors.lightGreen, opacity: 0.75, marginTop: 4, fontFamily: "Inter_400Regular" },
-  viewAllText: { fontSize: 13, color: colors.accentGreen, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-});
+  announcementTitle: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
+  announcementBody: { fontSize: 12, color: colors.textMid, opacity: 0.75, marginTop: 4, fontFamily: "Inter_400Regular" },
+  viewAllText: { fontSize: 13, color: colors.accentText!, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+}));

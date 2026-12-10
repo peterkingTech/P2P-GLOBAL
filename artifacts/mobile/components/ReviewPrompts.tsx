@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 
 // Guiding questions for a peer reviewing someone's Comprehensive Check:
@@ -27,17 +28,17 @@ export default function ReviewPrompts({ feedback, onChange }: { feedback: string
       <Text style={s.title}>Feedback from you, a fellow peer — be specific and encouraging.</Text>
       <View style={s.row}>
         {REVIEW_PROMPTS.map((p) => (
-          <AppButton label={`${p}`} onPress={() => onChange(addPrompt(feedback, p))} variant="secondary" size="sm" accessibilityLabel={`Add prompt: ${p}`} key={p} palette="fixedLight" />
+          <AppButton label={`${p}`} onPress={() => onChange(addPrompt(feedback, p))} variant="secondary" size="sm" accessibilityLabel={`Add prompt: ${p}`} key={p} />
         ))}
       </View>
     </View>
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => StyleSheet.create({
   wrap: { gap: 6, marginTop: 10 },
   title: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_500Medium" },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   chip: { borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6, minHeight: 32, justifyContent: "center", backgroundColor: colors.card },
   chipText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium" },
-});
+}));

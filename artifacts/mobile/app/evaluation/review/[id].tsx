@@ -12,6 +12,7 @@ import {
   DIFFERENCE_LABEL, OUTCOME_LABEL, QUESTION_STATUS_LABEL, UNABLE_LABEL,
   type DifferenceKind, type FeedbackDetail, type Outcome, type QuestionStatus, type UnableCategory, type WorkspaceView,
 } from "@/lib/peerEvaluationApi";
+import TC from "@/constants/colors";
 
 // The evaluation workspace (the accepted evaluator only). The check, the
 // evaluatee's answers to THIS check (never journals, reflections or notes),
@@ -207,7 +208,7 @@ function makeStyles(c: AppColors) {
     screen: { flex: 1, backgroundColor: c.lightCream },
     center: { alignItems: "center", justifyContent: "center", padding: 24 },
     content: { padding: 16, gap: 12, paddingBottom: 140 },
-    kicker: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_700Bold", letterSpacing: 0.8, textTransform: "uppercase" },
+    kicker: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_700Bold", letterSpacing: 0.8, textTransform: "uppercase" },
     h1: { fontSize: 22, lineHeight: 28, color: c.textDark, fontFamily: "Inter_700Bold" },
     title: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
     section: { fontSize: 17, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 8 },
@@ -218,11 +219,11 @@ function makeStyles(c: AppColors) {
     meta: { fontSize: 12.5, lineHeight: 17, color: c.textMuted, fontFamily: "Inter_400Regular" },
     fair: { fontSize: 13, lineHeight: 19, color: c.textMid, fontFamily: "Inter_400Regular", fontStyle: "italic" },
     quote: { fontSize: 14, lineHeight: 21, color: c.textMid, fontFamily: "Inter_400Regular", fontStyle: "italic" },
-    error: { color: "#C0392B", fontFamily: "Inter_500Medium", fontSize: 13 },
+    error: { color: TC.error!, fontFamily: "Inter_500Medium", fontSize: 13 },
     panel: { gap: 10, padding: 14, borderRadius: 16, backgroundColor: c.card },
     verse: { gap: 8, padding: 14, borderRadius: 16, borderLeftWidth: 4, borderLeftColor: c.accentGreen, backgroundColor: c.card },
     done: { padding: 14, borderRadius: 16, backgroundColor: `${c.accentGreen}22` },
-    doneText: { fontSize: 14.5, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    doneText: { fontSize: 14.5, color: c.accentText!, fontFamily: "Inter_700Bold" },
     input: { minHeight: 64, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, color: c.textDark, backgroundColor: c.lightCream, fontFamily: "Inter_400Regular", fontSize: 14.5, textAlignVertical: "top" },
     row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
   });

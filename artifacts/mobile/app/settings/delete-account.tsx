@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform, Alert, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
@@ -195,7 +196,7 @@ function makeStyles(c: AppColors) {
     bulletDot: { marginTop: 7 },
     bulletText: { flex: 1, fontSize: 13, lineHeight: 19, color: c.textMid, fontFamily: "Inter_400Regular" },
     option: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: c.borderBeige, marginBottom: 8 },
-    optionSelected: { borderColor: c.accentGreen, backgroundColor: "rgba(29,158,117,0.08)" },
+    optionSelected: { borderColor: c.accentGreen, backgroundColor: withAlpha(c.accentGreen, 0.08) },
     optionLabel: { flex: 1, fontSize: 13, color: c.textDark, fontFamily: "Inter_500Medium" },
     checkRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginBottom: 14 },
     checkText: { flex: 1, fontSize: 13, lineHeight: 19, color: c.textDark, fontFamily: "Inter_500Medium" },
@@ -204,7 +205,7 @@ function makeStyles(c: AppColors) {
     primaryBtn: { backgroundColor: c.accentGreen, borderRadius: 12, minHeight: 46, alignItems: "center", justifyContent: "center", paddingHorizontal: 16, marginTop: 4 },
     primaryBtnText: { color: "#fff", fontSize: 14, fontFamily: "Inter_700Bold", textAlign: "center" },
     secondaryBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: c.accentGreen, marginTop: 10, paddingHorizontal: 16 },
-    secondaryBtnText: { color: c.accentGreen, fontSize: 14, fontFamily: "Inter_600SemiBold", textAlign: "center" },
+    secondaryBtnText: { color: c.accentText!, fontSize: 14, fontFamily: "Inter_600SemiBold", textAlign: "center" },
     linkBtn: { alignItems: "center", paddingVertical: 12, marginTop: 4 },
     linkText: { color: c.textMuted, fontSize: 13, fontFamily: "Inter_500Medium", textAlign: "center" },
     deleteBtn: { backgroundColor: "#B91C1C", borderRadius: 12, minHeight: 46, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },

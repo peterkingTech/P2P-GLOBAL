@@ -8,6 +8,7 @@ import type { CallType } from "@/contexts/DataContext";
 import { getApiUrl } from "@/lib/apiUrl";
 import { startPeerCall, buildCallRouteParams } from "@/lib/callStart";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { showAlert } from "@/lib/alerts";
 import { formatDuration, formatDate } from "@/lib/timeFormat";
 
@@ -166,17 +167,17 @@ export default function CallHistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   headerBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.navBorder, gap: 12 },
   headerTitle: { flex: 1, fontSize: 16, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center", gap: 10 },
   emptyText: { fontSize: 14, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
-  iconWrap: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(29,158,117,0.1)", alignItems: "center", justifyContent: "center" },
+  iconWrap: { width: 40, height: 40, borderRadius: 20, backgroundColor: `${colors.accentGreen}1a`, alignItems: "center", justifyContent: "center" },
   iconWrapMissed: { backgroundColor: "rgba(185,28,28,0.1)" },
   rowName: { fontSize: 14, fontWeight: "600", color: colors.textDark, fontFamily: "Inter_600SemiBold" },
   rowMeta: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
   rowDuration: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   rowDurationMissed: { color: "#B91C1C", fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-});
+}));

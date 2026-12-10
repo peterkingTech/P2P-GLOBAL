@@ -5,8 +5,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData, ChurchMember, ChurchRole } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { churchRoleLabel, ASSIGNABLE_CHURCH_ROLES } from "@/constants/churchRoles";
 import { showAlert, confirmAction } from "@/lib/alerts";
+import { LeadershipLink, SharedReflectionsLink, TitleBadges } from "@/components/leadership/LeadershipBits";
 
 const STAGE_LABELS: Record<string, string> = {
   dormant_seed: "Seed", sprout: "Sprout", young_tree: "Young Tree",
@@ -94,6 +96,7 @@ export default function ChurchMembersScreen() {
           keyExtractor={(m) => m.userId}
           contentContainerStyle={{ padding: 16, gap: 8 }}
           ListEmptyComponent={<Text style={styles.emptyText}>No members found.</Text>}
+          ListHeaderComponent={userChurch?.id ? <View style={{ gap: 8 }}><LeadershipLink kind="church" id={userChurch.id} name={userChurch.name} manage={userChurchRole === "senior_pastor"} /><SharedReflectionsLink kind="church" id={userChurch.id} name={userChurch.name} /></View> : null}
           renderItem={({ item }) => (
             <TouchableOpacity accessibilityRole="button"
               style={styles.row}
@@ -109,6 +112,7 @@ export default function ChurchMembersScreen() {
                       {item.role !== "member" && <Text style={styles.roleBadge}>{churchRoleLabel(item.role)}</Text>}
                     </View>
                     <Text style={styles.rowSub}>{item.displayName} {item.country ? `· ${item.country}` : ""}</Text>
+                    <TitleBadges titles={item.titles} />
                     <Text style={styles.rowSub}>{STAGE_LABELS[item.treeStage ?? ""] ?? item.treeStage}</Text>
                     <Text style={styles.rowMeta}>
                       {item.lastActiveAt ? `Active ${new Date(item.lastActiveAt).toLocaleDateString()}` : "No activity yet"}
@@ -131,7 +135,7 @@ export default function ChurchMembersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center" },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginBottom: 12 },
@@ -146,13 +150,13 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.card,
     borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, padding: 12,
   },
-  avatarCircle: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(29,158,117,0.12)", alignItems: "center", justifyContent: "center" },
+  avatarCircle: { width: 40, height: 40, borderRadius: 20, backgroundColor: `${colors.accentGreen}1f`, alignItems: "center", justifyContent: "center" },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   rowName: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   roleBadge: {
-    fontSize: 10, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold",
-    backgroundColor: "rgba(29,158,117,0.12)", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2,
+    fontSize: 10, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold",
+    backgroundColor: `${colors.accentGreen}1f`, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2,
   },
   rowSub: { fontSize: 12, color: colors.textMid, marginTop: 1, fontFamily: "Inter_400Regular" },
   rowMeta: { fontSize: 11, color: colors.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
-});
+}));

@@ -304,7 +304,7 @@ function makeStyles(c: AppColors) {
     headText: { flex: 1, fontSize: 13, color: c.textMid, fontFamily: "Inter_600SemiBold" },
     note: { flex: 1, fontSize: 12.5, color: c.textMid, fontFamily: "Inter_400Regular" },
     flash: { fontSize: 13, color: c.textDark, fontFamily: "Inter_500Medium", paddingHorizontal: 4 },
-    undo: { fontSize: 14, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    undo: { fontSize: 14, color: c.accentText!, fontFamily: "Inter_700Bold" },
     swatches: { flexDirection: "row", alignItems: "center", gap: 2, flexWrap: "wrap" },
     swatchHit: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
     swatch: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },

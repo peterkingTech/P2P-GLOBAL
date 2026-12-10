@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 
@@ -77,12 +78,12 @@ export default function CreateCohortScreen() {
       <Text style={styles.label}>Max members (optional)</Text>
       <TextInput style={styles.input} value={maxMembers} onChangeText={setMaxMembers} placeholder="12" placeholderTextColor={colors.textMuted} keyboardType="number-pad" />
 
-      <AppButton label="Create Small Group" onPress={handleCreate} size="lg" disabled={submitting || !name.trim()} loading={submitting} style={{ marginTop: 28 }} palette="fixedLight" />
+      <AppButton label="Create Small Group" onPress={handleCreate} size="lg" disabled={submitting || !name.trim()} loading={submitting} style={{ marginTop: 28 }} />
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   title: { fontSize: 20, fontWeight: "700", color: colors.textDark, marginBottom: 20, fontFamily: "Inter_700Bold" },
   label: { fontSize: 12, fontWeight: "700", color: colors.textMid, marginBottom: 8, marginTop: 14, textTransform: "uppercase", fontFamily: "Inter_700Bold" },
@@ -97,4 +98,4 @@ const styles = StyleSheet.create({
   },
   atPrefix: { fontSize: 14, color: colors.textMuted, fontFamily: "Inter_600SemiBold" },
   searchInput: { flex: 1, paddingVertical: 12, color: colors.textDark, fontSize: 14, fontFamily: "Inter_400Regular" },
-});
+}));

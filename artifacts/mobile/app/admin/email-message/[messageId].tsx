@@ -9,16 +9,18 @@ import {
   useData, ContactAdminMessageDetail, ContactDepartment, ContactPriority,
 } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { showAlert, confirmAction } from "@/lib/alerts";
 import { useMessagePlaceholder } from "@/lib/messagePrivacy";
+import TC from "@/constants/colors";
 const DEPARTMENT_LABELS: Record<ContactDepartment, string> = {
   help_request: "Help Request", crisis_response: "Crisis Response", p2p_support: "P2P Support", marketing: "Marketing",
 };
 const STATUS_COLORS: Record<string, string> = {
-  unread: "#888", read: "#B8860B", replied: "#1D9E75", forwarded: "#4A90D9", closed: "#555",
+  unread: "#888", read: "#B8860B", replied: colors.accentGreen, forwarded: "#4A90D9", closed: "#555",
 };
 const PRIORITY_OPTIONS: ContactPriority[] = ["normal", "high", "urgent"];
 const QUICK_RESPONSES = [
@@ -82,14 +84,14 @@ function ForwardModal({
           <Text style={styles.disclaimer}>The sender will NOT be notified that this message was forwarded.</Text>
 
           <View style={styles.modalActions}>
-            <AppButton label="Cancel" onPress={onClose} variant="secondary" style={{ flex: 1 }} palette="fixedLight" />
+            <AppButton label="Cancel" onPress={onClose} variant="secondary" style={{ flex: 1 }} />
             <AppButton label="Forward" onPress={() => {
                 if (mode === "admin" && !username.trim()) {
                   showAlert("Enter a username to forward to.", "");
                   return;
                 }
                 onSubmit(mode === "department" ? { toDepartment: department, note: note.trim() || undefined } : { toUsername: username.trim(), note: note.trim() || undefined });
-              }} style={{ flex: 1 }} palette="fixedLight" />
+              }} style={{ flex: 1 }} />
           </View>
         </View>
       </View>
@@ -280,7 +282,7 @@ export default function AdminEmailMessageDetail() {
 
         <View style={styles.quickRow}>
           {QUICK_RESPONSES.map((q, i) => (
-            <AppButton label={`${q}`} onPress={() => setComposeText(q)} variant="secondary" size="sm" key={i} palette="fixedLight" />
+            <AppButton label={`${q}`} onPress={() => setComposeText(q)} variant="secondary" size="sm" key={i} />
           ))}
         </View>
 
@@ -301,15 +303,15 @@ export default function AdminEmailMessageDetail() {
             placeholderTextColor={colors.textMuted}
             multiline
           />
-          <AppButton label={composeAsNote ? "Add Note" : "Send Reply"} onPress={handleSend} disabled={sending || composeText.trim().length === 0} loading={sending} palette="fixedLight" />
+          <AppButton label={composeAsNote ? "Add Note" : "Send Reply"} onPress={handleSend} disabled={sending || composeText.trim().length === 0} loading={sending} />
         </View>
 
         <View style={styles.actionRow}>
-          <AppButton label="Mark Unread" onPress={handleMarkUnread} variant="secondary" icon="mail-unread-outline" disabled={busy} style={{ flex: 1 }} palette="fixedLight" />
-          <AppButton label="Forward" onPress={() => setShowForward(true)} variant="secondary" icon="arrow-redo" disabled={busy} style={{ flex: 1 }} palette="fixedLight" />
-          <AppButton label={message.isArchived ? "Unarchive" : "Archive"} onPress={handleToggleArchive} variant="secondary" icon={message.isArchived ? "arrow-undo-outline" : "archive-outline"} disabled={busy} style={{ flex: 1 }} palette="fixedLight" />
+          <AppButton label="Mark Unread" onPress={handleMarkUnread} variant="secondary" icon="mail-unread-outline" disabled={busy} style={{ flex: 1 }} />
+          <AppButton label="Forward" onPress={() => setShowForward(true)} variant="secondary" icon="arrow-redo" disabled={busy} style={{ flex: 1 }} />
+          <AppButton label={message.isArchived ? "Unarchive" : "Archive"} onPress={handleToggleArchive} variant="secondary" icon={message.isArchived ? "arrow-undo-outline" : "archive-outline"} disabled={busy} style={{ flex: 1 }} />
           {message.status !== "closed" && (
-            <AppButton label="Close" onPress={handleClose} variant="secondary" icon="checkmark-done" disabled={busy} style={{ flex: 1 }} palette="fixedLight" />
+            <AppButton label="Close" onPress={handleClose} variant="secondary" icon="checkmark-done" disabled={busy} style={{ flex: 1 }} />
           )}
         </View>
       </ScrollView>
@@ -319,7 +321,7 @@ export default function AdminEmailMessageDetail() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { alignItems: "center", justifyContent: "center" },
   emptyText: { color: colors.textMuted, fontFamily: "Inter_400Regular" },
@@ -346,11 +348,11 @@ const styles = StyleSheet.create({
   originalLabel: { fontSize: 11, fontWeight: "700", color: colors.textMuted, fontFamily: "Inter_700Bold", letterSpacing: 0.5, marginBottom: 8 },
   originalBody: { fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular", lineHeight: 21 },
   threadLabel: { fontSize: 11, fontWeight: "700", color: colors.textMuted, fontFamily: "Inter_700Bold", letterSpacing: 0.5, marginBottom: 8 },
-  threadCard: { backgroundColor: "rgba(29,158,117,0.06)", borderWidth: 1, borderColor: "rgba(29,158,117,0.2)", borderRadius: 14, padding: 14, marginBottom: 10 },
+  threadCard: { backgroundColor: `${colors.accentGreen}0f`, borderWidth: 1, borderColor: `${colors.accentGreen}33`, borderRadius: 14, padding: 14, marginBottom: 10 },
   noteCard: { backgroundColor: "rgba(184,134,11,0.08)", borderColor: "rgba(184,134,11,0.25)" },
   threadTopRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 4 },
-  threadFrom: { fontSize: 12, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
-  noteFrom: { color: "#B8860B" },
+  threadFrom: { fontSize: 12, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
+  noteFrom: { color: TC.warning! },
   threadDate: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   threadBody: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular", lineHeight: 19 },
   quickRow: { gap: 6, marginBottom: 10 },
@@ -383,4 +385,4 @@ const styles = StyleSheet.create({
   modalActions: { flexDirection: "row", gap: 10, marginTop: 4 },
   modalCancelText: { fontSize: 13, fontWeight: "600", color: colors.textDark, fontFamily: "Inter_600SemiBold" },
   modalSubmitText: { fontSize: 13, fontWeight: "700", color: "#fff", fontFamily: "Inter_700Bold" },
-});
+}));

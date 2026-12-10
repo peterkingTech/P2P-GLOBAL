@@ -17,8 +17,10 @@ import {
 } from "expo-audio";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { IconButton } from "@/components/ui";
 import { formatClock } from "@/lib/timeFormat";
+import TC from "@/constants/colors";
 
 type Phase = "idle" | "recording" | "cancelling" | "locked" | "uploading";
 
@@ -295,9 +297,9 @@ export default function AudioRecorder({ onSubmit, onActiveChange, disabled }: Pr
             <Text style={styles.activeTimer}>{formatClock(Math.floor(recorderState.durationMillis / 1000), { padded: true })}</Text>
           </View>
           <View style={styles.lockedActions}>
-            <IconButton icon="trash-outline" accessibilityLabel="Delete" onPress={discardRecording} variant="tinted" size="sm" color="#C0392B" palette="fixedLight" />
+            <IconButton icon="trash-outline" accessibilityLabel="Delete" onPress={discardRecording} variant="tinted" size="sm" color={TC.error!} />
             <TouchableOpacity accessibilityLabel="Send" accessibilityRole="button" hitSlop={10} onPress={finishAndSend} style={styles.lockedSendBtn}>
-              <Ionicons name="send" size={16} color={colors.cream} />
+              <Ionicons name="send" size={16} color={colors.textDark} />
             </TouchableOpacity>
           </View>
         </View>
@@ -313,7 +315,7 @@ export default function AudioRecorder({ onSubmit, onActiveChange, disabled }: Pr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   idleWrap: { alignItems: "flex-end" },
   micBtn: {
     width: 40, height: 40, borderRadius: 20,
@@ -321,7 +323,7 @@ const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
   },
   btnDisabled: { opacity: 0.5 },
-  errorText: { fontSize: 11, color: "#C0392B", fontFamily: "Inter_400Regular", marginTop: 4, maxWidth: 140, textAlign: "right" },
+  errorText: { fontSize: 11, color: TC.error!, fontFamily: "Inter_400Regular", marginTop: 4, maxWidth: 140, textAlign: "right" },
   activeWrap: { flex: 1 },
   gestureFill: { flex: 1 },
 
@@ -333,9 +335,9 @@ const styles = StyleSheet.create({
   activeBarCancelling: { borderColor: "#C0392B99", backgroundColor: "#C0392B1A" },
   activeLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
   recDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#C0392B" },
-  activeTimer: { fontSize: 15, fontWeight: "700", color: "#C0392B", fontFamily: "Inter_700Bold" },
+  activeTimer: { fontSize: 15, fontWeight: "700", color: TC.error!, fontFamily: "Inter_700Bold" },
   slideHint: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" },
-  slideHintCancelling: { color: "#C0392B", fontWeight: "700", fontFamily: "Inter_700Bold" },
+  slideHintCancelling: { color: TC.error!, fontWeight: "700", fontFamily: "Inter_700Bold" },
   lockHint: { alignItems: "center" },
   lockedActions: { flexDirection: "row", gap: 10, alignItems: "center" },
   lockedSendBtn: {
@@ -348,4 +350,4 @@ const styles = StyleSheet.create({
     padding: 10, borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige, minHeight: 40,
   },
   uploadingText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular" },
-});
+}));

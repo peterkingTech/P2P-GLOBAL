@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, ScrollView, Modal, Switch } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
@@ -14,6 +15,7 @@ import { deviceTimezone, zoneShortLabel } from "@/lib/prayerTimeDisplay";
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 const WEEKDAYS = [
   { key: 0, label: "Sun" }, { key: 1, label: "Mon" }, { key: 2, label: "Tue" }, { key: 3, label: "Wed" },
@@ -150,7 +152,7 @@ export default function PrayerAvailabilityScreen() {
               </View>
               <Switch value={slot.isActive} onValueChange={() => handleToggle(slot)} trackColor={{ false: c.borderBeige, true: c.accentGreen }} thumbColor="#fff" />
               <TouchableOpacity accessibilityRole="button" hitSlop={10} onPress={() => handleDelete(slot)} style={{ marginLeft: 12 }} accessibilityLabel="Delete slot">
-                <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                <Ionicons name="trash-outline" size={18} color={TC.error!} />
               </TouchableOpacity>
             </View>
           ))
@@ -236,7 +238,7 @@ function makeStyles(c: AppColors) {
       borderWidth: 1, borderColor: c.borderBeige, padding: 14, marginBottom: 10,
     },
     slotCardInactive: { opacity: 0.5 },
-    slotDay: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    slotDay: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_700Bold" },
     slotTime: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 2 },
     slotVis: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular" },
     sheetOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
@@ -244,14 +246,14 @@ function makeStyles(c: AppColors) {
     sheetTitle: { fontSize: 17, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", marginBottom: 4 },
     recRow: { flexDirection: "row", gap: 8 },
     recBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: "center", backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
-    recBtnActive: { borderColor: c.accentGreen, backgroundColor: "rgba(29,158,117,0.08)" },
+    recBtnActive: { borderColor: c.accentGreen, backgroundColor: withAlpha(c.accentGreen, 0.08) },
     recBtnText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_500Medium" },
-    recBtnTextActive: { color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    recBtnTextActive: { color: c.accentText!, fontFamily: "Inter_700Bold" },
     weekdayRow: { flexDirection: "row", justifyContent: "space-between" },
     weekdayChip: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
-    weekdayChipActive: { borderColor: c.accentGreen, backgroundColor: "rgba(29,158,117,0.08)" },
+    weekdayChipActive: { borderColor: c.accentGreen, backgroundColor: withAlpha(c.accentGreen, 0.08) },
     weekdayChipText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_600SemiBold" },
-    weekdayChipTextActive: { color: c.accentGreen },
+    weekdayChipTextActive: { color: c.accentText! },
     timeRow: { flexDirection: "row", gap: 10, marginTop: 8 },
     fieldLabel: { fontSize: 12, color: c.textMid, fontFamily: "Inter_600SemiBold", marginBottom: 6 },
     timeInput: {

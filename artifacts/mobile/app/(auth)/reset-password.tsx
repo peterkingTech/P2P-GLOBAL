@@ -15,6 +15,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { supabase } from "@/contexts/AuthContext";
 import { useLayout, MAX_CONTENT_WIDTH } from "@/hooks/useLayout";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 
 // Same minimum this app already enforces everywhere else a password is set
@@ -108,7 +109,7 @@ export default function ResetPasswordScreen() {
           </View>
           <Text style={styles.title}>Reset link expired</Text>
           <Text style={styles.subtitle}>This password reset link is no longer valid. Please request a new one.</Text>
-          <AppButton label="Request a new reset link" onPress={() => router.replace("/(auth)/forgot-password")} size="lg" style={{ marginTop: 8 }} palette="fixedLight" />
+          <AppButton label="Request a new reset link" onPress={() => router.replace("/(auth)/forgot-password")} size="lg" style={{ marginTop: 8 }} />
         </View>
       </View>
     );
@@ -123,7 +124,7 @@ export default function ResetPasswordScreen() {
           </View>
           <Text style={styles.title}>Password updated successfully</Text>
           <Text style={styles.subtitle}>You can now sign in with your new password.</Text>
-          <AppButton label="Back to Sign In" onPress={() => router.replace("/(auth)/login")} size="lg" style={{ marginTop: 8 }} palette="fixedLight" />
+          <AppButton label="Back to Sign In" onPress={() => router.replace("/(auth)/login")} size="lg" style={{ marginTop: 8 }} />
         </View>
       </View>
     );
@@ -164,7 +165,7 @@ export default function ResetPasswordScreen() {
               placeholderTextColor={colors.textMuted}
             />
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={showPassword ? "Hide password" : "Show password"} hitSlop={10} style={styles.eyeBtn} onPress={() => setShowPassword((p) => !p)}>
-              <Ionicons name={showPassword ? "eye-off" : "eye"} size={20} color={colors.lightGreen} />
+              <Ionicons name={showPassword ? "eye-off" : "eye"} size={20} color={colors.textMid} />
             </TouchableOpacity>
           </View>
           <Text style={styles.inputHint}>At least {MIN_PASSWORD_LENGTH} characters.</Text>
@@ -182,32 +183,32 @@ export default function ResetPasswordScreen() {
               placeholderTextColor={colors.textMuted}
             />
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} hitSlop={10} style={styles.eyeBtn} onPress={() => setShowConfirmPassword((p) => !p)}>
-              <Ionicons name={showConfirmPassword ? "eye-off" : "eye"} size={20} color={colors.lightGreen} />
+              <Ionicons name={showConfirmPassword ? "eye-off" : "eye"} size={20} color={colors.textMid} />
             </TouchableOpacity>
           </View>
         </View>
 
-        <AppButton label="Save New Password" onPress={handleSave} size="lg" disabled={saving} loading={saving} style={{ marginTop: 8 }} palette="fixedLight" />
+        <AppButton label="Save New Password" onPress={handleSave} size="lg" disabled={saving} loading={saving} style={{ marginTop: 8 }} />
       </View>
     </KeyboardAwareScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.darkBg },
+const styles = themedStyles(() => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.lightCream },
   centerContent: { justifyContent: "center" },
   content: { paddingHorizontal: 28 },
   logoArea: { alignItems: "center", marginBottom: 40 },
   iconCircle: {
-    width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(29,158,117,0.12)",
+    width: 72, height: 72, borderRadius: 36, backgroundColor: `${colors.accentGreen}1f`,
     alignItems: "center", justifyContent: "center", alignSelf: "center", marginBottom: 20,
   },
   title: {
-    fontSize: 22, fontWeight: "700", color: colors.cream, fontFamily: "Inter_700Bold",
+    fontSize: 22, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold",
     textAlign: "center",
   },
   subtitle: {
-    fontSize: 14, color: colors.lightGreen, opacity: 0.75, marginTop: 8,
+    fontSize: 14, color: colors.textMid, opacity: 0.75, marginTop: 8,
     textAlign: "center", fontFamily: "Inter_400Regular", lineHeight: 20,
   },
   form: { gap: 16 },
@@ -217,12 +218,12 @@ const styles = StyleSheet.create({
   },
   errorText: { color: "#FCA5A5", fontSize: 13, flex: 1, fontFamily: "Inter_400Regular" },
   inputGroup: { gap: 6 },
-  label: { color: colors.lightGreen, fontSize: 13, opacity: 0.75, fontFamily: "Inter_500Medium" },
+  label: { color: colors.textMid, fontSize: 13, opacity: 0.75, fontFamily: "Inter_500Medium" },
   inputHint: { color: colors.textMuted, fontSize: 11, marginTop: 2, fontFamily: "Inter_400Regular" },
   input: {
     backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)",
-    borderRadius: 12, padding: 14, color: colors.cream, fontSize: 15, fontFamily: "Inter_400Regular",
+    borderRadius: 12, padding: 14, color: colors.textDark, fontSize: 15, fontFamily: "Inter_400Regular",
   },
   passwordRow: { flexDirection: "row", alignItems: "center" },
   eyeBtn: { position: "absolute", right: 14 },
-});
+}));

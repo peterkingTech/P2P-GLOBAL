@@ -7,6 +7,7 @@ import { AppButton, ChipRow, FilterChip } from "@/components/ui";
 import Countdown from "@/components/evaluation/Countdown";
 import { SERVICE_SCRIPTURES, RESPONSIBILITY_REMINDER } from "@/constants/evaluationGuidance";
 import { acceptInvitation, declineInvitation, getInvitation, type Invitation } from "@/lib/peerEvaluationApi";
+import TC from "@/constants/colors";
 
 // An invitation to evaluate: what's needed to decide — the lesson, the kind
 // of work, what's expected, the 48-hour policy, safeguarding — and nothing
@@ -103,14 +104,14 @@ function makeStyles(c: AppColors) {
     screen: { flex: 1, backgroundColor: c.lightCream },
     center: { alignItems: "center", justifyContent: "center", padding: 24 },
     content: { padding: 16, gap: 12, paddingBottom: 120 },
-    kicker: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_700Bold", letterSpacing: 0.8, textTransform: "uppercase" },
+    kicker: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_700Bold", letterSpacing: 0.8, textTransform: "uppercase" },
     h1: { fontSize: 22, lineHeight: 28, color: c.textDark, fontFamily: "Inter_700Bold" },
     title: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
     label: { fontSize: 12, color: c.textMid, fontFamily: "Inter_700Bold" },
     body: { fontSize: 14.5, lineHeight: 21, color: c.textDark, fontFamily: "Inter_400Regular" },
     meta: { fontSize: 12.5, lineHeight: 17, color: c.textMuted, fontFamily: "Inter_400Regular" },
     quote: { fontSize: 14, lineHeight: 21, color: c.textMid, fontFamily: "Inter_400Regular", fontStyle: "italic" },
-    error: { color: "#C0392B", fontFamily: "Inter_500Medium", fontSize: 13 },
+    error: { color: TC.error!, fontFamily: "Inter_500Medium", fontSize: 13 },
     panel: { gap: 12, padding: 14, borderRadius: 16, backgroundColor: c.card },
     verse: { gap: 8, padding: 14, borderRadius: 16, borderLeftWidth: 4, borderLeftColor: c.accentGreen, backgroundColor: c.card },
     row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },

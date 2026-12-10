@@ -186,8 +186,8 @@ function makeStyles(c: AppColors) {
     previewRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
     word: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold" },
     meta: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 18 },
-    id: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_700Bold" },
-    articleKind: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    id: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_700Bold" },
+    articleKind: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     note: { fontSize: 12.5, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 18 },
   });
 }

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { hasGranted, titlesByMember } from "../lib/communityLeadership";
 import crypto from "node:crypto";
 import { supabaseServiceRole as db, verifyCaller } from "../lib/supabase";
 
@@ -64,6 +65,12 @@ async function isShepherdOrCoShepherd(familyId: string, userId: string): Promise
   const { data: member } = await db
     .from("p2p_family_members").select("role").eq("family_id", familyId).eq("user_id", userId).eq("status", "active").maybeSingle();
   return member?.role === "co_shepherd";
+}
+
+/** May invite, manage invite links and answer join requests: the Shepherd / a Co-Shepherd (unchanged), or a member
+ *  explicitly given "Invite members" with a leadership title (brief 2026-12-09). Never lets them make a Co-Shepherd. */
+async function canInviteToFamily(familyId: string, userId: string): Promise<boolean> {
+  return (await isShepherdOrCoShepherd(familyId, userId)) || hasGranted("family", familyId, userId, "members.invite");
 }
 
 // GET /family/mine — every family the caller actively belongs to (a
@@ -136,6 +143,7 @@ router.get("/:familyId", async (req, res) => {
   const profileById = new Map((profiles ?? []).map((p) => [p.id as string, p]));
 
   const canManage = await isShepherdOrCoShepherd(familyId, userId);
+  const titles = await titlesByMember("family", familyId);
   const { data: pendingRosterInvitations } = canManage
     ? await db.from("p2p_family_invitations").select("*").eq("family_id", familyId).eq("status", "pending")
     : { data: [] as Record<string, unknown>[] };
@@ -156,7 +164,8 @@ router.get("/:familyId", async (req, res) => {
 
   return ok(res, {
     family: mapFamily(family as Record<string, unknown>),
-    members: (members ?? []).map((m) => mapMember(m as Record<string, unknown>, profileById.get(m.user_id as string))),
+    // Leadership titles (display only) beside each member — one entry per person.
+    members: (members ?? []).map((m) => ({ ...mapMember(m as Record<string, unknown>, profileById.get(m.user_id as string)), titles: titles.get(m.user_id as string) ?? [] })),
     myRole: membership.role,
     canManage,
     pendingInvitations: pendingRosterInvitations ?? [],
@@ -202,8 +211,12 @@ router.post("/:familyId/invite", async (req, res) => {
   if (!username?.trim()) return err(res, "username is required");
   const invitedRole = MANAGED_ROLES.includes(role as (typeof MANAGED_ROLES)[number]) ? role! : "adult";
 
-  if (!(await isShepherdOrCoShepherd(familyId, userId))) {
+  if (!(await canInviteToFamily(familyId, userId))) {
     return err(res, "Only the Family Shepherd or a Co-Shepherd can send invitations", 403);
+  }
+  // Only the Shepherd or a Co-Shepherd may invite someone AS a Co-Shepherd (a title never makes owners).
+  if (invitedRole === "co_shepherd" && !(await isShepherdOrCoShepherd(familyId, userId))) {
+    return err(res, "Only the Family Shepherd or a Co-Shepherd can invite a Co-Shepherd", 403);
   }
 
   const { data: targetProfile } = await db
@@ -312,7 +325,7 @@ router.post("/:familyId/invite-links", async (req, res) => {
   const userId = await verifyCaller(req);
   if (!userId) return err(res, "Unauthorized", 401);
   const { familyId } = req.params;
-  if (!(await isShepherdOrCoShepherd(familyId, userId))) return err(res, "Only the Family Shepherd or a Co-Shepherd can create invite links", 403);
+  if (!(await canInviteToFamily(familyId, userId))) return err(res, "Only the Family Shepherd or a Co-Shepherd can create invite links", 403);
   const role = isLinkRole(req.body?.role) ? req.body.role : "adult";
 
   const { data: existing } = await db.from("p2p_family_invite_links").select("id,expires_at,revoked_at,use_count,max_uses").eq("family_id", familyId);
@@ -334,7 +347,7 @@ router.get("/:familyId/invite-links", async (req, res) => {
   const userId = await verifyCaller(req);
   if (!userId) return err(res, "Unauthorized", 401);
   const { familyId } = req.params;
-  if (!(await isShepherdOrCoShepherd(familyId, userId))) return err(res, "Only the Family Shepherd or a Co-Shepherd can view invite links", 403);
+  if (!(await canInviteToFamily(familyId, userId))) return err(res, "Only the Family Shepherd or a Co-Shepherd can view invite links", 403);
   const { data } = await db.from("p2p_family_invite_links")
     .select("id,role,expires_at,revoked_at,use_count,max_uses,created_at").eq("family_id", familyId).order("created_at", { ascending: false });
   return ok(res, ((data ?? []) as Record<string, unknown>[]).filter(linkIsLive).map(mapLink));
@@ -345,7 +358,7 @@ router.post("/:familyId/invite-links/:linkId/revoke", async (req, res) => {
   const userId = await verifyCaller(req);
   if (!userId) return err(res, "Unauthorized", 401);
   const { familyId, linkId } = req.params;
-  if (!(await isShepherdOrCoShepherd(familyId, userId))) return err(res, "Only the Family Shepherd or a Co-Shepherd can revoke invite links", 403);
+  if (!(await canInviteToFamily(familyId, userId))) return err(res, "Only the Family Shepherd or a Co-Shepherd can revoke invite links", 403);
   const { data } = await db.from("p2p_family_invite_links")
     .update({ revoked_at: new Date().toISOString() }).eq("id", linkId).eq("family_id", familyId).select("id").maybeSingle();
   if (!data) return err(res, "Invite link not found", 404);
@@ -410,7 +423,7 @@ router.get("/:familyId/join-requests", async (req, res) => {
   const userId = await verifyCaller(req);
   if (!userId) return err(res, "Unauthorized", 401);
   const { familyId } = req.params;
-  if (!(await isShepherdOrCoShepherd(familyId, userId))) return err(res, "Only the Family Shepherd or a Co-Shepherd can view join requests", 403);
+  if (!(await canInviteToFamily(familyId, userId))) return err(res, "Only the Family Shepherd or a Co-Shepherd can view join requests", 403);
   const { data } = await db.from("p2p_family_join_requests")
     .select("id,user_id,role,requested_at").eq("family_id", familyId).eq("status", "pending").order("requested_at", { ascending: true });
   const rows = (data ?? []) as Record<string, unknown>[];
@@ -437,7 +450,7 @@ router.post("/:familyId/join-requests/:requestId/respond", async (req, res) => {
   const { familyId, requestId } = req.params;
   const { action, role } = (req.body ?? {}) as { action?: string; role?: string };
   if (action !== "approve" && action !== "decline") return err(res, "action must be 'approve' or 'decline'");
-  if (!(await isShepherdOrCoShepherd(familyId, userId))) return err(res, "Only the Family Shepherd or a Co-Shepherd can respond to join requests", 403);
+  if (!(await canInviteToFamily(familyId, userId))) return err(res, "Only the Family Shepherd or a Co-Shepherd can respond to join requests", 403);
 
   const { data: request } = await db.from("p2p_family_join_requests").select("*").eq("id", requestId).eq("family_id", familyId).maybeSingle();
   if (!request) return err(res, "Join request not found", 404);

@@ -3,10 +3,12 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useFocusEffect } from "expo-router";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import {
   getCatalogueOverview, TOPIC_STATUSES, TOPIC_STATUS_LABELS, TOPIC_PRIORITIES, PRIORITY_LABELS, type CatalogueOverview,
 } from "@/lib/kingdomStoriesApi";
 import { AppButton } from "@/components/ui";
+import TC from "@/constants/colors";
 
 // Catalogue progress for editors. Counts only — no completion percentages:
 // a topic count says what is planned, not how much of the catalogue is
@@ -30,7 +32,7 @@ export default function KingdomStoriesCatalogueScreen() {
       </TouchableOpacity>
       <View style={styles.titleRow}>
         <Text style={styles.title}>Catalogue</Text>
-        <AppButton label="New topic" onPress={() => router.push("/admin/kingdom-stories/topics/new" as any)} icon="add" palette="fixedLight" />
+        <AppButton label="New topic" onPress={() => router.push("/admin/kingdom-stories/topics/new" as any)} icon="add" />
       </View>
 
       {error ? <Text style={styles.error}>{error}</Text> : !data ? <ActivityIndicator color={colors.primaryGreen} style={{ marginTop: 40 }} /> : (
@@ -110,13 +112,13 @@ export default function KingdomStoriesCatalogueScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   back: { flexDirection: "row", alignItems: "center", gap: 2, alignSelf: "flex-start", paddingVertical: 4 },
   backText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_500Medium" },
   titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   title: { fontSize: 20, color: colors.textDark, fontFamily: "Inter_700Bold" },
-  error: { color: "#B91C1C", fontFamily: "Inter_500Medium", marginTop: 20 },
+  error: { color: TC.error!, fontFamily: "Inter_500Medium", marginTop: 20 },
   totals: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   totalCard: { flexBasis: "47%", flexGrow: 1, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, padding: 12 },
   totalNum: { fontSize: 22, color: colors.textDark, fontFamily: "Inter_700Bold" },
@@ -130,4 +132,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12, padding: 12 },
   rowTitle: { fontSize: 14, color: colors.textDark, fontFamily: "Inter_600SemiBold" },
   rowMeta: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
-});
+}));

@@ -260,7 +260,7 @@ function makeStyles(c: AppColors) {
     secondary: { minHeight: 48, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, alignItems: "center", justifyContent: "center" },
     secondaryText: { fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     linkBtn: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
-    link: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    link: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     sharedCard: { borderLeftWidth: 3, borderLeftColor: c.accentGreen, paddingLeft: 10, gap: 2 },
     sharedAuthor: { fontSize: 13, color: c.textDark, fontFamily: "Inter_700Bold" },
     sharedQ: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_500Medium" },

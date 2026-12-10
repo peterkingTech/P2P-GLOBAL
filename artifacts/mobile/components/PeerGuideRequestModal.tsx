@@ -4,10 +4,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/apiClient";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { useMessagePlaceholder } from "@/lib/messagePrivacy";
+import TC from "@/constants/colors";
 interface PeerGuideRequestModalProps {
   visible: boolean;
   onClose: () => void;
@@ -70,7 +72,7 @@ export function PeerGuideRequestModal({ visible, onClose, targetUserId, targetNa
               <Ionicons name="checkmark-circle" size={44} color={colors.accentGreen} />
               <Text style={styles.confirmTitle}>Request sent</Text>
               <Text style={styles.confirmSub}>{targetName} will be notified that you'd like them to be your Peer Guide.</Text>
-              <AppButton label="Done" onPress={onClose} style={{ flex: 1 }} palette="fixedLight" />
+              <AppButton label="Done" onPress={onClose} style={{ flex: 1 }} />
             </View>
           ) : (
             <>
@@ -99,8 +101,8 @@ export function PeerGuideRequestModal({ visible, onClose, targetUserId, targetNa
               {error && <Text style={styles.errorText}>{error}</Text>}
 
               <View style={styles.actionsRow}>
-                <AppButton label="Cancel" onPress={onClose} variant="outline" disabled={sending} style={{ flex: 1 }} palette="fixedLight" />
-                <AppButton label="Send Request" onPress={handleSend} disabled={sending} loading={sending} style={{ flex: 1 }} palette="fixedLight" />
+                <AppButton label="Cancel" onPress={onClose} variant="outline" disabled={sending} style={{ flex: 1 }} />
+                <AppButton label="Send Request" onPress={handleSend} disabled={sending} loading={sending} style={{ flex: 1 }} />
               </View>
             </>
           )}
@@ -112,7 +114,7 @@ export function PeerGuideRequestModal({ visible, onClose, targetUserId, targetNa
 
 export default PeerGuideRequestModal;
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
   sheet: { backgroundColor: colors.lightCream, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, width: "100%", alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12 },
@@ -124,9 +126,9 @@ const styles = StyleSheet.create({
     minHeight: 90, textAlignVertical: "top",
   },
   charCount: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", textAlign: "right", marginTop: 4 },
-  errorText: { fontSize: 12, color: "#B91C1C", fontFamily: "Inter_500Medium", marginTop: 10 },
+  errorText: { fontSize: 12, color: TC.error!, fontFamily: "Inter_500Medium", marginTop: 10 },
   actionsRow: { flexDirection: "row", gap: 10, marginTop: 18 },
   confirmWrap: { alignItems: "center", paddingVertical: 30, gap: 10 },
   confirmTitle: { fontSize: 17, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   confirmSub: { fontSize: 13, color: colors.textMid, textAlign: "center", fontFamily: "Inter_400Regular", paddingHorizontal: 20, marginBottom: 10 },
-});
+}));

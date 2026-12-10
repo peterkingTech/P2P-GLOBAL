@@ -13,11 +13,13 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 import { apiFetch } from "@/lib/apiClient";
 import { getApiUrl } from "@/lib/apiUrl";
 import { supabase } from "@/contexts/AuthContext";
+import TC from "@/constants/colors";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -177,15 +179,15 @@ export default function TranslationsDashboard() {
       <View style={styles.cardsRow}>
         <StatCard label="Pending" value={jobCounts.pending} color="#F59E0B" icon="time" />
         <StatCard label="Processing" value={jobCounts.processing} color="#3B82F6" icon="sync" />
-        <StatCard label="Failed" value={jobCounts.failed} color="#EF4444" icon="alert-circle" />
+        <StatCard label="Failed" value={jobCounts.failed} color={TC.error!} icon="alert-circle" />
         <StatCard label="Review Queue" value={reviewCount} color={colors.primaryGreen} icon="checkmark-circle" />
       </View>
 
       {/* ── Quick actions ── */}
       <View style={styles.actionsRow}>
-        <AppButton label={`Review Queue (${reviewCount})`} onPress={() => router.push("/admin/translation-review" as any)} size="sm" icon="eye-outline" palette="fixedLight" />
-        <AppButton label="Job Log" onPress={() => router.push("/admin/translation-jobs" as any)} variant="secondary" size="sm" icon="list" palette="fixedLight" />
-        <AppButton label="Translate a Lesson" onPress={() => setTriggerModal(true)} variant="secondary" size="sm" icon="flash" palette="fixedLight" />
+        <AppButton label={`Review Queue (${reviewCount})`} onPress={() => router.push("/admin/translation-review" as any)} size="sm" icon="eye-outline" />
+        <AppButton label="Job Log" onPress={() => router.push("/admin/translation-jobs" as any)} variant="secondary" size="sm" icon="list" />
+        <AppButton label="Translate a Lesson" onPress={() => setTriggerModal(true)} variant="secondary" size="sm" icon="flash" />
       </View>
 
       {/* ── On-demand translation notice ── */}
@@ -258,7 +260,7 @@ export default function TranslationsDashboard() {
               value={triggerLessonId}
               onChangeText={setTriggerLessonId}
               placeholder="Paste the lesson's UUID"
-              placeholderTextColor="#999"
+              placeholderTextColor={TC.inputPlaceholder}
               autoCapitalize="none"
               autoCorrect={false}
             />
@@ -292,8 +294,8 @@ export default function TranslationsDashboard() {
             ) : null}
 
             <View style={styles.modalButtons}>
-              <AppButton label="Cancel" onPress={() => { setTriggerModal(false); setTriggerResult(null); setTriggerLessonId(""); }} variant="outline" disabled={triggerRunning} style={{ flex: 1 }} palette="fixedLight" />
-              <AppButton label="Translate" onPress={runSingleLessonTrigger} disabled={triggerRunning} loading={triggerRunning} style={{ flex: 1 }} palette="fixedLight" />
+              <AppButton label="Cancel" onPress={() => { setTriggerModal(false); setTriggerResult(null); setTriggerLessonId(""); }} variant="outline" disabled={triggerRunning} style={{ flex: 1 }} />
+              <AppButton label="Translate" onPress={runSingleLessonTrigger} disabled={triggerRunning} loading={triggerRunning} style={{ flex: 1 }} />
             </View>
           </View>
         </View>
@@ -330,23 +332,23 @@ function CoverageBar({ pct: p, draft, total }: { pct: number; draft: number; tot
 
 // ── Styles ─────────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   content: { padding: 16, gap: 0 },
   centered: { flex: 1, justifyContent: "center", alignItems: "center" },
 
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },
-  pageTitle: { fontSize: 20, fontWeight: "700", color: colors.primaryGreen, fontFamily: "Inter_700Bold" },
+  pageTitle: { fontSize: 20, fontWeight: "700", color: colors.primaryText!, fontFamily: "Inter_700Bold" },
   refreshBtn: { padding: 6 },
 
   cardsRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
   statCard: {
-    flex: 1, backgroundColor: "#fff", borderRadius: 10, padding: 10,
+    flex: 1, backgroundColor: colors.card, borderRadius: 10, padding: 10,
     borderLeftWidth: 3, alignItems: "center", gap: 2,
     shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: 4, shadowOffset: { width: 0, height: 1 },
   },
   statValue: { fontSize: 22, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  statLabel: { fontSize: 10, color: "#666", textAlign: "center", fontFamily: "Inter_500Medium" },
+  statLabel: { fontSize: 10, color: TC.textSecondary!, textAlign: "center", fontFamily: "Inter_500Medium" },
 
   actionsRow: { flexDirection: "row", gap: 8, marginBottom: 20, flexWrap: "wrap" },
 
@@ -355,43 +357,43 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryGreen + "11", borderRadius: 10, borderWidth: 1,
     borderColor: colors.primaryGreen + "33", padding: 12, marginBottom: 20,
   },
-  infoBannerText: { flex: 1, fontSize: 12, color: "#444", lineHeight: 18, fontFamily: "Inter_400Regular" },
+  infoBannerText: { flex: 1, fontSize: 12, color: TC.textSecondary!, lineHeight: 18, fontFamily: "Inter_400Regular" },
 
-  sectionTitle: { fontSize: 15, fontWeight: "700", color: "#333", marginBottom: 8, fontFamily: "Inter_700Bold" },
+  sectionTitle: { fontSize: 15, fontWeight: "700", color: TC.textPrimary!, marginBottom: 8, fontFamily: "Inter_700Bold" },
 
-  table: { backgroundColor: "#fff", borderRadius: 12, overflow: "hidden", marginBottom: 24 },
-  tableRow: { flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderBottomColor: "#f0f0f0" },
-  tableHeader: { backgroundColor: "#F9FAFB" },
-  tableHeaderText: { fontFamily: "Inter_600SemiBold", color: "#555", fontSize: 11 },
+  table: { backgroundColor: colors.card, borderRadius: 12, overflow: "hidden", marginBottom: 24 },
+  tableRow: { flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderBottomColor: TC.borderBeige },
+  tableHeader: { backgroundColor: TC.cardBeige },
+  tableHeaderText: { fontFamily: "Inter_600SemiBold", color: TC.textSecondary!, fontSize: 11 },
   tableCell: { padding: 10 },
   tableCellLang: { flex: 2 },
   tableCellNum: { flex: 2 },
   tableCellAction: { width: 36, alignItems: "center", justifyContent: "center" },
   translateBtn: { padding: 6 },
-  langName: { fontSize: 13, color: "#222", fontFamily: "Inter_500Medium" },
-  langCode: { fontSize: 11, color: "#999", fontFamily: "Inter_400Regular" },
+  langName: { fontSize: 13, color: TC.textPrimary!, fontFamily: "Inter_500Medium" },
+  langCode: { fontSize: 11, color: TC.textMuted, fontFamily: "Inter_400Regular" },
   emptyRow: { padding: 16 },
-  emptyText: { color: "#999", fontSize: 13, textAlign: "center" },
+  emptyText: { color: TC.textMuted, fontSize: 13, textAlign: "center" },
 
   barTrack: { height: 6, backgroundColor: "#E5E7EB", borderRadius: 3, overflow: "hidden" },
   barFill: { height: "100%", backgroundColor: colors.primaryGreen, borderRadius: 3 },
-  barLabel: { fontSize: 10, color: "#666", marginTop: 2, fontFamily: "Inter_400Regular" },
+  barLabel: { fontSize: 10, color: TC.textSecondary!, marginTop: 2, fontFamily: "Inter_400Regular" },
 
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", padding: 24 },
-  modalBox: { backgroundColor: "#fff", borderRadius: 16, padding: 20, gap: 10 },
-  modalTitle: { fontSize: 18, fontWeight: "700", color: "#222", fontFamily: "Inter_700Bold", marginBottom: 4 },
-  modalSubtitle: { fontSize: 12, color: "#888", fontFamily: "Inter_400Regular", marginBottom: 4 },
-  modalLabel: { fontSize: 13, color: "#555", fontFamily: "Inter_600SemiBold" },
+  modalBox: { backgroundColor: colors.card, borderRadius: 16, padding: 20, gap: 10 },
+  modalTitle: { fontSize: 18, fontWeight: "700", color: TC.textPrimary!, fontFamily: "Inter_700Bold", marginBottom: 4 },
+  modalSubtitle: { fontSize: 12, color: TC.textMuted, fontFamily: "Inter_400Regular", marginBottom: 4 },
+  modalLabel: { fontSize: 13, color: TC.textSecondary!, fontFamily: "Inter_600SemiBold" },
   textInput: {
-    borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 8,
-    padding: 10, fontSize: 13, color: "#333", fontFamily: "Inter_400Regular",
+    borderWidth: 1, borderColor: TC.borderBeige, borderRadius: 8,
+    padding: 10, fontSize: 13, color: TC.textPrimary!, fontFamily: "Inter_400Regular",
   },
-  pickerScroll: { maxHeight: 140, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 8 },
-  pickerItem: { padding: 10, borderBottomWidth: 1, borderBottomColor: "#F3F4F6" },
+  pickerScroll: { maxHeight: 140, borderWidth: 1, borderColor: TC.borderBeige, borderRadius: 8 },
+  pickerItem: { padding: 10, borderBottomWidth: 1, borderBottomColor: TC.borderBeige },
   pickerItemActive: { backgroundColor: colors.primaryGreen + "22" },
-  pickerItemText: { fontSize: 13, color: "#333", fontFamily: "Inter_400Regular" },
-  pickerItemTextActive: { color: colors.primaryGreen, fontFamily: "Inter_600SemiBold" },
-  progressBox: { backgroundColor: "#F3F4F6", borderRadius: 8, padding: 10 },
-  progressText: { fontSize: 12, color: "#555", fontFamily: "Inter_400Regular" },
+  pickerItemText: { fontSize: 13, color: TC.textPrimary!, fontFamily: "Inter_400Regular" },
+  pickerItemTextActive: { color: colors.primaryText!, fontFamily: "Inter_600SemiBold" },
+  progressBox: { backgroundColor: TC.cardBeige, borderRadius: 8, padding: 10 },
+  progressText: { fontSize: 12, color: TC.textSecondary!, fontFamily: "Inter_400Regular" },
   modalButtons: { flexDirection: "row", gap: 10, marginTop: 4 },
-});
+}));

@@ -6,9 +6,11 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useData, PendingPeerConfirmation, PeerConfirmationType } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { timeAgo } from "@/lib/timeFormat";
 import { Avatar } from "@/components/Avatar";
+import TC from "@/constants/colors";
 
 const ACTION_LABEL: Record<PeerConfirmationType, string> = {
   encouragement: "left you encouraging feedback",
@@ -76,8 +78,8 @@ function ConfirmationCard({ item }: { item: PendingPeerConfirmation }) {
       {error && <Text style={styles.errorText}>{error}</Text>}
 
       <View style={styles.actionRow}>
-        <AppButton label="Not quite" onPress={() => handle("decline")} variant="secondary" disabled={submitting !== null} loading={submitting === "decline"} style={{ flex: 1 }} palette="fixedLight" />
-        <AppButton label="Yes, confirm" onPress={() => handle("confirm")} icon="checkmark" disabled={submitting !== null} loading={submitting === "confirm"} style={{ flex: 1 }} palette="fixedLight" />
+        <AppButton label="Not quite" onPress={() => handle("decline")} variant="secondary" disabled={submitting !== null} loading={submitting === "decline"} style={{ flex: 1 }} />
+        <AppButton label="Yes, confirm" onPress={() => handle("confirm")} icon="checkmark" disabled={submitting !== null} loading={submitting === "confirm"} style={{ flex: 1 }} />
       </View>
     </View>
   );
@@ -117,7 +119,7 @@ export default function ConfirmationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   header: {
     flexDirection: "row", alignItems: "center", gap: 12,
@@ -133,7 +135,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.borderBeige, padding: 14 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10 },
   avatar: { width: 36, height: 36, borderRadius: 18 },
-  avatarFallback: { backgroundColor: "rgba(29,158,117,0.12)", alignItems: "center", justifyContent: "center" },
+  avatarFallback: { backgroundColor: `${colors.accentGreen}1f`, alignItems: "center", justifyContent: "center" },
   actionText: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular", lineHeight: 19 },
   actorName: { fontWeight: "700", fontFamily: "Inter_700Bold" },
   timeText: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 1 },
@@ -148,7 +150,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular", marginBottom: 12,
     backgroundColor: colors.cardBeige, borderRadius: 10, padding: 10,
   },
-  errorText: { fontSize: 12, color: "#C0392B", marginBottom: 10, fontFamily: "Inter_400Regular" },
+  errorText: { fontSize: 12, color: TC.error!, marginBottom: 10, fontFamily: "Inter_400Regular" },
 
   actionRow: { flexDirection: "row", gap: 10 },
-});
+}));

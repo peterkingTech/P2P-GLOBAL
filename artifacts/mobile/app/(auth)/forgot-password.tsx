@@ -16,6 +16,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { supabase } from "@/contexts/AuthContext";
 import { useLayout, MAX_CONTENT_WIDTH } from "@/hooks/useLayout";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 
 // Same "is this a plausible email" check as everywhere else that validates
@@ -85,7 +86,7 @@ export default function ForgotPasswordScreen() {
           <Text style={styles.subtitle}>
             We’ve sent a password reset link to your email address. If you don’t see it, please check your spam or junk folder.
           </Text>
-          <AppButton label="Back to Sign In" onPress={() => router.replace("/(auth)/login")} size="lg" style={{ marginTop: 8 }} palette="fixedLight" />
+          <AppButton label="Back to Sign In" onPress={() => router.replace("/(auth)/login")} size="lg" style={{ marginTop: 8 }} />
         </View>
       </View>
     );
@@ -128,7 +129,7 @@ export default function ForgotPasswordScreen() {
           />
         </View>
 
-        <AppButton label="Send Reset Link" onPress={handleSubmit} size="lg" disabled={loading} loading={loading} style={{ marginTop: 8 }} palette="fixedLight" />
+        <AppButton label="Send Reset Link" onPress={handleSubmit} size="lg" disabled={loading} loading={loading} style={{ marginTop: 8 }} />
       </View>
 
       <View style={styles.footer}>
@@ -140,21 +141,21 @@ export default function ForgotPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.darkBg },
+const styles = themedStyles(() => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.lightCream },
   centerContent: { justifyContent: "center" },
   content: { paddingHorizontal: 28 },
   logoArea: { alignItems: "center", marginBottom: 40 },
   iconCircle: {
-    width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(29,158,117,0.12)",
+    width: 72, height: 72, borderRadius: 36, backgroundColor: `${colors.accentGreen}1f`,
     alignItems: "center", justifyContent: "center", alignSelf: "center", marginBottom: 20,
   },
   title: {
-    fontSize: 22, fontWeight: "700", color: colors.cream, fontFamily: "Inter_700Bold",
+    fontSize: 22, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold",
     textAlign: "center",
   },
   subtitle: {
-    fontSize: 14, color: colors.lightGreen, opacity: 0.75, marginTop: 8,
+    fontSize: 14, color: colors.textMid, opacity: 0.75, marginTop: 8,
     textAlign: "center", fontFamily: "Inter_400Regular", lineHeight: 20,
   },
   form: { gap: 16 },
@@ -164,11 +165,11 @@ const styles = StyleSheet.create({
   },
   errorText: { color: "#FCA5A5", fontSize: 13, flex: 1, fontFamily: "Inter_400Regular" },
   inputGroup: { gap: 6 },
-  label: { color: colors.lightGreen, fontSize: 13, opacity: 0.75, fontFamily: "Inter_500Medium" },
+  label: { color: colors.textMid, fontSize: 13, opacity: 0.75, fontFamily: "Inter_500Medium" },
   input: {
     backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)",
-    borderRadius: 12, padding: 14, color: colors.cream, fontSize: 15, fontFamily: "Inter_400Regular",
+    borderRadius: 12, padding: 14, color: colors.textDark, fontSize: 15, fontFamily: "Inter_400Regular",
   },
   footer: { flexDirection: "row", justifyContent: "center", marginTop: 32 },
-  linkText: { color: colors.accentGreen, fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-});
+  linkText: { color: colors.accentText!, fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+}));

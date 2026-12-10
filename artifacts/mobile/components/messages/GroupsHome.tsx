@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, ScrollView } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -174,7 +175,7 @@ function makeStyles(c: AppColors) {
     error: { flexDirection: "row", alignItems: "center", gap: 8, margin: 20, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: c.amber },
     errorText: { flex: 1, fontSize: 12.5, color: c.textDark, fontFamily: "Inter_400Regular" },
     row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: c.borderBeige },
-    avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: "rgba(29,158,117,0.12)", alignItems: "center", justifyContent: "center" },
+    avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: withAlpha(c.accentGreen, 0.12), alignItems: "center", justifyContent: "center" },
     line: { flexDirection: "row", alignItems: "center", gap: 6 },
     dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.accentGreen },
     name: { fontSize: 15, color: c.textDark, fontFamily: "Inter_600SemiBold", flexShrink: 1 },

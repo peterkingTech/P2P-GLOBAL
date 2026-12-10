@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useState } from "react";
 import { View, Text, Image, StyleSheet, StyleProp, ViewStyle, ImageStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -34,7 +35,7 @@ export function Avatar({ photoUrl, name, size = 40, fallbackIcon, style, borderW
     borderRadius: size / 2,
     borderWidth,
     borderColor: colors.accentGreen,
-    backgroundColor: "rgba(29,158,117,0.15)",
+    backgroundColor: withAlpha(colors.accentGreen, 0.15),
   };
   const a11y = accessibilityLabel
     ? { accessible: true, accessibilityRole: "image" as const, accessibilityLabel }
@@ -57,7 +58,7 @@ export function Avatar({ photoUrl, name, size = 40, fallbackIcon, style, borderW
     <View style={[styles.circle, containerStyle, style]} {...a11y}>
       {fallbackIcon
         ? <Ionicons name={fallbackIcon} size={Math.round(size * 0.45)} color={colors.primaryGreen} />
-        : <Text style={[styles.initial, { fontSize: size * 0.4, color: colors.primaryGreen }]}>{initial}</Text>}
+        : <Text style={[styles.initial, { fontSize: size * 0.4, color: colors.primaryText! }]}>{initial}</Text>}
     </View>
   );
 }

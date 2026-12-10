@@ -53,7 +53,8 @@ export default function CurriculumOutlineScreen() {
   useEffect(() => { load(); }, [load]);
 
   const journey = home?.activeJourney && home.activeJourney.curriculum.id === curriculumId ? home.activeJourney : null;
-  const canManage = !!home?.canManage && !!scope && !!groupId;
+  // Choosing / changing the series: leaders, or someone given "Assign Learning Plans" (brief 2026-12-09).
+  const canManage = !!(home?.canChooseLearning ?? home?.canManage) && !!scope && !!groupId;
   const covered = new Set(journey?.group.coveredLessonIds ?? []);
 
   async function run(key: string, fn: () => Promise<unknown>, failTitle: string) {
@@ -134,15 +135,15 @@ function makeStyles(c: AppColors) {
     scroll: { padding: 16, paddingBottom: 40, gap: 12 },
     title: { fontSize: 22, color: c.textDark, fontFamily: "Inter_700Bold" },
     sub: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular" },
-    badge: { alignSelf: "flex-start", fontSize: 11, color: c.accentGreen, fontFamily: "Inter_700Bold", borderWidth: 1, borderColor: c.accentGreen, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
+    badge: { alignSelf: "flex-start", fontSize: 11, color: c.accentText!, fontFamily: "Inter_700Bold", borderWidth: 1, borderColor: c.accentGreen, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
     primary: { backgroundColor: c.primaryGreen, borderRadius: 12, minHeight: 48, alignItems: "center", justifyContent: "center" },
     primaryText: { color: "#fff", fontSize: 15, fontFamily: "Inter_700Bold" },
-    current: { fontSize: 13, color: c.primaryGreen, fontFamily: "Inter_600SemiBold" },
+    current: { fontSize: 13, color: c.primaryText!, fontFamily: "Inter_600SemiBold" },
     card: { backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.borderBeige, padding: 14, gap: 2 },
     moduleTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_700Bold", marginBottom: 4 },
     lessonRow: { flexDirection: "row", alignItems: "center", gap: 10 },
     lessonTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular" },
-    smallText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    smallText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     muted: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
     leaderToggle: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14, padding: 12, backgroundColor: c.card },
     leaderToggleTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_700Bold" },

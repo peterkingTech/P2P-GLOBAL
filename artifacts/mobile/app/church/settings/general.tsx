@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 
@@ -59,14 +60,14 @@ export default function ChurchGeneralSettingsScreen() {
         <Text style={styles.charCounter}>{description.length}/{DESCRIPTION_MAX}</Text>
 
         {isChurchCreator && (
-          <AppButton label="Save Changes" onPress={handleSave} size="lg" disabled={saving || !name.trim()} loading={saving} style={{ marginTop: 24 }} palette="fixedLight" />
+          <AppButton label="Save Changes" onPress={handleSave} size="lg" disabled={saving || !name.trim()} loading={saving} style={{ marginTop: 24 }} />
         )}
       </ScrollView>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   backBtn: { padding: 4 },
@@ -84,4 +85,4 @@ const styles = StyleSheet.create({
   },
   textArea: { minHeight: 90, textAlignVertical: "top" },
   charCounter: { fontSize: 11, color: colors.textMuted, textAlign: "right", marginTop: 4, fontFamily: "Inter_400Regular" },
-});
+}));

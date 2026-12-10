@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, TextInput, StyleSheet, TouchableOpacity, Modal } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { useStudioQuery } from "@/components/studio/useStudioQuery";
 import { Banner, Button, Card, Chip, ConfirmDialog, StateView, studioStyles as ss } from "@/components/studio/StudioUI";
 import { guardTap, noteDialogClosed } from "@/components/studio/StudioSteps";
@@ -10,6 +11,7 @@ import {
   getKingdomStoriesAdminList, formatTopicNumber, type StoryCollectionAdmin, type KingdomStory,
 } from "@/lib/kingdomStoriesApi";
 import { IconButton } from "@/components/ui";
+import TC from "@/constants/colors";
 
 // Editorial collections for the Kingdom Stories homepage (migration 215):
 // "Start Here", "Stories of Faith"… Each references existing stories in an
@@ -96,8 +98,8 @@ export default function StoryCollectionsAdmin() {
                   <View key={id} style={styles.pickRow}>
                     <Text style={styles.pickNo}>{i + 1}</Text>
                     <Text style={[ss.body, { flex: 1 }]} numberOfLines={2}>{[formatTopicNumber(s?.topicNumber), s?.title ?? "Unknown story"].filter(Boolean).join(" · ")}{s && s.status !== "published" ? ` (${s.status})` : ""}</Text>
-                    <IconButton icon="arrow-up" accessibilityLabel="Move up" onPress={() => setPicked((p) => { const n = [...p]; if (i > 0) [n[i - 1], n[i]] = [n[i], n[i - 1]]; return n; })} size="sm" color={colors.textMid} palette="fixedLight" />
-                    <IconButton icon="close" accessibilityLabel="Remove" onPress={() => setPicked((p) => p.filter((x) => x !== id))} size="sm" color="#B91C1C" palette="fixedLight" />
+                    <IconButton icon="arrow-up" accessibilityLabel="Move up" onPress={() => setPicked((p) => { const n = [...p]; if (i > 0) [n[i - 1], n[i]] = [n[i], n[i - 1]]; return n; })} size="sm" color={colors.textMid} />
+                    <IconButton icon="close" accessibilityLabel="Remove" onPress={() => setPicked((p) => p.filter((x) => x !== id))} size="sm" color={TC.error!} />
                   </View>
                 );
               })}
@@ -126,10 +128,10 @@ export default function StoryCollectionsAdmin() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   heading: { fontSize: 20, color: colors.textDark, fontFamily: "Inter_700Bold" },
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "center", padding: 16 },
   sheet: { width: "100%", maxWidth: 620, alignSelf: "center", backgroundColor: colors.lightCream, borderRadius: 14, padding: 16, gap: 10 },
   pickRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderBeige },
   pickNo: { width: 22, fontSize: 12, color: colors.textMuted, fontFamily: "Inter_700Bold", textAlign: "right" },
-});
+}));

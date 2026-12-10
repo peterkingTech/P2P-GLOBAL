@@ -3,6 +3,7 @@ import { Animated, Image, StyleSheet, Text, TouchableOpacity, View } from "react
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { OfficialBadge } from "@/components/OfficialBadge";
 import type { OfficialAccountType } from "@/contexts/AuthContext";
 import { Avatar } from "@/components/Avatar";
@@ -50,7 +51,7 @@ export function MessageBanner({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   wrap: { position: "absolute", left: 16, right: 16, zIndex: 1000, alignItems: "center" },
   pill: {
     flexDirection: "row", alignItems: "center", gap: 10, width: "100%",
@@ -66,4 +67,4 @@ const styles = StyleSheet.create({
   senderRow: { flexDirection: "row", alignItems: "center" },
   sender: { fontSize: 13, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", flexShrink: 1 },
   message: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 1 },
-});
+}));

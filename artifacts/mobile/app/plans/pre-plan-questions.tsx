@@ -299,7 +299,7 @@ function makeStyles(c: AppColors) {
     },
     optionRowActive: { borderColor: c.accentGreen, backgroundColor: `${c.accentGreen}0D` },
     optionText: { flex: 1, fontSize: 14, color: c.textDark, fontFamily: "Inter_500Medium" },
-    optionTextActive: { color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    optionTextActive: { color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     textInput: {
       backgroundColor: c.card, borderWidth: 1.5, borderColor: c.borderBeige, borderRadius: 14,
       padding: 16, fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular", minHeight: 100,

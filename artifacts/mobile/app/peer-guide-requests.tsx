@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/apiClient";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { Avatar } from "@/components/Avatar";
 
@@ -109,8 +110,8 @@ export default function PeerGuideRequestsScreen() {
               )}
 
               <View style={styles.actionsRow}>
-                <AppButton label="Decline" onPress={() => respond(r.id, "decline")} variant="outline" disabled={respondingId === r.id} style={{ flex: 1 }} palette="fixedLight" />
-                <AppButton label="Accept" onPress={() => respond(r.id, "accept")} disabled={respondingId === r.id} loading={respondingId === r.id} style={{ flex: 1 }} palette="fixedLight" />
+                <AppButton label="Decline" onPress={() => respond(r.id, "decline")} variant="outline" disabled={respondingId === r.id} style={{ flex: 1 }} />
+                <AppButton label="Accept" onPress={() => respond(r.id, "accept")} disabled={respondingId === r.id} loading={respondingId === r.id} style={{ flex: 1 }} />
               </View>
             </View>
           ))
@@ -120,7 +121,7 @@ export default function PeerGuideRequestsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   headerBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige, gap: 12 },
   headerBarTitle: { flex: 1, fontSize: 16, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
@@ -142,4 +143,4 @@ const styles = StyleSheet.create({
   messagePreviewText: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular", fontStyle: "italic", lineHeight: 19 },
 
   actionsRow: { flexDirection: "row", gap: 10 },
-});
+}));

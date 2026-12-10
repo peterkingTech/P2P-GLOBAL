@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState, useCallback, useRef } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
 import { Stack, useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
@@ -339,7 +340,7 @@ function makeStyles(c: AppColors) {
     subTitle: { fontSize: 16.5, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     sectionLabel: { fontSize: 12, letterSpacing: 0.6, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", marginTop: 10, marginBottom: 10 },
 
-    celebrationBanner: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#1D9E75", paddingHorizontal: 16, paddingVertical: 10 },
+    celebrationBanner: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: c.accentGreen, paddingHorizontal: 16, paddingVertical: 10 },
     celebrationText: { color: "#fff", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold", flex: 1 },
 
     scroll: { padding: 20 },
@@ -351,8 +352,8 @@ function makeStyles(c: AppColors) {
     planCardTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     topicBadge: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
     topicBadgeText: { fontSize: 11, fontWeight: "700", fontFamily: "Inter_700Bold" },
-    completedBadge: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "rgba(29,158,117,0.12)", borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
-    completedBadgeText: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    completedBadge: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: withAlpha(c.accentGreen, 0.12), borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
+    completedBadgeText: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
 
     planTitle: { fontSize: 16, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 10 },
     planTitleLocked: { color: c.textMuted },

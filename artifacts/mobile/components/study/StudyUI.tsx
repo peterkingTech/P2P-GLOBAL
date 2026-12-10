@@ -150,7 +150,7 @@ const styles = (c: AppColors) => StyleSheet.create({
   credit: { marginTop: 10, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.borderBeige },
   creditRow: { flexDirection: "row", alignItems: "flex-start", gap: 6, minHeight: 32 },
   creditText: { flex: 1, fontSize: 11.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 16 },
-  link: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold", textDecorationLine: "underline" },
+  link: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold", textDecorationLine: "underline" },
   links: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 2, marginLeft: 20 },
   pronounceRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" },
   pronounceNote: { fontSize: 11.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 16 },

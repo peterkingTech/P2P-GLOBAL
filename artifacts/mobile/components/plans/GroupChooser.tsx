@@ -71,7 +71,7 @@ function makeStyles(c: AppColors) {
     groupName: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
     busy: { fontSize: 12.5, color: c.amber, fontFamily: "Inter_600SemiBold" },
     card: { padding: 14, gap: 8, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
-    label: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    label: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
     input: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.lightCream, paddingHorizontal: 12, color: c.textDark, fontFamily: "Inter_400Regular", fontSize: 14 },
     noteRow: { flexDirection: "row", gap: 6, alignItems: "center" },
     small: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17, flexShrink: 1 },

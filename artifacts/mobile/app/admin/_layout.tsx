@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { STUDIO_VIEW_ROLES } from "@/lib/studioModel";
 import { IMPACT_REVIEWER_ROLES } from "@/lib/winsModerationModel";
 import { AppButton } from "@/components/ui";
@@ -31,7 +32,7 @@ function NotificationBell() {
   return (
     <TouchableOpacity onPress={() => router.push("/admin/notifications" as any)} style={bellStyles.btn} accessibilityRole="button"
       accessibilityLabel={`Notifications${n ? `: ${n} unread` : ""}${critical ? `, ${sum!.critical} critical` : ""}`}>
-      <Ionicons name={n ? "notifications" : "notifications-outline"} size={21} color={colors.cream} />
+      <Ionicons name={n ? "notifications" : "notifications-outline"} size={21} color={colors.textDark} />
       {n ? <View style={[bellStyles.badge, critical && bellStyles.badgeCritical]}><Text style={bellStyles.badgeText}>{n > 99 ? "99+" : n}</Text></View> : null}
     </TouchableOpacity>
   );
@@ -42,14 +43,14 @@ function NavBadge({ path }: { path: string }) {
   if (!n) return null;
   return <View style={bellStyles.navBadge} accessibilityLabel={`${n} need attention`}><Text style={bellStyles.navBadgeText}>{n > 99 ? "99+" : n}</Text></View>;
 }
-const bellStyles = StyleSheet.create({
+const bellStyles = themedStyles(() => StyleSheet.create({
   btn: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 10 },
   badge: { position: "absolute", top: 4, right: 2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: "#F2C94C", alignItems: "center", justifyContent: "center" },
   badgeCritical: { backgroundColor: "#F97066" },
   badgeText: { fontSize: 10, color: "#1B1B1B", fontFamily: "Inter_700Bold" },
   navBadge: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, backgroundColor: "rgba(255,255,255,0.22)", alignItems: "center", justifyContent: "center" },
   navBadgeText: { fontSize: 11, color: "#fff", fontFamily: "Inter_700Bold" },
-});
+}));
 import { ADMIN_WIDE as WIDE } from "@/lib/adminLayout";
 
 const ADMIN_ROLES = new Set([
@@ -198,13 +199,13 @@ export default function AdminLayout() {
       <View style={[styles.root, { paddingTop: insets.top, flexDirection: "row" }]}>
         <View style={styles.sidebar}>
           <View style={styles.brand}>
-            <Ionicons name="shield-checkmark" size={16} color={colors.lightGreen} />
+            <Ionicons name="shield-checkmark" size={16} color={colors.textMid} />
             <Text style={[styles.brandText, { flex: 1 }]}>Admin Centre</Text>
             <NotificationBell />
           </View>
           {navList}
           <View style={styles.sidebarFoot}>
-            <AppButton label="Exit Admin" onPress={exit} variant="outline" icon="exit-outline" palette="fixedLight" fullWidth />
+            <AppButton label="Exit Admin" onPress={exit} variant="outline" icon="exit-outline" fullWidth />
           </View>
         </View>
         <View style={styles.body}><Slot /></View>
@@ -216,29 +217,29 @@ export default function AdminLayout() {
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.menuBtn} onPress={() => setMenuOpen(true)} accessibilityRole="button" accessibilityLabel="Open the admin menu" accessibilityState={{ expanded: menuOpen }}>
-          <Ionicons name="menu" size={22} color={colors.cream} />
+          <Ionicons name="menu" size={22} color={colors.textDark} />
         </TouchableOpacity>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.topKicker} numberOfLines={1}>Admin{active ? ` · ${active.section}` : ""}</Text>
           <Text style={styles.topTitle} numberOfLines={1} accessibilityRole="header">{active?.label ?? "Admin Centre"}</Text>
         </View>
         <NotificationBell />
-        <AppButton label="Exit" onPress={exit} variant="outline" icon="exit-outline" size="sm" style={{ flexShrink: 0 }} palette="fixedLight" accessibilityLabel="Exit Admin" />
+        <AppButton label="Exit" onPress={exit} variant="outline" icon="exit-outline" size="sm" style={{ flexShrink: 0 }} accessibilityLabel="Exit Admin" />
       </View>
       <View style={styles.body}><Slot /></View>
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
         <View style={styles.drawerWrap}>
           <View style={[styles.drawer, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8, width: Math.min(320, width * 0.86) }]} accessibilityViewIsModal>
             <View style={styles.brand}>
-              <Ionicons name="shield-checkmark" size={16} color={colors.lightGreen} />
+              <Ionicons name="shield-checkmark" size={16} color={colors.textMid} />
               <Text style={[styles.brandText, { flex: 1 }]}>Admin Centre</Text>
               <TouchableOpacity onPress={() => setMenuOpen(false)} style={styles.menuBtn} accessibilityRole="button" accessibilityLabel="Close the menu">
-                <Ionicons name="close" size={22} color={colors.cream} />
+                <Ionicons name="close" size={22} color={colors.textDark} />
               </TouchableOpacity>
             </View>
             {navList}
             <View style={styles.sidebarFoot}>
-              <AppButton label="Exit Admin" onPress={exit} variant="outline" icon="exit-outline" palette="fixedLight" fullWidth />
+              <AppButton label="Exit Admin" onPress={exit} variant="outline" icon="exit-outline" fullWidth />
             </View>
           </View>
           <Pressable style={{ flex: 1 }} onPress={() => setMenuOpen(false)} accessibilityRole="button" accessibilityLabel="Close the menu" />
@@ -248,23 +249,23 @@ export default function AdminLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   sidebar: { width: 248, backgroundColor: colors.primaryGreen, paddingVertical: 10 },
   brand: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, paddingVertical: 10 },
-  brandText: { fontSize: 16, fontWeight: "700", color: colors.cream, fontFamily: "Inter_700Bold" },
+  brandText: { fontSize: 16, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   navList: { paddingHorizontal: 8, paddingBottom: 12, gap: 10 },
   navSection: { fontSize: 11, letterSpacing: 0.8, textTransform: "uppercase", color: "rgba(255,255,255,0.6)", fontFamily: "Inter_600SemiBold", paddingHorizontal: 10, paddingTop: 6, paddingBottom: 2 },
   navItem: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44, paddingHorizontal: 10, borderRadius: 10 },
   navItemActive: { backgroundColor: "rgba(255,255,255,0.18)" },
   navLabel: { flex: 1, fontSize: 14, color: "rgba(255,255,255,0.75)", fontFamily: "Inter_500Medium" },
-  navLabelActive: { color: colors.cream, fontFamily: "Inter_700Bold" },
+  navLabelActive: { color: colors.textDark, fontFamily: "Inter_700Bold" },
   sidebarFoot: { paddingHorizontal: 12, paddingTop: 8 },
   topBar: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.primaryGreen, paddingHorizontal: 8, paddingVertical: 4, minHeight: 56 },
   menuBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 10 },
   topKicker: { fontSize: 11, color: "rgba(255,255,255,0.65)", fontFamily: "Inter_500Medium" },
-  topTitle: { fontSize: 16, color: colors.cream, fontFamily: "Inter_700Bold" },
+  topTitle: { fontSize: 16, color: colors.textDark, fontFamily: "Inter_700Bold" },
   drawerWrap: { flex: 1, flexDirection: "row", backgroundColor: "rgba(0,0,0,0.45)" },
   drawer: { backgroundColor: colors.primaryGreen, height: "100%" },
   body: { flex: 1, minWidth: 0 },
-});
+}));

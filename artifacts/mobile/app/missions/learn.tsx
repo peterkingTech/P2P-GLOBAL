@@ -62,6 +62,6 @@ function makeStyles(c: AppColors) {
     topicRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 14, marginBottom: 8 },
     topicText: { flex: 1, fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     studySecondary: { flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: c.accentGreen, borderRadius: 12, paddingVertical: 12, marginTop: 10 },
-    studySecondaryText: { color: c.accentGreen, fontSize: 14, fontFamily: "Inter_700Bold" },
+    studySecondaryText: { color: c.accentText!, fontSize: 14, fontFamily: "Inter_700Bold" },
   });
 }

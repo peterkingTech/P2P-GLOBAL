@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/contexts/ThemeContext";
 import type { AppColors } from "@/constants/themes";
 import { IconButton, AppButton } from "@/components/ui";
+import TC from "@/constants/colors";
 
 // Write or edit a private note on a Bible passage. Notes are the author's
 // own (owner-only RLS); nothing here is shared with a group or a leader.
@@ -82,17 +83,17 @@ function makeStyles(c: AppColors) {
     sheet: { backgroundColor: c.lightCream, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, paddingBottom: 28, gap: 10 },
     header: { flexDirection: "row", alignItems: "flex-start" },
     title: { fontSize: 17, color: c.textDark, fontFamily: "Inter_700Bold" },
-    ref: { fontSize: 14, color: c.accentGreen, fontFamily: "Inter_600SemiBold", marginTop: 2 },
+    ref: { fontSize: 14, color: c.accentText!, fontFamily: "Inter_600SemiBold", marginTop: 2 },
     privacy: { flexDirection: "row", alignItems: "center", gap: 6 },
     privacyText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
     titleInput: { minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card, paddingHorizontal: 12, color: c.textDark, fontSize: 15, fontFamily: "Inter_500Medium" },
     bodyInput: { minHeight: 160, maxHeight: 320, borderRadius: 10, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card, padding: 12, color: c.textDark, fontSize: 15, lineHeight: 22, fontFamily: "Inter_400Regular" },
-    error: { color: "#DC2626", fontSize: 13, fontFamily: "Inter_500Medium" },
+    error: { color: TC.error!, fontSize: 13, fontFamily: "Inter_500Medium" },
     actions: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
     btn: { minHeight: 44, minWidth: 44, paddingHorizontal: 14, borderRadius: 22, alignItems: "center", justifyContent: "center" },
     save: { backgroundColor: c.accentGreen, paddingHorizontal: 28 },
     saveText: { color: "#fff", fontSize: 15, fontFamily: "Inter_700Bold" },
     deleteConfirm: { backgroundColor: "rgba(220,38,38,0.12)" },
-    deleteConfirmText: { color: "#DC2626", fontSize: 14, fontFamily: "Inter_600SemiBold" },
+    deleteConfirmText: { color: TC.error!, fontSize: 14, fontFamily: "Inter_600SemiBold" },
   });
 }

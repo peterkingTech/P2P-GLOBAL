@@ -5,6 +5,8 @@ import type { WorshipNote, WorshipScripture } from "@/lib/familyApi";
 import { formatScriptureReference } from "@/lib/familyApi";
 
 import { useSheetWidth } from "@/hooks/useLayout";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 interface Props {
   visible: boolean;
   onClose: () => void;
@@ -53,7 +55,7 @@ export default function NotesPanel({ visible, onClose, notes, myUserId, currentS
                     <Text style={styles.noteAuthor}>{n.authorName}{n.visibility === "private" ? " · Private" : ""}</Text>
                     {n.authorId === myUserId && onDelete && (
                       <TouchableOpacity onPress={() => onDelete?.(n.id)} accessibilityRole="button" accessibilityLabel="Delete this note" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                        <Ionicons name="trash-outline" size={14} color="rgba(255,255,255,0.5)" />
+                        <Ionicons name="trash-outline" size={14} color={TC.textMuted} />
                       </TouchableOpacity>
                     )}
                   </View>
@@ -68,7 +70,7 @@ export default function NotesPanel({ visible, onClose, notes, myUserId, currentS
             <TextInput
               style={styles.addInput}
               placeholder="Write a note…"
-              placeholderTextColor="rgba(255,255,255,0.4)"
+              placeholderTextColor={TC.inputPlaceholder}
               value={draft}
               onChangeText={setDraft}
               multiline
@@ -95,30 +97,30 @@ export default function NotesPanel({ visible, onClose, notes, myUserId, currentS
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
-  sheet: { backgroundColor: "#141F19", borderTopLeftRadius: 20, borderTopRightRadius: 20, height: "70%", width: "100%", alignSelf: "center" },
+  sheet: { backgroundColor: TC.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, height: "70%", width: "100%", alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 20, paddingBottom: 10 },
-  title: { color: "#fff", fontSize: 15, fontWeight: "700", fontFamily: "Inter_700Bold", letterSpacing: 0.6 },
+  title: { color: TC.textPrimary, fontSize: 15, fontWeight: "700", fontFamily: "Inter_700Bold", letterSpacing: 0.6 },
 
   list: { flex: 1, paddingHorizontal: 16 },
   listContent: { gap: 10, paddingBottom: 10 },
-  emptyText: { color: "rgba(255,255,255,0.4)", fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 20 },
+  emptyText: { color: TC.textMuted, fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 20 },
 
-  noteCard: { backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 12, padding: 12 },
+  noteCard: { backgroundColor: TC.surfaceElevated, borderRadius: 12, padding: 12 },
   noteHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 4 },
-  noteAuthor: { color: "#1D9E75", fontSize: 10, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  noteContent: { color: "#fff", fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 18 },
-  noteScripture: { color: "rgba(255,255,255,0.55)", fontSize: 11, fontFamily: "Inter_400Regular", fontStyle: "italic", marginTop: 4 },
+  noteAuthor: { color: TC.accentText, fontSize: 10, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  noteContent: { color: TC.textPrimary, fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  noteScripture: { color: TC.textMuted, fontSize: 11, fontFamily: "Inter_400Regular", fontStyle: "italic", marginTop: 4 },
 
-  addBox: { padding: 16, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.08)", gap: 8 },
+  addBox: { padding: 16, borderTopWidth: 1, borderTopColor: TC.border, gap: 8 },
   addInput: {
-    backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10,
-    color: "#fff", fontSize: 13, fontFamily: "Inter_400Regular", maxHeight: 100,
+    backgroundColor: TC.surfaceElevated, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10,
+    color: TC.textPrimary, fontSize: 13, fontFamily: "Inter_400Regular", maxHeight: 100,
   },
   addRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   toggleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  toggleLabel: { color: "rgba(255,255,255,0.6)", fontSize: 11, fontFamily: "Inter_400Regular" },
-  addBtn: { marginLeft: "auto", backgroundColor: "#1D9E75", borderRadius: 10, paddingHorizontal: 16, paddingVertical: 9 },
+  toggleLabel: { color: TC.textSecondary, fontSize: 11, fontFamily: "Inter_400Regular" },
+  addBtn: { marginLeft: "auto", backgroundColor: TC.primaryGreen, borderRadius: 10, paddingHorizontal: 16, paddingVertical: 9 },
   addBtnText: { color: "#fff", fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
-});
+}));

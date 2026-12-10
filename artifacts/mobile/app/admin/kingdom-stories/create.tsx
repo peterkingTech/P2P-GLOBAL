@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import {
   createKingdomStory, getKingdomStoryCategories, CONTENT_TYPE_LABELS,
   type KingdomStoryCategory, type KingdomStoryContentType,
@@ -70,12 +71,12 @@ export default function CreateKingdomStoryScreen() {
         ))}
       </View>
 
-      <AppButton label="Create Draft" onPress={handleCreate} disabled={submitting || !title.trim() || !body.trim() || !categoryId} loading={submitting} style={{ marginTop: 24 }} palette="fixedLight" />
+      <AppButton label="Create Draft" onPress={handleCreate} disabled={submitting || !title.trim() || !body.trim() || !categoryId} loading={submitting} style={{ marginTop: 24 }} />
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.lightCream },
   pageTitle: { fontSize: 18, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", marginBottom: 8 },
@@ -87,4 +88,4 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: colors.primaryGreen, borderColor: colors.primaryGreen },
   chipText: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_500Medium" },
   chipTextActive: { color: "#fff", fontFamily: "Inter_600SemiBold" },
-});
+}));

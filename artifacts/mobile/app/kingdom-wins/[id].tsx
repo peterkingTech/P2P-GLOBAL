@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView, Share } from "react-native";
 import { Stack, useRouter, useLocalSearchParams } from "expo-router";
@@ -181,29 +182,29 @@ function makeStyles(c: AppColors) {
     centerFill: { alignItems: "center", justifyContent: "center" },
     emptyText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
     header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginBottom: 10 },
-    headerType: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    headerType: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     title: { fontSize: 20, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 4 },
     metaRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 },
-    categoryText: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    categoryText: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     dotSep: { color: c.textMuted },
     authorText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_500Medium" },
     body: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 21, marginTop: 16 },
     lessonBox: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 12, marginTop: 14, gap: 4 },
     lessonLabel: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
     lessonText: { fontSize: 13, color: c.textDark, fontFamily: "Inter_400Regular", lineHeight: 19 },
-    scriptureRow: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: "rgba(29,158,117,0.08)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, marginTop: 14 },
-    scriptureText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    scriptureRow: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: withAlpha(c.accentGreen, 0.08), borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, marginTop: 14 },
+    scriptureText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     reactionsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 22 },
     reactionBtn: { flexDirection: "row", gap: 6, alignItems: "center", borderWidth: 1, borderColor: c.borderBeige, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8 },
-    reactionBtnActive: { borderColor: c.accentGreen, backgroundColor: "rgba(29,158,117,0.08)" },
+    reactionBtnActive: { borderColor: c.accentGreen, backgroundColor: withAlpha(c.accentGreen, 0.08) },
     reactionText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_500Medium" },
-    reactionTextActive: { color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    reactionTextActive: { color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     connectionNote: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 16 },
     connectionNoteText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", fontStyle: "italic" },
     themesRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
     themeChip: { backgroundColor: "rgba(94,114,228,0.1)", borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
     themeChipText: { fontSize: 11, color: "#5e72e4", fontFamily: "Inter_600SemiBold" },
-    statusBox: { backgroundColor: "rgba(224,164,65,0.12)", borderRadius: 10, padding: 12, marginTop: 14 },
+    statusBox: { backgroundColor: withAlpha(c.amber, 0.12), borderRadius: 10, padding: 12, marginTop: 14 },
     statusBoxText: { fontSize: 12, color: c.textMid, fontFamily: "Inter_500Medium", lineHeight: 17 },
   });
 }

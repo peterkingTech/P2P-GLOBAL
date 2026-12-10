@@ -90,7 +90,7 @@ function makeStyles(c: AppColors) {
     input: { minHeight: 46, fontSize: 16, color: c.textDark, fontFamily: "Inter_400Regular", borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, paddingHorizontal: 12, backgroundColor: c.card },
     hint: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 18 },
     row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 12, borderRadius: 12, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
-    id: { width: 58, fontSize: 13, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    id: { width: 58, fontSize: 13, color: c.accentText!, fontFamily: "Inter_700Bold" },
     lang: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_500Medium" },
   });
 }

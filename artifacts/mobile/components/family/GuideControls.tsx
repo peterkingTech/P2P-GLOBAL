@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { colors, radii, spacing, type } from "@/lib/togetherTheme";
 import type { WorshipMode } from "@/lib/familyApi";
 import FamilyIcon, { type FamilyIconName } from "./FamilyIcon";
+import { themedStyles } from "@/lib/themedStyles";
 
 interface Props {
   modes: { key: WorshipMode; label: string; icon: FamilyIconName }[];
@@ -36,7 +37,7 @@ export default function GuideControls({ modes, currentMode, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   row: { flexDirection: "row", justifyContent: "space-around", paddingHorizontal: spacing.sm, paddingTop: spacing.xs },
   btn: {
     alignItems: "center", justifyContent: "center", gap: 3, paddingVertical: spacing.xs, paddingHorizontal: spacing.xs,
@@ -45,4 +46,4 @@ const styles = StyleSheet.create({
   btnActive: { backgroundColor: colors.lightSoft },
   label: { color: colors.textSecondary, ...type.micro },
   labelActive: { color: colors.light },
-});
+}));

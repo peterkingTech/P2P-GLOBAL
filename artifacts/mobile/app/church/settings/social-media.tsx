@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData, ChurchSocialAccountData } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
@@ -82,7 +83,7 @@ export default function ChurchSocialMediaSettingsScreen() {
         ) : (
           accounts.map((a, i) => (
             <View key={i} style={styles.row}>
-              <AppButton label={`${SOCIAL_PLATFORMS.find((p) => p.value === a.platform)?.label ?? a.platform}`} onPress={() => setPickerOpenFor(i)} variant="secondary" icon="chevron-down" iconPosition="trailing" disabled={!isChurchCreator} palette="fixedLight" />
+              <AppButton label={`${SOCIAL_PLATFORMS.find((p) => p.value === a.platform)?.label ?? a.platform}`} onPress={() => setPickerOpenFor(i)} variant="secondary" icon="chevron-down" iconPosition="trailing" disabled={!isChurchCreator} />
               <TextInput
                 style={[styles.input, { flex: 1 }]}
                 value={a.handleOrUrl}
@@ -100,11 +101,11 @@ export default function ChurchSocialMediaSettingsScreen() {
         )}
 
         {isChurchCreator && accounts.length < MAX_SOCIAL_ACCOUNTS && (
-          <AppButton label="Add Social Media Account" onPress={addRow} variant="tertiary" icon="add" style={{ marginTop: 4, marginBottom: 20 }} palette="fixedLight" />
+          <AppButton label="Add Social Media Account" onPress={addRow} variant="tertiary" icon="add" style={{ marginTop: 4, marginBottom: 20 }} />
         )}
 
         {isChurchCreator && (
-          <AppButton label="Save Changes" onPress={handleSave} size="lg" disabled={saving} loading={saving} palette="fixedLight" />
+          <AppButton label="Save Changes" onPress={handleSave} size="lg" disabled={saving} loading={saving} />
         )}
       </ScrollView>
 
@@ -131,7 +132,7 @@ export default function ChurchSocialMediaSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   backBtn: { padding: 4 },
@@ -154,4 +155,4 @@ const styles = StyleSheet.create({
   modalTitle: { fontSize: 16, fontWeight: "700", color: colors.textDark, marginBottom: 10, fontFamily: "Inter_700Bold" },
   optionRow: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   optionRowText: { color: colors.textDark, fontSize: 14, fontFamily: "Inter_400Regular" },
-});
+}));

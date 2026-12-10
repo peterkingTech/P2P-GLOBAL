@@ -6,6 +6,7 @@ import { AppColors } from "@/constants/themes";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
+import TC from "@/constants/colors";
 export type OfficialAccountType = "crisis_response" | "announcement" | "support" | "general";
 export type BadgeSize = "small" | "medium";
 
@@ -86,6 +87,6 @@ function makeStyles(c: AppColors) {
     iconCircle: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
     sheetTitle: { fontSize: 18, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", flex: 1 },
     sheetBody: { fontSize: 14, color: c.textMid, lineHeight: 20, marginBottom: 12, fontFamily: "Inter_400Regular" },
-    sheetWarning: { fontSize: 13, color: "#B91C1C", lineHeight: 19, marginBottom: 8, fontFamily: "Inter_500Medium" },
+    sheetWarning: { fontSize: 13, color: TC.error!, lineHeight: 19, marginBottom: 8, fontFamily: "Inter_500Medium" },
   });
 }

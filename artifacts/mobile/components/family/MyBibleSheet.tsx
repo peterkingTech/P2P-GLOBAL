@@ -8,6 +8,7 @@ import { useRouter } from "expo-router";
 import { bibleRoute, bookByName, bookByCode } from "@/lib/bibleReaderApi";
 import { loadPosition, savePosition } from "@/lib/bibleReadingPrefs";
 import { AppButton, IconButton } from "@/components/ui";
+import { themedStyles } from "@/lib/themedStyles";
 
 // "My Bible" during a Gathering (Prompt 6): anyone can read any passage on
 // their own, starting from the group's passage or a lesson reference. It
@@ -84,11 +85,11 @@ export default function MyBibleSheet({ visible, onClose, start }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   header: { flexDirection: "row", alignItems: "center", paddingTop: 56, paddingHorizontal: spacing.lg, paddingBottom: spacing.md, gap: spacing.sm },
   title: { color: colors.textPrimary, fontSize: 18, fontFamily: "Inter_700Bold" },
   sub: { color: colors.textSecondary, ...type.caption, marginTop: 2 },
   fullText: { color: colors.textPrimary, fontSize: 13, fontFamily: "Inter_600SemiBold" },
   scroll: { padding: spacing.lg, paddingBottom: 40 },
-});
+}));

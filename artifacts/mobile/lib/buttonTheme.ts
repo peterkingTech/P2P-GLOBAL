@@ -82,12 +82,19 @@ export function buttonTokens(c: AppColors, requested: Mode): ButtonTokens {
   const darken = (x: string, t = 0.12) => mix(x, mode === "dark" ? WHITE : "#000000", t);
   const onFill = (bg: string) => readableOn(bg, [WHITE, mode === "dark" ? surface : INK, INK]);
 
-  const primaryBg = c.primaryGreen;
+  // The theme's own main-button colour (constants/themeTokens.ts): P2P blue on Dark, black on Light, the style's
+  // primary elsewhere. Readable text is chosen below.
+  const primaryBg = c.buttonPrimaryBackground ?? (c.monochrome && !c.accentButtons ? c.textDark : c.primaryGreen);
   const destructiveBg = DESTRUCTIVE[mode];
-  const secondaryBg = mix(surface, c.accentGreen, mode === "dark" ? 0.2 : 0.14);
+  const secondaryBg = c.monochrome ? (c.accentButtons && c.accentSurface ? c.accentSurface : mix(surface, c.textDark, mode === "dark" ? 0.14 : 0.08)) : mix(surface, c.accentGreen, mode === "dark" ? 0.2 : 0.14);
   const secondaryFg = readableOn(secondaryBg, mode === "dark" ? [c.lightGreen, c.textDark] : [c.primaryGreen, c.textDark]);
-  const linkFg = readableOn(surface, mode === "dark" ? [c.lightGreen, c.primaryGreen, c.textDark] : [c.primaryGreen, c.textDark]);
   const tint = mix(surface, c.accentGreen, mode === "dark" ? 0.16 : 0.1);
+  // Link-style (tertiary) buttons sit on the page, on cards and on lightly tinted cards (e.g. "View Seed in 3D" on
+  // the current-stage card measured 4.28:1, 2026-12-10). Readable on all three, preferring the theme's accent text.
+  const linkBgs = [surface, c.card ?? surface, mix(c.card ?? surface, c.accentGreen, 0.06)];
+  const linkCands = (mode === "dark" ? [c.accentText, c.lightGreen, c.primaryGreen, c.textDark] : [c.accentText, c.primaryGreen, c.textDark]).filter((x): x is string => !!x && /^#[0-9a-f]{6}$/i.test(x));
+  const linkFg = linkCands.find((x) => linkBgs.every((b) => contrast(x, b) >= 4.5))
+    ?? readableOn(surface, mode === "dark" ? [c.lightGreen, c.primaryGreen, c.textDark] : [c.primaryGreen, c.textDark]);
   const outlineBorder = mix(c.borderBeige, c.textDark, 0.3);
 
   const variants: Record<ButtonVariant, VariantTokens> = {

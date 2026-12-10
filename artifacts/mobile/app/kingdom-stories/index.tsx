@@ -149,7 +149,7 @@ export default function KingdomStoriesDiscoverScreen() {
               <Ionicons name="library-outline" size={22} color={barIcon} />
             </TouchableOpacity>
           </View>
-          {!hero ? <Text style={[styles.heroSub, { paddingHorizontal: 16, marginTop: 8 }]}>Discover the story of God's work throughout history.</Text> : null}
+          {!hero ? <Text style={[styles.heroSub, { paddingHorizontal: 16, marginTop: insets.top + 60 }]}>Discover the story of God's work throughout history.</Text> : null}
         </View>
         {slides.length > 1 ? (
           <View style={styles.dots}>

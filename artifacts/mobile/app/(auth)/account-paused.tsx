@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/apiClient";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import ReadableText from "@/components/ReadableText";
 import { READABLE_WIDTH } from "@/lib/typography";
 import { AppButton } from "@/components/ui";
@@ -70,19 +71,19 @@ export default function AccountPausedScreen() {
       </View>
 
       <View style={styles.footer}>
-        <AppButton label={scheduled ? "Keep my account" : "Reactivate my account"} onPress={reactivate} size="lg" icon="arrow-forward" iconPosition="trailing" disabled={busy !== null} loading={busy === "reactivate"} palette="fixedLight" />
-        <AppButton label="Sign out" onPress={handleSignOut} variant="tertiary" disabled={busy !== null} loading={busy === "signout"} palette="fixedLight" />
+        <AppButton label={scheduled ? "Keep my account" : "Reactivate my account"} onPress={reactivate} size="lg" icon="arrow-forward" iconPosition="trailing" disabled={busy !== null} loading={busy === "reactivate"} />
+        <AppButton label="Sign out" onPress={handleSignOut} variant="tertiary" disabled={busy !== null} loading={busy === "signout"} />
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.darkBg },
+const styles = themedStyles(() => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.lightCream },
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   logo: { width: 150, height: 100, marginBottom: 28 },
   title: {
-    fontSize: 24, lineHeight: 32, color: colors.cream, textAlign: "center",
+    fontSize: 24, lineHeight: 32, color: colors.textDark, textAlign: "center",
     fontFamily: "Inter_700Bold", marginBottom: 14, maxWidth: READABLE_WIDTH.heading,
   },
   body: {
@@ -90,5 +91,5 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular", marginBottom: 10, maxWidth: READABLE_WIDTH.body,
   },
   footer: { paddingHorizontal: 24, gap: 14 },
-  secondaryText: { color: colors.lightGreen, fontSize: 14, fontFamily: "Inter_400Regular" },
-});
+  secondaryText: { color: colors.textMid, fontSize: 14, fontFamily: "Inter_400Regular" },
+}));

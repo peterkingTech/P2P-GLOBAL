@@ -11,6 +11,7 @@ import { CameraView, useCameraPermissions, useMicrophonePermissions } from "expo
 import { useVideoPlayer, VideoView } from "expo-video";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { formatClock } from "@/lib/timeFormat";
 
@@ -94,7 +95,7 @@ export default function VideoRecorder({ onSubmit, disabled }: Props) {
 
   if (state === "idle" || state === "requesting") {
     return (
-      <AppButton label="Record Video" onPress={handleOpenCamera} variant="outline" icon="videocam" disabled={disabled || state === "requesting"} loading={state === "requesting"} palette="fixedLight" />
+      <AppButton label="Record Video" onPress={handleOpenCamera} variant="outline" icon="videocam" disabled={disabled || state === "requesting"} loading={state === "requesting"} />
     );
   }
 
@@ -127,7 +128,7 @@ export default function VideoRecorder({ onSubmit, disabled }: Props) {
           )}
         </View>
         {state === "cameraReady" && (
-          <AppButton label="Cancel" variant="secondary" onPress={() => setState("idle")} palette="fixedLight" />
+          <AppButton label="Cancel" variant="secondary" onPress={() => setState("idle")} />
         )}
       </View>
     );
@@ -149,8 +150,8 @@ export default function VideoRecorder({ onSubmit, disabled }: Props) {
           />
         )}
         <View style={styles.reviewActions}>
-          <AppButton label="Re-record" onPress={handleReRecord} variant="secondary" icon="refresh" style={{ flex: 1 }} palette="fixedLight" />
-          <AppButton label="Use Video" onPress={handleSubmit} icon="checkmark" style={{ flex: 1 }} palette="fixedLight" />
+          <AppButton label="Re-record" onPress={handleReRecord} variant="secondary" icon="refresh" style={{ flex: 1 }} />
+          <AppButton label="Use Video" onPress={handleSubmit} icon="checkmark" style={{ flex: 1 }} />
         </View>
       </View>
     );
@@ -168,7 +169,7 @@ export default function VideoRecorder({ onSubmit, disabled }: Props) {
   return null;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
 
   cameraContainer: { borderRadius: 12, overflow: "hidden", gap: 0 },
   camera: { width: "100%", borderRadius: 12 },
@@ -203,7 +204,7 @@ const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
   },
   stopCameraBtnInner: {
-    width: 28, height: 28, borderRadius: 4, backgroundColor: "#fff",
+    width: 28, height: 28, borderRadius: 4, backgroundColor: colors.card,
   },
   cancelText: { fontSize: 13, color: "rgba(255,255,255,0.6)", fontFamily: "Inter_400Regular" },
 
@@ -217,11 +218,11 @@ const styles = StyleSheet.create({
 
   reviewActions: { flexDirection: "row", gap: 8, marginTop: 2 },
   reRecordText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_500Medium" },
-  useText: { fontSize: 13, color: colors.cream, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+  useText: { fontSize: 13, color: colors.textDark, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
 
   uploadingBox: {
     flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center",
     padding: 14, borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige,
   },
   uploadingText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular" },
-});
+}));

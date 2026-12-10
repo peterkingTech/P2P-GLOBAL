@@ -84,7 +84,7 @@ export interface FeaturedLearning {
 export function FeaturedLearningCard({ item, colors, wide, onPress }: { item: FeaturedLearning; colors: AppColors; wide: boolean; onPress: () => void }) {
   const pct = item.progress !== null ? Math.round(item.progress * 100) : null;
   return (
-    <Pressable onPress={onPress} style={({ pressed: p }) => [styles.featured, { backgroundColor: colors.darkBg }, p && pressed]}
+    <Pressable onPress={onPress} style={({ pressed: p }) => [styles.featured, { backgroundColor: colors.lightCream }, p && pressed]}
       accessibilityRole="button" accessibilityLabel={`Continue ${item.typeLabel}: ${item.title}${item.detail ? `. ${item.detail}` : ""}${pct !== null ? `. ${pct}% complete` : ""}`}>
       <LinearGradient colors={[`${colors.primaryGreen}73`, `${colors.primaryGreen}14`, "transparent"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={[styles.featuredRow, wide && { gap: 24, padding: 20 }]}>

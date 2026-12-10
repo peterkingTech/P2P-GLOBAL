@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
@@ -188,7 +189,7 @@ function makeStyles(c: AppColors) {
     title: { fontSize: 18, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     sectionHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     sectionHeading: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_700Bold", letterSpacing: 0.5, marginBottom: 8 },
-    viewAllText: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    viewAllText: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     mutedText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
     row: {
       flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: c.card, borderWidth: 1,
@@ -197,8 +198,8 @@ function makeStyles(c: AppColors) {
     rowText: { flex: 1, fontSize: 13, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     rowSub: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
     statusPill: {
-      fontSize: 10, fontFamily: "Inter_700Bold", color: c.accentGreen,
-      backgroundColor: "rgba(29,158,117,0.12)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2,
+      fontSize: 10, fontFamily: "Inter_700Bold", color: c.accentText!,
+      backgroundColor: withAlpha(c.accentGreen, 0.12), borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2,
     },
   });
 }

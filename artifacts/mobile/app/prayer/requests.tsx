@@ -102,7 +102,7 @@ function makeStyles(c: AppColors) {
     title: { fontSize: 18, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     emptyText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 40 },
     card: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14, padding: 14, marginBottom: 10 },
-    cardOwner: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    cardOwner: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_700Bold" },
     cardTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 4 },
     cardPoint: { fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", marginTop: 4, lineHeight: 19 },
     cardMode: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_500Medium", marginTop: 8 },

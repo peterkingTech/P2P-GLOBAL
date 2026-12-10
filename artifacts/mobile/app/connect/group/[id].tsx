@@ -8,6 +8,7 @@ import { useData, GroupMember, DiscoverablePeer, PeerGroup } from "@/contexts/Da
 import { publicLocationLabel, NO_PUBLIC_LOCATION } from "@/lib/publicIdentity";
 import { Avatar } from "@/components/Avatar";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 
 export default function GroupDetail() {
@@ -77,7 +78,7 @@ export default function GroupDetail() {
             <View style={styles.sectionRow}>
               <Text style={styles.sectionTitle}>Members ({members.length})</Text>
               {group?.isCreator && (
-                <AppButton label="Add peer" onPress={openAddModal} variant="tertiary" icon="person-add" palette="fixedLight" />
+                <AppButton label="Add peer" onPress={openAddModal} variant="tertiary" icon="person-add" />
               )}
             </View>
             <FlatList
@@ -147,7 +148,7 @@ export default function GroupDetail() {
                       <Text style={styles.name}>{item.fullName}</Text>
                       <Text style={styles.meta}>{publicLocationLabel(item.city, item.country) ?? NO_PUBLIC_LOCATION}</Text>
                     </View>
-                    <AppButton label={busyId === item.id ? "..." : already ? "Added" : "Add"} onPress={() => handleAdd(item.id)} size="sm" disabled={already || busyId === item.id} palette="fixedLight" />
+                    <AppButton label={busyId === item.id ? "..." : already ? "Added" : "Add"} onPress={() => handleAdd(item.id)} size="sm" disabled={already || busyId === item.id} />
                   </View>
                 );
               }}
@@ -159,7 +160,7 @@ export default function GroupDetail() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   desc: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_400Regular", paddingHorizontal: 20, paddingTop: 16 },
   sectionRow: {
@@ -190,4 +191,4 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, fontSize: 14, color: colors.textDark, fontFamily: "Inter_400Regular" },
   empty: { alignItems: "center", marginTop: 60 },
   emptyText: { fontSize: 14, color: colors.textMuted, fontFamily: "Inter_400Regular" },
-});
+}));

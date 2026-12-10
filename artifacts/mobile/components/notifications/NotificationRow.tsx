@@ -54,7 +54,7 @@ function makeStyles(c: AppColors) {
     systemMark: { width: 44, height: 44, borderRadius: 12, backgroundColor: c.lightCream, alignItems: "center", justifyContent: "center", overflow: "hidden" },
     systemMarkImage: { width: 36, height: 36, borderRadius: 8 },
     middle: { flex: 1, minWidth: 0 },
-    category: { fontSize: 11, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold", marginBottom: 2 },
+    category: { fontSize: 11, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold", marginBottom: 2 },
     headline: { fontSize: 14, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold" },
     headlineUnread: { fontWeight: "700", fontFamily: "Inter_700Bold" },
     detail: { fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", marginTop: 1 },

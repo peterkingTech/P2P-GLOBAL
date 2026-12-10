@@ -2,6 +2,8 @@ import React, { useRef, useState } from "react";
 import { View, Text, StyleSheet, PanResponder } from "react-native";
 import { clampVolume } from "@/lib/togetherAudio/mixer";
 import { VOLUME_STEP } from "@/lib/togetherAudio/types";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 interface Props {
   label: string;
@@ -72,17 +74,17 @@ export default function AudioSlider({ label, value, onChange, accentColor, disab
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   wrap: { gap: 6 },
   labelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  label: { color: "rgba(255,255,255,0.85)", fontSize: 13, fontFamily: "Inter_500Medium" },
-  valueText: { color: "rgba(255,255,255,0.5)", fontSize: 11, fontFamily: "Inter_400Regular" },
+  label: { color: TC.textPrimary, fontSize: 13, fontFamily: "Inter_500Medium" },
+  valueText: { color: TC.textMuted, fontSize: 11, fontFamily: "Inter_400Regular" },
   hitArea: { minHeight: 44, justifyContent: "center" },
   disabled: { opacity: 0.4 },
-  track: { height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.15)", overflow: "hidden" },
+  track: { height: 4, borderRadius: 2, backgroundColor: TC.surfaceElevated, overflow: "hidden" },
   fill: { height: "100%", borderRadius: 2 },
   thumb: {
     position: "absolute", top: "50%", marginTop: -9, marginLeft: -9,
     width: 18, height: 18, borderRadius: 9, backgroundColor: "#0B120E", borderWidth: 3,
   },
-});
+}));

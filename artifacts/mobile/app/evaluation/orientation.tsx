@@ -7,6 +7,7 @@ import type { AppColors } from "@/constants/themes";
 import { AppButton, ChipRow, FilterChip } from "@/components/ui";
 import { ORIENTATION_MESSAGE, ORIENTATION_SECTIONS, SERVICE_SCRIPTURES } from "@/constants/evaluationGuidance";
 import { acknowledgeOrientation, getEvaluatorProfile, updateAvailability, type EvaluatorProfile } from "@/lib/peerEvaluationApi";
+import TC from "@/constants/colors";
 
 // Evaluator orientation, commitment and availability. Serving as an evaluator
 // is an invitation, never an obligation: the orientation explains the purpose
@@ -123,10 +124,10 @@ function makeStyles(c: AppColors) {
     title: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
     body: { fontSize: 14.5, lineHeight: 21, color: c.textDark, fontFamily: "Inter_400Regular" },
     meta: { fontSize: 12.5, lineHeight: 17, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    notice: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
-    error: { color: "#C0392B", fontFamily: "Inter_500Medium", fontSize: 13 },
+    notice: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
+    error: { color: TC.error!, fontFamily: "Inter_500Medium", fontSize: 13 },
     quote: { fontSize: 14.5, lineHeight: 22, color: c.textMid, fontFamily: "Inter_400Regular", fontStyle: "italic" },
-    ref: { fontSize: 12.5, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    ref: { fontSize: 12.5, color: c.accentText!, fontFamily: "Inter_700Bold" },
     verse: { gap: 4, padding: 12, borderRadius: 14, borderLeftWidth: 4, borderLeftColor: c.accentGreen, backgroundColor: c.card },
     panel: { gap: 10, padding: 14, borderRadius: 16, backgroundColor: c.card },
     point: { flexDirection: "row", gap: 10, alignItems: "flex-start", minHeight: 32 },

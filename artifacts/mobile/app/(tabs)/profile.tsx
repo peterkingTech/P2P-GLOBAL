@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState } from "react";
 import {
   View,
@@ -19,6 +20,14 @@ import { useTranslation } from "react-i18next";
 import { useAuth, SpiritualGift } from "@/contexts/AuthContext";
 import { useData, getModuleProgressCounts } from "@/contexts/DataContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { hueTile, type Hue } from "@/lib/iconColors";
+
+// Each Profile row's icon colour in the black-and-white styles (lib/iconColors); other styles keep their grey.
+const ROW_HUE: Record<string, Hue> = {
+  "/my-p2p": "blue", "/my-discipleship/journal": "gold", "/library": "purple", "/notes": "teal", "/highlights": "orange",
+  "/settings/account": "blue", "/settings/notifications": "rose", "/settings/language": "teal", "/settings/privacy": "green",
+  "/get-started": "gold", "/connect/invite": "purple",
+};
 import { AppColors } from "@/constants/themes";
 import { HelpButton } from "@/components/HelpButton";
 import { shareInviteLink } from "@/lib/sharing";
@@ -29,7 +38,6 @@ import { GrainExplanationSheet } from "@/components/GrainExplanationSheet";
 import SkillsMultiSelect from "@/components/SkillsMultiSelect";
 import { skillLabel } from "@/constants/skillsTaxonomy";
 import { STAGES } from "@/constants/stages";
-import LivingTreeView from "@/components/growth/LivingTreeView";
 import { useGrowthStage } from "@/hooks/useGrowthStage";
 import "@/lib/i18n";
 import { publicLocationLabel, calledToValue } from "@/lib/publicIdentity";
@@ -38,6 +46,7 @@ import { GetStartedCard } from "@/components/GetStartedCard";
 import { InviteEncouragementCard } from "@/components/InviteEncouragementCard";
 import { showAlert, confirmAction } from "@/lib/alerts";
 import { withScreenBoundary } from "@/components/ScreenErrorBoundary";
+import TC from "@/constants/colors";
 
 const ALL_GIFTS: { key: SpiritualGift; label: string; icon: string }[] = [
   { key: "teaching", label: "Teaching", icon: "school" },
@@ -79,7 +88,7 @@ function makeStyles(c: AppColors) {
     avatarSection: { alignItems: "center", marginBottom: 24 },
     avatarCircle: {
       width: 80, height: 80, borderRadius: 40,
-      backgroundColor: "rgba(29,158,117,0.15)",
+      backgroundColor: withAlpha(c.accentGreen, 0.15),
       borderWidth: 3, borderColor: c.accentGreen,
       alignItems: "center", justifyContent: "center", marginBottom: 12,
     },
@@ -96,7 +105,7 @@ function makeStyles(c: AppColors) {
       padding: 16, marginBottom: 28, justifyContent: "space-around", alignItems: "center",
     },
     statItem: { alignItems: "center" },
-    statNum: { fontSize: 16, fontWeight: "700", color: c.primaryGreen, fontFamily: "Inter_700Bold" },
+    statNum: { fontSize: 16, fontWeight: "700", color: c.primaryText!, fontFamily: "Inter_700Bold" },
     statLabel: { fontSize: 11, color: c.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
     statDivider: { width: 1, height: 32, backgroundColor: c.borderBeige },
     treeMiniCard: {
@@ -106,7 +115,7 @@ function makeStyles(c: AppColors) {
     treeMiniImage: { width: "100%", height: 240, borderRadius: 14, overflow: "hidden" },
     treeMiniLabel: { fontSize: 15, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 6 },
     completionBadgeCard: {
-      backgroundColor: "rgba(224,164,65,0.1)", borderRadius: 14, borderWidth: 1, borderColor: "rgba(224,164,65,0.3)",
+      backgroundColor: withAlpha(c.amber, 0.1), borderRadius: 14, borderWidth: 1, borderColor: withAlpha(c.amber, 0.3),
       padding: 14, marginBottom: 16,
     },
     completionBadgeRow: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -123,33 +132,33 @@ function makeStyles(c: AppColors) {
     fullRowLabel: { flex: 1, fontSize: 15, color: c.textDark, fontFamily: "Inter_500Medium" },
     giftsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 28, alignItems: "center" },
     giftChip: {
-      backgroundColor: "rgba(29,158,117,0.1)",
+      backgroundColor: withAlpha(c.accentGreen, 0.1),
       borderRadius: 10, paddingHorizontal: 12, paddingVertical: 6,
-      borderWidth: 1, borderColor: "rgba(29,158,117,0.25)",
+      borderWidth: 1, borderColor: withAlpha(c.accentGreen, 0.25),
     },
-    giftChipText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_500Medium" },
+    giftChipText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_500Medium" },
     addGiftChip: {
       flexDirection: "row", alignItems: "center", gap: 4,
       borderRadius: 10, paddingHorizontal: 12, paddingVertical: 6,
       borderWidth: 1, borderStyle: "dashed", borderColor: c.accentGreen,
     },
-    addGiftChipText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_500Medium" },
+    addGiftChipText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_500Medium" },
     ksCard: {
       backgroundColor: c.card, borderRadius: 14, borderWidth: 1, borderColor: c.borderBeige,
       padding: 14, marginBottom: 16,
     },
     ksHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
     ksHeading: { fontSize: 12, fontWeight: "700", color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
-    ksPill: { backgroundColor: "rgba(29,158,117,0.12)", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
-    ksPillGold: { backgroundColor: "rgba(224,164,65,0.18)" },
-    ksPillText: { fontSize: 11, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    ksPill: { backgroundColor: withAlpha(c.accentGreen, 0.12), borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
+    ksPillGold: { backgroundColor: withAlpha(c.amber, 0.18) },
+    ksPillText: { fontSize: 11, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold" },
     ksPillTextGold: { color: c.upperRoomAmber },
     ksLine: { fontSize: 14, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold" },
     ksSubLine: { fontSize: 12, color: c.textMuted, marginTop: 3, fontFamily: "Inter_400Regular" },
     dashboardRow: {
       flexDirection: "row", alignItems: "center", gap: 12,
-      backgroundColor: "rgba(29,158,117,0.08)", borderRadius: 14,
-      borderWidth: 1, borderColor: "rgba(29,158,117,0.25)", padding: 14, marginBottom: 16,
+      backgroundColor: withAlpha(c.accentGreen, 0.08), borderRadius: 14,
+      borderWidth: 1, borderColor: withAlpha(c.accentGreen, 0.25), padding: 14, marginBottom: 16,
     },
     dashboardTitle: { fontSize: 14, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     dashboardSub: { fontSize: 11, color: c.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
@@ -190,7 +199,7 @@ function makeStyles(c: AppColors) {
       backgroundColor: c.card, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, paddingVertical: 10, paddingHorizontal: 6,
     },
     qrActionText: { fontSize: 12, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold", textAlign: "center" },
-    signOutText: { fontSize: 15, color: "#B91C1C", fontWeight: "600", fontFamily: "Inter_600SemiBold" },
+    signOutText: { fontSize: 15, color: TC.error!, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
     overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
     sheet: {
       backgroundColor: c.lightCream,
@@ -208,15 +217,15 @@ function makeStyles(c: AppColors) {
     categoryRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
     categoryChip: {
       paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10,
-      backgroundColor: "rgba(29,158,117,0.06)", borderWidth: 1, borderColor: c.borderBeige,
+      backgroundColor: withAlpha(c.accentGreen, 0.06), borderWidth: 1, borderColor: c.borderBeige,
     },
-    categoryChipActive: { backgroundColor: "rgba(29,158,117,0.15)", borderColor: c.accentGreen },
+    categoryChipActive: { backgroundColor: withAlpha(c.accentGreen, 0.15), borderColor: c.accentGreen },
     categoryChipText: { fontSize: 12, color: c.textMid, fontFamily: "Inter_500Medium" },
-    categoryChipTextActive: { color: c.accentGreen, fontWeight: "600" },
+    categoryChipTextActive: { color: c.accentText!, fontWeight: "600" },
     giftGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 8 },
     giftCard: {
       width: "47%", flexDirection: "row", alignItems: "center", gap: 8,
-      backgroundColor: "rgba(29,158,117,0.06)", borderRadius: 12,
+      backgroundColor: withAlpha(c.accentGreen, 0.06), borderRadius: 12,
       borderWidth: 1, borderColor: c.borderBeige, padding: 12,
     },
     giftCardSelected: { backgroundColor: c.accentGreen, borderColor: c.accentGreen },
@@ -421,15 +430,7 @@ function ProfileScreen() {
           displayName={profile?.displayName || "This person"}
         />
 
-        {/* Growth stage — the person's living tree (the real Meshy model of their verified stage, the
-            same renderer as Home); the tree and the label are the same milestone. Opens the Living Tree. */}
-        <View style={styles.treeMiniCard}>
-          <LivingTreeView stageIndex={growthStage} mode="tree" compact background={colors.card} style={styles.treeMiniImage}
-            onPress={() => router.push("/living-tree" as any)} accessibilityHint="Opens the Living Tree" />
-          <TouchableOpacity onPress={() => router.push("/living-tree" as any)} accessibilityRole="button" accessibilityLabel={`${STAGES[growthStage].name}. Open the Living Tree`}>
-            <Text style={styles.treeMiniLabel}>{STAGES[growthStage].name}</Text>
-          </TouchableOpacity>
-        </View>
+        {/* The growth tree and the My growth list live in Learning → My Growth (owner 2026-12-09: no duplication). */}
 
         {/* Completion badge */}
         {profile?.curriculumCompletedAt && (
@@ -500,27 +501,6 @@ function ProfileScreen() {
           <AppButton label={t("profile.add")} onPress={() => setSkillsOpen(true)} variant="outline" size="sm" icon="add" />
         </View>
 
-        {/* My growth — personal growth and discipleship (moved here from the
-            Home dashboard: growth card, Your Journey tiles and My P2P). */}
-        <Text style={styles.sectionTitle}>My growth</Text>
-        <View style={styles.settingsList}>
-          {[
-            { icon: "leaf-outline", label: "Growth journey", route: "/stages" },
-            { icon: "git-network-outline", label: "My Generational Forest", route: "/forest" },
-            { icon: "flower-outline", label: "My Living Tree", route: "/living-tree" },
-            { icon: "people-circle-outline", label: t("home.myDiscipleship"), route: "/my-discipleship" },
-            { icon: "people-outline", label: "My relationships", route: "/relationships" },
-            { icon: "git-branch-outline", label: "My discipleship lineage", route: "/lineage" },
-            { icon: "stats-chart-outline", label: t("home.myProgress"), route: "/progress" },
-          ].map((item) => (
-            <TouchableOpacity accessibilityRole="button" key={item.route} style={styles.settingsRow} activeOpacity={0.8} onPress={() => router.push(item.route as any)}>
-              <Ionicons name={item.icon as any} size={20} color={colors.textMid} />
-              <Text style={styles.settingsLabel}>{item.label}</Text>
-              <Ionicons name="chevron-forward" size={16} color={colors.borderBeige} />
-            </TouchableOpacity>
-          ))}
-        </View>
-
         {/* Be an Electronic Evangelist — stage-aware, with its own snooze (moved from Home). */}
         <InviteEncouragementCard modulesCompleted={modulesCompleted} />
 
@@ -535,7 +515,7 @@ function ProfileScreen() {
             { icon: "color-wand-outline", label: "My highlights", route: "/highlights" },
           ].map((item) => (
             <TouchableOpacity accessibilityRole="button" key={item.route} style={styles.settingsRow} activeOpacity={0.8} onPress={() => router.push(item.route as any)}>
-              <Ionicons name={item.icon as any} size={20} color={colors.textMid} />
+              <Ionicons name={item.icon as any} size={20} color={hueTile(ROW_HUE[item.route] ?? "sky", colors)?.fg ?? colors.textMid} />
               <Text style={styles.settingsLabel}>{item.label}</Text>
               <Ionicons name="chevron-forward" size={16} color={colors.borderBeige} />
             </TouchableOpacity>
@@ -593,12 +573,12 @@ function ProfileScreen() {
           activeOpacity={0.85}
           onPress={() => router.push("/settings/appearance" as any)}
           accessibilityRole="button"
-          accessibilityLabel={`Appearance. Currently ${style.name}. Tap to change your App Style.`}
+          accessibilityLabel={`Appearance. Currently ${style.name}. Tap to change your theme.`}
         >
           <Text style={styles.appearanceEmoji}>{style.emoji}</Text>
           <View style={{ flex: 1 }}>
             <Text style={styles.appearanceTitle}>{style.name}</Text>
-            <Text style={styles.appearanceSub}>Theme mode, App Style & illustrations</Text>
+            <Text style={styles.appearanceSub}>Themes & decoration</Text>
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.borderBeige} />
         </TouchableOpacity>
@@ -616,7 +596,7 @@ function ProfileScreen() {
             { icon: "person-add-outline", label: "Invite a Peer", route: "/connect/invite" },
           ].map((item) => (
             <TouchableOpacity accessibilityRole="button" key={item.label} style={styles.settingsRow} activeOpacity={0.8} onPress={() => router.push(item.route as any)}>
-              <Ionicons name={item.icon as any} size={20} color={colors.textMid} />
+              <Ionicons name={item.icon as any} size={20} color={hueTile(ROW_HUE[item.route] ?? "sky", colors)?.fg ?? colors.textMid} />
               <Text style={styles.settingsLabel}>{item.label}</Text>
               <Ionicons name="chevron-forward" size={16} color={colors.borderBeige} />
             </TouchableOpacity>

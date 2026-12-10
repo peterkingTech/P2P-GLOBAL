@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import FamilyIcon from "./FamilyIcon";
 import { colors, radii, spacing, type, MIN_TOUCH_TARGET } from "@/lib/togetherTheme";
+import { themedStyles } from "@/lib/themedStyles";
 
 interface Props {
   name: string;
@@ -55,7 +56,7 @@ export default function CompanionCard({ name, isGuide, speaking, muted, praying,
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   card: {
     flexDirection: "row", alignItems: "center", gap: spacing.sm, backgroundColor: colors.surfaceInset, borderRadius: radii.pill,
     paddingHorizontal: spacing.sm, minHeight: MIN_TOUCH_TARGET - 8, maxWidth: 160, borderWidth: 1.5, borderColor: "transparent",
@@ -65,4 +66,4 @@ const styles = StyleSheet.create({
   avatarText: { color: colors.growth, fontSize: 12, fontFamily: "Inter_700Bold" },
   name: { color: colors.textSecondary, ...type.caption, flexShrink: 1 },
   badges: { flexDirection: "row", alignItems: "center", gap: 4 },
-});
+}));

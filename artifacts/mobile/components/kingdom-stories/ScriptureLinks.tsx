@@ -29,7 +29,7 @@ export function ScriptureChips({ line, label = "Scripture" }: { line: string | n
         {links.map((l, i) => l.target ? (
           <TouchableOpacity key={i} onPress={() => open(l.target!)} style={[styles.chip, { borderColor: c.accentGreen }]}
             accessibilityRole="link" accessibilityLabel={`${l.label}. Opens in the P2P Bible`}>
-            <Text style={[styles.chipText, { color: c.accentGreen }]}>{l.label}</Text>
+            <Text style={[styles.chipText, { color: c.accentText! }]}>{l.label}</Text>
           </TouchableOpacity>
         ) : (
           <Text key={i} style={[styles.plain, { color: c.textMid }]}>{l.label}</Text>
@@ -48,7 +48,7 @@ export function ScriptureText({ text, style, label, labelStyle }: { text: string
     <Text style={style}>
       {label ? <Text style={labelStyle}>{label} </Text> : null}
       {runs.map((r, i) => r.target ? (
-        <Text key={i} onPress={() => open(r.target!)} style={{ color: c.accentGreen, textDecorationLine: "underline" }}
+        <Text key={i} onPress={() => open(r.target!)} style={{ color: c.accentText!, textDecorationLine: "underline" }}
           accessibilityRole="link" accessibilityLabel={`${r.text}. Opens in the P2P Bible`}>{r.text}</Text>
       ) : r.text)}
     </Text>

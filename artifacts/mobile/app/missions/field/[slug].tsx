@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -88,8 +89,8 @@ function makeStyles(c: AppColors) {
     locationText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_500Medium", marginTop: 4 },
     description: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 20, marginTop: 12 },
     focusRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
-    focusTag: { backgroundColor: "rgba(29,158,117,0.08)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-    focusTagText: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    focusTag: { backgroundColor: withAlpha(c.accentGreen, 0.08), borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+    focusTagText: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     sectionHeading: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 },
     prayerPointCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 12, gap: 4, marginBottom: 8 },
     prayerPointTitle: { fontSize: 13, color: c.textDark, fontFamily: "Inter_700Bold" },

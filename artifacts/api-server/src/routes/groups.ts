@@ -29,6 +29,7 @@ import { Router, type Request, type Response } from "express";
 import { createHash, randomBytes } from "node:crypto";
 import { supabaseServiceRole as db, verifyCaller } from "../lib/supabase";
 import { dispatchNotificationNow } from "../lib/pushDispatch";
+import { hasGranted, titlesByMember, type Capability } from "../lib/communityLeadership";
 
 const router = Router();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -82,6 +83,12 @@ async function adminOf(id: string, userId: string) {
   const r = await groupFor(id, userId);
   if (r.role !== "admin") throw new GroupError("Only group administrators can do that.", 403);
   return r;
+}
+/** An administrator — or a member explicitly given this permission with a leadership title (brief 2026-12-09). */
+async function adminOrGranted(id: string, userId: string, cap: Capability) {
+  const r = await groupFor(id, userId);
+  if (r.role === "admin" || (await hasGranted("private_group", id, userId, cap))) return r;
+  throw new GroupError("Only group administrators can do that.", 403);
 }
 async function addGroupMembers(groupId: string, actor: string, userIds: string[], role: "admin" | "member" = "member") {
   if (!userIds.length) return [];
@@ -234,6 +241,12 @@ async function communityAdmin(id: string, userId: string) {
   if (r === "member") throw new GroupError("Only community administrators can do that.", 403);
   return r;
 }
+async function communityAdminOrGranted(id: string, userId: string, cap: Capability) {
+  const r = await communityRole(id, userId);
+  if (!r) throw new GroupError("This community isn't available.", 404);
+  if (r !== "member" || (await hasGranted("community", id, userId, cap))) return r;
+  throw new GroupError("Only community administrators can do that.", 403);
+}
 async function addCommunityMembers(communityId: string, actor: string, userIds: string[]) {
   const existing = new Set(((must(await db.from("p2p_community_members").select("user_id").eq("community_id", communityId).in("user_id", userIds)) as { user_id: string }[])).map((r) => r.user_id));
   const fresh = userIds.filter((u) => !existing.has(u));
@@ -284,9 +297,10 @@ router.get("/communities/:id", async (req, res) => {
     const nameOf = new Map(prof.map((p) => [p.id, p]));
     const inGroup = new Map(((myGroups.data ?? []) as { conversation_id: string; role: string }[]).map((x) => [x.conversation_id, x.role]));
     const admin = role !== "member";
+    const titles = await titlesByMember("community", req.params.id);
     return ok(res, {
       id: c.id, name: c.name, description: c.description, photoUrl: c.photo_url, archived: !!c.archived_at, myRole: role,
-      members: ms.map((m) => ({ id: m.user_id, role: m.role, name: nameOf.get(m.user_id)?.full_name || "P2P participant", photoUrl: nameOf.get(m.user_id)?.photo_url ?? null })),
+      members: ms.map((m) => ({ id: m.user_id, role: m.role, name: nameOf.get(m.user_id)?.full_name || "P2P participant", photoUrl: nameOf.get(m.user_id)?.photo_url ?? null, titles: titles.get(m.user_id) ?? [] })),
       // Members see the groups they belong to; administrators see every group in the community.
       groups: ((groups.data ?? []) as Record<string, any>[]).filter((g) => admin || inGroup.has(g.id))
         .map((g) => ({ id: g.id, name: g.name, description: g.description, isAnnouncements: g.is_announcements, posting: g.posting, archived: !!g.archived_at, member: inGroup.has(g.id), myRole: inGroup.get(g.id) ?? null })),
@@ -297,8 +311,9 @@ router.get("/communities/:id", async (req, res) => {
 router.patch("/communities/:id", async (req, res) => {
   const userId = await caller(req, res); if (!userId) return;
   try {
-    await communityAdmin(req.params.id, userId);
     const b = req.body ?? {}, patch: Record<string, unknown> = {};
+    const cr = await communityAdminOrGranted(req.params.id, userId, "community.edit");
+    if (cr === "member" && b.archived !== undefined) throw new GroupError("Only community administrators can close a community.", 403);
     if (typeof b.name === "string") { const n = text(b.name, 80); if (!n) throw new GroupError("Give the community a name."); patch.name = n; }
     if (typeof b.description === "string") patch.description = text(b.description, 1000) || null;
     if (typeof b.photoUrl === "string" || b.photoUrl === null) patch.photo_url = b.photoUrl || null;
@@ -313,7 +328,7 @@ router.patch("/communities/:id", async (req, res) => {
 router.post("/communities/:id/members", async (req, res) => {
   const userId = await caller(req, res); if (!userId) return;
   try {
-    await communityAdmin(req.params.id, userId);
+    await communityAdminOrGranted(req.params.id, userId, "members.invite");
     const blocked = await blockedWith(userId);
     const want = ids(req.body?.userIds).filter((u) => !blocked.has(u));
     await profilesExist(want);
@@ -371,12 +386,13 @@ router.get("/:id", async (req, res) => {
     const prof = (must(await db.from("p2p_profiles").select("id,full_name,photo_url").in("id", mem.map((m) => m.user_id))) as { id: string; full_name: string | null; photo_url: string | null }[]);
     const nameOf = new Map(prof.map((p) => [p.id, p]));
     const community = g.community_id ? (must(await db.from("p2p_communities").select("id,name").eq("id", g.community_id).maybeSingle()) as { id: string; name: string } | null) : null;
+    const titles = await titlesByMember("private_group", g.id);
     return ok(res, {
       id: g.id, name: g.name, description: g.description, photoUrl: g.photo_url, createdAt: g.created_at, archived: !!g.archived_at, posting: g.posting,
       isAnnouncements: g.is_announcements, community, myRole: role,
       // Who evaluates participants here (migration 264; "leader" until it is applied).
       evaluationMode: (g as { evaluation_mode?: string }).evaluation_mode === "peer" ? "peer" : "leader",
-      members: mem.map((m) => ({ id: m.user_id, role: m.role, name: nameOf.get(m.user_id)?.full_name || "P2P participant", photoUrl: nameOf.get(m.user_id)?.photo_url ?? null, isMe: m.user_id === userId }))
+      members: mem.map((m) => ({ id: m.user_id, role: m.role, name: nameOf.get(m.user_id)?.full_name || "P2P participant", photoUrl: nameOf.get(m.user_id)?.photo_url ?? null, isMe: m.user_id === userId, titles: titles.get(m.user_id) ?? [] }))
         .sort((a, b) => (a.role === b.role ? a.name.localeCompare(b.name) : a.role === "admin" ? -1 : 1)),
     });
   } catch (e) { return fail(res, e); }
@@ -385,8 +401,11 @@ router.get("/:id", async (req, res) => {
 router.patch("/:id", async (req, res) => {
   const userId = await caller(req, res); if (!userId) return;
   try {
-    await adminOf(req.params.id, userId);
     const b = req.body ?? {}, patch: Record<string, unknown> = {};
+    // Name, description and photo: administrators, or a member given "Edit community details" with a title.
+    // Posting, closing and evaluation stay with administrators.
+    const r = await adminOrGranted(req.params.id, userId, "community.edit");
+    if (r.role !== "admin" && (b.posting !== undefined || b.archived !== undefined || b.evaluationMode !== undefined)) throw new GroupError("Only group administrators can change these settings.", 403);
     if (typeof b.name === "string") { const n = text(b.name, 80); if (!n) throw new GroupError("Give the group a name."); patch.name = n; }
     if (typeof b.description === "string") patch.description = text(b.description, 1000) || null;
     if (typeof b.photoUrl === "string" || b.photoUrl === null) patch.photo_url = b.photoUrl || null;
@@ -407,7 +426,7 @@ router.patch("/:id", async (req, res) => {
 router.post("/:id/members", async (req, res) => {
   const userId = await caller(req, res); if (!userId) return;
   try {
-    const { g } = await adminOf(req.params.id, userId);
+    const { g } = await adminOrGranted(req.params.id, userId, "members.invite");
     if (g.archived_at) throw new GroupError("This group has closed.", 410);
     const blocked = await blockedWith(userId);
     let want = ids(req.body?.userIds).filter((u) => !blocked.has(u));
@@ -464,12 +483,12 @@ router.post("/:id/admins", async (req, res) => {
 async function targetAdmin(req: Request, userId: string): Promise<{ type: "group" | "community"; id: string; name: string; communityId: string | null }> {
   const id = String(req.params.id);
   if (req.query.type === "community") {
-    await communityAdmin(id, userId);
+    await communityAdminOrGranted(id, userId, "members.invite");
     const c = must(await db.from("p2p_communities").select("name,archived_at").eq("id", id).single()) as { name: string; archived_at: string | null };
     if (c.archived_at) throw new GroupError("This community has closed.", 410);
     return { type: "community", id, name: c.name, communityId: null };
   }
-  const { g } = await adminOf(id, userId);
+  const { g } = await adminOrGranted(id, userId, "members.invite");
   if (g.archived_at) throw new GroupError("This group has closed.", 410);
   return { type: "group", id: g.id, name: g.name ?? "Group", communityId: g.community_id };
 }

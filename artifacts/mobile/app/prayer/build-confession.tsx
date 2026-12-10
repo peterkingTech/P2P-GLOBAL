@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState, useEffect, useCallback } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Switch } from "react-native";
 import { useRouter } from "expo-router";
@@ -8,6 +9,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { AppColors } from "@/constants/themes";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 const TIME_PRESETS = [
   { label: "6:00 AM", hour: 6, minute: 0 },
@@ -143,7 +145,7 @@ export default function BuildConfessionScreen() {
             placeholderTextColor={colors.upperRoomMuted}
           />
           <TouchableOpacity accessibilityLabel="Add" accessibilityRole="button" hitSlop={10} style={styles.customAddBtn} onPress={addCustomLine}>
-            <Ionicons name="add" size={18} color="#100B06" />
+            <Ionicons name="add" size={18} color={colors.upperRoomOnAmber} />
           </TouchableOpacity>
         </View>
 
@@ -165,7 +167,7 @@ export default function BuildConfessionScreen() {
                   <Ionicons name="arrow-down" size={16} color={i === lines.length - 1 ? colors.upperRoomBorder : colors.upperRoomMuted} />
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityLabel="Close" accessibilityRole="button" hitSlop={10} onPress={() => removeLine(i)}>
-                  <Ionicons name="close-circle" size={18} color="#C0392B" />
+                  <Ionicons name="close-circle" size={18} color={TC.error!} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -226,7 +228,7 @@ function makeStyles(c: AppColors) {
     lineText: { fontSize: 13, color: c.upperRoomCream, fontFamily: "Inter_500Medium" },
     lineRef: { fontSize: 11, color: c.upperRoomAmber, fontFamily: "Inter_400Regular", marginTop: 2 },
     lineActions: { flexDirection: "row", gap: 10 },
-    previewCard: { backgroundColor: "rgba(224,164,65,0.08)", borderWidth: 1, borderColor: "rgba(224,164,65,0.25)", borderRadius: 14, padding: 16, marginTop: 12, gap: 8 },
+    previewCard: { backgroundColor: withAlpha(c.upperRoomAmber, 0.08), borderWidth: 1, borderColor: withAlpha(c.upperRoomAmber, 0.25), borderRadius: 14, padding: 16, marginTop: 12, gap: 8 },
     previewLabel: { fontSize: 11, fontWeight: "700", color: c.upperRoomAmber, fontFamily: "Inter_700Bold", textTransform: "uppercase", marginBottom: 4 },
     previewLine: { fontSize: 14, color: c.upperRoomCream, fontFamily: "Inter_400Regular", lineHeight: 21 },
     notifRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 24, backgroundColor: c.upperRoomCard, borderWidth: 1, borderColor: c.upperRoomBorder, borderRadius: 12, padding: 14 },
@@ -236,6 +238,6 @@ function makeStyles(c: AppColors) {
     timePresetChip: { borderWidth: 1, borderColor: c.upperRoomBorder, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7 },
     timePresetChipActive: { backgroundColor: c.upperRoomAmber, borderColor: c.upperRoomAmber },
     timePresetText: { fontSize: 12, color: c.upperRoomMuted, fontFamily: "Inter_500Medium" },
-    timePresetTextActive: { color: "#100B06", fontWeight: "700" },
+    timePresetTextActive: { color: c.upperRoomOnAmber!, fontWeight: "700" },
   });
 }

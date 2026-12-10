@@ -10,6 +10,7 @@ import SaveScriptureSheet, { type SaveTarget } from "@/components/library/SaveSc
 import { bibleRoute, getLibrary, removeBookmark, type Bookmark } from "@/lib/bibleReaderApi";
 import { favouritePassage, listSaved, updateSaved, MEMORISATION_LABEL, type Memorisation, type SavedScripture } from "@/lib/scriptureLibraryApi";
 import { playRefs } from "@/lib/listen/playlistSession";
+import TC from "@/constants/colors";
 
 // My Saved Scriptures — every passage I saved, with my own title, tags and
 // memorisation status (all private to me). Search, filter, sort; select
@@ -163,8 +164,8 @@ function makeStyles(c: AppColors) {
     search: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 46, paddingHorizontal: 12, borderRadius: 14, backgroundColor: c.card },
     input: { flex: 1, minHeight: 44, color: c.textDark, fontFamily: "Inter_400Regular", fontSize: 15 },
     hint: { fontSize: 12.5, lineHeight: 17, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    notice: { fontSize: 13, lineHeight: 18, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
-    error: { fontSize: 13, color: "#C0392B", fontFamily: "Inter_500Medium" },
+    notice: { fontSize: 13, lineHeight: 18, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
+    error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium" },
     empty: { alignItems: "center", gap: 8, padding: 22, borderRadius: 18, backgroundColor: c.card, marginTop: 6 },
     emptyTitle: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
     emptyText: { fontSize: 13.5, lineHeight: 19, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center" },

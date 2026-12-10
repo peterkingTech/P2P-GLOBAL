@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, Interactio
 import { Ionicons } from "@expo/vector-icons";
 import { usePathname } from "expo-router";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { STAGES } from "@/constants/stages";
 import { AppButton, IconButton } from "@/components/ui";
 import TreeModelViewer, { type TreeModelViewerHandle, type TreeViewerStatus } from "@/components/growth/TreeModelViewer";
@@ -155,7 +156,7 @@ export default function LivingTreeView({ stageIndex, mode = "tree", compact = fa
     <View style={[styles.overlay, { backgroundColor: background }]}>
       <Ionicons name="cloud-offline-outline" size={compact ? 22 : 28} color={colors.textMuted} />
       <Text style={styles.overlayText}>{status.message ?? "The tree couldn't be loaded."}</Text>
-      <AppButton label="Try again" onPress={retry} variant="secondary" size="sm" palette="fixedLight" />
+      <AppButton label="Try again" onPress={retry} variant="secondary" size="sm" />
     </View>
   ) : null;
   // A card: the tree is one button (the 3D page takes no touches, so the page scrolls past it); Try again
@@ -195,11 +196,11 @@ export default function LivingTreeView({ stageIndex, mode = "tree", compact = fa
       ) : null}
       {!compact && status.state !== "loading" && status.state !== "error" ? (
         <View style={styles.controls}>
-          <IconButton variant="tinted" palette="fixedLight" icon="add" accessibilityLabel="Zoom in" onPress={() => viewer.current?.zoom(0.75)} />
-          <IconButton variant="tinted" palette="fixedLight" icon="remove" accessibilityLabel="Zoom out" onPress={() => viewer.current?.zoom(1.33)} />
-          <IconButton variant="tinted" palette="fixedLight" icon="scan-outline" accessibilityLabel="Reset the view" onPress={() => { setView("full"); viewer.current?.reset(); }} />
+          <IconButton variant="tinted" icon="add" accessibilityLabel="Zoom in" onPress={() => viewer.current?.zoom(0.75)} />
+          <IconButton variant="tinted" icon="remove" accessibilityLabel="Zoom out" onPress={() => viewer.current?.zoom(1.33)} />
+          <IconButton variant="tinted" icon="scan-outline" accessibilityLabel="Reset the view" onPress={() => { setView("full"); viewer.current?.reset(); }} />
           {showViewControls && !reduceMotion ? (
-            <IconButton variant="tinted" palette="fixedLight" icon={windOn ? "leaf" : "leaf-outline"} accessibilityLabel={windOn ? "Stop the leaves moving" : "Let the leaves move in the wind"} onPress={toggleWind} />
+            <IconButton variant="tinted" icon={windOn ? "leaf" : "leaf-outline"} accessibilityLabel={windOn ? "Stop the leaves moving" : "Let the leaves move in the wind"} onPress={toggleWind} />
           ) : null}
           {extraControls}
         </View>
@@ -208,7 +209,7 @@ export default function LivingTreeView({ stageIndex, mode = "tree", compact = fa
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   stage: { overflow: "hidden", flex: 1 },
   overlay: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center", gap: 10, padding: 24, opacity: 0.94 },
   overlayText: { fontSize: 14, fontFamily: "Inter_500Medium", color: colors.textMid, textAlign: "center" },
@@ -222,4 +223,4 @@ const styles = StyleSheet.create({
   meaningText: { flex: 1, fontSize: 13.5, color: colors.textDark, fontFamily: "Inter_500Medium", paddingVertical: 10 },
   detail: { position: "absolute", left: 14, top: 14, fontSize: 12.5, fontFamily: "Inter_500Medium", color: colors.textMid, backgroundColor: "rgba(255,255,255,0.85)", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, overflow: "hidden" },
   cluster: { position: "absolute", left: 14, top: 60, fontSize: 12.5, fontFamily: "Inter_600SemiBold", color: colors.textMid, backgroundColor: "rgba(255,255,255,0.85)", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, overflow: "hidden" },
-});
+}));

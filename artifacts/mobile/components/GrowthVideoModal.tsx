@@ -5,6 +5,7 @@ import { useEventListener } from "expo";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { GROWTH_VIDEO_SOURCE } from "@/constants/growthVideo";
 
 
@@ -91,7 +92,7 @@ export function GrowthVideoModal({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#0B0B0B" },
   closeBtn: {
     position: "absolute",
@@ -136,4 +137,4 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Inter_400Regular",
   },
-});
+}));

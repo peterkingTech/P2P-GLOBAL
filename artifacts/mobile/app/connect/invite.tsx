@@ -11,6 +11,7 @@ import { shareInviteLink } from "@/lib/sharing";
 import { recordInviteShared } from "@/lib/inviteEncouragement";
 import { grainLabel } from "@/lib/grain";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 
@@ -86,8 +87,8 @@ export default function InvitePeer() {
           </Text>
         </View>
 
-        <AppButton label="Invite a Peer" onPress={() => { void handleShare(); }} size="lg" icon="share-outline" disabled={!!busy} loading={busy === "share"} style={{ width: "100%", marginBottom: 12 }} palette="fixedLight" />
-        <AppButton label={copied ? "Link copied" : "Copy my invite link"} onPress={() => { void handleCopy(); }} variant="outline" size="lg" icon={copied ? "checkmark" : "copy-outline"} disabled={!!busy} loading={busy === "copy"} style={{ width: "100%" }} palette="fixedLight" />
+        <AppButton label="Invite a Peer" onPress={() => { void handleShare(); }} size="lg" icon="share-outline" disabled={!!busy} loading={busy === "share"} style={{ width: "100%", marginBottom: 12 }} />
+        <AppButton label={copied ? "Link copied" : "Copy my invite link"} onPress={() => { void handleCopy(); }} variant="outline" size="lg" icon={copied ? "checkmark" : "copy-outline"} disabled={!!busy} loading={busy === "copy"} style={{ width: "100%" }} />
 
         {!!grain && <Text style={styles.grain}>{grain}</Text>}
       </ScrollView>
@@ -95,7 +96,7 @@ export default function InvitePeer() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.lightCream },
   container: { alignItems: "center", padding: 24, paddingTop: 40, gap: 8 },
   seed: { fontSize: 40 },
@@ -108,4 +109,4 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", marginBottom: 8 },
   cardBody: { fontSize: 14, color: colors.textMuted, fontFamily: "Inter_400Regular", lineHeight: 21 },
   grain: { marginTop: 16, fontSize: 13, color: colors.textMuted, fontFamily: "Inter_500Medium" },
-});
+}));

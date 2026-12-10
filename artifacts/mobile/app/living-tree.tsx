@@ -16,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, ForestNode } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import { STAGES, PERSONAL_STAGE_COUNT } from "@/constants/stages";
 import { getWatchGrowthPlan } from "@/constants/growthVideo";
@@ -202,14 +203,14 @@ export default function LivingTreeScreen() {
             showViewControls
             style={{ width: screenWidth, height: heroHeight }}
             extraControls={
-              <IconButton variant="tinted" palette="fixedLight" icon="expand-outline" accessibilityLabel="Open full screen"
+              <IconButton variant="tinted" icon="expand-outline" accessibilityLabel="Open full screen"
                 onPress={() => router.push({ pathname: "/tree-3d", params: { stage: String(stageIndex), mine: "1" } } as any)} />
             }
           />
           <View style={styles.videoHeroLabel} pointerEvents="none">
             <Text style={styles.videoHeroText}>{stage.name}</Text>
           </View>
-          <AppButton label="Watch full growth story" onPress={() => handleWatchGrowth()} size="sm" icon="play" style={{ position: "absolute", top: 14, right: 14 }} palette="fixedLight" />
+          <AppButton label="Watch full growth story" onPress={() => handleWatchGrowth()} size="sm" icon="play" style={{ position: "absolute", top: 14, right: 14 }} />
         </View>
       )}
 
@@ -235,7 +236,7 @@ export default function LivingTreeScreen() {
           <View style={styles.treeSceneCard}>
             <Text style={styles.treeStageName}>{t("myGrowth.title")}</Text>
             <Text style={styles.treeStageDesc}>{t("myGrowth.intro")}</Text>
-            <AppButton label={t("myGrowth.title")} icon="leaf-outline" onPress={() => router.push("/my-growth" as any)} palette="fixedLight" style={{ alignSelf: "flex-start", marginTop: 6 }} />
+            <AppButton label={t("myGrowth.title")} icon="leaf-outline" onPress={() => router.push("/my-growth" as any)} style={{ alignSelf: "flex-start", marginTop: 6 }} />
           </View>
 
           {/* Botanical development — kept apart from the Growth Stage: how the tree looks, never a rank */}
@@ -250,7 +251,7 @@ export default function LivingTreeScreen() {
               </View>
             ))}
             <Text style={styles.botanyNote}>{botany.note}</Text>
-            <AppButton label="How My Tree Grows" icon="leaf-outline" size="sm" variant="secondary" palette="fixedLight" style={{ alignSelf: "flex-start", marginTop: 4 }}
+            <AppButton label="How My Tree Grows" icon="leaf-outline" size="sm" variant="secondary" style={{ alignSelf: "flex-start", marginTop: 4 }}
               onPress={() => router.push("/botanical" as any)} />
           </View>
 
@@ -324,12 +325,12 @@ export default function LivingTreeScreen() {
             </View>
           )}
 
-          <AppButton label="View My Forest" onPress={() => setTab("forest")} variant="secondary" icon="chevron-forward" iconPosition="trailing" style={{ marginBottom: 8 }} palette="fixedLight" />
+          <AppButton label="View My Forest" onPress={() => setTab("forest")} variant="secondary" icon="chevron-forward" iconPosition="trailing" style={{ marginBottom: 8 }} />
 
-          <AppButton label="Your growth journey" onPress={() => router.push("/stages")} variant="secondary" icon="chevron-forward" iconPosition="trailing" style={{ marginBottom: 8 }} palette="fixedLight" />
+          <AppButton label="Your growth journey" onPress={() => router.push("/stages")} variant="secondary" icon="chevron-forward" iconPosition="trailing" style={{ marginBottom: 8 }} />
           {/* From the verified ledger: each fruit one contribution; the story from recorded events only. */}
-          <AppButton label="Fruit Harvest" onPress={() => router.push("/fruit-harvest" as any)} variant="secondary" icon="nutrition-outline" style={{ marginBottom: 8 }} palette="fixedLight" />
-          <AppButton label="Growth Story" onPress={() => router.push("/growth-timeline" as any)} variant="secondary" icon="time-outline" style={{ marginBottom: 8 }} palette="fixedLight" />
+          <AppButton label="Fruit Harvest" onPress={() => router.push("/fruit-harvest" as any)} variant="secondary" icon="nutrition-outline" style={{ marginBottom: 8 }} />
+          <AppButton label="Growth Story" onPress={() => router.push("/growth-timeline" as any)} variant="secondary" icon="time-outline" style={{ marginBottom: 8 }} />
         </ScrollView>
       ) : (
         <View style={{ flex: 1 }}>
@@ -377,8 +378,8 @@ export default function LivingTreeScreen() {
               {forestNodes.map((node) => (
                 <NodeCard key={node.id} node={node} depth={0} />
               ))}
-              <AppButton label="View Full Forest" onPress={() => router.push("/forest" as any)} icon="chevron-forward" iconPosition="trailing" style={{ marginTop: 8 }} palette="fixedLight" />
-              <AppButton label="My discipleship lineage" onPress={() => router.push("/lineage" as any)} variant="secondary" icon="git-network-outline" style={{ marginTop: 8 }} palette="fixedLight" />
+              <AppButton label="View Full Forest" onPress={() => router.push("/forest" as any)} icon="chevron-forward" iconPosition="trailing" style={{ marginTop: 8 }} />
+              <AppButton label="My discipleship lineage" onPress={() => router.push("/lineage" as any)} variant="secondary" icon="git-network-outline" style={{ marginTop: 8 }} />
             </ScrollView>
           )}
         </View>
@@ -407,7 +408,7 @@ export default function LivingTreeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.lightCream },
   content: { paddingHorizontal: 20 },
 
@@ -419,7 +420,7 @@ const styles = StyleSheet.create({
   treeStageDesc: { fontSize: 12, color: colors.textMid, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 2, marginBottom: 10 },
   treeStageProgressBg: { width: "80%", height: 5, backgroundColor: colors.progressTrack, borderRadius: 3, overflow: "hidden", marginBottom: 12 },
   treeStageProgressFill: { height: 5, backgroundColor: colors.accentGreen, borderRadius: 3 },
-  limitNote: { flexDirection: "row", gap: 6, alignItems: "flex-start", backgroundColor: "rgba(186,117,23,0.08)", borderRadius: 10, padding: 8, marginBottom: 10, alignSelf: "stretch" },
+  limitNote: { flexDirection: "row", gap: 6, alignItems: "flex-start", backgroundColor: `${colors.amber}14`, borderRadius: 10, padding: 8, marginBottom: 10, alignSelf: "stretch" },
   limitNoteText: { flex: 1, fontSize: 12, fontFamily: "Inter_500Medium", color: colors.textMid },
   fruitSection: { alignSelf: "stretch", gap: 8 },
   fruitHeading: { fontSize: 13, fontFamily: "Inter_700Bold", color: colors.textDark },
@@ -428,10 +429,10 @@ const styles = StyleSheet.create({
   fruitChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: 18, justifyContent: "center", backgroundColor: colors.lightCream, borderWidth: 1, borderColor: colors.borderBeige },
   fruitChipText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.textDark },
   accessibleToggle: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 12 },
-  accessibleToggleText: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  accessibleToggleText: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
 
   back: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 8, marginLeft: 20, marginBottom: 8, alignSelf: "flex-start" },
-  backLabel: { fontSize: 15, color: colors.primaryGreen, fontFamily: "Inter_500Medium" },
+  backLabel: { fontSize: 15, color: colors.primaryText!, fontFamily: "Inter_500Medium" },
 
   segmentRow: {
     flexDirection: "row", marginHorizontal: 20, marginBottom: 12,
@@ -443,7 +444,7 @@ const styles = StyleSheet.create({
   segmentTextActive: { color: "#fff" },
 
   introLabel: { fontSize: 10, letterSpacing: 1.5, color: colors.amber, fontFamily: "Inter_600SemiBold", textAlign: "center", marginBottom: 6 },
-  pageTitle: { fontSize: 26, fontWeight: "700", color: colors.primaryGreen, fontFamily: "Inter_700Bold", textAlign: "center", marginBottom: 10 },
+  pageTitle: { fontSize: 26, fontWeight: "700", color: colors.primaryText!, fontFamily: "Inter_700Bold", textAlign: "center", marginBottom: 10 },
   pageDesc: { fontSize: 14, color: colors.textMid, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 22, marginBottom: 20 },
 
   statRowsCard: {
@@ -452,7 +453,7 @@ const styles = StyleSheet.create({
   },
   statRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14 },
   statRowLabel: { fontSize: 14, color: colors.textMid, fontFamily: "Inter_500Medium" },
-  statRowValue: { fontSize: 16, fontWeight: "700", color: colors.primaryGreen, fontFamily: "Inter_700Bold" },
+  statRowValue: { fontSize: 16, fontWeight: "700", color: colors.primaryText!, fontFamily: "Inter_700Bold" },
   statRowDivider: { height: 1, backgroundColor: colors.borderBeige, marginHorizontal: 16 },
 
   stageCard: { backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.borderBeige, padding: 16, marginBottom: 16 },
@@ -509,10 +510,10 @@ const styles = StyleSheet.create({
   grewChips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
     flexDirection: "row", alignItems: "center", gap: 5,
-    backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5,
-    borderWidth: 1, borderColor: "rgba(29,158,117,0.2)",
+    backgroundColor: `${colors.accentGreen}1a`, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5,
+    borderWidth: 1, borderColor: `${colors.accentGreen}33`,
   },
-  chipText: { fontSize: 12, color: colors.accentGreen, fontFamily: "Inter_500Medium" },
+  chipText: { fontSize: 12, color: colors.accentText!, fontFamily: "Inter_500Medium" },
 
   forestHeader: { paddingHorizontal: 20 },
   nationsCard: { borderRadius: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, padding: 12, gap: 4, marginBottom: 12 },
@@ -521,7 +522,7 @@ const styles = StyleSheet.create({
   nationsText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_400Regular", lineHeight: 18 },
   stageBanner: {
     flexDirection: "row", gap: 10, alignItems: "center",
-    backgroundColor: "rgba(29,158,117,0.08)", borderRadius: 14, borderWidth: 1, borderColor: "rgba(29,158,117,0.25)",
+    backgroundColor: `${colors.accentGreen}14`, borderRadius: 14, borderWidth: 1, borderColor: `${colors.accentGreen}40`,
     padding: 12, marginBottom: 12,
   },
   stageBannerNations: { backgroundColor: "rgba(201,180,138,0.12)", borderColor: "rgba(201,180,138,0.35)" },
@@ -540,12 +541,12 @@ const styles = StyleSheet.create({
     flex: 1, backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.borderBeige,
     padding: 12, flexDirection: "row", gap: 10, alignItems: "center",
   },
-  rootNode: { borderColor: colors.accentGreen, backgroundColor: "rgba(29,158,117,0.06)" },
+  rootNode: { borderColor: colors.accentGreen, backgroundColor: `${colors.accentGreen}0f` },
   avatarCircle: { width: 38, height: 38, borderRadius: 19, borderWidth: 2, backgroundColor: colors.cardBeige, alignItems: "center", justifyContent: "center" },
   avatarInitial: { fontSize: 16, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   nodeName: { fontSize: 13, fontWeight: "600", color: colors.textDark, fontFamily: "Inter_600SemiBold" },
   nodeRealName: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 1 },
-  rootNodeName: { color: colors.primaryGreen },
+  rootNodeName: { color: colors.primaryText! },
   nodeMeta: { flexDirection: "row", gap: 8, marginTop: 4, alignItems: "center" },
   rolePill: { borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
   roleText: { fontSize: 10, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
@@ -554,4 +555,4 @@ const styles = StyleSheet.create({
   levelText: { fontSize: 11, fontWeight: "700", color: colors.textMid, fontFamily: "Inter_700Bold" },
   children: { flexDirection: "row", marginTop: 4 },
   branchLine: { width: 2, backgroundColor: colors.borderBeige, marginLeft: 28, marginRight: 8, borderRadius: 1 },
-});
+}));

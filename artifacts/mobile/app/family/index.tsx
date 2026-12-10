@@ -12,6 +12,8 @@ import {
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 import { EvaluationModePicker, type EvaluationMode } from "@/components/learning/EvaluationModePicker";
+import LeadershipTitlePicker from "@/components/leadership/LeadershipTitlePicker";
+import { DEFAULT_CREATOR_TITLE, saveCreatorTitle, type TitleChoice } from "@/lib/leadershipApi";
 import { IntroVideoGate } from "@/components/introVideo/useIntroVideo";
 
 
@@ -36,6 +38,8 @@ export default function MyFamiliesScreen() {
   // on the auth context being ready before fetching; this screen was the
   // one place that didn't.
   const { isLoading: authLoading, user } = useAuth();
+  // The creator's leadership title (display only — they are still the Family Shepherd).
+  const [myTitle, setMyTitle] = useState<TitleChoice | null>(DEFAULT_CREATOR_TITLE.family);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -74,6 +78,7 @@ export default function MyFamiliesScreen() {
     setCreating(true);
     try {
       const family = await createFamily(newFamilyName.trim(), newEvaluationMode);
+      await saveCreatorTitle("family", family.id, user?.id, myTitle);
       setNewFamilyName("");
       setShowCreateForm(false);
       await load();
@@ -162,7 +167,7 @@ export default function MyFamiliesScreen() {
               <Text style={styles.emptyTitle}>Couldn't load your Family Circles</Text>
               <Text style={styles.emptyText}>{loadError}</Text>
               <TouchableOpacity accessibilityRole="button" onPress={load} style={{ marginTop: 10 }}>
-                <Text style={{ color: c.accentGreen, fontWeight: "600" }}>Try again</Text>
+                <Text style={{ color: c.accentText!, fontWeight: "600" }}>Try again</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -184,6 +189,10 @@ export default function MyFamiliesScreen() {
               value={newFamilyName}
               onChangeText={setNewFamilyName}
             />
+            <View style={{ marginTop: 12 }}>
+              <LeadershipTitlePicker kind="family" value={myTitle} onChange={setMyTitle} allowClear label="Your leadership title"
+                help="How your family will see you. You'll still be the Family Shepherd, whatever title you choose." />
+            </View>
             <View style={{ marginTop: 12 }}>
               <EvaluationModePicker mode={newEvaluationMode} canChange group="family" onChange={(m) => setNewEvaluationMode(m)} />
             </View>
@@ -237,6 +246,6 @@ function makeStyles(c: AppColors) {
     familyCardSub: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
 
     addFamilyRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 12 },
-    addFamilyText: { fontSize: 14, fontWeight: "600", color: c.primaryGreen, fontFamily: "Inter_600SemiBold" },
+    addFamilyText: { fontSize: 14, fontWeight: "600", color: c.primaryText!, fontFamily: "Inter_600SemiBold" },
   });
 }

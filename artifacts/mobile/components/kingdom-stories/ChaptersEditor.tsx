@@ -2,12 +2,14 @@ import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import {
   addChapter, updateChapter, deleteChapter, reorderChapters, addKingdomStorySource, deleteKingdomStorySource, updateKingdomStoryMedia,
   CHAPTER_ITEMS, type KingdomStory, type KingdomStoryChapter, type ChapterInput,
 } from "@/lib/kingdomStoriesApi";
 import { AppButton } from "@/components/ui";
 import { confirmAction } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 // Chapters of a Kingdom Story (editor). Saves each field when the editor
 // leaves it, like the rest of the story editor. A chapter is complete — and
@@ -35,7 +37,7 @@ function ItemsEditor({ label, values, locked, onSave }: { label: string; values:
   const filled = items.filter((x) => x.trim()).length;
   return (
     <View style={{ gap: 6 }}>
-      <Text style={styles.fieldLabel}>{label} <Text style={[styles.counter, filled === CHAPTER_ITEMS && { color: colors.accentGreen }]}>{filled}/{CHAPTER_ITEMS}</Text></Text>
+      <Text style={styles.fieldLabel}>{label} <Text style={[styles.counter, filled === CHAPTER_ITEMS && { color: colors.accentText! }]}>{filled}/{CHAPTER_ITEMS}</Text></Text>
       {items.map((v, i) => (
         <View key={i} style={styles.itemRow}>
           <Text style={styles.itemNum}>{i + 1}</Text>
@@ -181,7 +183,7 @@ function ChapterCard({ story, chapter, index, count, locked, onChanged, onError 
               </View>
               {!locked && (
                 <TouchableOpacity accessibilityRole="button" hitSlop={10} onPress={async () => { try { await deleteKingdomStorySource(story.id, s.id); await onChanged(); } catch (e) { onError("Couldn't remove source", e); } }} accessibilityLabel="Remove source">
-                  <Ionicons name="trash-outline" size={14} color="#B91C1C" />
+                  <Ionicons name="trash-outline" size={14} color={TC.error!} />
                 </TouchableOpacity>
               )}
             </View>
@@ -191,7 +193,7 @@ function ChapterCard({ story, chapter, index, count, locked, onChanged, onError 
               <TextInput style={styles.input} value={srcTitle} onChangeText={setSrcTitle} placeholder="Source title (a real, checkable source)" placeholderTextColor={colors.textMuted} />
               <View style={{ flexDirection: "row", gap: 8 }}>
                 <TextInput style={[styles.input, { flex: 1 }]} value={srcPublisher} onChangeText={setSrcPublisher} placeholder="Publisher (optional)" placeholderTextColor={colors.textMuted} />
-                <AppButton label="Add" onPress={addSource} palette="fixedLight" />
+                <AppButton label="Add" onPress={addSource} />
               </View>
             </>
           )}
@@ -236,22 +238,22 @@ export default function ChaptersEditor(props: Props) {
         <ChapterCard key={`${ch.id}:${ch.chapterNumber}`} {...props} chapter={ch} index={i} count={chapters.length} />
       ))}
       {!props.locked && (
-        <AppButton label="Add chapter" onPress={async () => { try { await addChapter(props.story.id, { title: "" }); await props.onChanged(); } catch (e) { props.onError("Couldn't add chapter", e); } }} variant="outline" icon="add" style={{ alignSelf: "flex-start" }} palette="fixedLight" />
+        <AppButton label="Add chapter" onPress={async () => { try { await addChapter(props.story.id, { title: "" }); await props.onChanged(); } catch (e) { props.onError("Couldn't add chapter", e); } }} variant="outline" icon="add" style={{ alignSelf: "flex-start" }} />
       )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   heading: { fontSize: 12, fontWeight: "700", color: colors.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 22 },
   subHeading: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 14 },
   hint: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
   card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 12 },
   cardHead: { flexDirection: "row", alignItems: "center", gap: 8, padding: 12, minHeight: 48 },
-  cardNum: { width: 22, fontSize: 13, color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  cardNum: { width: 22, fontSize: 13, color: colors.accentText!, fontFamily: "Inter_700Bold" },
   cardTitle: { flex: 1, fontSize: 13, color: colors.textDark, fontFamily: "Inter_600SemiBold" },
   badge: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  badgeOk: { backgroundColor: "rgba(29,158,117,0.12)" },
+  badgeOk: { backgroundColor: `${colors.accentGreen}1f` },
   badgeTodo: { backgroundColor: "#FEF3C7" },
   badgeText: { fontSize: 10, fontFamily: "Inter_700Bold" },
   todo: { fontSize: 12, color: "#92400E", fontFamily: "Inter_500Medium", marginTop: 2 },
@@ -267,6 +269,6 @@ const styles = StyleSheet.create({
   sourceMeta: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   cardActions: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14 },
   iconBtn: { borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 8, padding: 8 },
-  deleteText: { color: "#B91C1C", fontSize: 12, fontFamily: "Inter_600SemiBold" },
-  linkText: { color: colors.accentGreen, fontSize: 12, fontFamily: "Inter_600SemiBold" },
-});
+  deleteText: { color: TC.error!, fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  linkText: { color: colors.accentText!, fontSize: 12, fontFamily: "Inter_600SemiBold" },
+}));

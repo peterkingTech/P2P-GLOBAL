@@ -92,6 +92,6 @@ function makeStyles(c: AppColors) {
     refTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
     refSub: { fontSize: 13.5, color: c.textMid, fontFamily: "Inter_500Medium", lineHeight: 19 },
     retry: { minHeight: 44, justifyContent: "center" },
-    retryText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    retryText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
   });
 }

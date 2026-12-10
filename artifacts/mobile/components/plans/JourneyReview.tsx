@@ -130,7 +130,7 @@ export default function JourneyReview({ data, proposal, onChange }: { data: Orga
 function makeStyles(c: AppColors) {
   return StyleSheet.create({
     stageHead: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
-    stageTitle: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    stageTitle: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
     item: { padding: 12, gap: 4, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
     itemOn: { borderColor: c.primaryGreen, borderWidth: 1.5 },
     itemTop: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
@@ -141,7 +141,7 @@ function makeStyles(c: AppColors) {
     source: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
     actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 2, marginTop: 2 },
     gaps: { padding: 12, gap: 4, borderRadius: 12, backgroundColor: c.cardBeige },
-    label: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 4 },
+    label: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 4 },
     small: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
     error: { fontSize: 13, color: c.amber, fontFamily: "Inter_600SemiBold" },
     moreBox: { gap: 8 },

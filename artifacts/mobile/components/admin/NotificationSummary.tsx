@@ -6,6 +6,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { timeAgo } from "@/lib/timeFormat";
 import { useAdminNotificationSummary } from "@/lib/adminNotificationsApi";
 
@@ -50,11 +51,11 @@ export default function NotificationSummary() {
   );
 }
 
-const s = StyleSheet.create({
-  card: { backgroundColor: "#fff", borderRadius: 12, padding: 14, gap: 10, borderWidth: 1, borderColor: colors.borderBeige, marginHorizontal: 16, marginTop: 12 },
+const s = themedStyles(() => StyleSheet.create({
+  card: { backgroundColor: colors.card, borderRadius: 12, padding: 14, gap: 10, borderWidth: 1, borderColor: colors.borderBeige, marginHorizontal: 16, marginTop: 12 },
   head: { flexDirection: "row", alignItems: "center", gap: 8 },
   h: { flex: 1, fontSize: 15, fontFamily: "Inter_700Bold", color: colors.textDark },
-  link: { fontSize: 13, color: colors.primaryGreen, fontFamily: "Inter_600SemiBold" },
+  link: { fontSize: 13, color: colors.primaryText!, fontFamily: "Inter_600SemiBold" },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tile: { flexGrow: 1, minWidth: 96, padding: 10, borderRadius: 10, backgroundColor: colors.lightCream, minHeight: 44 },
   value: { fontSize: 20, fontFamily: "Inter_700Bold", color: colors.textDark },
@@ -63,4 +64,4 @@ const s = StyleSheet.create({
   row: { flexDirection: "row", gap: 8, alignItems: "center", minHeight: 32 },
   rowText: { flex: 1, fontSize: 13, color: colors.textDark },
   rowMeta: { fontSize: 12, color: colors.textMuted },
-});
+}));

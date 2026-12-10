@@ -8,6 +8,7 @@ import type { AppColors } from "@/constants/themes";
 import { AppButton, IconButton } from "@/components/ui";
 import { archiveThread, getThread, markThreadRead, replyMail, type MailThread } from "@/lib/mailApi";
 import { useMessagePlaceholder } from "@/lib/messagePrivacy";
+import TC from "@/constants/colors";
 
 // One P2P Mail correspondence: its letters in order — the original, then replies (and a forward's
 // quoted original) — each with sender, recipients and date, like formal correspondence. Reply stays in
@@ -127,6 +128,6 @@ function makeStyles(c: AppColors) {
     letterActions: { flexDirection: "row", justifyContent: "flex-end", marginTop: 6 },
     replyBar: { borderTopWidth: 1, borderTopColor: c.borderBeige, backgroundColor: c.card, paddingHorizontal: 16, paddingTop: 10, gap: 10 },
     replyInput: { minHeight: 110, maxHeight: 240, fontSize: 15, color: c.textDark, fontFamily: "Inter_400Regular", textAlignVertical: "top", borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 12, backgroundColor: c.lightCream },
-    errorText: { fontSize: 12.5, color: "#C0392B", fontFamily: "Inter_500Medium" },
+    errorText: { fontSize: 12.5, color: TC.error!, fontFamily: "Inter_500Medium" },
   });
 }

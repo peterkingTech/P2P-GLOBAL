@@ -6,6 +6,8 @@ import { loadPosition } from "@/lib/bibleReadingPrefs";
 import type { useStudySession } from "@/hooks/useStudySession";
 import ReadableText from "@/components/ReadableText";
 import ReadInBibleLink from "@/components/bible/ReadInBibleLink";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 // Scripture supports the learning (spec: "a supporting tool inside Study
 // Together"), lesson content stays primary. Text comes from the P2P Bible
@@ -67,7 +69,7 @@ export function StudyScriptureTab({ session }: { session: ReturnType<typeof useS
           value={ref}
           onChangeText={setRef}
           placeholder="e.g. John 3:16"
-          placeholderTextColor="rgba(255,255,255,0.4)"
+          placeholderTextColor={TC.inputPlaceholder}
           autoCapitalize="words"
           onSubmitEditing={handleLookup}
         />
@@ -128,27 +130,27 @@ export function StudyScriptureTab({ session }: { session: ReturnType<typeof useS
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   searchRow: { flexDirection: "row", gap: 8 },
   input: {
-    flex: 1, backgroundColor: "#1A241E", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10,
-    color: "#fff", fontSize: 14, fontFamily: "Inter_400Regular",
+    flex: 1, backgroundColor: TC.surfaceElevated, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10,
+    color: TC.textPrimary, fontSize: 14, fontFamily: "Inter_400Regular",
   },
-  searchBtn: { width: 42, height: 42, borderRadius: 10, backgroundColor: "#1D9E75", alignItems: "center", justifyContent: "center" },
-  errorText: { color: "#DC2626", fontSize: 12, fontFamily: "Inter_400Regular" },
-  resultCard: { backgroundColor: "#1A241E", borderRadius: 14, padding: 16, gap: 10 },
-  sharedLabel: { color: "rgba(255,255,255,0.5)", fontSize: 10, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
-  trChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: "#1A241E" },
-  trChipOn: { backgroundColor: "#1D9E75" },
-  trChipText: { color: "rgba(255,255,255,0.7)", fontSize: 12, fontFamily: "Inter_700Bold" },
+  searchBtn: { width: 42, height: 42, borderRadius: 10, backgroundColor: TC.primaryGreen, alignItems: "center", justifyContent: "center" },
+  errorText: { color: TC.error!, fontSize: 12, fontFamily: "Inter_400Regular" },
+  resultCard: { backgroundColor: TC.surfaceElevated, borderRadius: 14, padding: 16, gap: 10 },
+  sharedLabel: { color: TC.textMuted, fontSize: 10, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+  trChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: TC.surfaceElevated },
+  trChipOn: { backgroundColor: TC.primaryGreen },
+  trChipText: { color: TC.textSecondary, fontSize: 12, fontFamily: "Inter_700Bold" },
   trChipTextOn: { color: "#fff" },
-  resultText: { color: "#fff", fontSize: 16, fontFamily: SCRIPTURE_FONT, lineHeight: 24 },
-  resultRef: { color: "#1D9E75", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  resultText: { color: TC.textPrimary, fontSize: 16, fontFamily: SCRIPTURE_FONT, lineHeight: 24 },
+  resultRef: { color: TC.accentText, fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
   shareBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
-    backgroundColor: "#1D9E75", borderRadius: 10, paddingVertical: 10, alignSelf: "flex-start", paddingHorizontal: 14,
+    backgroundColor: TC.primaryGreen, borderRadius: 10, paddingVertical: 10, alignSelf: "flex-start", paddingHorizontal: 14,
   },
   shareBtnText: { color: "#fff", fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  historyTitle: { color: "rgba(255,255,255,0.55)", fontSize: 11, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 },
-  historyItem: { color: "rgba(255,255,255,0.8)", fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 4 },
-});
+  historyTitle: { color: TC.textMuted, fontSize: 11, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 },
+  historyItem: { color: TC.textSecondary, fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 4 },
+}));

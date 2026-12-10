@@ -129,3 +129,18 @@ export function filterPlans(plans: PlanCard[], f: { focus?: FocusType | null; q?
     && words.every((w) => norm(`${p.title} ${p.description ?? ""} ${p.focusLabel}`).includes(w)));
 }
 export const todayIso = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+
+/**
+ * A plan length in words: the named lengths keep their usual words ("A week", "A month"…); in-between lengths read
+ * naturally ("A few days", "Two weeks", "Two months", "45 days") instead of "Custom" (owner 2026-12-09).
+ */
+export function durationText(durationKey: string, customDays: number | null | undefined, t: (k: string, o?: Record<string, unknown>) => string): string {
+  if (durationKey !== "custom") return t(`p2pPlans.duration.${durationKey}`);
+  const d = customDays ?? 0;
+  if (!d) return t("p2pPlans.duration.custom");
+  if (d <= 4) return t("plansDuration.fewDays", { defaultValue: "A few days" });
+  if (d === 14) return t("plansDuration.twoWeeks", { defaultValue: "Two weeks" });
+  if (d === 60) return t("plansDuration.twoMonths", { defaultValue: "Two months" });
+  return t("plansDuration.days", { defaultValue: "{{count}} days", count: d });
+}

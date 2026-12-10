@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { apiFetch } from "@/lib/apiClient";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { timeAgo } from "@/lib/timeFormat";
 import { showAlert } from "@/lib/alerts";
@@ -50,10 +51,10 @@ const DECLINE_REASONS: Array<{ value: string; label: string }> = [
 ];
 
 const ACTION_LABELS: Record<string, { label: string; icon: keyof typeof Ionicons.glyphMap; color: string }> = {
-  approved: { label: "Approved", icon: "checkmark-circle", color: colors.accentGreen },
+  approved: { label: "Approved", icon: "checkmark-circle", color: colors.accentText! },
   declined: { label: "Declined", icon: "close-circle", color: "#F87171" },
   revoked: { label: "Revoked", icon: "warning", color: "#F59E0B" },
-  granted: { label: "Granted", icon: "gift", color: colors.accentGreen },
+  granted: { label: "Granted", icon: "gift", color: colors.accentText! },
   submitted: { label: "Submitted", icon: "arrow-up-circle", color: colors.textMuted },
   withdrawn: { label: "Withdrawn", icon: "arrow-undo-circle", color: colors.textMuted },
 };
@@ -216,7 +217,7 @@ export default function AdminVerificationScreen() {
                   <Text style={styles.cardSub}>{item.method === "video_selfie" ? "Video selfie" : "Selfie with note"} · Submitted {timeAgo(item.submittedAt, "ago")}</Text>
                   <Text style={styles.cardSub}>Account age: {item.accountAgeDays ?? "?"} days · Attempt {item.attemptNumber}</Text>
                 </View>
-                <AppButton label="Review" icon="arrow-forward" iconPosition="trailing" onPress={() => openReview(item.applicationId)} variant="outline" size="sm" palette="fixedLight" />
+                <AppButton label="Review" icon="arrow-forward" iconPosition="trailing" onPress={() => openReview(item.applicationId)} variant="outline" size="sm" />
               </View>
             )}
           />
@@ -311,7 +312,7 @@ export default function AdminVerificationScreen() {
                   ? "is now verified. They have been notified. The submission will be deleted in 48 hours."
                   : "has been notified with the reason. The submission has been deleted immediately. They can reapply after 7 days."}
               </Text>
-              <AppButton label="Review Next Application" icon="arrow-forward" iconPosition="trailing" onPress={reviewNext} palette="fixedLight" />
+              <AppButton label="Review Next Application" icon="arrow-forward" iconPosition="trailing" onPress={reviewNext} />
               <TouchableOpacity accessibilityRole="button" style={styles.backLink} onPress={closeReview}><Text style={styles.backLinkText}>Close</Text></TouchableOpacity>
             </View>
           ) : (
@@ -357,8 +358,8 @@ export default function AdminVerificationScreen() {
 
               {!decliningOpen ? (
                 <>
-                  <AppButton label="Approve Verification" icon="checkmark" onPress={handleApprove} size="lg" disabled={acting} loading={acting} style={{ marginBottom: 10 }} palette="fixedLight" />
-                  <AppButton label="Decline" icon="close" onPress={() => setDecliningOpen(true)} variant="outline" disabled={acting} palette="fixedLight" />
+                  <AppButton label="Approve Verification" icon="checkmark" onPress={handleApprove} size="lg" disabled={acting} loading={acting} style={{ marginBottom: 10 }} />
+                  <AppButton label="Decline" icon="close" onPress={() => setDecliningOpen(true)} variant="outline" disabled={acting} />
                 </>
               ) : (
                 <View style={{ marginTop: 12 }}>
@@ -389,7 +390,7 @@ function StatRow({ label, value }: { label: string; value: number | string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   filterBar: { flexDirection: "row", gap: 8, flexWrap: "wrap", padding: 14, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige },
@@ -423,7 +424,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, padding: 12, marginBottom: 8,
   },
   statLabel: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_500Medium" },
-  statValue: { fontSize: 15, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  statValue: { fontSize: 15, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
   reviewContainer: { flex: 1, backgroundColor: colors.lightCream },
   reviewHeader: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
@@ -451,4 +452,4 @@ const styles = StyleSheet.create({
   outcomeBody: { fontSize: 13, color: colors.textMid, textAlign: "center", lineHeight: 19, marginBottom: 10, fontFamily: "Inter_400Regular" },
   backLink: { alignItems: "center", marginTop: 14, paddingVertical: 6 },
   backLinkText: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_500Medium" },
-});
+}));

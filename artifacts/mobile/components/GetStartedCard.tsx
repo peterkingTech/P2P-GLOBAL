@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
@@ -45,7 +46,7 @@ function makeStyles(c: AppColors) {
       flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: c.card,
       borderRadius: 16, borderWidth: 1, borderColor: c.borderBeige, padding: 14, marginBottom: 16,
     },
-    icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(29,158,117,0.1)", alignItems: "center", justifyContent: "center" },
+    icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: withAlpha(c.accentGreen, 0.1), alignItems: "center", justifyContent: "center" },
     title: { fontSize: 14, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     track: { height: 5, borderRadius: 3, backgroundColor: c.borderBeige, overflow: "hidden", marginTop: 8 },
     fill: { height: 5, borderRadius: 3, backgroundColor: c.accentGreen },

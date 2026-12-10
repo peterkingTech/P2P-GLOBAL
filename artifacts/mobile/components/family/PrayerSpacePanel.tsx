@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, TouchableOpacity, TextInput, Switch } from "rea
 import type { FamilyPrayerRequest, WorshipScripture, WorshipSession } from "@/lib/familyApi";
 import { formatScriptureReference } from "@/lib/familyApi";
 import FamilyIcon from "./FamilyIcon";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 interface Props {
   session: WorshipSession;
@@ -44,12 +46,12 @@ export default function PrayerSpacePanel({
       <View key={p.id} style={[styles.requestCard, isFocused && styles.requestCardFocused]}>
         {isFocused && (
           <View style={styles.iconRow}>
-            <FamilyIcon name="focus" size={12} active color="#B8860B" />
+            <FamilyIcon name="focus" size={12} active color={TC.warning!} />
             <Text style={styles.focusLabel}>GROUP FOCUS</Text>
           </View>
         )}
         <View style={styles.requestRow}>
-          <FamilyIcon name="prayer" size={15} color="rgba(255,255,255,0.7)" />
+          <FamilyIcon name="prayer" size={15} color={TC.textSecondary!} />
           <Text style={styles.requestText}>{p.content}</Text>
         </View>
         {p.scripture_reference && <Text style={styles.requestScripture}>{formatScriptureReference(p.scripture_reference)}</Text>}
@@ -92,7 +94,7 @@ export default function PrayerSpacePanel({
         <TextInput
           style={styles.addInput}
           placeholder="Share a prayer request…"
-          placeholderTextColor="rgba(255,255,255,0.4)"
+          placeholderTextColor={TC.inputPlaceholder}
           value={draft}
           onChangeText={setDraft}
           multiline
@@ -115,19 +117,19 @@ export default function PrayerSpacePanel({
   );
 }
 
-const styles = StyleSheet.create({
-  requestCard: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)" },
+const styles = themedStyles(() => StyleSheet.create({
+  requestCard: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: TC.border },
   requestCardFocused: {
     backgroundColor: "rgba(184,134,11,0.12)", borderRadius: 10, borderBottomWidth: 0,
     borderWidth: 1, borderColor: "rgba(184,134,11,0.4)", padding: 12, marginBottom: 10,
   },
   iconRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  focusLabel: { color: "#B8860B", fontSize: 10, fontWeight: "700", fontFamily: "Inter_700Bold", letterSpacing: 0.6 },
+  focusLabel: { color: TC.warning!, fontSize: 10, fontWeight: "700", fontFamily: "Inter_700Bold", letterSpacing: 0.6 },
   requestRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginTop: 4 },
-  requestText: { flex: 1, color: "#fff", fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 19 },
-  requestScripture: { color: "rgba(255,255,255,0.6)", fontSize: 11, fontFamily: "Inter_400Regular", fontStyle: "italic", marginTop: 3 },
+  requestText: { flex: 1, color: TC.textPrimary, fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 19 },
+  requestScripture: { color: TC.textSecondary, fontSize: 11, fontFamily: "Inter_400Regular", fontStyle: "italic", marginTop: 3 },
   requestActions: { flexDirection: "row", gap: 16, marginTop: 6 },
-  requestAction: { color: "#1D9E75", fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  requestAction: { color: TC.accentText, fontSize: 12, fontFamily: "Inter_600SemiBold" },
 
   prayingBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
@@ -135,16 +137,16 @@ const styles = StyleSheet.create({
   },
   prayingBtnActive: { backgroundColor: "rgba(184,134,11,0.18)" },
   prayingBtnText: { color: "#fff", fontSize: 13, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-  prayingCount: { color: "rgba(255,255,255,0.5)", fontSize: 11, fontFamily: "Inter_400Regular" },
+  prayingCount: { color: TC.textMuted, fontSize: 11, fontFamily: "Inter_400Regular" },
 
   addBox: { marginTop: 8, gap: 8 },
   addInput: {
-    backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
-    color: "#fff", fontSize: 13, fontFamily: "Inter_400Regular", minHeight: 40,
+    backgroundColor: TC.surfaceElevated, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
+    color: TC.textPrimary, fontSize: 13, fontFamily: "Inter_400Regular", minHeight: 40,
   },
   addRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   toggleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  toggleLabel: { color: "rgba(255,255,255,0.6)", fontSize: 11, fontFamily: "Inter_400Regular" },
-  shareBtn: { marginLeft: "auto", backgroundColor: "#1D9E75", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
+  toggleLabel: { color: TC.textSecondary, fontSize: 11, fontFamily: "Inter_400Regular" },
+  shareBtn: { marginLeft: "auto", backgroundColor: TC.primaryGreen, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
   shareBtnText: { color: "#fff", fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
-});
+}));

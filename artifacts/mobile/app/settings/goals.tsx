@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState, useEffect, useCallback } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
@@ -219,8 +220,8 @@ function makeStyles(c: AppColors) {
     chipActive: { backgroundColor: c.accentGreen, borderColor: c.accentGreen },
     chipText: { fontSize: 12, color: c.textMid, fontFamily: "Inter_500Medium" },
     chipTextActive: { color: "#fff", fontWeight: "700" },
-    chipReadonly: { backgroundColor: "rgba(29,158,117,0.1)", borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7 },
-    chipReadonlyText: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_500Medium" },
+    chipReadonly: { backgroundColor: withAlpha(c.accentGreen, 0.1), borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7 },
+    chipReadonlyText: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_500Medium" },
     goalsEmptyText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", marginBottom: 4 },
     goalsVisionText: { fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", fontStyle: "italic", marginTop: 10, lineHeight: 19 },
     ageRangeHint: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: -4, marginBottom: 8 },

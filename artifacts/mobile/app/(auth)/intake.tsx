@@ -16,8 +16,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useAuth, supabase } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { IntroVideoGate } from "@/components/introVideo/useIntroVideo";
+import TC from "@/constants/colors";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -234,7 +236,7 @@ export default function IntakeScreen() {
       {/* Navigation buttons */}
       <View style={styles.navRow}>
         {step === 2 && (
-          <AppButton label="Back" onPress={() => { setError(null); setStep(1); }} variant="outline" size="lg" icon="arrow-back" palette="fixedLight" />
+          <AppButton label="Back" onPress={() => { setError(null); setStep(1); }} variant="outline" size="lg" icon="arrow-back" />
         )}
         <TouchableOpacity accessibilityRole="button"
           style={[styles.nextBtn, step === 1 ? { flex: 1 } : { flex: 1 }]}
@@ -243,17 +245,17 @@ export default function IntakeScreen() {
           activeOpacity={0.85}
         >
           {saving ? (
-            <ActivityIndicator color={colors.cream} />
+            <ActivityIndicator color={colors.textDark} />
           ) : (
             <>
               <Text style={styles.nextBtnText}>{step === 1 ? "Next" : "Finish"}</Text>
-              <Ionicons name="arrow-forward" size={18} color={colors.cream} />
+              <Ionicons name="arrow-forward" size={18} color={colors.textDark} />
             </>
           )}
         </TouchableOpacity>
       </View>
 
-      <AppButton label="Skip for now" onPress={() => router.replace("/(auth)/profile-setup")} variant="tertiary" palette="fixedLight" />
+      <AppButton label="Skip for now" onPress={() => router.replace("/(auth)/profile-setup")} variant="tertiary" />
     </KeyboardAwareScrollView>
     </>
   );
@@ -379,7 +381,7 @@ function Section1Form({
                   style={[styles.pill, selected && styles.pillSelected]}
                   onPress={() => toggleOtherLang(l.code)}
                 >
-                  {selected && <Ionicons name="checkmark" size={12} color={colors.cream} style={{ marginRight: 3 }} />}
+                  {selected && <Ionicons name="checkmark" size={12} color={colors.textDark} style={{ marginRight: 3 }} />}
                   <LanguageFlag language={l.code} size={14} style={{ marginRight: 4 }} />
                   <Text style={[styles.pillText, selected && styles.pillTextSelected]}>
                     {l.name}
@@ -517,7 +519,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   content: { paddingHorizontal: 22 },
 
@@ -533,7 +535,7 @@ const styles = StyleSheet.create({
     padding: 12, flexDirection: "row", gap: 8,
     alignItems: "flex-start", marginBottom: 16,
   },
-  errorText: { color: "#B91C1C", fontSize: 13, flex: 1, fontFamily: "Inter_400Regular" },
+  errorText: { color: TC.error!, fontSize: 13, flex: 1, fontFamily: "Inter_400Regular" },
 
   form: { gap: 20, marginBottom: 28 },
   row: { flexDirection: "row", gap: 10 },
@@ -542,7 +544,7 @@ const styles = StyleSheet.create({
   fieldLabel: { fontSize: 13, fontWeight: "600", color: colors.textMid, fontFamily: "Inter_600SemiBold" },
 
   input: {
-    backgroundColor: "#fff",
+    backgroundColor: colors.card,
     borderWidth: 1, borderColor: colors.borderBeige,
     borderRadius: 12, padding: 13,
     color: colors.textDark, fontSize: 15,
@@ -556,11 +558,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 7,
     borderRadius: 20, borderWidth: 1,
     borderColor: colors.borderBeige,
-    backgroundColor: "#fff",
+    backgroundColor: colors.card,
   },
   pillSelected: { backgroundColor: colors.accentGreen, borderColor: colors.accentGreen },
   pillText: { fontSize: 13, color: colors.textMid, fontFamily: "Inter_500Medium" },
-  pillTextSelected: { color: colors.cream },
+  pillTextSelected: { color: colors.textDark },
 
   // Faith stage
   stageWrap: { gap: 10 },
@@ -568,12 +570,12 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", gap: 14,
     padding: 16, borderRadius: 14,
     borderWidth: 1.5, borderColor: colors.borderBeige,
-    backgroundColor: "#fff",
+    backgroundColor: colors.card,
   },
-  stageTileSelected: { borderColor: colors.accentGreen, backgroundColor: "rgba(29,158,117,0.06)" },
+  stageTileSelected: { borderColor: colors.accentGreen, backgroundColor: `${colors.accentGreen}0f` },
   stageEmoji: { fontSize: 26 },
   stageLabel: { fontSize: 15, fontWeight: "600", color: colors.textDark, fontFamily: "Inter_600SemiBold" },
-  stageLabelSelected: { color: colors.accentGreen },
+  stageLabelSelected: { color: colors.accentText! },
   stageDesc: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 2 },
 
   // Duration / radio
@@ -582,9 +584,9 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", gap: 12,
     padding: 12, borderRadius: 12,
     borderWidth: 1, borderColor: colors.borderBeige,
-    backgroundColor: "#fff",
+    backgroundColor: colors.card,
   },
-  durationSelected: { borderColor: colors.accentGreen, backgroundColor: "rgba(29,158,117,0.06)" },
+  durationSelected: { borderColor: colors.accentGreen, backgroundColor: `${colors.accentGreen}0f` },
   radio: {
     width: 20, height: 20, borderRadius: 10,
     borderWidth: 1.5, borderColor: colors.borderBeige,
@@ -602,6 +604,6 @@ const styles = StyleSheet.create({
     height: 52, borderRadius: 14,
     backgroundColor: colors.accentGreen,
   },
-  nextBtnText: { fontSize: 16, fontWeight: "600", color: colors.cream, fontFamily: "Inter_600SemiBold" },
+  nextBtnText: { fontSize: 16, fontWeight: "600", color: colors.textDark, fontFamily: "Inter_600SemiBold" },
   skipText: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_400Regular" },
-});
+}));

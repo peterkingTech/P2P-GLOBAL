@@ -66,7 +66,7 @@ export default function KingdomStoryCategoryScreen() {
             <View style={styles.intro}>
               {!!category.description && <Text style={styles.description}>{category.description}</Text>}
               <View style={styles.countRow}>
-                <View style={styles.countPill}><Ionicons name="book-outline" size={12} color={category.publishedStories ? c.accentGreen : c.textMuted} /><Text style={[styles.countText, !!category.publishedStories && { color: c.accentGreen }]}>{counts!.published}</Text></View>
+                <View style={styles.countPill}><Ionicons name="book-outline" size={12} color={category.publishedStories ? c.accentGreen : c.textMuted} /><Text style={[styles.countText, !!category.publishedStories && { color: c.accentText! }]}>{counts!.published}</Text></View>
                 {!!counts!.planned && <View style={styles.countPill}><Ionicons name="time-outline" size={12} color={c.textMuted} /><Text style={styles.countText}>{counts!.planned}</Text></View>}
               </View>
             </View>
@@ -89,7 +89,7 @@ export default function KingdomStoryCategoryScreen() {
                 {formatTopicNumber(item.topicNumber) ? <Text style={styles.cardNo}>{formatTopicNumber(item.topicNumber)}</Text> : null}
                 <Text style={styles.cardTitle}>{item.title}</Text>
                 {!!item.subtitle && <Text style={styles.cardSubtitle} numberOfLines={2}>{item.subtitle}</Text>}
-                {!!cardProgress(item.myProgress) && <Text style={[styles.cardSubtitle, { color: c.accentGreen }]}>{cardProgress(item.myProgress)}</Text>}
+                {!!cardProgress(item.myProgress) && <Text style={[styles.cardSubtitle, { color: c.accentText! }]}>{cardProgress(item.myProgress)}</Text>}
               </View>
             </TouchableOpacity>
           )}
@@ -113,7 +113,7 @@ function makeStyles(c: AppColors) {
     emptyWrap: { alignItems: "center", justifyContent: "center", gap: 10, paddingVertical: 60, paddingHorizontal: 40 },
     emptyText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 19 },
     card: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14, padding: 14, gap: 4 },
-    cardNo: { fontSize: 10, color: c.accentGreen, fontFamily: "Inter_700Bold", letterSpacing: 0.6, textTransform: "uppercase" },
+    cardNo: { fontSize: 10, color: c.accentText!, fontFamily: "Inter_700Bold", letterSpacing: 0.6, textTransform: "uppercase" },
     cardTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_700Bold" },
     cardSubtitle: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
   });

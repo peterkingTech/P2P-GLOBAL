@@ -34,6 +34,23 @@ export async function canManageGroupLearning(scope: GroupScope, groupId: string,
   return !!data && CHURCH_LEADERSHIP.includes(data.role as string);
 }
 
+/**
+ * A permission explicitly given with a leadership title in this family / church (brief 2026-12-09, migration 265).
+ * Read directly here (no import cycle with lib/communityLeadership); only while the person is still a member.
+ * Before 265 is applied the table doesn't exist and this is simply false.
+ */
+export async function hasGrantedGroupPermission(scope: GroupScope, groupId: string, userId: string, cap: "learning.manage" | "evaluation.evaluate"): Promise<boolean> {
+  const { data, error } = await db.from("p2p_community_leaders").select("id").eq("community_type", scope).eq("community_id", groupId).eq("user_id", userId)
+    .is("removed_at", null).contains("permissions", [cap]).limit(1);
+  if (error || !data?.length) return false;
+  return isGroupMember(scope, groupId, userId);
+}
+/** Choosing and changing what the group studies: its leaders (unchanged), or someone given "Assign Learning Plans".
+ *  Deliberately NOT canManageGroupLearning — that also opens members' progress and work, which a title never does. */
+export async function canChooseGroupLearning(scope: GroupScope, groupId: string, userId: string): Promise<boolean> {
+  return (await canManageGroupLearning(scope, groupId, userId)) || hasGrantedGroupPermission(scope, groupId, userId, "learning.manage");
+}
+
 // Evaluation arrangement (owner brief 2026-12-08 §2, migration 262): 'leader' = LEADER-LED (the group's leaders
 // evaluate; ordinary members can't), 'peer' = PEER (other current members may also evaluate — never their own work).
 // Until migration 262 is applied the column doesn't exist and every group stays leader-led (today's behaviour).
@@ -55,6 +72,8 @@ export async function canReviewGroupAssignment(scope: GroupScope, a: Record<stri
   if (await canManageGroupLearning(scope, groupId, userId)) return true;
   if (a.created_by === userId && (await isGroupMember(scope, groupId, userId))) return true;
   if (submitterId === userId) return false;
+  // Given "Evaluate participants" with a leadership title: reviews like a leader-led evaluator (never their own work).
+  if (await hasGrantedGroupPermission(scope, groupId, userId, "evaluation.evaluate")) return true;
   return (await groupEvaluationMode(scope, groupId)) === "peer" && (await isGroupMember(scope, groupId, userId));
 }
 

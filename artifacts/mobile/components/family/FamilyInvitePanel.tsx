@@ -141,7 +141,7 @@ const makeStyles = (c: AppColors) =>
     roleChip: { flex: 1, minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, alignItems: "center", justifyContent: "center" },
     roleChipOn: { borderColor: c.accentGreen, backgroundColor: "rgba(29,158,117,0.12)" },
     roleText: { fontSize: 13, color: c.textMid, fontFamily: "Inter_500Medium" },
-    roleTextOn: { color: c.accentGreen, fontWeight: "700", fontFamily: "Inter_700Bold" },
+    roleTextOn: { color: c.accentText!, fontWeight: "700", fontFamily: "Inter_700Bold" },
     section: { marginTop: 6, gap: 8 },
     sectionTitle: { fontSize: 12, fontWeight: "700", color: c.textMid, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
     row: { flexDirection: "row", alignItems: "center", gap: 10 },

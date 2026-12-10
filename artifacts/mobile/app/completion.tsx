@@ -10,6 +10,7 @@ import LivingTreeView from "@/components/growth/LivingTreeView";
 import { useGrowthStage } from "@/hooks/useGrowthStage";
 import { apiFetch } from "@/lib/apiClient";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 
 // The Completion Moment — a 4-phase, mostly-non-skippable cinematic
@@ -286,7 +287,7 @@ function Phase2Letter({ learnerId, learnerName, onContinue }: { learnerId: strin
       )}
 
       {canContinue && (
-        <AppButton label="Continue" onPress={onContinue} size="lg" style={{ marginTop: 32 }} palette="fixedLight" />
+        <AppButton label="Continue" onPress={onContinue} size="lg" style={{ marginTop: 32 }} />
       )}
     </Animated.View>
   );
@@ -343,7 +344,7 @@ function Phase3ForestReveal({ treeData, stageIndex, mentees, modules, countriesR
       </View>
 
       {visibleLines >= lines.length && (
-        <AppButton label="Continue" onPress={onContinue} size="lg" style={{ marginTop: 32 }} palette="fixedLight" />
+        <AppButton label="Continue" onPress={onContinue} size="lg" style={{ marginTop: 32 }} />
       )}
     </Animated.View>
   );
@@ -403,15 +404,15 @@ function Phase4Commission({ onReady }: { onReady: () => void }) {
 
       {showButton && !confirmed && (
         <Animated.View style={{ opacity: buttonOpacity, marginTop: 40 }}>
-          <AppButton label="I am ready" onPress={handleReady} size="lg" disabled={confirming} loading={confirming} palette="fixedLight" />
+          <AppButton label="I am ready" onPress={handleReady} size="lg" disabled={confirming} loading={confirming} />
         </Animated.View>
       )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#06110D" },
+const styles = themedStyles(() => StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { flex: 1, alignItems: "center", justifyContent: "center" },
   progressRow: { position: "absolute", left: 0, right: 0, flexDirection: "row", justifyContent: "center", gap: 8, zIndex: 10 },
   progressDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.2)" },
@@ -427,9 +428,9 @@ const styles = StyleSheet.create({
   },
   faithfulText: {
     position: "absolute",
-    fontSize: 32, fontWeight: "700", color: "#E0A441", fontFamily: "Inter_700Bold", letterSpacing: 1,
+    fontSize: 32, fontWeight: "700", color: colors.amber, fontFamily: "Inter_700Bold", letterSpacing: 1,
   },
-  blackOverlay: { backgroundColor: "#06110D" },
+  blackOverlay: { backgroundColor: colors.lightCream },
 
   phaseContainer: { flex: 1, paddingHorizontal: 28, paddingTop: 100, alignItems: "center" },
   phaseHeader: { fontSize: 20, fontWeight: "700", color: "#fff", fontFamily: "Inter_700Bold", textAlign: "center", marginBottom: 28 },
@@ -447,10 +448,10 @@ const styles = StyleSheet.create({
 
   forestWrap: { alignItems: "center", justifyContent: "center", position: "relative", height: 220 },
   menteeRing: { position: "absolute", top: "50%", left: "50%" },
-  menteeDot: { position: "absolute", width: 28, height: 28, borderRadius: 14, backgroundColor: "rgba(29,158,117,0.15)", alignItems: "center", justifyContent: "center" },
+  menteeDot: { position: "absolute", width: 28, height: 28, borderRadius: 14, backgroundColor: `${colors.accentGreen}26`, alignItems: "center", justifyContent: "center" },
   forestStatLine: { fontSize: 16, color: "#fff", fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 24 },
 
   commissionContainer: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
-  commissionLine: { fontSize: 20, color: "#E0A441", fontFamily: "Inter_600SemiBold", textAlign: "center", lineHeight: 30 },
-  confirmText: { fontSize: 14, color: colors.accentGreen, fontFamily: "Inter_500Medium", textAlign: "center", marginTop: 24 },
-});
+  commissionLine: { fontSize: 20, color: colors.amber, fontFamily: "Inter_600SemiBold", textAlign: "center", lineHeight: 30 },
+  confirmText: { fontSize: 14, color: colors.accentText!, fontFamily: "Inter_500Medium", textAlign: "center", marginTop: 24 },
+}));

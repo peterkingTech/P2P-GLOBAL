@@ -10,11 +10,13 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 import { apiFetch } from "@/lib/apiClient";
 import { supabase } from "@/contexts/AuthContext";
 import { formatDate } from "@/lib/timeFormat";
+import TC from "@/constants/colors";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -192,7 +194,7 @@ export default function TranslationJobsScreen() {
 
               {/* Retry button (if failed or retrying) */}
               {(item.status === "failed") && item.attempts < item.max_attempts ? (
-                <AppButton label="Retry" onPress={() => retryJobAction(item.id)} variant="outline" size="sm" icon="refresh" disabled={!!retrying} loading={retrying === item.id} style={{ alignSelf: "flex-start", marginTop: 2 }} palette="fixedLight" />
+                <AppButton label="Retry" onPress={() => retryJobAction(item.id)} variant="outline" size="sm" icon="refresh" disabled={!!retrying} loading={retrying === item.id} style={{ alignSelf: "flex-start", marginTop: 2 }} />
               ) : item.status === "failed" ? (
                 <Text style={styles.maxAttemptsText}>Max attempts reached</Text>
               ) : null}
@@ -206,40 +208,40 @@ export default function TranslationJobsScreen() {
 
 // ── Styles ─────────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.lightCream },
   centered: { flex: 1, justifyContent: "center", alignItems: "center", gap: 8 },
 
   header: { padding: 16, paddingBottom: 8 },
-  pageTitle: { fontSize: 20, fontWeight: "700", color: colors.primaryGreen, fontFamily: "Inter_700Bold" },
-  pageSubtitle: { fontSize: 13, color: "#666", fontFamily: "Inter_400Regular", marginTop: 2 },
+  pageTitle: { fontSize: 20, fontWeight: "700", color: colors.primaryText!, fontFamily: "Inter_700Bold" },
+  pageSubtitle: { fontSize: 13, color: TC.textSecondary!, fontFamily: "Inter_400Regular", marginTop: 2 },
 
   tabBar: { flexGrow: 0, paddingVertical: 8 },
   tab: {
     flexDirection: "row", alignItems: "center", gap: 4,
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20,
-    backgroundColor: "#fff", borderWidth: 1, borderColor: "#E5E7EB",
+    backgroundColor: colors.card, borderWidth: 1, borderColor: TC.borderBeige,
   },
-  tabText: { fontSize: 12, color: "#555", fontFamily: "Inter_500Medium" },
+  tabText: { fontSize: 12, color: TC.textSecondary!, fontFamily: "Inter_500Medium" },
   tabTextActive: { color: "#fff" },
 
-  emptyText: { fontSize: 14, color: "#999", fontFamily: "Inter_400Regular" },
+  emptyText: { fontSize: 14, color: TC.textMuted, fontFamily: "Inter_400Regular" },
 
   jobCard: {
-    backgroundColor: "#fff", borderRadius: 12, padding: 12, gap: 6,
+    backgroundColor: colors.card, borderRadius: 12, padding: 12, gap: 6,
     shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: 4, shadowOffset: { width: 0, height: 1 },
   },
   jobTopRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   statusBadge: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   statusText: { fontSize: 11, fontFamily: "Inter_600SemiBold" },
-  jobType: { fontSize: 12, color: "#555", fontFamily: "Inter_500Medium", backgroundColor: "#F3F4F6", borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
-  jobLang: { fontSize: 12, color: "#555", fontFamily: "Inter_500Medium" },
-  jobAttempts: { fontSize: 11, color: "#999", fontFamily: "Inter_400Regular", marginLeft: "auto" as any },
-  jobId: { fontSize: 11, color: "#aaa", fontFamily: "Inter_400Regular", fontVariant: ["tabular-nums"] },
+  jobType: { fontSize: 12, color: TC.textSecondary!, fontFamily: "Inter_500Medium", backgroundColor: TC.cardBeige, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
+  jobLang: { fontSize: 12, color: TC.textSecondary!, fontFamily: "Inter_500Medium" },
+  jobAttempts: { fontSize: 11, color: TC.textMuted, fontFamily: "Inter_400Regular", marginLeft: "auto" as any },
+  jobId: { fontSize: 11, color: TC.textMuted, fontFamily: "Inter_400Regular", fontVariant: ["tabular-nums"] },
   jobMetaRow: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
-  jobMeta: { fontSize: 11, color: "#888", fontFamily: "Inter_400Regular" },
+  jobMeta: { fontSize: 11, color: TC.textMuted, fontFamily: "Inter_400Regular" },
 
   errorBox: { backgroundColor: "#FEF2F2", borderRadius: 6, padding: 8 },
-  errorText: { fontSize: 11, color: "#DC2626", fontFamily: "Inter_400Regular", lineHeight: 16 },
-  maxAttemptsText: { fontSize: 11, color: "#999", fontFamily: "Inter_400Regular", fontStyle: "italic" },
-});
+  errorText: { fontSize: 11, color: TC.error!, fontFamily: "Inter_400Regular", lineHeight: 16 },
+  maxAttemptsText: { fontSize: 11, color: TC.textMuted, fontFamily: "Inter_400Regular", fontStyle: "italic" },
+}));

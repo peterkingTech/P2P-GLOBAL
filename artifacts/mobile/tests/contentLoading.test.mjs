@@ -28,7 +28,8 @@ function load(file, mocks = {}, extra = {}) {
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 // ── Shared cache (real React Query) ────────────────────────────────────────
-const Q = load("lib/query.ts", { "@tanstack/react-query": require("@tanstack/react-query") });
+const asyncStorage = { default: { getItem: async () => null, setItem: async () => {}, getAllKeys: async () => [], multiGet: async () => [], multiRemove: async () => {} }, __esModule: true };
+const Q = load("lib/query.ts", { "@tanstack/react-query": require("@tanstack/react-query"), "@react-native-async-storage/async-storage": asyncStorage });
 {
   let calls = 0;
   const fetcher = () => { calls++; return new Promise((r) => setTimeout(() => r({ v: calls }), 20)); };

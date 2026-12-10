@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState, useCallback } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Modal, TextInput, Alert } from "react-native";
 import { Stack, useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
@@ -15,8 +16,10 @@ import { circleQr } from "@/lib/qrLinks";
 import { AppButton } from "@/components/ui";
 import { showAlert, confirmAction } from "@/lib/alerts";
 import { EvaluationModePicker, type EvaluationMode } from "@/components/learning/EvaluationModePicker";
+import { LeadershipLink, SharedReflectionsLink, TitleBadges } from "@/components/leadership/LeadershipBits";
+import TC from "@/constants/colors";
 
-interface CircleMember { id: string; userId: string; role: string; status: string; name: string; avatarUrl: string | null; username: string | null; isVerified: boolean }
+interface CircleMember { id: string; userId: string; role: string; status: string; name: string; avatarUrl: string | null; username: string | null; isVerified: boolean; titles?: string[] }
 interface CircleSession { id: string; lessonId: string; scheduledAt: string | null; completedAt: string | null; sessionStatus: string; notes: string | null }
 interface CircleDetail {
   id: string; name: string; description: string | null; leaderId: string; currentLessonId: string | null;
@@ -423,6 +426,7 @@ export default function CircleDetailScreen() {
                   <VerificationBadge isVerified={m.isVerified} username={m.username} size="small" />
                 </View>
                 {m.username && <Text style={styles.memberName} numberOfLines={1}>{m.name}</Text>}
+                <TitleBadges titles={m.titles} />
               </View>
               {m.role === "leader" && (
                 <View style={styles.leaderPill}><Text style={styles.leaderPillText}>Leader</Text></View>
@@ -433,6 +437,13 @@ export default function CircleDetailScreen() {
             </TouchableOpacity>
           ))}
         </View>
+
+        {circle.members.some((m) => m.userId === profile?.id) || isLeader ? (
+          <View style={{ marginTop: 12, gap: 10 }}>
+            <LeadershipLink kind="circle" id={String(circleId)} name={circle.name} manage={isLeader} />
+            <SharedReflectionsLink kind="circle" id={String(circleId)} name={circle.name} />
+          </View>
+        ) : null}
 
         {isLeader && (
           <AppButton label="Add a member by username" onPress={() => { setAddMemberOpen(true); setAddUsername(""); setAddPreview(null); setAddError(null); }} variant="outline" icon="person-add-outline" style={{ marginTop: 12 }} />
@@ -585,7 +596,7 @@ function makeStyles(c: AppColors) {
     joinCard: { marginBottom: 16 },
     joinNote: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: -8 },
     description: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 21, marginBottom: 16 },
-    reviewBanner: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "rgba(224,164,65,0.12)", borderWidth: 1, borderColor: "rgba(224,164,65,0.3)", borderRadius: 12, padding: 14, marginBottom: 16 },
+    reviewBanner: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: withAlpha(c.amber, 0.12), borderWidth: 1, borderColor: withAlpha(c.amber, 0.3), borderRadius: 12, padding: 14, marginBottom: 16 },
     reviewBannerText: { flex: 1, fontSize: 13, fontWeight: "700", color: c.upperRoomAmber, fontFamily: "Inter_700Bold" },
     sectionHeading: { fontSize: 12, fontWeight: "700", color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 20, marginBottom: 10 },
     requestRow: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 12, marginBottom: 8 },
@@ -594,23 +605,23 @@ function makeStyles(c: AppColors) {
     approveBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: c.accentGreen, alignItems: "center", justifyContent: "center" },
     declineBtn: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: c.borderBeige, alignItems: "center", justifyContent: "center" },
     membersHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 20, marginBottom: 10 },
-    transferLink: { fontSize: 11, fontWeight: "600", color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    transferLink: { fontSize: 11, fontWeight: "600", color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     // Rectangular card wrapping the whole roster, matching sessionCard/
     // evalCard's treatment elsewhere on this screen — rows inside stay a
     // plain list (divided by a hairline), not individually-boxed cards.
     membersCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14, paddingHorizontal: 12 },
     memberRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.borderBeige },
     memberRowLast: { borderBottomWidth: 0 },
-    memberAvatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(29,158,117,0.15)", alignItems: "center", justifyContent: "center" },
-    memberAvatarText: { fontSize: 13, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    memberAvatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: withAlpha(c.accentGreen, 0.15), alignItems: "center", justifyContent: "center" },
+    memberAvatarText: { fontSize: 13, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold" },
     memberUsername: { fontSize: 13, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold" },
     memberName: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 1 },
-    leaderPill: { backgroundColor: "rgba(224,164,65,0.18)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
-    coLeaderPill: { backgroundColor: "rgba(29,158,117,0.15)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+    leaderPill: { backgroundColor: withAlpha(c.amber, 0.18), borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+    coLeaderPill: { backgroundColor: withAlpha(c.accentGreen, 0.15), borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
     leaderPillText: { fontSize: 10, fontWeight: "700", color: c.upperRoomAmber, fontFamily: "Inter_700Bold" },
     usernameSearchRow: { flexDirection: "row", gap: 8 },
     usernameSearchBtn: { width: 40, height: 40, borderRadius: 10, backgroundColor: c.accentGreen, alignItems: "center", justifyContent: "center" },
-    addErrorText: { fontSize: 12, color: "#C0392B", marginTop: 8, fontFamily: "Inter_400Regular" },
+    addErrorText: { fontSize: 12, color: TC.error!, marginTop: 8, fontFamily: "Inter_400Regular" },
     addPreviewText: { fontSize: 13, color: c.textDark, marginTop: 8, fontFamily: "Inter_500Medium" },
     sessionCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 14 },
     sessionText: { fontSize: 13, color: c.textDark, fontFamily: "Inter_500Medium" },
@@ -626,7 +637,7 @@ function makeStyles(c: AppColors) {
     evalActionsRow: { flexDirection: "row", gap: 8, marginTop: 12 },
 
     modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center" },
-    modalBox: { width: "85%", backgroundColor: "#fff", borderRadius: 18, padding: 22, gap: 4, maxWidth: 560 },
+    modalBox: { width: "85%", backgroundColor: TC.surface!, borderRadius: 18, padding: 22, gap: 4, maxWidth: 560 },
     modalTitle: { fontSize: 17, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", marginBottom: 8 },
     fieldLabel: { fontSize: 12, fontWeight: "600", color: c.textMid, marginBottom: 6, fontFamily: "Inter_600SemiBold" },
     input: { backgroundColor: c.lightCream, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 10, padding: 12, fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular" },

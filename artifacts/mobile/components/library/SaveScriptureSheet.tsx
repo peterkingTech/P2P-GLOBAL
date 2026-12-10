@@ -10,6 +10,7 @@ import { saveBookmark, type NewRef } from "@/lib/bibleReaderApi";
 import { addToCollection, createCollection, listCollections, type CollectionCard, type CollectionKind } from "@/lib/scriptureCollectionsApi";
 import { saveScripture } from "@/lib/scriptureLibraryApi";
 import { filterCards } from "@/lib/libraryRules";
+import TC from "@/constants/colors";
 
 // Save Scripture: one or more passages into several places in one go —
 // My Saved Scriptures (on by default), Favourites, any of my playlists and
@@ -175,7 +176,7 @@ function makeStyles(c: AppColors) {
     section: { fontSize: 13, color: c.textMid, fontFamily: "Inter_700Bold", marginTop: 14, marginBottom: 8 },
     switchRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52 },
     muted: { fontSize: 12.5, lineHeight: 17, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    error: { fontSize: 13, color: "#C0392B", fontFamily: "Inter_500Medium", marginTop: 6 },
+    error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium", marginTop: 6 },
     row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingVertical: 6, borderRadius: 12 },
     name: { flex: 1, fontSize: 15, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     input: { minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, color: c.textDark, backgroundColor: c.card, fontFamily: "Inter_400Regular", fontSize: 15, marginBottom: 6 },

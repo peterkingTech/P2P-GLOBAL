@@ -23,6 +23,8 @@ export type FamilyRole = "shepherd" | "co_shepherd" | "adult" | "teen" | "child"
 export interface FamilyMember {
   id: string; familyId: string; userId: string; role: FamilyRole; status: string;
   joinedAt: string; name: string; avatarUrl: string | null; username: string | null;
+  /** Leadership titles (display only, brief 2026-12-09). */
+  titles?: string[];
 }
 export interface Family {
   id: string; name: string; shepherdId: string; createdAt: string;

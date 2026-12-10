@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Modal, Platform } from "react-native";
 import { Stack, useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
@@ -18,6 +19,7 @@ import { grainLabel } from "@/lib/grain";
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { showAlert, confirmAction } from "@/lib/alerts";
+import TC from "@/constants/colors";
 type ConnectionStatus = "none" | "pending_sent" | "pending_received" | "connected";
 
 interface PublicProfile {
@@ -403,7 +405,7 @@ export default function PublicProfileScreen() {
               <Text style={styles.menuRowText}>Report User</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={styles.menuRow} onPress={handleBlock}>
-              <Ionicons name="ban-outline" size={18} color="#B91C1C" />
+              <Ionicons name="ban-outline" size={18} color={TC.error!} />
               <Text style={[styles.menuRowText, { color: "#B91C1C" }]}>Block User</Text>
             </TouchableOpacity>
           </View>
@@ -430,7 +432,7 @@ function makeStyles(c: AppColors) {
     headerTitle: { flex: 1, fontSize: 16, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center", marginHorizontal: 10 },
     content: { paddingHorizontal: 20, paddingTop: 24 },
     avatarSection: { alignItems: "center", marginBottom: 20 },
-    avatarCircle: { backgroundColor: "rgba(29,158,117,0.15)", borderColor: c.accentGreen },
+    avatarCircle: { backgroundColor: withAlpha(c.accentGreen, 0.15), borderColor: c.accentGreen },
     username: { fontSize: 20, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 12 },
     fullName: { fontSize: 14, color: c.textMid, marginTop: 2, fontFamily: "Inter_400Regular" },
     countryLine: { fontSize: 13, color: c.textMid, marginTop: 6, fontFamily: "Inter_400Regular" },
@@ -444,13 +446,13 @@ function makeStyles(c: AppColors) {
     },
     grainRowText: { fontSize: 13, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold" },
     statItem: { alignItems: "center" },
-    statNum: { fontSize: 16, fontWeight: "700", color: c.primaryGreen, fontFamily: "Inter_700Bold" },
+    statNum: { fontSize: 16, fontWeight: "700", color: c.primaryText!, fontFamily: "Inter_700Bold" },
     statLabel: { fontSize: 11, color: c.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
     statDivider: { width: 1, height: 32, backgroundColor: c.borderBeige },
     actionsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 20 },
     actionBtnPrimary: { flex: 1, flexBasis: "47%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: c.accentGreen, borderRadius: 12, paddingVertical: 12 },
     actionBtnPrimaryText: { color: "#fff", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
-    actionBtnSecondaryText: { color: c.accentGreen, fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
+    actionBtnSecondaryText: { color: c.accentText!, fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
     incomingRequestText: { fontSize: 13, color: c.textMid, fontFamily: "Inter_500Medium" },
     joinedText: { fontSize: 12, color: c.textMuted, textAlign: "center", fontFamily: "Inter_400Regular", marginTop: 8 },
     menuOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },

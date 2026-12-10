@@ -8,6 +8,8 @@ import { StudyScriptureTab } from "./StudyScriptureTab";
 import { StudyPeopleTab } from "./StudyPeopleTab";
 import { StudyNotesTab } from "./StudyNotesTab";
 import { showAlert, confirmAction } from "@/lib/alerts";
+import TC from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 type Tab = "lesson" | "questions" | "scripture" | "notes" | "people";
 const TABS: { key: Tab; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
@@ -98,7 +100,7 @@ export function StudyTogetherOverlay({
       <View style={styles.tabBar}>
         {TABS.map((t) => (
           <TouchableOpacity accessibilityRole="button" key={t.key} style={[styles.tabBtn, tab === t.key && styles.tabBtnActive]} onPress={() => setTab(t.key)}>
-            <Ionicons name={t.icon} size={16} color={tab === t.key ? "#1D9E75" : "rgba(255,255,255,0.55)"} />
+            <Ionicons name={t.icon} size={16} color={tab === t.key ? TC.accentText : "rgba(255,255,255,0.55)"} />
             <Text style={[styles.tabLabel, tab === t.key && styles.tabLabelActive]}>{t.label}</Text>
           </TouchableOpacity>
         ))}
@@ -115,7 +117,7 @@ export function StudyTogetherOverlay({
       <View style={styles.bottomActions}>
         {session.isGroup && (
           <TouchableOpacity accessibilityRole="button" style={styles.leaveStudyBtn} onPress={handleLeaveStudy}>
-            <Ionicons name="exit-outline" size={16} color="rgba(255,255,255,0.7)" />
+            <Ionicons name="exit-outline" size={16} color={TC.textSecondary} />
             <Text style={styles.leaveStudyBtnText}>Leave Study Together</Text>
           </TouchableOpacity>
         )}
@@ -130,38 +132,38 @@ export function StudyTogetherOverlay({
 
 export type { StudyLessonMeta };
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: "#0B120E" },
   header: {
     flexDirection: "row", alignItems: "flex-start", gap: 10,
     paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10,
-    borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)",
+    borderBottomWidth: 1, borderBottomColor: TC.border,
   },
-  eyebrow: { color: "#1D9E75", fontSize: 10, fontWeight: "700", fontFamily: "Inter_700Bold", letterSpacing: 0.6 },
-  title: { color: "#fff", fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold", marginTop: 2 },
-  participants: { color: "rgba(255,255,255,0.55)", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
-  groupContext: { color: "#1D9E75", fontSize: 11, fontFamily: "Inter_600SemiBold", marginTop: 3 },
+  eyebrow: { color: TC.accentText, fontSize: 10, fontWeight: "700", fontFamily: "Inter_700Bold", letterSpacing: 0.6 },
+  title: { color: TC.textPrimary, fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold", marginTop: 2 },
+  participants: { color: TC.textMuted, fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  groupContext: { color: TC.accentText, fontSize: 11, fontFamily: "Inter_600SemiBold", marginTop: 3 },
   returnBtn: {
     flexDirection: "row", alignItems: "center", gap: 6,
-    backgroundColor: "#1A241E", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8,
+    backgroundColor: TC.surfaceElevated, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8,
   },
   returnBtnText: { color: "#fff", fontSize: 11, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-  tabBar: { flexDirection: "row", paddingHorizontal: 8, gap: 4, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)" },
+  tabBar: { flexDirection: "row", paddingHorizontal: 8, gap: 4, borderBottomWidth: 1, borderBottomColor: TC.border },
   tabBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, paddingVertical: 10 },
-  tabBtnActive: { borderBottomWidth: 2, borderBottomColor: "#1D9E75" },
-  tabLabel: { color: "rgba(255,255,255,0.55)", fontSize: 11, fontFamily: "Inter_600SemiBold" },
-  tabLabelActive: { color: "#1D9E75" },
+  tabBtnActive: { borderBottomWidth: 2, borderBottomColor: TC.accentText },
+  tabLabel: { color: TC.textMuted, fontSize: 11, fontFamily: "Inter_600SemiBold" },
+  tabLabelActive: { color: TC.accentText },
   bottomActions: {
-    flexDirection: "row", borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.08)",
+    flexDirection: "row", borderTopWidth: 1, borderTopColor: TC.border,
   },
   endStudyBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
-    backgroundColor: "#141F19", paddingVertical: 12,
+    backgroundColor: TC.surface, paddingVertical: 12,
   },
   endStudyBtnText: { color: "#fff", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
   leaveStudyBtn: {
     flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
     backgroundColor: "#0B120E", paddingVertical: 12, borderRightWidth: 1, borderRightColor: "rgba(255,255,255,0.08)",
   },
-  leaveStudyBtnText: { color: "rgba(255,255,255,0.7)", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
-});
+  leaveStudyBtnText: { color: TC.textSecondary, fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
+}));

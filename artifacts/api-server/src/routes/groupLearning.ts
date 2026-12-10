@@ -2,7 +2,7 @@ import { Router } from "express";
 import { getWorkStatus, getMemberJourneyProgress } from "../lib/groupProgress";
 import { supabaseServiceRole as db, verifyCaller } from "../lib/supabase";
 import {
-  GROUP_SCOPES, type GroupScope, type JourneyRow, isUuid, scopeColumn, isGroupMember, canManageGroupLearning,
+  GROUP_SCOPES, type GroupScope, type JourneyRow, isUuid, scopeColumn, isGroupMember, canManageGroupLearning, canChooseGroupLearning,
   getCurriculumOutline, getActiveJourney, summarizeJourney, getGroupCovered, groupEvaluationMode,
 } from "../lib/groupLearning";
 
@@ -165,6 +165,8 @@ router.get("/:scope/:groupId", async (req, res) => {
 
   return ok(res, {
     scope: s.scope, groupId: s.groupId, canManage,
+    // May choose / change the group's learning (leaders, or a "Assign Learning Plans" title) — controls only.
+    canChooseLearning: canManage || (await canChooseGroupLearning(s.scope, s.groupId, userId)),
     // Who evaluates participants' work here (brief 2026-12-08 §2) — shown to everyone so members know.
     evaluationMode: await groupEvaluationMode(s.scope, s.groupId),
     activeJourney: activeSummary,
@@ -206,7 +208,7 @@ router.post("/:scope/:groupId/journeys", async (req, res) => {
   if (!userId) return err(res, "Unauthorized", 401);
   const s = parseScope(req);
   if (!s) return err(res, "Not found", 404);
-  if (!(await canManageGroupLearning(s.scope, s.groupId, userId))) return err(res, "Only the group's leaders can choose what you study together", 403);
+  if (!(await canChooseGroupLearning(s.scope, s.groupId, userId))) return err(res, "Only the group's leaders can choose what you study together", 403);
   const outline = await getCurriculumOutline(String((req.body as { curriculumId?: string })?.curriculumId ?? ""));
   if (!outline || !outline.lessons.length) return err(res, "That lesson series isn't available", 404);
   const col = scopeColumn(s.scope);
@@ -237,7 +239,7 @@ router.post("/:scope/:groupId/journeys/:journeyId/pause", async (req, res) => {
   if (!userId) return err(res, "Unauthorized", 401);
   const s = parseScope(req);
   if (!s) return err(res, "Not found", 404);
-  if (!(await canManageGroupLearning(s.scope, s.groupId, userId))) return err(res, "Only the group's leaders can change this", 403);
+  if (!(await canChooseGroupLearning(s.scope, s.groupId, userId))) return err(res, "Only the group's leaders can change this", 403);
   const j = await loadJourney(s.scope, s.groupId, req.params.journeyId);
   if (!j) return err(res, "Not found", 404);
   if (j.status !== "active") return ok(res, { status: j.status });
@@ -253,7 +255,7 @@ router.put("/:scope/:groupId/journeys/:journeyId/current-lesson", async (req, re
   if (!userId) return err(res, "Unauthorized", 401);
   const s = parseScope(req);
   if (!s) return err(res, "Not found", 404);
-  if (!(await canManageGroupLearning(s.scope, s.groupId, userId))) return err(res, "Only the group's leaders can change this", 403);
+  if (!(await canChooseGroupLearning(s.scope, s.groupId, userId))) return err(res, "Only the group's leaders can change this", 403);
   const j = await loadJourney(s.scope, s.groupId, req.params.journeyId);
   if (!j) return err(res, "Not found", 404);
   const lessonId = String((req.body as { lessonId?: string })?.lessonId ?? "");
@@ -272,7 +274,7 @@ router.post("/:scope/:groupId/journeys/:journeyId/covered", async (req, res) => 
   if (!userId) return err(res, "Unauthorized", 401);
   const s = parseScope(req);
   if (!s) return err(res, "Not found", 404);
-  if (!(await canManageGroupLearning(s.scope, s.groupId, userId))) return err(res, "Only the group's leaders can mark lessons covered", 403);
+  if (!(await canChooseGroupLearning(s.scope, s.groupId, userId))) return err(res, "Only the group's leaders can mark lessons covered", 403);
   const j = await loadJourney(s.scope, s.groupId, req.params.journeyId);
   if (!j) return err(res, "Not found", 404);
   if (j.status !== "active") return err(res, "Resume this series first", 409);
@@ -299,7 +301,7 @@ router.delete("/:scope/:groupId/journeys/:journeyId/covered/:lessonId", async (r
   if (!userId) return err(res, "Unauthorized", 401);
   const s = parseScope(req);
   if (!s) return err(res, "Not found", 404);
-  if (!(await canManageGroupLearning(s.scope, s.groupId, userId))) return err(res, "Only the group's leaders can change this", 403);
+  if (!(await canChooseGroupLearning(s.scope, s.groupId, userId))) return err(res, "Only the group's leaders can change this", 403);
   const j = await loadJourney(s.scope, s.groupId, req.params.journeyId);
   if (!j) return err(res, "Not found", 404);
   const { error } = await db.from("p2p_group_lesson_completions").delete().eq("journey_id", j.id).eq("lesson_id", req.params.lessonId);

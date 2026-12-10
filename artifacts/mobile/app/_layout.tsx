@@ -84,7 +84,7 @@ const OWN_HEADER_ROUTES = [
   "bible/index", "bible/search", "bible/library", "bible/versions", "bible/languages", "resources/[scope]/[groupId]",
   "mail/index", "mail/[id]", "mail/compose",
   "groups/create", "groups/[id]", "groups/community/[id]", "groups/invitations", "groups/join",
-  "fruit-harvest", "growth-timeline", "my-growth",
+  "fruit-harvest", "growth-timeline", "my-growth", "growth",
   "plans/index", "plans/learning", "plans/builder", "plans/discover", "plans/group", "plans/together", "study-plan/[id]", "study-plan/session",
   "deep-study/index", "commentaries/index", "commentaries/[id]", "commentaries/read", "study-tools/index", "study-tools/lexicon", "study-tools/word/[strongs]", "dictionary/index", "dictionary/term/[key]", "dictionary/occurrences/[strongs]", "dictionary/article/[id]", "botanical/index",
 ];
@@ -210,7 +210,7 @@ function AuthGate() {
       screenLayout={({ route, children }) => <PageFrame routeName={route.name}>{children}</PageFrame>}
       screenOptions={{
         headerShown: true,
-        headerTintColor: "#1D9E75",
+        headerTintColor: themeColors.accentGreen,
         headerTitleStyle: { fontFamily: "Inter_600SemiBold", color: themeColors.textDark },
         headerStyle: { backgroundColor: themeColors.lightCream },
         headerShadowVisible: false,
@@ -714,6 +714,13 @@ function RootLayoutNav() {
   );
 }
 
+/** The app's outermost surface follows the chosen theme (true black in Dark, white in White) — it shows around the
+ *  content on wide screens and between screens, so it must never stay the old fixed green. */
+function ThemedRoot({ children }: { children: React.ReactNode }) {
+  const { colors } = useTheme();
+  return <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.lightCream }}>{children}</GestureHandlerRootView>;
+}
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
@@ -759,7 +766,7 @@ export default function RootLayout() {
           }}
         >
           <QueryClientProvider client={queryClient}>
-            <GestureHandlerRootView style={{ flex: 1, backgroundColor: "#06110D" }}>
+            <ThemedRoot>
               <KeyboardProvider>
                 {/* Below the server's minimum supported build: update screen
                     instead of the app (migration 186). Never blocks while
@@ -770,7 +777,7 @@ export default function RootLayout() {
                 {/* Fresh launch only: the video intro on top of the app, which starts normally underneath. */}
                 <SplashIntro />
               </KeyboardProvider>
-            </GestureHandlerRootView>
+            </ThemedRoot>
           </QueryClientProvider>
         </ErrorBoundary>
       </SafeAreaProvider>

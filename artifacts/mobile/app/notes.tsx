@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useData, UserNote } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 import { useSheetWidth } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
@@ -84,7 +85,7 @@ export default function Notes() {
                       <TextInput style={styles.editInput} value={editBody} onChangeText={setEditBody} multiline autoFocus />
                       <View style={styles.editRow}>
                         <TouchableOpacity accessibilityRole="button" onPress={() => setEditingId(null)}><Text style={styles.editCancel}>Cancel</Text></TouchableOpacity>
-                        <AppButton label="Save" onPress={() => handleSaveEdit(item.id)} size="sm" palette="fixedLight" />
+                        <AppButton label="Save" onPress={() => handleSaveEdit(item.id)} size="sm" />
                       </View>
                     </>
                   ) : (
@@ -129,7 +130,7 @@ export default function Notes() {
             </View>
             <TextInput style={styles.input} placeholder="Title (optional)" placeholderTextColor={colors.textMuted} value={title} onChangeText={setTitle} />
             <TextInput style={[styles.input, styles.textarea]} placeholder="Write your note..." placeholderTextColor={colors.textMuted} value={body} onChangeText={setBody} multiline numberOfLines={5} />
-            <AppButton label="Save Note" onPress={handleSave} disabled={saving} loading={saving} palette="fixedLight" />
+            <AppButton label="Save Note" onPress={handleSave} disabled={saving} loading={saving} />
           </View>
         </View>
       </Modal>
@@ -137,20 +138,20 @@ export default function Notes() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   card: {
     flexDirection: "row", gap: 10, backgroundColor: colors.card, borderRadius: 14,
     borderWidth: 1, borderColor: colors.borderBeige, padding: 14, marginBottom: 10,
   },
   lessonBadge: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 4 },
-  lessonBadgeText: { fontSize: 11, color: colors.primaryGreen, fontFamily: "Inter_600SemiBold" },
+  lessonBadgeText: { fontSize: 11, color: colors.primaryText!, fontFamily: "Inter_600SemiBold" },
   title: { fontSize: 14, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   body: { fontSize: 13, color: colors.textMid, marginTop: 4, fontFamily: "Inter_400Regular", lineHeight: 18 },
   date: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   footerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 6 },
   footerActions: { flexDirection: "row", gap: 14 },
-  actionLink: { fontSize: 11, color: colors.primaryGreen, fontFamily: "Inter_700Bold" },
+  actionLink: { fontSize: 11, color: colors.primaryText!, fontFamily: "Inter_700Bold" },
   editInput: {
     backgroundColor: colors.lightCream, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 8,
     padding: 8, marginTop: 4, color: colors.textDark, fontSize: 13, fontFamily: "Inter_400Regular", minHeight: 60, textAlignVertical: "top",
@@ -174,4 +175,4 @@ const styles = StyleSheet.create({
     borderRadius: 12, padding: 12, color: colors.textDark, fontSize: 14, fontFamily: "Inter_400Regular", marginBottom: 12,
   },
   textarea: { minHeight: 100, textAlignVertical: "top" },
-});
+}));

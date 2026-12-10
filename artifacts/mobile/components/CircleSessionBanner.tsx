@@ -3,6 +3,7 @@ import { Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 
 interface CircleSessionBannerProps {
   circleName: string;
@@ -40,7 +41,7 @@ export function CircleSessionBanner({ circleName, onPress, onDismiss }: CircleSe
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   wrap: { position: "absolute", left: 16, right: 16, zIndex: 1000, alignItems: "center" },
   pill: {
     flexDirection: "row", alignItems: "center", gap: 10, width: "100%",
@@ -51,4 +52,4 @@ const styles = StyleSheet.create({
   iconCircle: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.accentGreen, alignItems: "center", justifyContent: "center" },
   title: { fontSize: 13, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold" },
   subtitle: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular", marginTop: 1 },
-});
+}));

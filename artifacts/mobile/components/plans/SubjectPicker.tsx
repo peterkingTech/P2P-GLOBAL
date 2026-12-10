@@ -95,7 +95,7 @@ function makeStyles(c: AppColors) {
   return StyleSheet.create({
     chosen: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.accentGreen },
     chosenLabel: { fontSize: 18, color: c.textDark, fontFamily: "Inter_700Bold" },
-    kicker: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    kicker: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
     searchRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card, paddingHorizontal: 12 },
     search: { flex: 1, minHeight: 44, color: c.textDark, fontFamily: "Inter_400Regular", fontSize: 15 },
     list: { borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card },

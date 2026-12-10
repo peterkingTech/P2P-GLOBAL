@@ -12,6 +12,10 @@ import type { MailPerson } from "@/lib/mailApi";
 import { EvaluationModePicker, type EvaluationMode } from "@/components/learning/EvaluationModePicker";
 import { attachGroupPlan, startPlan, type GroupSchedule } from "@/lib/studyPlansApi";
 import { newClientKey, todayIso } from "@/lib/studyPlansUi";
+import { useAuth } from "@/contexts/AuthContext";
+import LeadershipTitlePicker from "@/components/leadership/LeadershipTitlePicker";
+import { DEFAULT_CREATOR_TITLE, saveCreatorTitle, type TitleChoice } from "@/lib/leadershipApi";
+import TC from "@/constants/colors";
 
 // New private group, a group inside a community (?communityId=…&communityName=…), or a new community
 // (?kind=community). Always private: only the people added (or who accept an invitation) can see it.
@@ -25,6 +29,9 @@ export default function CreateGroup() {
   const [evaluationMode, setEvaluationMode] = useState<EvaluationMode>("leader");
   const attachKey = React.useRef(newClientKey());
   const community = p.kind === "community";
+  const { user } = useAuth();
+  // The creator's leadership title (display only — creating it still makes them its owner / administrator).
+  const [myTitle, setMyTitle] = useState<TitleChoice | null>(DEFAULT_CREATOR_TITLE[p.kind === "community" ? "community" : "private_group"]);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors: c } = useTheme();
@@ -42,9 +49,12 @@ export default function CreateGroup() {
     try {
       if (community) {
         const r = await createCommunity({ name: name.trim(), description: description.trim() || undefined, memberIds: people.map((x) => x.id), announcements });
+        await saveCreatorTitle("community", r.id, user?.id, myTitle);
         router.replace(`/groups/community/${r.id}` as any);
       } else {
         const r = await createGroup({ name: name.trim(), description: description.trim() || undefined, memberIds: people.map((x) => x.id), communityId: p.communityId ? String(p.communityId) : null, posting: adminsOnly ? "admins" : "everyone", evaluationMode });
+        // The title never decides who administers or evaluates — those stay with the role and the evaluation choice.
+        await saveCreatorTitle("private_group", r.id, user?.id, myTitle);
         if (planId && schedule) {
           // Study Together from a Learning Plan: the group exists now — attach the plan and start it together.
           const a = await attachGroupPlan("private_group", r.id, { planId, schedule, clientKey: attachKey.current });
@@ -89,6 +99,10 @@ export default function CreateGroup() {
           <Text style={s.label}>Description (optional)</Text>
           <TextInput value={description} onChangeText={setDescription} placeholder="What is it for?" placeholderTextColor={c.textMuted} style={[s.input, { minHeight: 80, textAlignVertical: "top" }]} multiline maxLength={1000} accessibilityLabel="Description" />
         </View>
+        <LeadershipTitlePicker kind={community ? "community" : "private_group"} value={myTitle} onChange={setMyTitle} allowClear
+          label="Your leadership title" help={community
+            ? "How members will see you. You'll still be the community's owner, whatever title you choose. You can give other members titles later."
+            : "How members will see you. You'll still be the group's administrator, whatever title you choose. You can give other members titles later."} />
         <View style={{ gap: 8 }}>
           <Text style={s.label}>{community ? "Members" : "Add members"}</Text>
           {p.communityId ? <Text style={s.hint}>Only members of {p.communityName ?? "the community"} can be added.</Text> : null}
@@ -130,9 +144,9 @@ function makeStyles(c: AppColors) {
     hint: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 18 },
     option: { flexDirection: "row", gap: 12, alignItems: "flex-start", paddingVertical: 4 },
     optionTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_600SemiBold" },
-    error: { fontSize: 13, color: "#C0392B", fontFamily: "Inter_500Medium" },
+    error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium" },
     planBanner: { flexDirection: "row", gap: 10, padding: 14, borderRadius: 14, backgroundColor: `${c.accentGreen}14`, borderLeftWidth: 3, borderLeftColor: c.amber },
-    planKicker: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    planKicker: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
     planTitle: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold", marginVertical: 2 },
     footer: { paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.borderBeige, backgroundColor: c.card },
   });

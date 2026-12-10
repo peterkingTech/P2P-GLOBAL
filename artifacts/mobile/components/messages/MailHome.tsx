@@ -155,7 +155,7 @@ function makeStyles(c: AppColors) {
     dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.accentGreen },
     who: { fontSize: 13.5, color: c.textMid, fontFamily: "Inter_500Medium", flexShrink: 1 },
     bold: { color: c.textDark, fontFamily: "Inter_700Bold" },
-    official: { fontSize: 9.5, letterSpacing: 0.6, color: c.primaryGreen, fontFamily: "Inter_700Bold", borderWidth: 1, borderColor: c.primaryGreen, borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1 },
+    official: { fontSize: 9.5, letterSpacing: 0.6, color: c.primaryText!, fontFamily: "Inter_700Bold", borderWidth: 1, borderColor: c.primaryGreen, borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1 },
     subject: { fontSize: 15, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     meta: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular" },
     time: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular" },

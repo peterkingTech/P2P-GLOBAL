@@ -88,6 +88,6 @@ function makeStyles(c: AppColors) {
     editRow: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 56, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.borderBeige },
     editTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     restore: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center" },
-    restoreText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold", textDecorationLine: "underline" },
+    restoreText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold", textDecorationLine: "underline" },
   });
 }

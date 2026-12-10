@@ -8,9 +8,11 @@ import { getApiUrl } from "@/lib/apiUrl";
 import { apiFetch } from "@/lib/apiClient";
 import { startPeerCall, buildCallRouteParams } from "@/lib/callStart";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 import { timeAgo } from "@/lib/timeFormat";
 import { showAlert } from "@/lib/alerts";
+import TC from "@/constants/colors";
 
 const TIER_FILTERS: Array<{ value: HelpRequestTier | "all"; label: string }> = [
   { value: "all", label: "All Tiers" },
@@ -195,8 +197,8 @@ export default function HelpRequestsScreen() {
                 <Text style={styles.statusBtnText}>{item.status.toUpperCase()} · tap to advance</Text>
               </TouchableOpacity>
               <View style={styles.actionRow}>
-                <AppButton label="Mail" onPress={() => handleMessageThem(item)} variant="secondary" size="sm" icon="mail-outline" disabled={calling === item.id} style={{ flex: 1, marginTop: 0 }} palette="fixedLight" />
-                <AppButton label="Call" onPress={() => handleCallThem(item)} size="sm" icon="call-outline" disabled={calling === item.id} loading={calling === item.id} style={{ flex: 1, marginTop: 0 }} palette="fixedLight" />
+                <AppButton label="Mail" onPress={() => handleMessageThem(item)} variant="secondary" size="sm" icon="mail-outline" disabled={calling === item.id} style={{ flex: 1, marginTop: 0 }} />
+                <AppButton label="Call" onPress={() => handleCallThem(item)} size="sm" icon="call-outline" disabled={calling === item.id} loading={calling === item.id} style={{ flex: 1, marginTop: 0 }} />
               </View>
             </View>
           )}
@@ -206,7 +208,7 @@ export default function HelpRequestsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   filterBar: { padding: 14, gap: 8, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   filterGroup: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
@@ -224,7 +226,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.borderBeige,
     padding: 14, marginBottom: 10,
   },
-  cardCrisis: { borderColor: "#B91C1C", borderWidth: 1.5 },
+  cardCrisis: { borderColor: TC.error!, borderWidth: 1.5 },
   cardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
   tierBadge: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
   tierBadgeCrisis: { backgroundColor: "#B91C1C" },
@@ -241,9 +243,9 @@ const styles = StyleSheet.create({
   messageBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
     paddingVertical: 8, borderRadius: 8,
-    borderWidth: 1, borderColor: colors.accentGreen, backgroundColor: "rgba(29,158,117,0.06)",
+    borderWidth: 1, borderColor: colors.accentGreen, backgroundColor: `${colors.accentGreen}0f`,
   },
-  messageBtnText: { fontSize: 12, fontWeight: "600", color: colors.accentGreen, fontFamily: "Inter_600SemiBold" },
+  messageBtnText: { fontSize: 12, fontWeight: "600", color: colors.accentText!, fontFamily: "Inter_600SemiBold" },
   callBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
     paddingVertical: 8, borderRadius: 8,
@@ -253,4 +255,4 @@ const styles = StyleSheet.create({
   status_open: { backgroundColor: "#B91C1C" },
   status_contacted: { backgroundColor: "#D97706" },
   status_resolved: { backgroundColor: colors.accentGreen },
-});
+}));

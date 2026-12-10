@@ -5,12 +5,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData, GroveData } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
+import TC from "@/constants/colors";
 
 const STAGES = [
   { key: "dormant_seed", emoji: "🌰", label: "Seeds", color: "#8B8B8B" },
   { key: "sprout", emoji: "🌱", label: "Sprouts", color: "#4CAF50" },
   { key: "young_tree", emoji: "🌿", label: "Growing", color: "#2E7D32" },
-  { key: "fruitful_tree", emoji: "🌳", label: "Fruitful", color: "#1D9E75" },
+  { key: "fruitful_tree", emoji: "🌳", label: "Fruitful", color: colors.accentText! },
   { key: "forest_builder", emoji: "🌲", label: "Multiplying", color: "#B8860B" },
   { key: "forest_of_nations", emoji: "🌍", label: "Nations", color: "#4A90D9" },
 ];
@@ -122,7 +124,7 @@ function MetricCard({ value, label }: { value: number; label: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   centerFill: { alignItems: "center", justifyContent: "center" },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 },
@@ -137,15 +139,15 @@ const styles = StyleSheet.create({
     width: "31%", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige,
     borderRadius: 12, padding: 12, alignItems: "center",
   },
-  metricValue: { fontSize: 20, fontWeight: "700", color: colors.accentGreen, fontFamily: "Inter_700Bold" },
+  metricValue: { fontSize: 20, fontWeight: "700", color: colors.accentText!, fontFamily: "Inter_700Bold" },
   metricLabel: { fontSize: 10, color: colors.textMuted, textAlign: "center", marginTop: 4, fontFamily: "Inter_400Regular" },
   attentionBox: { backgroundColor: "rgba(217,119,6,0.08)", borderWidth: 1, borderColor: "rgba(217,119,6,0.3)", borderRadius: 12, overflow: "hidden" },
   attentionRow: { flexDirection: "row", justifyContent: "space-between", padding: 12, borderBottomWidth: 1, borderBottomColor: "rgba(217,119,6,0.2)" },
   attentionRowText: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular" },
-  attentionRowValue: { fontSize: 13, fontWeight: "700", color: "#D97706", fontFamily: "Inter_700Bold" },
+  attentionRowValue: { fontSize: 13, fontWeight: "700", color: TC.warning!, fontFamily: "Inter_700Bold" },
   emptyText: { fontSize: 13, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   activityRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   activityText: { flex: 1, fontSize: 13, color: colors.textDark, fontFamily: "Inter_400Regular" },
   activityTime: { fontSize: 11, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   nationsText: { fontSize: 13, color: colors.textMid, lineHeight: 19, fontFamily: "Inter_400Regular" },
-});
+}));

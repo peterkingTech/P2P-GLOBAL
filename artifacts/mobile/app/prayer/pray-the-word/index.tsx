@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, FlatList, TextInput } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
@@ -111,10 +112,10 @@ function makeStyles(c: AppColors) {
     searchInput: { flex: 1, fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular" },
     quickRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16 },
     quickCard: {
-      flex: 1, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(29,158,117,0.08)",
+      flex: 1, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: withAlpha(c.accentGreen, 0.08),
       borderWidth: 1, borderColor: c.accentGreen, borderRadius: 12, padding: 14,
     },
-    quickCardText: { flex: 1, fontSize: 14, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    quickCardText: { flex: 1, fontSize: 14, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     quickCardHalf: {
       flex: 1, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: c.card, borderWidth: 1,
       borderColor: c.borderBeige, borderRadius: 10, padding: 10, justifyContent: "center",

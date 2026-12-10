@@ -79,7 +79,7 @@ export default function IntroVideosAdmin() {
             {(["subtitles", "overlays", "audio"] as Kind[]).map((k) => (
               <View key={k} style={s.line}>
                 <Text style={s.kind}>{KIND_LABEL[k]}</Text>
-                <Text style={[s.status, r[k] === "published" && { color: c.accentGreen }, r[k] === "awaiting_review" && { color: c.amber }]}>{STATUS_LABEL[r[k]] ?? r[k]}</Text>
+                <Text style={[s.status, r[k] === "published" && { color: c.accentText! }, r[k] === "awaiting_review" && { color: c.amber }]}>{STATUS_LABEL[r[k]] ?? r[k]}</Text>
                 <View style={s.actions}>
                   {data!.reviewEnabled && lang !== "en" ? (NEXT[r[k]] ?? []).map((n) => (
                     <Pressable key={n.to} disabled={busy} onPress={() => change(r.videoId, k, n.to)} style={s.action} accessibilityRole="button">

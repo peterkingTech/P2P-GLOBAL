@@ -15,6 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useData } from "@/contexts/DataContext";
 import { useAuth } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { useTranslation } from "react-i18next";
 import LockExplanationSheet from "@/components/learning/LockExplanationSheet";
 import { explainLessonLock, nextAction, progressSummary, type LockExplanation, type LockLesson } from "@/lib/lessonLocks";
@@ -134,7 +135,7 @@ export default function ModuleDetailScreen() {
             onPress={() => router.back()}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <Ionicons name="arrow-back" size={20} color={colors.cream} />
+            <Ionicons name="arrow-back" size={20} color={colors.textDark} />
           </TouchableOpacity>
 
           <View style={styles.heroCopy}>
@@ -179,7 +180,7 @@ export default function ModuleDetailScreen() {
 
         {/* ── Continue learning: the next ELIGIBLE lesson (never a locked one) ── */}
         {continueNext?.lessonId ? (
-          <AppButton label={`${continueNext.label}`} onPress={() => router.push(`/lesson/${continueNext.lessonId}`)} icon={continueNext.kind === "fix_revision" ? "create-outline" : "play"} accessibilityLabel={continueNext.label} style={{ marginHorizontal: 20, marginTop: 16 }} palette="fixedLight" />
+          <AppButton label={`${continueNext.label}`} onPress={() => router.push(`/lesson/${continueNext.lessonId}`)} icon={continueNext.kind === "fix_revision" ? "create-outline" : "play"} accessibilityLabel={continueNext.label} style={{ marginHorizontal: 20, marginTop: 16 }} />
         ) : continueNext?.kind === "wait_for_review" ? (
           <Text style={styles.continueNote}>Your submitted lessons are waiting for peer review.</Text>
         ) : null}
@@ -216,9 +217,9 @@ export default function ModuleDetailScreen() {
                     locked && styles.lessonBulletLocked,
                   ]}>
                     {lesson.isCompleted ? (
-                      <Ionicons name="checkmark" size={12} color={colors.cream} />
+                      <Ionicons name="checkmark" size={12} color={colors.textDark} />
                     ) : awaitingReview ? (
-                      <Ionicons name={evalStatus === "needs_revision" ? "alert" : "time"} size={12} color={colors.cream} />
+                      <Ionicons name={evalStatus === "needs_revision" ? "alert" : "time"} size={12} color={colors.textDark} />
                     ) : (
                       <Text style={styles.lessonBulletText}>{idx + 1}</Text>
                     )}
@@ -259,7 +260,7 @@ export default function ModuleDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   continueNote: { marginHorizontal: 20, marginTop: 14, fontSize: 13, color: colors.textMuted, fontFamily: "Inter_500Medium", textAlign: "center" },
   lockedCard: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 20, marginTop: 14, padding: 12, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: colors.card },
   lockedCardText: { flex: 1, fontSize: 13, color: colors.textDark, fontFamily: "Inter_500Medium" },
@@ -273,12 +274,12 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   heroPlaceholder: {
-    backgroundColor: "#0B3A2E",
+    backgroundColor: colors.navBg,
     alignItems: "center",
     justifyContent: "center",
   },
   heroOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute", top: 0, left: 0, right: 0, bottom: 0, // absoluteFillObject no longer exists on native (RN 0.86)
     backgroundColor: "transparent",
   },
   backBtn: {
@@ -302,7 +303,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(6,17,13,0.58)",
   },
   levelBadge: {
-    backgroundColor: "rgba(29,158,117,0.85)",
+    backgroundColor: `${colors.accentGreen}d9`,
     borderRadius: 7,
     paddingHorizontal: 9,
     paddingVertical: 3,
@@ -361,7 +362,7 @@ const styles = StyleSheet.create({
   progressLabel: {
     fontSize: 13,
     fontWeight: "600",
-    color: colors.primaryGreen,
+    color: colors.primaryText!,
     fontFamily: "Inter_600SemiBold",
   },
   progressCount: {
@@ -433,4 +434,4 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     marginTop: 2,
   },
-});
+}));

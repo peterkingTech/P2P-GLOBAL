@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { Animated, Modal, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import LivingTreeView from "@/components/growth/LivingTreeView";
 
 const PARTICLE_COUNT = 14;
@@ -80,10 +81,10 @@ export function ForestTransition({ onDone }: ForestTransitionProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#0B3A2E",
+    backgroundColor: colors.navBg,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -110,4 +111,4 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingHorizontal: 32,
   },
-});
+}));

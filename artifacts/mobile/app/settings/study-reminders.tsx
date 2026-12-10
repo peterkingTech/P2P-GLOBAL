@@ -174,7 +174,7 @@ function makeStyles(c: AppColors) {
     row: { flexDirection: "row", alignItems: "center", gap: 12 },
     label: { fontSize: 15, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     note: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
-    ok: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    ok: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     warn: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44 },
     warnText: { flex: 1, fontSize: 13, color: c.textDark, fontFamily: "Inter_500Medium" },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

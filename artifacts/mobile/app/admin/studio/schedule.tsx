@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, ScrollView, TextInput, StyleSheet, useWindowDimensions } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { useStudioQuery } from "@/components/studio/useStudioQuery";
 import { Banner, Button, Card, Chip, ConfirmDialog, Pill, StateView, nativeTone, reviewTone, studioStyles as ss } from "@/components/studio/StudioUI";
 import { getStudioItem, newIdempotencyKey, previewLocalTime, type ScheduleAction, type StudioSchedule, type TimePreview } from "@/lib/studioApi";
@@ -220,10 +221,10 @@ export default function StudioScheduleEditor() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   job: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap", paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.borderBeige },
   fields: { gap: 10 },
-  preview: { backgroundColor: "#fff", borderRadius: 10, borderWidth: 1, borderColor: colors.borderBeige, padding: 12, gap: 6, minHeight: 48 },
+  preview: { backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.borderBeige, padding: 12, gap: 6, minHeight: 48 },
   previewErr: { color: "#9B2C1F", fontSize: 13, fontFamily: "Inter_500Medium" },
   previewWarn: { color: "#8A5410", fontSize: 13, fontFamily: "Inter_600SemiBold" },
-});
+}));

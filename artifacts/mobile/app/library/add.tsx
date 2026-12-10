@@ -12,6 +12,7 @@ import { bibleRoute, bookByCode, bookByName, formatRef, getChapter, getTranslati
 import { loadPosition } from "@/lib/bibleReadingPrefs";
 import { classifyQuery, containsPhrase } from "@/lib/libraryRules";
 import { playRefs } from "@/lib/listen/playlistSession";
+import TC from "@/constants/colors";
 
 // Add Scripture: find passages and add them to the library — by reference
 // ("John 3:16", "Psalm 23:1-6", "1 Cor 13"), by words ("faith", "peace") or
@@ -171,8 +172,8 @@ function makeStyles(c: AppColors) {
     tChip: { flex: 1, minWidth: 180, flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: c.borderBeige },
     tText: { flex: 1, fontSize: 13.5, color: c.textDark, fontFamily: "Inter_500Medium" },
     hint: { fontSize: 12.5, lineHeight: 17, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 8 },
-    flash: { fontSize: 13, lineHeight: 18, color: c.accentGreen, fontFamily: "Inter_600SemiBold", marginTop: 8 },
-    error: { fontSize: 13, color: "#C0392B", fontFamily: "Inter_500Medium", marginTop: 8 },
+    flash: { fontSize: 13, lineHeight: 18, color: c.accentText!, fontFamily: "Inter_600SemiBold", marginTop: 8 },
+    error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium", marginTop: 8 },
     empty: { alignItems: "center", gap: 10, padding: 22, borderRadius: 18, backgroundColor: c.card, marginTop: 16 },
     emptyText: { fontSize: 13.5, lineHeight: 19, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center" },
     result: { padding: 12, borderRadius: 16, backgroundColor: c.card, marginTop: 10, gap: 8, borderWidth: 1.5, borderColor: "transparent" },

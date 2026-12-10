@@ -16,12 +16,13 @@ import {
   attachGroupPlan, createGroupFromPlan, createPlan, getPlan, groupsILead, startPlan, updatePlan,
   type DurationKey, type GroupSchedule, type Pace, type PlanInput, type Resource,
 } from "@/lib/studyPlansApi";
-import { DURATIONS, PACES, estimate, focusFor, journeySessions, move, newClientKey, parseReference, passageText, todayIso } from "@/lib/studyPlansUi";
+import { durationText, DURATIONS, PACES, estimate, focusFor, journeySessions, move, newClientKey, parseReference, passageText, todayIso } from "@/lib/studyPlansUi";
 import { onPick, pickRoute, takePick } from "@/lib/passagePick";
 import JourneyReview from "@/components/plans/JourneyReview";
 import { durationAdvice, organise, toPlanSession, type DurationAdvice, type DurationOption, type Organised, type ProposedSession, type Selection } from "@/lib/planOrganiserApi";
 import FocusSelections, { sameSelection, selectionText } from "@/components/plans/FocusSelections";
 import PlanReviewCard from "@/components/plans/PlanReviewCard";
+import SupportingResourcePicker, { MAX_SUPPORTING, resourceKey } from "@/components/plans/SupportingResourcePicker";
 
 // P2P PLANS — THE PLAN BUILDER (brief §8): five calm steps, one thing at a time.
 //   1 Focus      — what to study (searchable, from the real records) and how: "Let P2P organise my study" or
@@ -220,6 +221,20 @@ function BuilderScreen() {
     setRefError(false); setRef("");
     setSessions((xs) => [...xs, { title: passageText(p), passages: [p] }]);
   };
+  const addSupportMany = (rs: Resource[], all: boolean) => {
+    let here = 0;
+    const next = sessions.map((x, i) => {
+      if (!all && i !== target) return x;
+      const cur = x.supporting ?? [];
+      const have = new Set(cur.map(resourceKey));
+      const fresh = rs.filter((r) => !have.has(resourceKey(r)) && (have.add(resourceKey(r)), true)).slice(0, Math.max(0, MAX_SUPPORTING - cur.length));
+      if (i === target) here = fresh.length;
+      return fresh.length ? { ...x, supporting: [...cur, ...fresh] } : x;
+    });
+    setSessions(next);
+    setNotice(all ? t("plansSupport.addedAll", { defaultValue: "Added to every session (each holds up to {{max}}).", max: MAX_SUPPORTING })
+      : t("plansSupport.addedCount", { defaultValue: "Added {{count}} to this session.", count: here }));
+  };
   const addSupport = (r: Resource) => setSessions((xs) => xs.map((x, i) => (i === target ? { ...x, supporting: [...(x.supporting ?? []).filter((y) => JSON.stringify(y) !== JSON.stringify(r)), r].slice(0, 12) } : x)));
 
   function input(draft: boolean): PlanInput {
@@ -307,7 +322,7 @@ function BuilderScreen() {
         <Text style={s.h1}>{t(`p2pPlans.builder.h${step}`)}</Text>
         {step > 1 ? <Summary /> : null}
         {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
-        {notice ? <Text style={s.notice} accessibilityLiveRegion="polite">{notice}</Text> : null}
+        {notice && step !== 3 ? <Text style={s.notice} accessibilityLiveRegion="polite">{notice}</Text> : null}
 
         {step === 1 ? (
           <>
@@ -424,22 +439,28 @@ function BuilderScreen() {
                   <Text style={s.cardTitle}>{sessions[target].title}</Text>
                   {(sessions[target].supporting ?? []).length ? (sessions[target].supporting ?? []).map((r, n) => (
                     <View key={n} style={s.rowBetween}>
-                      <Text style={[s.body, { flex: 1 }]}>{t(`p2pPlans.kind.${r.kind}`)}{r.note ? `: ${r.note}` : r.slug ? `: ${r.slug}` : r.strongs ? `: ${r.strongs}` : r.book ? `: ${passageText(r as never)}` : r.id && r.kind === "reference_article" ? `: ${r.id}` : ""}</Text>
+                      <Text style={[s.body, { flex: 1 }]}>{t(`p2pPlans.kind.${r.kind}`)}{r.title ? `: ${r.title}` : r.note ? `: ${r.note}` : r.slug ? `: ${r.slug}` : r.strongs ? `: ${r.strongs}` : r.book ? `: ${passageText(r as never)}` : r.id && r.kind === "reference_article" ? `: ${r.id}` : ""}</Text>
                       <AppButton size="sm" variant="tertiary" label={t("p2pPlans.builder.remove")} onPress={() => setSessions((xs) => xs.map((x, i) => (i === target ? { ...x, supporting: (x.supporting ?? []).filter((_, k) => k !== n) } : x)))} />
                     </View>
                   )) : <Text style={s.small}>{t("p2pPlans.builder.noSupporting")}</Text>}
-                  {sessions[target].passages[0] ? (
-                    <View style={s.buttons}>
-                      <AppButton size="sm" variant="secondary" label={t("p2pPlans.builder.addDeep")} onPress={() => addSupport({ kind: "deep_study", ...sessions[target].passages[0] })} />
-                      <AppButton size="sm" variant="secondary" label={t("p2pPlans.builder.addCommentary")} onPress={() => addSupport({ kind: "commentary", book: sessions[target].passages[0].book, chapter: sessions[target].passages[0].chapter })} />
+                  {sessions[target].passages.map((p, pi) => (
+                    <View key={pi} style={s.buttons}>
+                      {sessions[target].passages.length > 1 ? <Text style={s.small}>{passageText(p)}:</Text> : null}
+                      <AppButton size="sm" variant="secondary" label={t("p2pPlans.builder.addDeep")} onPress={() => addSupport({ kind: "deep_study", ...p })} />
+                      <AppButton size="sm" variant="secondary" label={t("p2pPlans.builder.addCommentary")} onPress={() => addSupport({ kind: "commentary", book: p.book, chapter: p.chapter })} />
                     </View>
-                  ) : null}
+                  ))}
                   <Text style={s.label}>{t("p2pPlans.builder.addWord")}</Text>
                   <View style={s.row}>
                     <TextInput value={strongs} onChangeText={(v) => setStrongs(v.toUpperCase().replace(/\s/g, ""))} style={[s.input, { flex: 1 }]} placeholder="G26" placeholderTextColor={c.textMuted} accessibilityLabel={t("p2pPlans.builder.addWord")} />
                     <AppButton size="sm" icon="add" label={t("p2pPlans.builder.add")} accessibilityLabel={t("p2pPlans.builder.addWord")} disabled={!/^[HG]\d{1,5}$/.test(strongs)} onPress={() => { addSupport({ kind: "word_study", strongs }); setStrongs(""); }} />
                   </View>
                 </View>
+              ) : null}
+              {notice ? <Text style={s.notice} accessibilityLiveRegion="polite">{notice}</Text> : null}
+              {sessions[target] ? (
+                <SupportingResourcePicker initialQuery={question || focusLabel || ""} sessionTitle={sessions[target].title} sessionCount={sessions.length}
+                  existing={new Set((sessions[target].supporting ?? []).map(resourceKey))} onAdd={addSupportMany} />
               ) : null}
               {discovery ? (
                 <View style={{ gap: 8 }}>
@@ -553,12 +574,7 @@ function Row({ k, v, s, onEdit, t }: { k: string; v: string; s: ReturnType<typeo
 type T = (k: string, o?: Record<string, unknown>) => string;
 /** "A few days", "Two weeks", "Two months" for the in-between lengths; the named ones keep their usual words. */
 function optionLabel(o: DurationOption, t: T): string {
-  if (o.durationKey !== "custom") return t(`p2pPlans.duration.${o.durationKey}`);
-  const d = o.customDays ?? o.days;
-  if (d <= 4) return t("plansDuration.fewDays", { defaultValue: "A few days" });
-  if (d === 14) return t("plansDuration.twoWeeks", { defaultValue: "Two weeks" });
-  if (d === 60) return t("plansDuration.twoMonths", { defaultValue: "Two months" });
-  return t("plansDuration.days", { defaultValue: "{{count}} days", count: d });
+  return durationText(o.durationKey, o.customDays ?? o.days, t);
 }
 const sameOption = (a: DurationOption, b: DurationOption) => a.durationKey === b.durationKey && (a.durationKey !== "custom" || (a.customDays ?? a.days) === (b.customDays ?? b.days));
 function isSelected(o: DurationOption, duration: DurationKey, customDays: string): boolean {
@@ -629,9 +645,9 @@ function makeStyles(c: AppColors) {
     meta: { fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 18 },
     small: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 17 },
     error: { fontSize: 13, color: c.amber, fontFamily: "Inter_600SemiBold" },
-    notice: { fontSize: 13, color: c.primaryGreen, fontFamily: "Inter_600SemiBold" },
-    kicker: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
-    label: { fontSize: 11.5, color: c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 6 },
+    notice: { fontSize: 13, color: c.primaryText!, fontFamily: "Inter_600SemiBold" },
+    kicker: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
+    label: { fontSize: 11.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 6 },
     summary: { flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: 12, backgroundColor: c.cardBeige },
     summaryText: { flex: 1, fontSize: 13, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     card: { padding: 14, gap: 8, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },

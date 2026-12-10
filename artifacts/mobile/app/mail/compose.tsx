@@ -9,6 +9,7 @@ import { AppButton, IconButton } from "@/components/ui";
 import PeoplePicker from "@/components/messages/PeoplePicker";
 import { forwardMail, listDrafts, officialScopes, saveDraft, sendMail, type MailPerson, type OfficialScope } from "@/lib/mailApi";
 import { useMessagePlaceholder } from "@/lib/messagePrivacy";
+import TC from "@/constants/colors";
 
 // Write P2P Mail: recipients, subject and letter — a formal correspondence composer, not a chat box.
 // "Send as" (official correspondence) appears only for people the server says are authorised, and
@@ -145,7 +146,7 @@ function makeStyles(c: AppColors) {
     toAll: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 40 },
     toAllText: { flex: 1, fontSize: 14, color: c.textDark, fontFamily: "Inter_500Medium" },
     hint: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 18 },
-    error: { fontSize: 13, color: "#C0392B", fontFamily: "Inter_500Medium" },
+    error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium" },
     footer: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.borderBeige, backgroundColor: c.card },
   });
 }

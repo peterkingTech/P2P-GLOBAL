@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -154,17 +155,17 @@ function makeStyles(c: AppColors) {
     centerFill: { alignItems: "center", justifyContent: "center" },
     emptyText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
     header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginBottom: 10 },
-    headerType: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    headerType: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_700Bold" },
     title: { fontSize: 21, color: c.textDark, fontFamily: "Inter_700Bold", marginTop: 6 },
     metaRow: { marginTop: 4 },
-    fieldLink: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    fieldLink: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     focusRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
-    focusTag: { backgroundColor: "rgba(29,158,117,0.08)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-    focusTagText: { fontSize: 11, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    focusTag: { backgroundColor: withAlpha(c.accentGreen, 0.08), borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+    focusTagText: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     authorText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 8 },
     body: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 21, marginTop: 16 },
-    scriptureRow: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: "rgba(29,158,117,0.08)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, marginTop: 14 },
-    scriptureText: { fontSize: 13, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    scriptureRow: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: withAlpha(c.accentGreen, 0.08), borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, marginTop: 14 },
+    scriptureText: { fontSize: 13, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     prayerPointsWrap: { marginTop: 24, gap: 8 },
     sectionHeading: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 },
     prayerPointCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 12, gap: 4 },

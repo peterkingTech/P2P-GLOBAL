@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useData } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { AppButton } from "@/components/ui";
 
 // Handles both a bare code typed in by hand and the invite link's trailing
@@ -41,7 +42,7 @@ export default function JoinChurchScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === "web" ? 40 : 24) }]}>
       <TouchableOpacity accessibilityLabel="Back" accessibilityRole="button" hitSlop={10} onPress={() => router.back()} style={styles.backBtn}>
-        <Ionicons name="arrow-back" size={22} color={colors.lightGreen} />
+        <Ionicons name="arrow-back" size={22} color={colors.textMid} />
       </TouchableOpacity>
       <Text style={styles.title}>Join Your Church on P2P Global</Text>
       <Text style={styles.subtitle}>Enter your church invite code or link:</Text>
@@ -64,19 +65,19 @@ export default function JoinChurchScreen() {
         </View>
       )}
 
-      <AppButton label="Join Church" onPress={handleJoin} size="lg" disabled={submitting || !code.trim()} loading={submitting} style={{ marginTop: 24 }} palette="fixedLight" />
+      <AppButton label="Join Church" onPress={handleJoin} size="lg" disabled={submitting || !code.trim()} loading={submitting} style={{ marginTop: 24 }} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.darkBg, paddingHorizontal: 28 },
+const styles = themedStyles(() => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.lightCream, paddingHorizontal: 28 },
   backBtn: { marginBottom: 20 },
-  title: { fontSize: 22, fontWeight: "700", color: colors.cream, fontFamily: "Inter_700Bold", marginBottom: 8 },
-  subtitle: { fontSize: 14, color: colors.lightGreen, opacity: 0.8, marginBottom: 16, fontFamily: "Inter_400Regular" },
+  title: { fontSize: 22, fontWeight: "700", color: colors.textDark, fontFamily: "Inter_700Bold", marginBottom: 8 },
+  subtitle: { fontSize: 14, color: colors.textMid, opacity: 0.8, marginBottom: 16, fontFamily: "Inter_400Regular" },
   input: {
     backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)",
-    borderRadius: 12, padding: 14, color: colors.cream, fontSize: 15, fontFamily: "Inter_400Regular",
+    borderRadius: 12, padding: 14, color: colors.textDark, fontSize: 15, fontFamily: "Inter_400Regular",
   },
   helperText: { fontSize: 12, color: colors.textMuted, marginTop: 8, fontFamily: "Inter_400Regular" },
   errorBanner: {
@@ -84,4 +85,4 @@ const styles = StyleSheet.create({
     borderRadius: 10, borderWidth: 1, borderColor: "rgba(185,28,28,0.4)", padding: 12, marginTop: 16,
   },
   errorText: { color: "#FCA5A5", fontSize: 13, flex: 1, fontFamily: "Inter_400Regular" },
-});
+}));

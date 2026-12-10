@@ -284,7 +284,7 @@ function makeStyles(c: AppColors) {
     },
     identityRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 },
     familyName: { fontSize: 20, fontWeight: "700", color: "#fff", fontFamily: "Inter_700Bold" },
-    familySub: { fontSize: 13, color: "rgba(255,255,255,0.8)", fontFamily: "Inter_400Regular" },
+    familySub: { fontSize: 13, color: "#FFFFFF", fontFamily: "Inter_400Regular" },
     avatarStack: { flexDirection: "row", alignItems: "center" },
     avatarRing: { borderRadius: 17, borderWidth: 2, borderColor: c.primaryGreen },
     liveRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
@@ -304,7 +304,7 @@ function makeStyles(c: AppColors) {
 
     card: { backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.borderBeige, padding: 16, gap: 4 },
     cardTitle: { fontSize: 14, color: c.textDark, fontFamily: "Inter_700Bold" },
-    cardSub: { fontSize: 12, color: c.accentGreen, fontFamily: "Inter_600SemiBold" },
+    cardSub: { fontSize: 12, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
     cardBody: { fontSize: 13, color: c.textMid, fontFamily: "Inter_400Regular" },
     journeyRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
     journeyRowText: { fontSize: 13, color: c.textDark, fontFamily: "Inter_400Regular", flex: 1 },

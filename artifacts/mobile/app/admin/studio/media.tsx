@@ -3,6 +3,7 @@ import { View, Text, FlatList, TouchableOpacity, StyleSheet } from "react-native
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
 import { useStudioQuery } from "@/components/studio/useStudioQuery";
 import { Banner, Chip, Pager, Pill, StateView, nativeTone, studioStyles as ss } from "@/components/studio/StudioUI";
 import { getMedia } from "@/lib/studioApi";
@@ -52,7 +53,7 @@ export default function StudioMedia() {
                 </View>
                 <Text style={ss.meta}>{m.storyTitle ?? "(story removed)"} · added {formatInZone(m.createdAt, tz)}</Text>
               </View>
-              <AppButton label="Open story" onPress={() => router.push(`/admin/kingdom-stories/${m.sourceId}` as any)} variant="secondary" accessibilityLabel={`Open story ${m.storyTitle ?? ""}`} palette="fixedLight" />
+              <AppButton label="Open story" onPress={() => router.push(`/admin/kingdom-stories/${m.sourceId}` as any)} variant="secondary" accessibilityLabel={`Open story ${m.storyTitle ?? ""}`} />
             </View>
           )}
         />
@@ -61,9 +62,9 @@ export default function StudioMedia() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   filters: { padding: 14, gap: 10, borderBottomWidth: 1, borderBottomColor: colors.borderBeige },
   row: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.borderBeige, padding: 12, flexWrap: "wrap" },
-  open: { paddingHorizontal: 12, minHeight: 44, borderRadius: 8, borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: "#fff", justifyContent: "center" },
-  openText: { fontSize: 13, color: colors.primaryGreen, fontFamily: "Inter_600SemiBold" },
-});
+  open: { paddingHorizontal: 12, minHeight: 44, borderRadius: 8, borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: colors.card, justifyContent: "center" },
+  openText: { fontSize: 13, color: colors.primaryText!, fontFamily: "Inter_600SemiBold" },
+}));

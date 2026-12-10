@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import { supabaseServiceRole as db, verifyCaller } from "../lib/supabase";
 import { canLeadDestination, destinationMemberIds, destinationName, displayName, groupsUserLeads, isDestinationMember, loadContent, notify, profilesById, type Destination, GROUP_DESTINATIONS } from "../lib/sharedStudy";
+import { canLeadOrGranted } from "../lib/communityLeadership";
 import { getArticles } from "../lib/referenceArticles";
 import { invalidateDiscovery } from "./planDiscovery";
 import { readElectives } from "../lib/planOrganiser";
@@ -812,7 +813,7 @@ router.get("/groups/:type/:id", async (req, res) => {
     if (!isGroupType(type) || !isUuid(id)) throw new PlanError(404, "This group isn't available.");
     // Not a member → the same answer as "no such group".
     if (!(await isDestinationMember(type, id, userId))) throw new PlanError(404, "This group isn't available.");
-    const [group, canLead, studies] = await Promise.all([groupSummary(type, id), canLeadDestination(type, id, userId), groupPlanStudies(type, id)]);
+    const [group, canLead, studies, canChoosePlan] = await Promise.all([groupSummary(type, id), canLeadDestination(type, id, userId), groupPlanStudies(type, id), canLeadOrGranted(type, id, userId)]);
     const planIds = [...new Set(studies.map((x) => x.content_id))];
     const { data: planRows } = planIds.length ? await db.from("p2p_study_plans").select("*").in("id", planIds) : { data: [] };
     const plans = new Map(((planRows ?? []) as Plan[]).map((p) => [p.id, p]));
@@ -837,7 +838,7 @@ router.get("/groups/:type/:id", async (req, res) => {
     };
     const active = studies.find((x) => x.status === "active");
     return res.json({
-      group, canLead,
+      group, canLead, canChoosePlan,
       active: active ? await item(active) : null,
       history: await Promise.all(studies.filter((x) => x.status === "concluded").map(item)),
       note: "Each member's progress is their own. Completing a plan never ends the group, and it never awards Growth Matrix credit.",
@@ -852,7 +853,7 @@ router.post("/groups/:type/:id/plans", async (req, res) => {
     const type = req.params.type, id = String(req.params.id);
     if (!isGroupType(type) || !isUuid(id)) throw new PlanError(404, "This group isn't available.");
     if (!(await isDestinationMember(type, id, userId))) throw new PlanError(404, "This group isn't available.");
-    if (!(await canLeadDestination(type, id, userId))) throw new PlanError(403, "Only the group's leaders can choose its plan.");
+    if (!(await canLeadOrGranted(type, id, userId))) throw new PlanError(403, "Only the group's leaders can choose its plan.");
     const b = (req.body ?? {}) as Record<string, unknown>;
     const clientKey = clientKeyOf(b.clientKey);
     if (clientKey) {
@@ -891,7 +892,7 @@ router.post("/groups/:type/:id/plans/:studyId/complete", async (req, res) => {
     const type = req.params.type, id = String(req.params.id), studyId = String(req.params.studyId);
     if (!isGroupType(type) || !isUuid(id) || !isUuid(studyId)) throw new PlanError(404, "This group isn't available.");
     if (!(await isDestinationMember(type, id, userId))) throw new PlanError(404, "This group isn't available.");
-    if (!(await canLeadDestination(type, id, userId))) throw new PlanError(403, "Only the group's leaders can complete its plan.");
+    if (!(await canLeadOrGranted(type, id, userId))) throw new PlanError(403, "Only the group's leaders can complete its plan.");
     const { data } = await db.from("p2p_shared_studies").select("*").eq("id", studyId).maybeSingle();
     const st = data as StudyRow | null;
     if (!st || st.destination_type !== type || st.destination_id !== id || st.content_type !== "study_plan") throw new PlanError(404, "That plan isn't part of this group.");

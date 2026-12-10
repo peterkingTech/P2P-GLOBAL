@@ -109,5 +109,5 @@ const makeStyles = (c: AppColors) =>
     card: { marginTop: 24, alignItems: "center", gap: 10, padding: 24, borderRadius: 18, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card },
     title: { fontSize: 20, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center", marginTop: 8 },
     body: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 20 },
-    status: { fontSize: 14, fontWeight: "600", color: c.accentGreen, fontFamily: "Inter_600SemiBold", textAlign: "center", marginTop: 6 },
+    status: { fontSize: 14, fontWeight: "600", color: c.accentText!, fontFamily: "Inter_600SemiBold", textAlign: "center", marginTop: 6 },
   });

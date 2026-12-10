@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, ActivityIndicator, TextInput, FlatList } from "react-native";
 import { useRouter } from "expo-router";
@@ -62,14 +63,14 @@ function makeStyles(c: AppColors) {
     },
     iconWrap: {
       width: 42, height: 42, borderRadius: 12,
-      backgroundColor: "rgba(29,158,117,0.1)", alignItems: "center", justifyContent: "center",
+      backgroundColor: withAlpha(c.accentGreen, 0.1), alignItems: "center", justifyContent: "center",
     },
     cardTitle: { fontSize: 15, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     cardSub: { fontSize: 12, color: c.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
     countPill: {
-      backgroundColor: "rgba(29,158,117,0.12)", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4,
+      backgroundColor: withAlpha(c.accentGreen, 0.12), borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4,
     },
-    countText: { fontSize: 13, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    countText: { fontSize: 13, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold" },
 
     sectionHeading: { fontSize: 13, fontWeight: "700", color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10, marginTop: 4 },
 
@@ -85,14 +86,14 @@ function makeStyles(c: AppColors) {
       flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: c.card, borderRadius: 14,
       borderWidth: 1, borderColor: c.borderBeige, padding: 12, marginBottom: 10,
     },
-    searchAvatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: "rgba(29,158,117,0.15)", alignItems: "center", justifyContent: "center" },
-    searchAvatarText: { fontSize: 15, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    searchAvatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: withAlpha(c.accentGreen, 0.15), alignItems: "center", justifyContent: "center" },
+    searchAvatarText: { fontSize: 15, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold" },
     searchResultUsername: { fontSize: 14, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     searchResultMeta: { fontSize: 12, color: c.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
 
     liveSectionHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 },
     liveSectionHeading: { fontSize: 13, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
-    liveSectionAction: { fontSize: 12, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    liveSectionAction: { fontSize: 12, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold" },
     liveEmptyCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 14, marginBottom: 16 },
     liveEmptyText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
     liveRoomCard: {
@@ -104,7 +105,7 @@ function makeStyles(c: AppColors) {
     liveRoomCategoryPill: { backgroundColor: c.borderBeige, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, flexShrink: 0 },
     liveRoomCategoryText: { fontSize: 10, fontWeight: "600", color: c.textMuted, fontFamily: "Inter_600SemiBold" },
     liveRoomMeta: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 3 },
-    seeAllRoomsText: { fontSize: 12, fontWeight: "600", color: c.accentGreen, fontFamily: "Inter_600SemiBold", textAlign: "center", marginBottom: 16 },
+    seeAllRoomsText: { fontSize: 12, fontWeight: "600", color: c.accentText!, fontFamily: "Inter_600SemiBold", textAlign: "center", marginBottom: 16 },
     circleCard: {
       backgroundColor: c.card, borderRadius: 14, borderWidth: 1, borderColor: c.borderBeige,
       padding: 14, marginBottom: 10,

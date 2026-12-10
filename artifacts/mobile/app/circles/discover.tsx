@@ -1,3 +1,4 @@
+import { withAlpha } from "@/lib/colorUtils";
 import React, { useState, useEffect, useCallback } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
 import { Stack, useRouter } from "expo-router";
@@ -149,9 +150,9 @@ function makeStyles(c: AppColors) {
     circleCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 14, padding: 14, marginBottom: 12 },
     circleTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
     circleName: { flex: 1, fontSize: 14, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
-    statusPill: { backgroundColor: "rgba(29,158,117,0.12)", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
-    statusPillForming: { backgroundColor: "rgba(224,164,65,0.18)" },
-    statusPillText: { fontSize: 10, fontWeight: "700", color: c.accentGreen, fontFamily: "Inter_700Bold" },
+    statusPill: { backgroundColor: withAlpha(c.accentGreen, 0.12), borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
+    statusPillForming: { backgroundColor: withAlpha(c.amber, 0.18) },
+    statusPillText: { fontSize: 10, fontWeight: "700", color: c.accentText!, fontFamily: "Inter_700Bold" },
     circleDesc: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 6, lineHeight: 17 },
     circleMeta: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 8 },
   });

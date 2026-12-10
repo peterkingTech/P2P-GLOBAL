@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, 
 import { Ionicons } from "@expo/vector-icons";
 import { useData, TeamProfile } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
+import { themedStyles } from "@/lib/themedStyles";
+import TC from "@/constants/colors";
 
 export default function TeamScreen() {
   const { getAllProfiles, setCrisisResponder } = useData();
@@ -42,7 +44,7 @@ export default function TeamScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.banner}>
-        <Ionicons name="alert-circle" size={18} color="#B91C1C" />
+        <Ionicons name="alert-circle" size={18} color={TC.error!} />
         <Text style={styles.bannerText}>
           {crisisCount === 0
             ? "No one is assigned as a Crisis Responder yet. Crisis alerts have nowhere to go until you assign at least one person below."
@@ -93,7 +95,7 @@ export default function TeamScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.lightCream },
   banner: {
     flexDirection: "row", alignItems: "flex-start", gap: 8,
@@ -120,4 +122,4 @@ const styles = StyleSheet.create({
   meta: { fontSize: 12, color: colors.textMuted, marginTop: 2, fontFamily: "Inter_400Regular" },
   switchWrap: { alignItems: "center", gap: 4 },
   switchLabel: { fontSize: 10, color: colors.textMuted, fontFamily: "Inter_500Medium" },
-});
+}));
