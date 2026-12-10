@@ -78,10 +78,11 @@ ok("migration 248 (applied 2026-11-14): new topics draft and passages needs_revi
   };
   const db = {
     from(name) {
-      const f = []; let head = false; let up = null;
-      const rows = () => (T[name] ?? []).filter((x) => f.every((p) => p(x)));
+      const f = []; let head = false; let up = null; let win = [0, 999];
+      // Like the real database: at most 1,000 rows per answer; .range() pages through the rest.
+      const rows = () => (T[name] ?? []).filter((x) => f.every((p) => p(x))).slice(win[0], Math.min(win[1], win[0] + 999) + 1);
       const q = {
-        select(c, o) { head = !!o?.head; return q; }, order() { return q; }, limit() { return q; },
+        select(c, o) { head = !!o?.head; return q; }, order() { return q; }, limit() { return q; }, range(a, z) { win = [a, z]; return q; },
         eq(c, v) { f.push((r) => r[c] === v); return q; }, in(c, vs) { f.push((r) => vs.includes(r[c])); return q; },
         upsert(v) { up = { id: "p1", ...v }; T.p2p_prayer_topic_progress = [up]; return q; },
         async maybeSingle() { return { data: rows()[0] ?? null, error: null }; },
@@ -108,6 +109,11 @@ ok("migration 248 (applied 2026-11-14): new topics draft and passages needs_revi
   const list = await (await call("/topics")).json();
   ok("9. topic list: published topics only (a draft topic stays hidden)", list.map((t) => t.slug).join() === "peace,fear-anxiety");
   ok("9. counts show only visible passages (published + approved + older rows)", list.find((t) => t.slug === "peace").scriptureCount === 3 && list.find((t) => t.slug === "fear-anxiety").scriptureCount === 0);
+  // More than 1,000 passages across topics (production since 2026-12-10: 1,374) must all be counted.
+  for (let i = 0; i < 1200; i++) T.p2p_topic_scriptures.push({ id: `bulk${i}`, topic_id: "t3", role: "supporting", display_order: 10 + i, editorial_status: "published", scripture: null });
+  const big = await (await call("/topics")).json();
+  ok("9. counts page past the 1,000-row cap", big.find((t) => t.slug === "fear-anxiety").scriptureCount === 1200 && big.find((t) => t.slug === "peace").scriptureCount === 3, String(big.find((t) => t.slug === "fear-anxiety")?.scriptureCount));
+  T.p2p_topic_scriptures = T.p2p_topic_scriptures.filter((l) => !String(l.id).startsWith("bulk"));
   ok("categories: from the editorial collection when the topic has none", list.find((t) => t.slug === "peace").category === "spiritual_life" && list.find((t) => t.slug === "fear-anxiety").category === "difficult_seasons");
   const detail = await (await call("/topics/peace")).json();
   ok("9. topic detail: needs_review / draft passages are not shown", detail.scriptures.map((s) => s.id).join() === "s1,s2,s4", detail.scriptures.map((s) => s.id).join());

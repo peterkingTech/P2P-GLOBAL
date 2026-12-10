@@ -40,9 +40,10 @@ async function rows<T>(q: PromiseLike<{ data: unknown; error: unknown }>): Promi
   if (error) { if (missing(error)) return []; throw error; }
   return (data ?? []) as T[];
 }
-async function inChunks<T>(ids: string[], f: (chunk: string[]) => PromiseLike<{ data: unknown; error: unknown }>): Promise<T[]> {
+// `size` keeps each answer under the database's 1,000-row cap when one id has many rows (a topic has ~10 passages).
+async function inChunks<T>(ids: string[], f: (chunk: string[]) => PromiseLike<{ data: unknown; error: unknown }>, size = 150): Promise<T[]> {
   const out: T[] = [];
-  for (let i = 0; i < ids.length; i += 150) out.push(...(await rows<T>(f(ids.slice(i, i + 150)))));
+  for (let i = 0; i < ids.length; i += size) out.push(...(await rows<T>(f(ids.slice(i, i + size)))));
   return out;
 }
 
@@ -55,7 +56,7 @@ async function buildIndex(): Promise<DiscoveryIndex> {
   // Scripture topics and their approved / published passages.
   const topicRows = await rows<{ id: string; slug: string; title: string }>(db.from("p2p_prayer_topics").select("id,slug,title,status").eq("status", "published"));
   const tLinks = await inChunks<{ topic_id: string; role: string; display_order: number; editorial_status: string | null; editorial_title: string | null; scripture_id: string }>(topicRows.map((t) => t.id),
-    (c) => db.from("p2p_topic_scriptures").select("topic_id,role,display_order,editorial_status,editorial_title,scripture_id").in("topic_id", c));
+    (c) => db.from("p2p_topic_scriptures").select("topic_id,role,display_order,editorial_status,editorial_title,scripture_id").in("topic_id", c), 20);
   const refRows = await inChunks<{ id: string; book: string; chapter: number; start_verse: number | null; end_verse: number | null }>([...new Set(tLinks.map((l) => l.scripture_id))],
     (c) => db.from("p2p_scripture_references").select("id,book,chapter,start_verse,end_verse").in("id", c));
   const refById = new Map(refRows.map((r) => [r.id, r]));

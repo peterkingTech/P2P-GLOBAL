@@ -67,8 +67,15 @@ router.get("/topics", async (req, res) => {
   const ids = topics.map((t) => String(t.id));
   for (let i = 0; i < ids.length; i += 150) {
     // "*" so the optional editorial_status column is read when it exists (and nothing breaks before it does).
-    const { data: links } = await db.from("p2p_topic_scriptures").select("*").in("topic_id", ids.slice(i, i + 150));
-    for (const l of (links ?? []) as Record<string, unknown>[]) if (isVisibleLink(l as { editorial_status?: string })) counts.set(String(l.topic_id), (counts.get(String(l.topic_id)) ?? 0) + 1);
+    // Paged: the database returns at most 1,000 rows per request, and 129 topics now hold 1,374 passages
+    // (2026-12-10) — one unpaged read under-counted them.
+    for (let from = 0; ; from += 1000) {
+      const { data: links } = await db.from("p2p_topic_scriptures").select("*").in("topic_id", ids.slice(i, i + 150))
+        .order("id", { ascending: true }).range(from, from + 999);
+      const page = (links ?? []) as Record<string, unknown>[];
+      for (const l of page) if (isVisibleLink(l as { editorial_status?: string })) counts.set(String(l.topic_id), (counts.get(String(l.topic_id)) ?? 0) + 1);
+      if (page.length < 1000) break;
+    }
   }
   return ok(res, topics.map((t) => ({ ...mapTopic(t), scriptureCount: counts.get(String(t.id)) ?? 0, category: (t.category as string | null) ?? topicCategory(String(t.title)) })));
 });
