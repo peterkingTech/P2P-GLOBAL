@@ -116,7 +116,7 @@ router.get("/", async (req, res) => {
     const communities = comms.map((c) => ({ id: c.id, kind: "community", name: c.name, description: c.description, photoUrl: c.photo_url, archived: !!c.archived_at,
       myRole: cm.find((x) => x.community_id === c.id)?.role ?? "member", groupIds: groups.filter((g) => g.communityId === c.id).map((g) => g.id) }));
     const fams = must(await db.from("p2p_family_members").select("family_id,role,status").eq("user_id", userId).eq("status", "active")) as { family_id: string; role: string }[];
-    const famRows = fams.length ? (must(await db.from("p2p_families").select("id,name").in("id", fams.map((f) => f.family_id))) as { id: string; name: string | null }[]) : [];
+    const famRows = fams.length ? (must(await db.from("p2p_families").select("id,name").in("id", fams.map((f) => f.family_id)).is("deleted_at", null)) as { id: string; name: string | null }[]) : [];
     for (const f of famRows) communities.push({ id: f.id, kind: "family", name: f.name || "My Family", description: null, photoUrl: null, archived: false,
       myRole: fams.find((x) => x.family_id === f.id)?.role === "shepherd" ? "admin" : "member", groupIds: groups.filter((g) => g.familyId === f.id).map((g) => g.id) });
     const chs = must(await db.from("p2p_church_members").select("church_id,role").eq("user_id", userId).eq("is_active", true)) as { church_id: string; role: string }[];

@@ -156,7 +156,7 @@ export interface LedGroup { type: Destination; id: string; name: string }
 export async function groupsUserLeads(userId: string): Promise<LedGroup[]> {
   const out: LedGroup[] = [];
   const [{ data: fams }, { data: famRoles }, { data: church }, { data: circles }, { data: groups }] = await Promise.all([
-    db.from("p2p_families").select("id,name").eq("shepherd_id", userId),
+    db.from("p2p_families").select("id,name").eq("shepherd_id", userId).is("deleted_at", null),
     db.from("p2p_family_members").select("family_id").eq("user_id", userId).eq("status", "active").eq("role", "co_shepherd"),
     db.from("p2p_church_members").select("church_id,role").eq("user_id", userId).eq("is_active", true),
     db.from("p2p_peer_circles").select("id,name").eq("leader_id", userId).neq("status", "deleted"),
@@ -166,7 +166,7 @@ export async function groupsUserLeads(userId: string): Promise<LedGroup[]> {
   const famNames = new Map((fams ?? []).map((f) => [f.id as string, f.name as string]));
   const missing = [...famIds].filter((id) => !famNames.has(id));
   if (missing.length) {
-    const { data } = await db.from("p2p_families").select("id,name").in("id", missing);
+    const { data } = await db.from("p2p_families").select("id,name").in("id", missing).is("deleted_at", null);
     for (const f of data ?? []) famNames.set(f.id as string, f.name as string);
   }
   for (const id of famIds) out.push({ type: "family", id, name: famNames.get(id) ?? "Family Circle" });

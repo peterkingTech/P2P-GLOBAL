@@ -256,7 +256,7 @@ async function groupCustomStudies(familyIds: string[], churchIds: string[]) {
   ]);
   const famRows = (fam.data ?? []) as any[], chRows = (ch.data ?? []) as any[];
   const [fNames, cNames] = await Promise.all([
-    famRows.length ? db.from("p2p_families").select("id,name").in("id", [...new Set(famRows.map((r) => r.family_id))]) : Promise.resolve({ data: [] as any[] }),
+    famRows.length ? db.from("p2p_families").select("id,name").in("id", [...new Set(famRows.map((r) => r.family_id))]).is("deleted_at", null) : Promise.resolve({ data: [] as any[] }),
     chRows.length ? db.from("p2p_churches").select("id,name").in("id", [...new Set(chRows.map((r) => r.church_id))]) : Promise.resolve({ data: [] as any[] }),
   ]);
   const name = (rows: any[] | null, id: string) => ((rows ?? []) as any[]).find((r) => r.id === id)?.name ?? null;

@@ -102,6 +102,10 @@ export function respondToFamilyJoinRequest(familyId: string, requestId: string, 
 export function updateFamilyMemberRole(familyId: string, userId: string, role: FamilyRole) {
   return authedFetch(`/family/${familyId}/members/${userId}/role`, { method: "PUT", body: JSON.stringify({ role }) });
 }
+/** The Family Shepherd only: removes everyone and deletes the Family Circle for all (history stays stored). */
+export function deleteFamily(familyId: string): Promise<{ deleted: true }> {
+  return authedFetch(`/family/${familyId}`, { method: "DELETE" });
+}
 export function removeFamilyMember(familyId: string, userId: string) {
   return authedFetch(`/family/${familyId}/members/${userId}`, { method: "DELETE" });
 }

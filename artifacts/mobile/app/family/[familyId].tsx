@@ -8,7 +8,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import type { AppColors } from "@/constants/themes";
 import { useAuth } from "@/contexts/AuthContext";
 import {
-  getFamilyDetail, startFamilyWorship, removeFamilyMember, getContinueStudy,
+  getFamilyDetail, startFamilyWorship, removeFamilyMember, deleteFamily, getContinueStudy,
   type FamilyDetailResponse, type ContinueStudyResponse,
 } from "@/lib/familyApi";
 import { AppButton } from "@/components/ui";
@@ -91,6 +91,20 @@ export default function FamilyDetailScreen() {
             showAlert("Couldn't leave Family Circle", e.message ?? "Please try again.");
           }
         }, { confirmLabel: "Leave", destructive: true });
+  }
+
+  // The Family Shepherd only (owner 2026-12-10): deletes the Family Circle for everyone. Members are told; history is kept.
+  function handleDeleteFamily() {
+    if (!data?.family) return;
+    const familyName = data.family.name;
+    confirmAction(`Delete ${familyName}?`, "Everyone is removed and the Family Circle disappears for all members. They'll be told. Only you, as the Family Shepherd, can do this.", async () => {
+          try {
+            await deleteFamily(data.family.id);
+            router.replace("/family" as any);
+          } catch (e: any) {
+            showAlert("Couldn't delete the Family Circle", e.message ?? "Please try again.");
+          }
+        }, { confirmLabel: "Delete", destructive: true });
   }
 
   if (loading) {
@@ -268,6 +282,10 @@ export default function FamilyDetailScreen() {
             <Ionicons name="exit-outline" size={18} color={c.textMuted} />
             <Text style={styles.leaveText}>Leave this Family Circle</Text>
           </TouchableOpacity>
+        )}
+        {isShepherd && (
+          <AppButton label="Delete this Family Circle" variant="destructive" icon="trash-outline" onPress={handleDeleteFamily}
+            accessibilityLabel={`Delete ${data.family.name}`} style={{ marginTop: 6 }} />
         )}
       </ScrollView>
     </View>

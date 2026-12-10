@@ -60,6 +60,7 @@ const TYPE_CATEGORY: Record<string, PushCategory> = {
   family_invitation: "community",
   family_join_request: "community",
   family_join_approved: "community",
+  family_deleted: "community",
   family_worship_invite: "community",
   church_announcement: "community",
   study_invitation_received: "community",

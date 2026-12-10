@@ -475,7 +475,7 @@ router.post("/worship/sessions/:sessionId/transfer-host", async (req, res) => {
   const { newHostId } = req.body as { newHostId?: string };
   if (!newHostId) return err(res, "newHostId is required");
 
-  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", session.family_id as string).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", session.family_id as string).is("deleted_at", null).maybeSingle();
   if (session.host_id !== userId && family?.shepherd_id !== userId) {
     return err(res, "Only the current Worship Host or the Family Shepherd can transfer hosting", 403);
   }
@@ -715,7 +715,7 @@ router.post("/worship/sessions/:sessionId/end", async (req, res) => {
     .order("created_at", { ascending: false }).limit(1).maybeSingle()).data?.id as string | undefined) ?? null;
   if (session.status === "ended") return ok(res, { ended: true, historyId: await historyIdFor() });
 
-  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", session.family_id as string).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", session.family_id as string).is("deleted_at", null).maybeSingle();
   if (session.host_id !== userId && family?.shepherd_id !== userId) {
     return err(res, "Only the current Worship Host or the Family Shepherd can end worship", 403);
   }
@@ -877,7 +877,7 @@ router.put("/worship/history/:historyId/guide-summary", async (req, res) => {
   if (!userId) return err(res, "Unauthorized", 401);
   const { data: history } = await db.from("p2p_family_worship_history").select("family_id,guide_id").eq("id", req.params.historyId).maybeSingle();
   if (!history) return err(res, "Session summary not found", 404);
-  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", history.family_id as string).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", history.family_id as string).is("deleted_at", null).maybeSingle();
   if (history.guide_id !== userId && family?.shepherd_id !== userId) {
     return err(res, "Only the Guide who led this Gathering or the Family Shepherd can write its summary", 403);
   }
@@ -899,7 +899,7 @@ router.put("/worship/history/:historyId/continuity-notes", async (req, res) => {
   if (!userId) return err(res, "Unauthorized", 401);
   const { data: history } = await db.from("p2p_family_worship_history").select("family_id,guide_id").eq("id", req.params.historyId).maybeSingle();
   if (!history) return err(res, "Session summary not found", 404);
-  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", history.family_id as string).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", history.family_id as string).is("deleted_at", null).maybeSingle();
   if (history.guide_id !== userId && family?.shepherd_id !== userId) {
     return err(res, "Only the Guide who led this Gathering or the Family Shepherd can write its continuity notes", 403);
   }
@@ -936,7 +936,7 @@ router.get("/worship/continue-study", async (req, res) => {
   // early-returns on "no Gathering yet" the way the curriculum branch below
   // does. previousGathering (the "Last Gathering" card) is unrelated to
   // study source and still reflects the real last Gathering either way.
-  const { data: family } = await db.from("p2p_families").select("study_source,active_study_plan_id").eq("id", familyId).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("study_source,active_study_plan_id").eq("id", familyId).is("deleted_at", null).maybeSingle();
   const usingPlan = family?.study_source === "custom_study_plan" && !!family.active_study_plan_id;
 
   let previousGathering: {
@@ -1315,7 +1315,7 @@ router.post("/worship/sessions/:sessionId/remove", async (req, res) => {
   if (!targetUserId) return err(res, "userId is required");
   if (targetUserId === session.host_id) return err(res, "The current Guide can't remove themselves this way", 400);
 
-  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", session.family_id as string).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", session.family_id as string).is("deleted_at", null).maybeSingle();
   if (session.host_id !== userId && family?.shepherd_id !== userId) {
     return err(res, "Only the Guide or the Family Shepherd can remove a participant", 403);
   }

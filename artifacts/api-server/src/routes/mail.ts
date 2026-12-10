@@ -70,7 +70,7 @@ export async function officialScopes(userId: string): Promise<Scope[]> {
     ]);
     out.push({ scope: "church", scopeId: l.church_id, label: (ch.data as { name?: string } | null)?.name ?? "Church", members: ((mem.data ?? []) as { user_id: string }[]).map((m) => m.user_id) });
   }
-  const fams = must(await db.from("p2p_families").select("id,name,shepherd_id").eq("shepherd_id", userId)) as { id: string; name: string | null }[];
+  const fams = must(await db.from("p2p_families").select("id,name,shepherd_id").eq("shepherd_id", userId).is("deleted_at", null)) as { id: string; name: string | null }[];
   for (const f of fams) {
     const mem = must(await db.from("p2p_family_members").select("user_id,status").eq("family_id", f.id)) as { user_id: string; status: string | null }[];
     out.push({ scope: "family", scopeId: f.id, label: f.name || "Family", members: mem.filter((m) => !m.status || m.status === "active").map((m) => m.user_id) });
@@ -271,7 +271,7 @@ router.get("/:id", async (req, res) => {
     if (thread.is_official) {
       if (thread.official_scope === "p2p") officialLabel = "P2P Global Administration";
       else if (thread.official_scope === "church") officialLabel = ((await db.from("p2p_churches").select("name").eq("id", thread.official_scope_id).maybeSingle()).data as { name?: string } | null)?.name ?? "Church";
-      else officialLabel = ((await db.from("p2p_families").select("name").eq("id", thread.official_scope_id).maybeSingle()).data as { name?: string } | null)?.name ?? "Family";
+      else officialLabel = ((await db.from("p2p_families").select("name").eq("id", thread.official_scope_id).is("deleted_at", null).maybeSingle()).data as { name?: string } | null)?.name ?? "Family";
     }
     return ok(res, {
       id: thread.id, subject: thread.subject, createdAt: thread.created_at, isOfficial: thread.is_official, officialLabel, archived: !!me.archived_at, lastReadAt: me.last_read_at,

@@ -42,7 +42,7 @@ async function compute(userId: string): Promise<LeaderScope> {
   const scope: LeaderScope = { curricula: new Map(), lessons: new Map() };
   const [churchRoles, ownFamilies, familyRoles, ownCircles, circleRoles, hosted] = await Promise.all([
     db.from("p2p_church_members").select("church_id").eq("user_id", userId).eq("is_active", true).in("role", CHURCH_LEADERSHIP),
-    db.from("p2p_families").select("id").eq("shepherd_id", userId),
+    db.from("p2p_families").select("id").eq("shepherd_id", userId).is("deleted_at", null),
     db.from("p2p_family_members").select("family_id").eq("user_id", userId).eq("status", "active").in("role", ["shepherd", "co_shepherd"]),
     db.from("p2p_peer_circles").select("id").eq("leader_id", userId).neq("status", "deleted"),
     db.from("p2p_peer_circle_members").select("circle_id").eq("user_id", userId).eq("status", "active").eq("role", "leader"),
@@ -65,7 +65,7 @@ async function compute(userId: string): Promise<LeaderScope> {
   const none = Promise.resolve({ data: [] as unknown[] });
   const [churches, families, circles, journeys, churchPlans, familyPlans] = await Promise.all([
     churchIds.length ? db.from("p2p_churches").select("id,name").in("id", churchIds) : none,
-    familyIds.length ? db.from("p2p_families").select("id,name").in("id", familyIds) : none,
+    familyIds.length ? db.from("p2p_families").select("id,name").in("id", familyIds).is("deleted_at", null) : none,
     circleIds.length ? db.from("p2p_peer_circles").select("id,name,plan_id,curriculum_id,current_lesson_id").in("id", circleIds) : none,
     churchIds.length || familyIds.length
       ? db.from("p2p_group_learning_journeys").select("curriculum_id,family_id,church_id")

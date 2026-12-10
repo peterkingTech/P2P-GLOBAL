@@ -25,7 +25,7 @@ export async function isGroupMember(scope: GroupScope, groupId: string, userId: 
 /** Who may choose / change the group's learning: Family Shepherd or Co-Shepherd; church leadership. */
 export async function canManageGroupLearning(scope: GroupScope, groupId: string, userId: string): Promise<boolean> {
   if (scope === "family") {
-    const { data: fam } = await db.from("p2p_families").select("shepherd_id").eq("id", groupId).maybeSingle();
+    const { data: fam } = await db.from("p2p_families").select("shepherd_id").eq("id", groupId).is("deleted_at", null).maybeSingle();
     if (fam?.shepherd_id === userId) return true;
     const { data } = await db.from("p2p_family_members").select("role").eq("family_id", groupId).eq("user_id", userId).eq("status", "active").maybeSingle();
     return data?.role === "co_shepherd";

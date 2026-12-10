@@ -149,7 +149,7 @@ async function myGroups(userId: string) {
   const familyIds = [...new Set(((fam ?? []) as { family_id: string }[]).map((r) => r.family_id))];
   const churchIds = [...new Set(((ch ?? []) as { church_id: string }[]).map((r) => r.church_id))];
   const [{ data: fn }, { data: cn }] = await Promise.all([
-    familyIds.length ? db.from("p2p_families").select("id,name").in("id", familyIds) : Promise.resolve({ data: [] }),
+    familyIds.length ? db.from("p2p_families").select("id,name").in("id", familyIds).is("deleted_at", null) : Promise.resolve({ data: [] }),
     churchIds.length ? db.from("p2p_churches").select("id,name").in("id", churchIds) : Promise.resolve({ data: [] }),
   ]);
   const name = new Map([...((fn ?? []) as { id: string; name: string }[]), ...((cn ?? []) as { id: string; name: string }[])].map((r) => [r.id, r.name]));

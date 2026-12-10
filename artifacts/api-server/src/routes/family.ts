@@ -59,8 +59,15 @@ async function getMembership(userId: string, familyId: string) {
   return data as Record<string, unknown> | null;
 }
 
+/** True while the Family Circle exists (not deleted by its Shepherd — migration 270). */
+async function familyIsActive(familyId: string): Promise<boolean> {
+  const { data } = await db.from("p2p_families").select("id").eq("id", familyId).is("deleted_at", null).maybeSingle();
+  return !!data;
+}
+const FAMILY_GONE = "This Family Circle no longer exists.";
+
 async function isShepherdOrCoShepherd(familyId: string, userId: string): Promise<boolean> {
-  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", familyId).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", familyId).is("deleted_at", null).maybeSingle();
   if (family?.shepherd_id === userId) return true;
   const { data: member } = await db
     .from("p2p_family_members").select("role").eq("family_id", familyId).eq("user_id", userId).eq("status", "active").maybeSingle();
@@ -90,7 +97,7 @@ router.get("/mine", async (req, res) => {
   }
 
   const familyIds = memberships.map((m) => m.family_id as string);
-  const { data: families } = await db.from("p2p_families").select("*").in("id", familyIds);
+  const { data: families } = await db.from("p2p_families").select("*").in("id", familyIds).is("deleted_at", null);
   const familyById = new Map((families ?? []).map((f) => [f.id as string, f]));
 
   // One cheap count query per family for the summary card — this list is
@@ -131,7 +138,7 @@ router.get("/:familyId", async (req, res) => {
   const membership = await getMembership(userId, familyId);
   if (!membership) return err(res, "You're not a member of this Family Gathering", 403);
 
-  const { data: family } = await db.from("p2p_families").select("*").eq("id", familyId).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("*").eq("id", familyId).is("deleted_at", null).maybeSingle();
   if (!family) return err(res, "Family not found", 404);
 
   const { data: members } = await db
@@ -231,7 +238,7 @@ router.post("/:familyId/invite", async (req, res) => {
   const existingMembership = await getMembership(targetProfile.id as string, familyId);
   if (existingMembership) return err(res, `${targetProfile.full_name} is already a member of this family`, 409);
 
-  const { data: family } = await db.from("p2p_families").select("name").eq("id", familyId).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("name").eq("id", familyId).is("deleted_at", null).maybeSingle();
   const { data: invitation, error } = await db
     .from("p2p_family_invitations")
     .upsert(
@@ -271,6 +278,10 @@ router.post("/invitations/:invitationId/respond", async (req, res) => {
     // membership elsewhere (migration 126). unique(family_id, user_id) is
     // still the hard backstop against a double-accept race into this SAME
     // family (e.g. two concurrent taps) — surfaced as a normal conflict.
+    if (!(await familyIsActive(invitation.family_id as string))) {
+      await db.from("p2p_family_invitations").update({ status: "cancelled", responded_at: new Date().toISOString() }).eq("id", invitationId);
+      return err(res, FAMILY_GONE, 410);
+    }
     const { error: memberError } = await db.from("p2p_family_members").upsert(
       { family_id: invitation.family_id, user_id: userId, role: invitation.role, status: "active", joined_at: new Date().toISOString() },
       { onConflict: "family_id,user_id" }
@@ -314,7 +325,7 @@ function mapLink(row: Record<string, unknown>) {
 }
 
 async function familyManagerIds(familyId: string): Promise<string[]> {
-  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", familyId).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", familyId).is("deleted_at", null).maybeSingle();
   const { data: cos } = await db.from("p2p_family_members").select("user_id").eq("family_id", familyId).eq("role", "co_shepherd").eq("status", "active");
   const ids = [family?.shepherd_id as string | undefined, ...((cos ?? []) as { user_id: string }[]).map((c) => c.user_id)];
   return Array.from(new Set(ids.filter((x): x is string => !!x)));
@@ -372,7 +383,8 @@ router.get("/invite-links/:token/preview", async (req, res) => {
   const link = await usableLink(req.params.token);
   if (!link) return err(res, LINK_INVALID, 404);
   const familyId = link.family_id as string;
-  const { data: family } = await db.from("p2p_families").select("name").eq("id", familyId).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("name").eq("id", familyId).is("deleted_at", null).maybeSingle();
+  if (!family) return err(res, LINK_INVALID, 404);
   const { data: inviter } = await db.from("p2p_profiles").select("full_name").eq("id", link.created_by as string).maybeSingle();
   const member = await getMembership(userId, familyId);
   const { data: request } = await db.from("p2p_family_join_requests").select("status").eq("family_id", familyId).eq("user_id", userId).maybeSingle();
@@ -391,6 +403,7 @@ router.post("/invite-links/:token/request", async (req, res) => {
   const link = await usableLink(req.params.token);
   if (!link) return err(res, LINK_INVALID, 404);
   const familyId = link.family_id as string;
+  if (!(await familyIsActive(familyId))) return err(res, LINK_INVALID, 404);
   if (await getMembership(userId, familyId)) return ok(res, { status: "member" });
 
   const { data: existing } = await db.from("p2p_family_join_requests").select("status").eq("family_id", familyId).eq("user_id", userId).maybeSingle();
@@ -404,7 +417,7 @@ router.post("/invite-links/:token/request", async (req, res) => {
   await db.from("p2p_family_invite_links").update({ use_count: (link.use_count as number) + 1 }).eq("id", link.id as string);
 
   const { data: requester } = await db.from("p2p_profiles").select("full_name").eq("id", userId).maybeSingle();
-  const { data: family } = await db.from("p2p_families").select("name").eq("id", familyId).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("name").eq("id", familyId).is("deleted_at", null).maybeSingle();
   const managers = await familyManagerIds(familyId);
   for (const managerId of managers) {
     await db.from("p2p_notifications").insert({
@@ -468,7 +481,7 @@ router.post("/:familyId/join-requests/:requestId/respond", async (req, res) => {
     .update({ status: action === "approve" ? "approved" : "declined", role: finalRole, responded_at: new Date().toISOString(), responded_by: userId })
     .eq("id", requestId);
   if (action === "approve") {
-    const { data: family } = await db.from("p2p_families").select("name").eq("id", familyId).maybeSingle();
+    const { data: family } = await db.from("p2p_families").select("name").eq("id", familyId).is("deleted_at", null).maybeSingle();
     await db.from("p2p_notifications").insert({
       user_id: request.user_id,
       title: "You've joined a Family Circle",
@@ -490,7 +503,7 @@ router.put("/:familyId/members/:userId/role", async (req, res) => {
     return err(res, `role must be one of: ${MANAGED_ROLES.join(", ")}`);
   }
 
-  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", familyId).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", familyId).is("deleted_at", null).maybeSingle();
   if (!family) return err(res, "Family not found", 404);
   if (family.shepherd_id !== callerId) return err(res, "Only the Family Shepherd can change member roles", 403);
   if (userId === family.shepherd_id) return err(res, "The Family Shepherd's own role can't be changed here", 400);
@@ -504,12 +517,39 @@ router.put("/:familyId/members/:userId/role", async (req, res) => {
 // or the Shepherd/Co-Shepherd removes someone. The Shepherd can't remove
 // themselves this way (no transfer-shepherd flow exists yet, so that would
 // orphan the family).
+// DELETE /family/:familyId — only the Family Shepherd (its creator) can delete the Family Circle (owner 2026-12-10;
+// migration 270). Soft delete: marked deleted, every member (the Shepherd too) marked "removed" — the membership trigger
+// takes them out of the family chat — pending invitations, invite links and join requests closed, and members told.
+// Worship sessions, prayers, studies and messages stay stored, so an administrator can restore it.
+router.delete("/:familyId", async (req, res) => {
+  const callerId = await verifyCaller(req);
+  if (!callerId) return err(res, "Unauthorized", 401);
+  const { familyId } = req.params;
+  const { data: family } = await db.from("p2p_families").select("id,name,shepherd_id").eq("id", familyId).is("deleted_at", null).maybeSingle();
+  if (!family) return err(res, "Family not found", 404);
+  if (family.shepherd_id !== callerId) return err(res, "Only the Family Shepherd can delete this Family Circle", 403);
+  const now = new Date().toISOString();
+  const { data: members } = await db.from("p2p_family_members").select("user_id").eq("family_id", familyId).eq("status", "active");
+  const { error } = await db.from("p2p_families").update({ deleted_at: now, deleted_by: callerId }).eq("id", familyId).is("deleted_at", null);
+  if (error) return err(res, error.message, 500);
+  await db.from("p2p_family_members").update({ status: "removed" }).eq("family_id", familyId).eq("status", "active");
+  await db.from("p2p_family_invitations").update({ status: "cancelled", responded_at: now }).eq("family_id", familyId).eq("status", "pending");
+  await db.from("p2p_family_invite_links").update({ revoked_at: now }).eq("family_id", familyId).is("revoked_at", null);
+  await db.from("p2p_family_join_requests").update({ status: "declined", responded_at: now, responded_by: callerId }).eq("family_id", familyId).eq("status", "pending");
+  const others = ((members ?? []) as { user_id: string }[]).map((m) => m.user_id).filter((u) => u !== callerId);
+  const name = familyCircleDisplayName(family.name as string | null);
+  if (others.length) await db.from("p2p_notifications").insert(others.map((u) => ({
+    user_id: u, title: `${name} was deleted`, message: "The Family Shepherd deleted this Family Circle.", notification_type: "family_deleted",
+  })));
+  return ok(res, { deleted: true });
+});
+
 router.delete("/:familyId/members/:userId", async (req, res) => {
   const callerId = await verifyCaller(req);
   if (!callerId) return err(res, "Unauthorized", 401);
   const { familyId, userId } = req.params;
 
-  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", familyId).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", familyId).is("deleted_at", null).maybeSingle();
   if (!family) return err(res, "Family not found", 404);
   if (userId === family.shepherd_id) return err(res, "The Family Shepherd can't be removed", 400);
 

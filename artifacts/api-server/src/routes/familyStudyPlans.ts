@@ -17,7 +17,7 @@ async function getMembership(userId: string, familyId: string) {
   return data as Record<string, unknown> | null;
 }
 async function isShepherdOrCoShepherd(familyId: string, userId: string): Promise<boolean> {
-  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", familyId).maybeSingle();
+  const { data: family } = await db.from("p2p_families").select("shepherd_id").eq("id", familyId).is("deleted_at", null).maybeSingle();
   if (family?.shepherd_id === userId) return true;
   const { data: member } = await db
     .from("p2p_family_members").select("role").eq("family_id", familyId).eq("user_id", userId).eq("status", "active").maybeSingle();

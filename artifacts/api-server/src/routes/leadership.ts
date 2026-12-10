@@ -66,7 +66,7 @@ const event = async (type: CommunityType, id: string, actor: string, ev: string,
 async function membersOf(type: CommunityType, id: string): Promise<{ userId: string; role: string }[]> {
   const rows = <T,>(r: { data: unknown }) => (r.data ?? []) as T[];
   if (type === "family") {
-    const [f, m] = await Promise.all([db.from("p2p_families").select("shepherd_id").eq("id", id).maybeSingle(), db.from("p2p_family_members").select("user_id,role").eq("family_id", id).eq("status", "active")]);
+    const [f, m] = await Promise.all([db.from("p2p_families").select("shepherd_id").eq("id", id).is("deleted_at", null).maybeSingle(), db.from("p2p_family_members").select("user_id,role").eq("family_id", id).eq("status", "active")]);
     const list = rows<{ user_id: string; role: string }>(m).map((x) => ({ userId: x.user_id, role: x.role }));
     const sh = (f.data as { shepherd_id?: string } | null)?.shepherd_id;
     if (sh) { const me = list.find((x) => x.userId === sh); if (me) me.role = "shepherd"; else list.push({ userId: sh, role: "shepherd" }); }

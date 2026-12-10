@@ -64,7 +64,7 @@ export async function inLiveCallOrSession(userId: string): Promise<boolean> {
 
 // Leading a family/circle that other people are in.
 export async function leadsGroupWithOthers(userId: string): Promise<boolean> {
-  const { data: fams, error: fErr } = await db.from("p2p_families").select("id").eq("shepherd_id", userId);
+  const { data: fams, error: fErr } = await db.from("p2p_families").select("id").eq("shepherd_id", userId).is("deleted_at", null);
   if (fErr) precheckFailed("p2p_families");
   const famIds = (fams ?? []).map((f) => f.id as string);
   if (famIds.length && await countRecent("p2p_family_members", (q) => q.in("family_id", famIds).neq("user_id", userId).eq("status", "active"))) return true;

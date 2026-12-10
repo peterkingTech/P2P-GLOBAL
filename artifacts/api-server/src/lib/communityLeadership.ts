@@ -89,7 +89,7 @@ export const cleanPermissions = (type: CommunityType, v: unknown): Capability[] 
 export async function existingRole(type: CommunityType, id: string, userId: string): Promise<string | null> {
   if (type === "family") {
     const [{ data: f }, { data: m }] = await Promise.all([
-      db.from("p2p_families").select("shepherd_id").eq("id", id).maybeSingle(),
+      db.from("p2p_families").select("shepherd_id").eq("id", id).is("deleted_at", null).maybeSingle(),
       db.from("p2p_family_members").select("role").eq("family_id", id).eq("user_id", userId).eq("status", "active").maybeSingle(),
     ]);
     if ((f as { shepherd_id?: string } | null)?.shepherd_id === userId) return "shepherd";
