@@ -1205,25 +1205,18 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     moduleId: string, userId?: string
   ): Promise<{ module: Module; lessons: Lesson[] } | null> => {
     try {
-      const { data: moduleRow } = await supabase
-        .from("p2p_modules")
-        .select("id,curriculum_id,title,description,order_index,image_url")
-        .eq("id", moduleId)
-        .maybeSingle();
+      // Speed (2026-12-10): the module, its lessons and the Kingdom School lock state are read at the same time.
+      // Whether this module itself is even reachable yet depends on every earlier module/curriculum in Kingdom
+      // School's global sequence, not just lessons within this one module (see getKingdomSchoolLockState).
+      const [{ data: moduleRow }, { data: lessonsRaw }, lockState] = await Promise.all([
+        supabase.from("p2p_modules").select("id,curriculum_id,title,description,order_index,image_url").eq("id", moduleId).maybeSingle(),
+        supabase.from("p2p_lessons").select("id,module_id,title,subtitle,order_index").eq("module_id", moduleId).order("order_index", { ascending: true }),
+        getKingdomSchoolLockState(userId),
+      ]);
       if (!moduleRow) return null;
-
-      const { data: lessonsRaw } = await supabase
-        .from("p2p_lessons")
-        .select("id,module_id,title,subtitle,order_index")
-        .eq("module_id", moduleId)
-        .order("order_index", { ascending: true });
       const moduleLessons = ((lessonsRaw ?? []) as Record<string, unknown>[])
         .sort((a, b) => (a.order_index as number) - (b.order_index as number));
 
-      // Whether this module itself is even reachable yet — depends on every
-      // earlier module/curriculum in Kingdom School's global sequence, not
-      // just lessons within this one module (see getKingdomSchoolLockState).
-      const lockState = await getKingdomSchoolLockState(userId);
       const thisModuleLocked = lockState.moduleLocked.get(moduleId) ?? false;
 
       const progressByLesson = new Map<string, boolean>();
