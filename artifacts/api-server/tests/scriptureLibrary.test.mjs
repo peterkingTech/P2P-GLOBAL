@@ -68,7 +68,7 @@ function makeDb() {
     reads.push(table);
     const q = { op: "select", f: [], payload: null, single: false, lim: null, orders: [] };
     const rows = () => (T[table] ??= []);
-    const match = (r) => q.f.every(([op, k, v]) => op === "eq" ? r[k] === v : op === "is" ? (r[k] ?? null) === v : op === "in" ? v.includes(r[k]) : true);
+    const match = (r) => q.f.every(([op, k, v]) => op === "eq" ? r[k] === v : op === "neq" ? r[k] !== v : op === "is" ? (r[k] ?? null) === v : op === "in" ? v.includes(r[k]) : true);
     const exec = () => {
       let data;
       if (q.op === "insert") {
@@ -86,7 +86,7 @@ function makeDb() {
     };
     const c = {
       select() { return c; }, insert(p) { q.op = "insert"; q.payload = p; return c; }, update(p) { q.op = "update"; q.payload = p; return c; }, delete() { q.op = "delete"; return c; },
-      eq(k, v) { q.f.push(["eq", k, v]); return c; }, is(k, v) { q.f.push(["is", k, v]); return c; }, in(k, v) { q.f.push(["in", k, v]); return c; },
+      eq(k, v) { q.f.push(["eq", k, v]); return c; }, neq(k, v) { q.f.push(["neq", k, v]); return c; }, is(k, v) { q.f.push(["is", k, v]); return c; }, in(k, v) { q.f.push(["in", k, v]); return c; },
       order(k, o) { q.orders.push([k, o?.ascending !== false]); return c; }, limit(n) { q.lim = n; return c; },
       maybeSingle() { q.single = true; return c; }, single() { q.single = true; return c; },
       then(res, rej) { try { res(exec()); } catch (e) { rej(e); } },

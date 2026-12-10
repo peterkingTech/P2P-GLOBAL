@@ -3,6 +3,7 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { gzipJson } from "./lib/gzipJson";
 
 const app: Express = express();
 
@@ -26,6 +27,8 @@ app.use(
   }),
 );
 app.use(cors());
+// Compressed JSON answers (2026-12-10): much smaller downloads on phones.
+app.use(gzipJson());
 // Drawings (up to 2 MB of strokes) are saved through the API body; every other route keeps the default limit.
 app.use("/api/learning/attachments/handwriting", express.json({ limit: "3mb" }));
 app.use(express.json());

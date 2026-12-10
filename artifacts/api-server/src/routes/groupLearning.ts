@@ -25,25 +25,39 @@ export async function selectInBatches<T>(
   query: (chunk: string[], from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>,
   batchSize = 100, pageSize = 1000,
 ): Promise<T[]> {
-  const out: T[] = [];
-  for (let i = 0; i < ids.length; i += batchSize) {
-    const chunk = ids.slice(i, i + batchSize);
+  // Speed (2026-12-10): the batches run at the same time (6 at most), each still paged in order; rows come back in
+  // the same batch order as before.
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += batchSize) chunks.push(ids.slice(i, i + batchSize));
+  const one = async (chunk: string[]) => {
+    const rows: T[] = [];
     for (let from = 0; ; from += pageSize) {
       const { data, error } = await query(chunk, from, from + pageSize - 1);
       if (error) throw error;
-      const rows = (data ?? []) as T[];
-      out.push(...rows);
-      if (rows.length < pageSize) break;
+      const page = (data ?? []) as T[];
+      rows.push(...page);
+      if (page.length < pageSize) break;
     }
+    return rows;
+  };
+  const results: T[][] = new Array(chunks.length);
+  for (let i = 0; i < chunks.length; i += 6) {
+    const part = await Promise.all(chunks.slice(i, i + 6).map(one));
+    part.forEach((r, k) => { results[i + k] = r; });
   }
-  return out;
+  return results.flat();
 }
 
 // GET /learning/library — the central P2P library: Core Foundation curricula
 // and P2P Plans grouped by category (published, not hidden), with lesson counts.
+// Speed (owner 2026-12-10): the library is the published catalogue — the same for everyone — so the finished answer
+// is kept for a minute instead of rebuilt (~13 database calls) for every visit. New courses show within a minute.
+const LIBRARY_TTL = 60_000;
+let libraryCache: { at: number; body: unknown } | null = null;
 router.get("/library", async (req, res) => {
   const userId = await verifyCaller(req);
   if (!userId) return err(res, "Unauthorized", 401);
+  if (libraryCache && Date.now() - libraryCache.at < LIBRARY_TTL) return ok(res, libraryCache.body);
   const { data: rows, error } = await db.from("p2p_curriculums")
     .select("id,title,subtitle,type,parent_category_id,display_order,cover_image,thumbnail_url,is_visible,status")
     .in("type", ["core", "plan", "plan_category"]).eq("status", "published");
@@ -99,7 +113,9 @@ router.get("/library", async (req, res) => {
     id: cat.id, title: chain(cat)!.map((c) => c.title).join(" · "),
     plans: visible.filter((p) => p.type === "plan" && p.parent_category_id === cat.id).sort(byOrder).map(card).filter((c) => c.lessonCount > 0),
   })).filter((c) => c.plans.length > 0);
-  return ok(res, { core, categories });
+  const body = { core, categories };
+  libraryCache = { at: Date.now(), body };
+  return ok(res, body);
 });
 
 // GET /learning/curricula/:curriculumId — modules + lessons, in order (published only).
