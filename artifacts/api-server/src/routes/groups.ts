@@ -286,7 +286,7 @@ router.get("/communities/:id", async (req, res) => {
   try {
     const role = await communityRole(req.params.id, userId);
     if (!role) throw new GroupError("This community isn't available.", 404);
-    const c = must(await db.from("p2p_communities").select("id,name,description,photo_url,created_at,archived_at").eq("id", req.params.id).single()) as Record<string, any>;
+    const c = must(await db.from("p2p_communities").select("id,name,description,photo_url,created_at,archived_at,created_by").eq("id", req.params.id).single()) as Record<string, any>;
     const [mem, groups, myGroups] = await Promise.all([
       db.from("p2p_community_members").select("user_id,role,joined_at").eq("community_id", req.params.id),
       db.from("p2p_conversations").select("id,name,description,is_announcements,posting,archived_at").eq("community_id", req.params.id),
@@ -299,7 +299,7 @@ router.get("/communities/:id", async (req, res) => {
     const admin = role !== "member";
     const titles = await titlesByMember("community", req.params.id);
     return ok(res, {
-      id: c.id, name: c.name, description: c.description, photoUrl: c.photo_url, archived: !!c.archived_at, myRole: role,
+      id: c.id, name: c.name, description: c.description, photoUrl: c.photo_url, archived: !!c.archived_at, myRole: role, isCreator: c.created_by === userId,
       members: ms.map((m) => ({ id: m.user_id, role: m.role, name: nameOf.get(m.user_id)?.full_name || "P2P participant", photoUrl: nameOf.get(m.user_id)?.photo_url ?? null, titles: titles.get(m.user_id) ?? [] })),
       // Members see the groups they belong to; administrators see every group in the community.
       groups: ((groups.data ?? []) as Record<string, any>[]).filter((g) => admin || inGroup.has(g.id))
@@ -363,6 +363,31 @@ router.delete("/communities/:id/members/:userId", async (req, res) => {
   } catch (e) { return fail(res, e); }
 });
 
+// Delete a community — only the person who created it (owner 2026-12-10). Everyone (members and the members of its
+// groups) is removed and it is closed, so no one sees it any more. Messages and history stay stored; who was in it is
+// kept in the event log, so an administrator can restore it if it was deleted by mistake.
+router.delete("/communities/:id", async (req, res) => {
+  const userId = await caller(req, res); if (!userId) return;
+  try {
+    if (!UUID.test(req.params.id)) throw new GroupError("This community isn't available.", 404);
+    const c = must(await db.from("p2p_communities").select("id,created_by").eq("id", req.params.id).maybeSingle()) as { id: string; created_by: string | null } | null;
+    if (!c || !(await communityRole(c.id, userId))) throw new GroupError("This community isn't available.", 404);
+    if (c.created_by !== userId) throw new GroupError("Only the person who created this community can delete it.", 403);
+    const now = new Date().toISOString();
+    const members = must(await db.from("p2p_community_members").select("user_id,role").eq("community_id", c.id)) as { user_id: string; role: string }[];
+    const groups = must(await db.from("p2p_conversations").select("id").eq("community_id", c.id)) as { id: string }[];
+    const groupMembers = groups.length ? (must(await db.from("p2p_conversation_members").select("conversation_id,user_id,role").in("conversation_id", groups.map((g) => g.id))) as { conversation_id: string; user_id: string; role: string }[]) : [];
+    await event("community", c.id, userId, "deleted", null, { members, groupMembers });
+    if (groups.length) {
+      must(await db.from("p2p_conversation_members").delete().in("conversation_id", groups.map((g) => g.id)));
+      must(await db.from("p2p_conversations").update({ archived_at: now }).in("id", groups.map((g) => g.id)));
+    }
+    must(await db.from("p2p_community_members").delete().eq("community_id", c.id));
+    must(await db.from("p2p_communities").update({ archived_at: now }).eq("id", c.id));
+    return ok(res, { deleted: true });
+  } catch (e) { return fail(res, e); }
+});
+
 router.post("/communities/:id/admins", async (req, res) => {
   const userId = await caller(req, res); if (!userId) return;
   try {
@@ -389,7 +414,7 @@ router.get("/:id", async (req, res) => {
     const titles = await titlesByMember("private_group", g.id);
     return ok(res, {
       id: g.id, name: g.name, description: g.description, photoUrl: g.photo_url, createdAt: g.created_at, archived: !!g.archived_at, posting: g.posting,
-      isAnnouncements: g.is_announcements, community, myRole: role,
+      isAnnouncements: g.is_announcements, community, myRole: role, isCreator: g.created_by === userId,
       // Who evaluates participants here (migration 264; "leader" until it is applied).
       evaluationMode: (g as { evaluation_mode?: string }).evaluation_mode === "peer" ? "peer" : "leader",
       members: mem.map((m) => ({ id: m.user_id, role: m.role, name: nameOf.get(m.user_id)?.full_name || "P2P participant", photoUrl: nameOf.get(m.user_id)?.photo_url ?? null, isMe: m.user_id === userId, titles: titles.get(m.user_id) ?? [] }))
@@ -458,6 +483,21 @@ router.delete("/:id/members/:userId", async (req, res) => {
     must(await db.from("p2p_conversation_members").delete().eq("conversation_id", g.id).eq("user_id", target));
     await event("group", g.id, userId, self ? "left" : "member_removed", target);
     return ok(res, { removed: true });
+  } catch (e) { return fail(res, e); }
+});
+
+// Delete a group — only the person who created it (owner 2026-12-10). Every member is removed and it is closed, so
+// no one sees it any more. Messages stay stored; who was in it is kept in the event log for an administrator restore.
+router.delete("/:id", async (req, res) => {
+  const userId = await caller(req, res); if (!userId) return;
+  try {
+    const { g } = await groupFor(req.params.id, userId);
+    if (g.created_by !== userId) throw new GroupError("Only the person who created this group can delete it.", 403);
+    const members = must(await db.from("p2p_conversation_members").select("user_id,role").eq("conversation_id", g.id)) as { user_id: string; role: string }[];
+    await event("group", g.id, userId, "deleted", null, { members });
+    must(await db.from("p2p_conversation_members").delete().eq("conversation_id", g.id));
+    must(await db.from("p2p_conversations").update({ archived_at: new Date().toISOString() }).eq("id", g.id).eq("conversation_type", "private_group"));
+    return ok(res, { deleted: true });
   } catch (e) { return fail(res, e); }
 });
 

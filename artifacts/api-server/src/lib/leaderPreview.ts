@@ -44,7 +44,7 @@ async function compute(userId: string): Promise<LeaderScope> {
     db.from("p2p_church_members").select("church_id").eq("user_id", userId).eq("is_active", true).in("role", CHURCH_LEADERSHIP),
     db.from("p2p_families").select("id").eq("shepherd_id", userId),
     db.from("p2p_family_members").select("family_id").eq("user_id", userId).eq("status", "active").in("role", ["shepherd", "co_shepherd"]),
-    db.from("p2p_peer_circles").select("id").eq("leader_id", userId),
+    db.from("p2p_peer_circles").select("id").eq("leader_id", userId).neq("status", "deleted"),
     db.from("p2p_peer_circle_members").select("circle_id").eq("user_id", userId).eq("status", "active").eq("role", "leader"),
     db.from("p2p_shared_studies").select("id,title,content_type,content_id,destination_type,status").eq("host_id", userId).neq("destination_type", "peer"),
   ]);

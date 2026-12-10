@@ -17,11 +17,15 @@ export interface GroupMember { id: string; role: string; name: string; photoUrl:
 export interface GroupDetail {
   id: string; name: string | null; description: string | null; photoUrl: string | null; createdAt: string; archived: boolean;
   posting: "everyone" | "admins"; isAnnouncements: boolean; community: { id: string; name: string } | null; myRole: "admin" | "member"; members: GroupMember[];
+  /** True for the person who created the group — the only one who can delete it. */
+  isCreator?: boolean;
   /** Who evaluates participants (brief 2026-12-08; migration 264): "leader" until chosen otherwise. */
   evaluationMode?: "leader" | "peer";
 }
 export interface CommunityDetail {
   id: string; name: string; description: string | null; photoUrl: string | null; archived: boolean; myRole: "owner" | "admin" | "member";
+  /** True for the person who created the community — the only one who can delete it. */
+  isCreator?: boolean;
   members: GroupMember[];
   groups: { id: string; name: string | null; description: string | null; isAnnouncements: boolean; posting: string; archived: boolean; member: boolean; myRole: string | null }[];
 }
@@ -37,6 +41,8 @@ export const createGroup = (g: { name: string; description?: string; communityId
 export const getGroup = (id: string) => call<GroupDetail>(`/${id}`);
 export const updateGroup = (id: string, p: { name?: string; description?: string; posting?: "everyone" | "admins"; archived?: boolean; evaluationMode?: "leader" | "peer" }) => call<{ saved: true }>(`/${id}`, send("PATCH", p));
 export const addGroupMembers = (id: string, userIds: string[]) => call<{ added: number }>(`/${id}/members`, send("POST", { userIds }));
+/** Creator only: removes everyone and closes the group (history stays stored). */
+export const deleteGroup = (id: string) => call<{ deleted: true }>(`/${id}`, send("DELETE"));
 export const removeGroupMember = (id: string, userId: string) => call<{ removed: boolean }>(`/${id}/members/${userId}`, send("DELETE"));
 export const setGroupAdmin = (id: string, userId: string, admin: boolean) => call<{ role: string }>(`/${id}/admins`, send("POST", { userId, admin }));
 export const invite = (id: string, userIds: string[], type?: "group" | "community") => call<{ invited: number }>(`/${id}/invitations${typeQ(type)}`, send("POST", { userIds }));
@@ -53,6 +59,8 @@ export const createCommunity = (c: { name: string; description?: string; memberI
 export const getCommunity = (id: string) => call<CommunityDetail>(`/communities/${id}`);
 export const updateCommunity = (id: string, p: { name?: string; description?: string; archived?: boolean }) => call<{ saved: true }>(`/communities/${id}`, send("PATCH", p));
 export const addCommunityMembers = (id: string, userIds: string[]) => call<{ added: number }>(`/communities/${id}/members`, send("POST", { userIds }));
+/** Creator only: removes everyone (and from its groups) and closes the community. */
+export const deleteCommunity = (id: string) => call<{ deleted: true }>(`/communities/${id}`, send("DELETE"));
 export const removeCommunityMember = (id: string, userId: string) => call<{ removed: boolean }>(`/communities/${id}/members/${userId}`, send("DELETE"));
 export const setCommunityAdmin = (id: string, userId: string, admin: boolean) => call<{ role: string }>(`/communities/${id}/admins`, send("POST", { userId, admin }));
 

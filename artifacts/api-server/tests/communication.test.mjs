@@ -266,6 +266,28 @@ try {
   ok("community: 'me' leaves as the caller (and their groups with it)", (await call("DELETE", `/groups/communities/${cid}/members/me`, Q)).body.removed === true
     && !T.p2p_community_members.some((m) => m.community_id === cid && m.user_id === Q) && !T.p2p_conversation_members.some((m) => m.user_id === Q && m.conversation_id === ann.id)
     && (await call("DELETE", `/groups/communities/${cid}/members/me`, PASTOR)).status === 409);
+  // ════ DELETE (creator only; owner 2026-12-10) ════
+  const tg = await call("POST", "/groups", P, { name: "Temporary", memberIds: [Q] });
+  const tgid = tg.body.id;
+  ok("delete group: creator is flagged, others aren't", (await call("GET", `/groups/${tgid}`, P)).body.isCreator === true && (await call("GET", `/groups/${tgid}`, Q)).body.isCreator === false);
+  T.p2p_conversation_members.find((m) => m.conversation_id === tgid && m.user_id === Q).role = "admin";
+  ok("delete group: an administrator who didn't create it can't delete it", (await call("DELETE", `/groups/${tgid}`, Q)).status === 403 && !!T.p2p_conversations.find((c) => c.id === tgid && !c.archived_at));
+  ok("delete group: a non-member gets 404", (await call("DELETE", `/groups/${tgid}`, R)).status === 404);
+  const dg = await call("DELETE", `/groups/${tgid}`, P);
+  ok("delete group: the creator deletes it — everyone removed, closed, gone for all", dg.status === 200 && dg.body.deleted === true
+    && !T.p2p_conversation_members.some((m) => m.conversation_id === tgid) && !!T.p2p_conversations.find((c) => c.id === tgid)?.archived_at
+    && (await call("GET", `/groups/${tgid}`, P)).status === 404 && (await call("GET", `/groups/${tgid}`, Q)).status === 404 && !(await call("GET", "/groups", Q)).body.groups.some((x) => x.id === tgid));
+  ok("delete group: who was in it is kept in the event log (restorable)", T.p2p_group_events.some((e) => e.event === "deleted" && e.target_id === tgid && (e.detail?.members ?? []).length === 2));
+  const tc = await call("POST", "/groups/communities", PASTOR, { name: "Temporary community", memberIds: [MEMBER, Q], announcements: true });
+  const tcid = tc.body.id; const tann = T.p2p_conversations.find((c) => c.community_id === tcid && c.is_announcements);
+  ok("delete community: creator is flagged, others aren't", (await call("GET", `/groups/communities/${tcid}`, PASTOR)).body.isCreator === true && (await call("GET", `/groups/communities/${tcid}`, Q)).body.isCreator === false);
+  ok("delete community: a member can't delete it", (await call("DELETE", `/groups/communities/${tcid}`, Q)).status === 403);
+  const dc = await call("DELETE", `/groups/communities/${tcid}`, PASTOR);
+  ok("delete community: the creator deletes it — members and its groups' members removed, all closed", dc.status === 200 && dc.body.deleted === true
+    && !T.p2p_community_members.some((m) => m.community_id === tcid) && !T.p2p_conversation_members.some((m) => m.conversation_id === tann.id)
+    && !!T.p2p_communities.find((c) => c.id === tcid)?.archived_at && !!T.p2p_conversations.find((c) => c.id === tann.id)?.archived_at
+    && (await call("GET", `/groups/communities/${tcid}`, Q)).status === 404 && (await call("GET", `/groups/communities/${tcid}`, PASTOR)).status === 404);
+  ok("delete community: members (and group members) kept in the event log", T.p2p_group_events.some((e) => e.event === "deleted" && e.target_id === tcid && (e.detail?.members ?? []).length === 3 && (e.detail?.groupMembers ?? []).length === 3));
   // Family and Church presented as communities
   const mine = await call("GET", "/groups", KID);
   ok("Family/Church: shown as communities from their own records (no copies made)", mine.body.communities.some((x) => x.kind === "family" && x.name === "The Okafors") && !T.p2p_communities.some((x) => x.name === "The Okafors"));

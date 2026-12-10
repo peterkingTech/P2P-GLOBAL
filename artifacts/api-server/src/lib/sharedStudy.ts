@@ -159,7 +159,7 @@ export async function groupsUserLeads(userId: string): Promise<LedGroup[]> {
     db.from("p2p_families").select("id,name").eq("shepherd_id", userId),
     db.from("p2p_family_members").select("family_id").eq("user_id", userId).eq("status", "active").eq("role", "co_shepherd"),
     db.from("p2p_church_members").select("church_id,role").eq("user_id", userId).eq("is_active", true),
-    db.from("p2p_peer_circles").select("id,name").eq("leader_id", userId),
+    db.from("p2p_peer_circles").select("id,name").eq("leader_id", userId).neq("status", "deleted"),
     db.from("p2p_groups").select("id,name").eq("peer_guide_id", userId),
   ]);
   const famIds = new Set<string>([...(fams ?? []).map((f) => f.id as string), ...(famRoles ?? []).map((f) => f.family_id as string)]);
@@ -263,7 +263,7 @@ export async function myGroupIds(userId: string): Promise<Record<string, string[
     db.from("p2p_family_members").select("family_id").eq("user_id", userId).eq("status", "active"),
     db.from("p2p_church_members").select("church_id").eq("user_id", userId).eq("is_active", true),
     db.from("p2p_peer_circle_members").select("circle_id").eq("user_id", userId).eq("status", "active"),
-    db.from("p2p_peer_circles").select("id").eq("leader_id", userId),
+    db.from("p2p_peer_circles").select("id").eq("leader_id", userId).neq("status", "deleted"),
     db.from("p2p_group_members").select("group_id").eq("user_id", userId),
     db.from("p2p_groups").select("id").eq("peer_guide_id", userId),
     db.from("p2p_conversation_members").select("conversation_id").eq("user_id", userId),

@@ -139,7 +139,7 @@ async function getCircleContext(circleIds: string[]) {
 router.get("/", async (req, res) => {
   const { planId, language, timezone, status, leaderId } = req.query as { planId?: string; language?: string; timezone?: string; status?: string; leaderId?: string };
   let query = supabaseRead.from("p2p_peer_circles").select("*");
-  query = status ? query.in("status", status.split(",")) : query.in("status", ["forming", "active"]);
+  query = status ? query.in("status", status.split(",").filter((x) => x !== "deleted")) : query.in("status", ["forming", "active"]);
   if (planId) query = query.eq("plan_id", planId);
   if (leaderId) query = query.eq("leader_id", leaderId);
   if (language) query = query.eq("language_code", language);
@@ -165,7 +165,7 @@ router.get("/", async (req, res) => {
 router.get("/:circleId", async (req, res) => {
   const { circleId } = req.params;
   const { data: circle } = await supabaseRead.from("p2p_peer_circles").select("*").eq("id", circleId).maybeSingle();
-  if (!circle) return res.status(404).json({ error: "Circle not found" });
+  if (!circle || circle.status === "deleted") return res.status(404).json({ error: "Circle not found" });
 
   const { data: members } = await supabaseRead
     .from("p2p_peer_circle_members")
@@ -251,8 +251,8 @@ router.post("/:circleId/join", async (req, res) => {
   if (!caller) return;
   const userId = caller.id;
   if (!userId) return res.status(400).json({ error: "userId is required" });
-  const { data: circleRow } = await supabaseRead.from("p2p_peer_circles").select("id").eq("id", circleId).maybeSingle();
-  if (!circleRow) return res.status(404).json({ error: "Circle not found" });
+  const { data: circleRow } = await supabaseRead.from("p2p_peer_circles").select("id,status").eq("id", circleId).maybeSingle();
+  if (!circleRow || circleRow.status === "deleted") return res.status(404).json({ error: "Circle not found" });
 
   const { data, error } = await supabaseRead
     .from("p2p_peer_circle_join_requests")
@@ -401,6 +401,46 @@ router.delete("/:circleId/members/:userId", async (req, res) => {
     user_id: userId, title: `You've been removed from ${circle.name}`, message: "",
     notification_type: "circle_member_removed",
   });
+  return res.json({ ok: true });
+});
+
+// POST /circles/:circleId/leave — a member leaves (signed-in only). The leader hands over leadership or deletes the
+// circle instead, so a circle is never left without a leader (owner 2026-12-10).
+router.post("/:circleId/leave", async (req, res) => {
+  const me = await verifyCaller(req);
+  if (!me) return res.status(401).json({ error: "Please sign in again." });
+  const { circleId } = req.params;
+  const { data: circle } = await supabaseRead.from("p2p_peer_circles").select("leader_id,name,status").eq("id", circleId).maybeSingle();
+  if (!circle || circle.status === "deleted") return res.status(404).json({ error: "Circle not found" });
+  if (circle.leader_id === me) return res.status(409).json({ error: "You lead this circle. Transfer leadership to another member first, or delete the circle." });
+  const { data: left, error } = await supabaseRead.from("p2p_peer_circle_members").update({ status: "left" })
+    .eq("circle_id", circleId).eq("user_id", me).eq("status", "active").select("id");
+  if (error) return res.status(500).json({ error: error.message });
+  if (!left?.length) return res.status(404).json({ error: "You're not a member of this circle." });
+  // Pending join requests from this person are closed too, so they can ask again later.
+  await supabaseRead.from("p2p_peer_circle_join_requests").delete().eq("circle_id", circleId).eq("user_id", me).eq("status", "pending");
+  return res.json({ ok: true });
+});
+
+// DELETE /circles/:circleId — only the circle's leader (its creator, or whoever it was handed to) can delete it.
+// Every member is removed and it disappears from every list; sessions, evaluations and history stay stored, so an
+// administrator can restore it if it was deleted by mistake. Members are told.
+router.delete("/:circleId", async (req, res) => {
+  const me = await verifyCaller(req);
+  if (!me) return res.status(401).json({ error: "Please sign in again." });
+  const { circleId } = req.params;
+  const { data: circle } = await supabaseRead.from("p2p_peer_circles").select("leader_id,name,status").eq("id", circleId).maybeSingle();
+  if (!circle || circle.status === "deleted") return res.status(404).json({ error: "Circle not found" });
+  if (circle.leader_id !== me) return res.status(403).json({ error: "Only the circle leader can delete this circle." });
+  const { data: members } = await supabaseRead.from("p2p_peer_circle_members").select("user_id").eq("circle_id", circleId).eq("status", "active");
+  const { error } = await supabaseRead.from("p2p_peer_circles").update({ status: "deleted" }).eq("id", circleId);
+  if (error) return res.status(500).json({ error: error.message });
+  await supabaseRead.from("p2p_peer_circle_members").update({ status: "removed" }).eq("circle_id", circleId).eq("status", "active");
+  await supabaseRead.from("p2p_peer_circle_join_requests").delete().eq("circle_id", circleId).eq("status", "pending");
+  const others = (members ?? []).map((m) => m.user_id as string).filter((u) => u !== me);
+  if (others.length) await supabaseRead.from("p2p_notifications").insert(others.map((u) => ({
+    user_id: u, title: `${circle.name} was deleted`, message: "The circle leader deleted this circle.", notification_type: "circle_member_removed",
+  })));
   return res.json({ ok: true });
 });
 

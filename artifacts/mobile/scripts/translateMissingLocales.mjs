@@ -46,10 +46,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 class QuotaError extends Error {}
 async function translate(texts, to) {
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch(`https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&from=en&to=${encodeURIComponent(to)}&textType=plain`, {
-      method: "POST", headers: { "Ocp-Apim-Subscription-Key": KEY, "Ocp-Apim-Subscription-Region": REGION, "Content-Type": "application/json" },
-      body: JSON.stringify(texts.map((Text) => ({ Text }))),
-    });
+    let res;
+    try {
+      res = await fetch(`https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&from=en&to=${encodeURIComponent(to)}&textType=plain`, {
+        method: "POST", headers: { "Ocp-Apim-Subscription-Key": KEY, "Ocp-Apim-Subscription-Region": REGION, "Content-Type": "application/json" },
+        body: JSON.stringify(texts.map((Text) => ({ Text }))),
+      });
+    } catch (e) {
+      // Network hiccup ("fetch failed"): wait and try again rather than stopping the whole run.
+      if (attempt < 8) { log(`  network error, retrying in ${15 * (attempt + 1)} s…`); await sleep(15_000 * (attempt + 1)); continue; }
+      throw e;
+    }
     if (res.ok) return (await res.json()).map((r) => r.translations[0].text);
     const body = await res.text();
     if (res.status === 429 && attempt < 8) { log(`  busy (429), waiting ${30 * (attempt + 1)} s…`); await sleep(30_000 * (attempt + 1)); continue; }

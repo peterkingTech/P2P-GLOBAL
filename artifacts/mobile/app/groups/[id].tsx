@@ -14,7 +14,7 @@ import { EvaluationModePicker } from "@/components/learning/EvaluationModePicker
 import { LeadershipLink, SharedReflectionsLink, TitleBadges } from "@/components/leadership/LeadershipBits";
 import type { MailPerson } from "@/lib/mailApi";
 import {
-  addGroupMembers, createLink, decideRequest, getGroup, invite, joinRequests, listLinks, removeGroupMember, revokeLink, setGroupAdmin, updateGroup,
+  addGroupMembers, createLink, decideRequest, getGroup, invite, joinRequests, listLinks, removeGroupMember, deleteGroup, revokeLink, setGroupAdmin, updateGroup,
   type GroupDetail, type InviteLink,
 } from "@/lib/groupsApi";
 
@@ -184,6 +184,10 @@ export default function GroupInfo() {
         <View style={[s.card, { borderColor: "transparent", backgroundColor: "transparent" }]}>
           <AppButton label="Leave group" variant="tertiary" icon="exit-outline"
             onPress={() => confirm("Leave this group?", "You'll stop seeing it and its new messages.", () => act(async () => { await removeGroupMember(g.id, me.id); router.back(); }))} />
+          {g.isCreator ? (
+            <AppButton label="Delete group" variant="destructive" icon="trash-outline" accessibilityLabel={`Delete ${g.name ?? "group"}`}
+              onPress={() => confirm("Delete this group?", "Everyone is removed and the group disappears for all members. Only you, as its creator, can do this.", () => act(async () => { await deleteGroup(g.id); router.back(); }))} />
+          ) : null}
         </View>
       ) : null}
     </ScrollView>

@@ -55,7 +55,7 @@ export async function inLiveCallOrSession(userId: string): Promise<boolean> {
   // any circle they belong to or lead counts (conservative).
   const { data: memberRows, error: mErr } = await db.from("p2p_peer_circle_members").select("circle_id").eq("user_id", userId);
   if (mErr) precheckFailed("p2p_peer_circle_members");
-  const { data: ledRows, error: lErr } = await db.from("p2p_peer_circles").select("id").eq("leader_id", userId);
+  const { data: ledRows, error: lErr } = await db.from("p2p_peer_circles").select("id").eq("leader_id", userId).neq("status", "deleted");
   if (lErr) precheckFailed("p2p_peer_circles");
   const circleIds = [...new Set([...(memberRows ?? []).map((r) => r.circle_id as string), ...(ledRows ?? []).map((r) => r.id as string)])];
   if (circleIds.length && await countRecent("p2p_call_logs", (q) => q.eq("status", "initiated").gte("created_at", since(callWindow)).in("circle_id", circleIds))) return true;
@@ -68,7 +68,7 @@ export async function leadsGroupWithOthers(userId: string): Promise<boolean> {
   if (fErr) precheckFailed("p2p_families");
   const famIds = (fams ?? []).map((f) => f.id as string);
   if (famIds.length && await countRecent("p2p_family_members", (q) => q.in("family_id", famIds).neq("user_id", userId).eq("status", "active"))) return true;
-  const { data: circles, error: cErr } = await db.from("p2p_peer_circles").select("id").eq("leader_id", userId);
+  const { data: circles, error: cErr } = await db.from("p2p_peer_circles").select("id").eq("leader_id", userId).neq("status", "deleted");
   if (cErr) precheckFailed("p2p_peer_circles");
   const circleIds = (circles ?? []).map((c) => c.id as string);
   if (circleIds.length && await countRecent("p2p_peer_circle_members", (q) => q.in("circle_id", circleIds).neq("user_id", userId).eq("status", "active"))) return true;

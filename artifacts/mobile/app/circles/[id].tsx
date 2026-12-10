@@ -475,6 +475,26 @@ export default function CircleDetailScreen() {
             ))}
           </View>
         )}
+
+        {/* Leave (members) / Delete (the leader only) — owner 2026-12-10. The leader hands over leadership or deletes. */}
+        {isMember && !isLeader ? (
+          <AppButton label="Leave circle" variant="tertiary" icon="exit-outline" style={{ marginTop: 20 }}
+            accessibilityLabel={`Leave ${circle.name}`}
+            onPress={() => confirmAction("Leave this circle?", "You'll stop seeing it and its sessions. You can ask to join again later.", async () => {
+              const res = await apiFetch(`/circles/${circleId}/leave`, { method: "POST" });
+              if (!res.ok) { const b = await res.json().catch(() => ({})); showAlert("Couldn't leave", b.error ?? "Please try again."); return; }
+              router.back();
+            }, { confirmLabel: "Leave", destructive: true })} />
+        ) : null}
+        {isLeader ? (
+          <AppButton label="Delete circle" variant="destructive" icon="trash-outline" style={{ marginTop: 20 }}
+            accessibilityLabel={`Delete ${circle.name}`}
+            onPress={() => confirmAction(`Delete ${circle.name}?`, "Everyone is removed and the circle disappears for all members. They'll be told. To keep it going without you, use Transfer Leadership instead.", async () => {
+              const res = await apiFetch(`/circles/${circleId}`, { method: "DELETE" });
+              if (!res.ok) { const b = await res.json().catch(() => ({})); showAlert("Couldn't delete", b.error ?? "Please try again."); return; }
+              router.back();
+            }, { confirmLabel: "Delete", destructive: true })} />
+        ) : null}
       </ScrollView>
 
       {/* Review Submissions modal */}

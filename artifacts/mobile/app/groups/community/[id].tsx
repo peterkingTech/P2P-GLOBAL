@@ -12,7 +12,7 @@ import { Avatar } from "@/components/Avatar";
 import PeoplePicker from "@/components/messages/PeoplePicker";
 import type { MailPerson } from "@/lib/mailApi";
 import { LeadershipLink, TitleBadges } from "@/components/leadership/LeadershipBits";
-import { addCommunityMembers, createLink, getCommunity, removeCommunityMember, setCommunityAdmin, updateCommunity, type CommunityDetail } from "@/lib/groupsApi";
+import { addCommunityMembers, createLink, getCommunity, removeCommunityMember, deleteCommunity, setCommunityAdmin, updateCommunity, type CommunityDetail } from "@/lib/groupsApi";
 
 // A Community: a private space holding several groups. Its members see the groups THEY belong to
 // (community membership never opens a group); administrators see all of them, create new ones and
@@ -130,6 +130,10 @@ export default function CommunityScreen() {
         ) : null}
         <AppButton label="Leave community" variant="tertiary" icon="exit-outline"
           onPress={() => confirm("Leave this community?", "You also leave its groups.", () => act(async () => { await removeCommunityMember(d.id, "me"); router.back(); }))} />
+        {d.isCreator ? (
+          <AppButton label="Delete community" variant="destructive" icon="trash-outline" accessibilityLabel={`Delete ${d.name}`}
+            onPress={() => confirm("Delete this community?", "Everyone is removed from it and its groups, and it disappears for all members. Only you, as its creator, can do this.", () => act(async () => { await deleteCommunity(d.id); router.back(); }))} />
+        ) : null}
       </View>
     </ScrollView>
   );
