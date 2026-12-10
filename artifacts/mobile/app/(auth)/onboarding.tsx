@@ -169,7 +169,7 @@ export default function OnboardingScreen() {
   );
 
   return (
-    <FirstLaunchFilm onLanguagePress={() => setLangPickerOpen(true)} onSignIn={() => router.replace("/(auth)/login")} picker={picker}>
+    <FirstLaunchFilm onLanguagePress={() => setLangPickerOpen(true)} onSignIn={() => router.replace("/(auth)/login")} onCreateAccount={() => router.replace("/(auth)/register")} picker={picker}>
     <View
       style={[
         styles.container,

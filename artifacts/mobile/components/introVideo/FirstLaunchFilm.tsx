@@ -15,11 +15,15 @@ const GOLD = "#E9C27A", CREAM = "#F6F1E7", MUTED = "#BFD3DE";
 // in full — no skip — before registration. Someone who already has an account can still sign in (they are not new
 // to P2P). Watching is remembered on the phone and moved to the account at registration.
 // If the film cannot be loaded (offline, or not yet published) registration is not blocked: it is shown next time.
-export default function FirstLaunchFilm({ onLanguagePress, onSignIn, picker, children }: { onLanguagePress: () => void; onSignIn: () => void; picker?: React.ReactNode; children: React.ReactNode }) {
+// Fix 2026-12-10 (owner): a tap while the film was still LOADING used to skip it entirely. Now the button waits for the
+// film ("Loading the film…"); only a real failure (error or 20 s timeout) offers Try again / Continue without the film.
+export default function FirstLaunchFilm({ onLanguagePress, onSignIn, onCreateAccount, picker, children }: { onLanguagePress: () => void; onSignIn: () => void; onCreateAccount?: () => void; picker?: React.ReactNode; children: React.ReactNode }) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const [state, setState] = useState<"checking" | "welcome" | "playing" | "done">("checking");
   const [video, setVideo] = useState<IntroVideoInfo | null>(null);
+  const [load, setLoad] = useState<"loading" | "ready" | "failed">("loading");
+  const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState<IntroView | undefined>();
   const lang = (i18n.language || "en") as SupportedLanguage;
 
@@ -36,15 +40,20 @@ export default function FirstLaunchFilm({ onLanguagePress, onSignIn, picker, chi
   useEffect(() => {
     if (state !== "welcome") return;
     let off = false;
-    fetchIntroManifest(lang).then((m) => { if (!off) setVideo(m.videos.find((v) => v.id === "01") ?? null); }).catch(() => { if (!off) setVideo(null); });
-    return () => { off = true; };
-  }, [state, lang]);
+    setLoad("loading"); setVideo(null);
+    const timer = setTimeout(() => { if (!off) { off = true; setLoad("failed"); } }, 20_000);
+    fetchIntroManifest(lang)
+      .then((m) => { if (off) return; clearTimeout(timer); setVideo(m.videos.find((v) => v.id === "01") ?? null); setLoad("ready"); })
+      .catch(() => { if (off) return; clearTimeout(timer); setLoad("failed"); });
+    return () => { off = true; clearTimeout(timer); };
+  }, [state, lang, attempt]);
 
   if (state === "done") return <>{children}</>;
   if (state === "checking") return <View style={styles.root}><ActivityIndicator color={GOLD} /></View>;
 
   const begin = () => {
-    if (!video?.media) { setState("done"); return; }   // not available yet: never block registration
+    if (load === "loading") return;                      // still loading: wait, never skip the film by accident
+    if (!video?.media) { setState("done"); return; }   // loaded, but this film isn't published yet: never block registration
     logIntroEvent("01", "intro_shown", { context: "first_launch", language: lang });
     setState("playing");
   };
@@ -63,16 +72,45 @@ export default function FirstLaunchFilm({ onLanguagePress, onSignIn, picker, chi
         <Ionicons name="chevron-down" size={16} color={MUTED} />
       </Pressable>
 
-      <Pressable style={[styles.begin, !video && styles.dim]} onPress={begin} accessibilityRole="button">
-        <Ionicons name="play" size={18} color="#0B0F0C" />
-        <Text style={styles.beginText}>{view?.position ? t("introVideos.resumeFilm", "Continue the film") : t("introVideos.watchFilm", "Watch the film")}{video ? `  ·  ${Math.round(video.duration / 60)} min` : ""}</Text>
-      </Pressable>
+      {load === "failed" ? (
+        <View style={styles.failBox} accessibilityLiveRegion="polite">
+          <Text style={styles.failText}>{t("introVideos.loadFailed", "The film couldn't load. Check your connection and try again.")}</Text>
+          <Pressable style={styles.begin} onPress={() => setAttempt((n) => n + 1)} accessibilityRole="button">
+            <Ionicons name="refresh" size={18} color="#0B0F0C" />
+            <Text style={styles.beginText}>{t("introVideos.tryAgain", "Try again")}</Text>
+          </Pressable>
+          <Pressable onPress={() => setState("done")} accessibilityRole="button" style={{ padding: 10 }}>
+            <Text style={styles.signIn}>{t("introVideos.continueWithout", "Continue without the film")}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable style={[styles.begin, load === "loading" && styles.dim]} onPress={begin} disabled={load === "loading"} accessibilityRole="button"
+          accessibilityState={{ disabled: load === "loading", busy: load === "loading" }}>
+          {load === "loading" ? <ActivityIndicator size="small" color="#0B0F0C" /> : <Ionicons name="play" size={18} color="#0B0F0C" />}
+          <Text style={styles.beginText}>
+            {load === "loading" ? t("introVideos.loadingFilm", "Loading the film…")
+              : `${view?.position ? t("introVideos.resumeFilm", "Continue the film") : t("introVideos.watchFilm", "Watch the film")}${video ? `  ·  ${Math.max(1, Math.round(video.duration / 60))} min` : ""}`}
+          </Text>
+        </Pressable>
+      )}
+      {/* Owner 2026-12-10: a direct way to create an account next to signing in. The film stays available
+          (More → About P2P), and this welcome shows again until it has been watched. */}
+      {onCreateAccount ? (
+        <Pressable onPress={onCreateAccount} accessibilityRole="button" style={styles.create}>
+          <Text style={styles.createText}>{t("introVideos.createAccount", "New to P2P? Create your account")}</Text>
+        </Pressable>
+      ) : null}
       <Pressable onPress={onSignIn} accessibilityRole="button" style={{ padding: 10 }}>
-        <Text style={styles.signIn}>{t("onboarding.alreadyHaveAccount", "I already have an account")}</Text>
+        <Text style={styles.signIn}>{t("introVideos.signIn", "Already have an account? Sign in")}</Text>
       </Pressable>
 
       <IntroVideoPlayer visible={state === "playing"} video={video} mode="required" context="first_launch" userId={null} view={view}
-        onFinished={(r) => { if (r.completed) setState("done"); else setState("welcome"); }} />
+        onFinished={(r) => {
+          if (r.completed) { setState("done"); return; }
+          setState("welcome");
+          // Back: pick up the saved place so the button reads "Continue the film" and resumes there.
+          loadIntroViews(null).then(({ views }) => setView(views["01"])).catch(() => {});
+        }} />
       {picker}
     </View>
   );
@@ -91,4 +129,8 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.6 },
   beginText: { color: "#0B0F0C", fontFamily: "Inter_700Bold", fontSize: 16 },
   signIn: { color: MUTED, fontFamily: "Inter_500Medium", fontSize: 14, textDecorationLine: "underline" },
+  create: { marginTop: 6, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 26, borderWidth: 1, borderColor: "rgba(233,194,122,0.6)" },
+  createText: { color: CREAM, fontFamily: "Inter_600SemiBold", fontSize: 15 },
+  failBox: { alignItems: "center", gap: 4, marginTop: 6, maxWidth: 460 },
+  failText: { color: CREAM, fontFamily: "Inter_500Medium", fontSize: 14, textAlign: "center", lineHeight: 20 },
 });

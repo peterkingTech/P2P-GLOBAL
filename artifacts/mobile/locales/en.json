@@ -2589,6 +2589,13 @@
     "woman": "woman",
     "playbackSpeed": "Playback speed",
     "normal": "Normal",
-    "speedUnsupported": "This speed is not available on this device."
+    "speedUnsupported": "This speed is not available on this device.",
+    "loadingFilm": "Loading the film…",
+    "loadFailed": "The film couldn't load. Check your connection and try again.",
+    "tryAgain": "Try again",
+    "continueWithout": "Continue without the film",
+    "back": "Back",
+    "createAccount": "New to P2P? Create your account",
+    "signIn": "Already have an account? Sign in"
   }
 }

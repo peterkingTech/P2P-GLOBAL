@@ -287,6 +287,13 @@ function PlayerModal({ video, mode, context, userId, view, offerAutoOff, preview
     setAudioLang(code); rememberLangs({ audio: code }); logIntroEvent(video.id, "language_selected", { context, language: code }); };
   const chooseSub = (code: string) => { setSubLang(code); rememberLangs({ sub: code }); if (code !== "off") logIntroEvent(video.id, "language_selected", { context, language: code }); };
 
+  // Back (owner 2026-12-10): always available, even on the required first film — leaves the player and keeps the
+  // place, so "Continue the film" resumes it. Not counted as skipping; the required film still has to be finished.
+  const goBack = () => {
+    if (!ended) save();
+    pPause();
+    onFinished({ completed: ended, skipped: false, autoIntroOff: autoOff });
+  };
   const close = (skipped: boolean) => {
     if (required && !ended) return;
     if (!ended) { save(); if (skipped) { logIntroEvent(video.id, "skipped", { context, position: pTime() }); void saveIntroView(userId, video.id, { skippedAt: new Date().toISOString() }, { skipped: true }); } }
@@ -323,7 +330,7 @@ function PlayerModal({ video, mode, context, userId, view, offerAutoOff, preview
 
   return (
     <Modal visible animationType="fade" presentationStyle="fullScreen" supportedOrientations={["portrait", "landscape"]} statusBarTranslucent
-      onRequestClose={() => { if (speedMenu) setSpeedMenu(false); else if (menu) setMenu(false); else if (full) setFull(false); else close(!ended); }}>
+      onRequestClose={() => { if (speedMenu) setSpeedMenu(false); else if (menu) setMenu(false); else if (full) setFull(false); else if (required && !ended) goBack(); else close(!ended); }}>
       <StatusBar hidden={immersive} style="light" />
       <View style={styles.root}>
         <View style={stageStyle}>
@@ -347,13 +354,15 @@ function PlayerModal({ video, mode, context, userId, view, offerAutoOff, preview
               <Text style={styles.errTitle}>{src ? t("introVideos.errorTitle", "The video could not be played") : t("introVideos.notUploaded", "This video is not available yet")}</Text>
               <Text style={styles.dim}>{src ? t("introVideos.errorBody", "Check your connection and try again. Your place is saved.") : t("introVideos.notUploadedBody", "It will appear here as soon as it has been published.")}</Text>
               {src ? <Pressable style={styles.btn} onPress={() => { setStatus("loading"); startedLogged.current = false; resumeAt.current = pTime() || resumeAt.current; try { player.replace({ uri: src }); } catch { /* released */ } setAttempt((a) => a + 1); }}><Text style={styles.btnText}>{t("introVideos.retry", "Try again")}</Text></Pressable> : null}
-              {(!required || !src) ? <Pressable style={styles.btnGhost} onPress={() => onFinished({ completed: false, skipped: false })}><Text style={styles.btnGhostText}>{t("introVideos.close", "Close")}</Text></Pressable> : null}
+              {(!required || !src) ? <Pressable style={styles.btnGhost} onPress={() => onFinished({ completed: false, skipped: false })}><Text style={styles.btnGhostText}>{t("introVideos.close", "Close")}</Text></Pressable>
+                : <Pressable style={styles.btnGhost} onPress={goBack}><Text style={styles.btnGhostText}>{t("introVideos.back", "Back")}</Text></Pressable>}
             </View>
           ) : null}
 
           {/* Top bar */}
           {(controls || ended) && status !== "error" ? (
             <View style={[styles.top, { paddingTop: turned ? 12 : (immersive ? 10 : insets.top + 8), paddingLeft: 14 + (turned ? 0 : insets.left), paddingRight: 14 + (turned ? 0 : insets.right) }]}>
+              <IconBtn icon="arrow-back" label={t("introVideos.back", "Back")} onPress={goBack} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.kicker}>{t("introVideos.aboutP2P", "About P2P")}</Text>
                 <Text style={styles.title} numberOfLines={1}>{video.title}</Text>
