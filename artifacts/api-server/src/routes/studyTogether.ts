@@ -270,28 +270,32 @@ router.get("/mine", async (req, res) => {
   const userId = await caller(req, res);
   if (!userId) return;
   try {
-    const { data: rows, error } = await db.from("p2p_shared_study_members").select("*").eq("user_id", userId);
+    // Speed (owner 2026-12-10 "we want everything to load fast"): independent lookups run together instead of one
+    // after another — the person's memberships and groups at once, every group type at once, every name at once.
+    const [{ data: rows, error }, groups] = await Promise.all([
+      db.from("p2p_shared_study_members").select("*").eq("user_id", userId),
+      myGroupIds(userId),
+    ]);
     if (error) throw error;
     const mine = (rows ?? []) as Member[];
     const byStudy = new Map(mine.map((m) => [m.study_id, m]));
     const studyIds = new Set(mine.filter((m) => ["pending", "accepted"].includes(m.status) && !isExpired(m)).map((m) => m.study_id));
-    const groups = await myGroupIds(userId);
-    const studies: Study[] = [];
-    if (studyIds.size) {
-      const { data } = await db.from("p2p_shared_studies").select("*").in("id", Array.from(studyIds));
-      studies.push(...((data ?? []) as Study[]));
+    const [direct, ...byType] = await Promise.all([
+      studyIds.size ? db.from("p2p_shared_studies").select("*").in("id", Array.from(studyIds)) : Promise.resolve({ data: [] as Study[] }),
+      ...Object.entries(groups).filter(([, ids]) => ids.length).map(([type, ids]) => db.from("p2p_shared_studies").select("*").eq("destination_type", type).in("destination_id", ids)),
+    ]);
+    const studies: Study[] = [...((direct.data ?? []) as Study[])];
+    for (const r of byType) for (const s of (r.data ?? []) as Study[]) {
+      if (byStudy.get(s.id)?.status === "left") continue;
+      if (!studies.some((x) => x.id === s.id)) studies.push(s);
     }
-    for (const [type, ids] of Object.entries(groups)) {
-      if (!ids.length) continue;
-      const { data } = await db.from("p2p_shared_studies").select("*").eq("destination_type", type).in("destination_id", ids);
-      for (const s of (data ?? []) as Study[]) {
-        if (byStudy.get(s.id)?.status === "left") continue;
-        if (!studies.some((x) => x.id === s.id)) studies.push(s);
-      }
-    }
-    const hosts = await profilesById(studies.map((s) => s.host_id));
-    const names = new Map<string, string | null>();
-    for (const s of studies) if (s.destination_id && !names.has(s.destination_id)) names.set(s.destination_id, await destinationName(s.destination_type, s.destination_id));
+    const dests = [...new Map(studies.filter((s) => s.destination_id).map((s) => [s.destination_id as string, s.destination_type])).entries()];
+    const [hosts, nameList, groupLessons] = await Promise.all([
+      profilesById(studies.map((s) => s.host_id)),
+      Promise.all(dests.map(async ([id, type]) => [id, await destinationName(type, id)] as const)),
+      groupCustomStudies(groups.family, groups.church),
+    ]);
+    const names = new Map<string, string | null>(nameList);
     const card = (s: Study) => {
       const m = byStudy.get(s.id);
       return {
@@ -307,7 +311,7 @@ router.get("/mine", async (req, res) => {
       invitations: sorted.filter((s) => s.status === "active" && byStudy.get(s.id)?.status === "pending").map(card),
       active: sorted.filter((s) => s.status === "active" && byStudy.get(s.id)?.status !== "pending").map(card),
       concluded: sorted.filter((s) => s.status === "concluded").slice(0, 20).map(card),
-      groupLessons: await groupCustomStudies(groups.family, groups.church),
+      groupLessons,
     });
   } catch (e) { return fail(res, e); }
 });

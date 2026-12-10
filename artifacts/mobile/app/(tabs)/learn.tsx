@@ -57,6 +57,14 @@ function LearnTab() {
   const [loaded, setLoaded] = useState(() => ({ stories: !!stories, studies: !!studies }));
 
   const load = useCallback(() => {
+    // Speed (owner 2026-12-10): show what is already known at once — including saved copies restored after the app
+    // started — and let the fresh answers below replace it quietly. "Continue Learning" never waits on the network
+    // when there is something to show.
+    const s0 = peekCached<DiscoverHome>(qk.storiesHome()), m0 = peekCached<MyStudies>(qk.myStudies()), o0 = peekCached<LearningOverview>(qk.learningOverview());
+    if (s0) setStories((x) => x ?? s0);
+    if (m0) setStudies((x) => x ?? m0.active);
+    if (o0) setOverview((x) => x ?? o0);
+    if (s0 || m0) setLoaded((l) => ({ stories: l.stories || !!s0, studies: l.studies || !!m0 }));
     // Stories home: shared with Kingdom Stories (finishing a chapter marks it outdated).
     loadCached(qk.storiesHome(), () => getDiscoverHome(), { maxAgeMs: 30_000 }).then(setStories).catch(() => {}).finally(() => setLoaded((l) => ({ ...l, stories: true })));
     // Studies and Comprehensive Checks change elsewhere — shown from memory, always refreshed.

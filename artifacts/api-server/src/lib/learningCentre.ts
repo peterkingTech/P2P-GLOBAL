@@ -110,18 +110,20 @@ function coreItem(lessonId: string, i: { title: string; storyId?: string; storyT
 }
 
 async function coreOverview(userId: string, out: LearningOverview) {
-  const { data: subs } = await db.from("p2p_submissions").select("id,lesson_id,assignment_question_id,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(2000);
+  // Speed (2026-12-10): my submissions and the reviews assigned to me are read together; evaluation batches in parallel.
+  const [{ data: subs }, { data: assigned }] = await Promise.all([
+    db.from("p2p_submissions").select("id,lesson_id,assignment_question_id,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(2000),
+    // As a peer reviewer: pending reviews assigned to me (counts only, never the answers).
+    db.from("p2p_lesson_evaluations").select("lesson_id").eq("evaluator_id", userId).eq("status", "pending"),
+  ]);
   const mine = ((subs ?? []) as Sub[]).filter((s) => s.assignment_question_id);
   const ids = mine.map((s) => s.id);
-  const evals: Ev[] = [];
-  for (let i = 0; i < ids.length; i += 200) {
-    const { data } = await db.from("p2p_lesson_evaluations").select("id,submission_id,lesson_id,status,feedback,resolved_at,created_at").in("submission_id", ids.slice(i, i + 200));
-    evals.push(...((data ?? []) as Ev[]));
-  }
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += 200) chunks.push(ids.slice(i, i + 200));
+  const evals: Ev[] = (await Promise.all(chunks.map((c) =>
+    db.from("p2p_lesson_evaluations").select("id,submission_id,lesson_id,status,feedback,resolved_at,created_at").in("submission_id", c)))).flatMap((r) => (r.data ?? []) as Ev[]);
   const lessons = summariseCoreLessons(mine, evals);
 
-  // As a peer reviewer: pending reviews assigned to me (counts only, never the answers).
-  const { data: assigned } = await db.from("p2p_lesson_evaluations").select("lesson_id").eq("evaluator_id", userId).eq("status", "pending");
   const waitingByLesson = new Map<string, number>();
   for (const r of (assigned ?? []) as { lesson_id: string }[]) waitingByLesson.set(r.lesson_id, (waitingByLesson.get(r.lesson_id) ?? 0) + 1);
 
@@ -158,20 +160,24 @@ async function myGroups(userId: string) {
 }
 
 async function groupOverview(userId: string, out: LearningOverview) {
-  const groups = await myGroups(userId);
+  // Speed (2026-12-10): my groups and my own group submissions are read together; each group's work in parallel
+  // (results are still added in the same group order as before).
+  const [groups, { data: subs }] = await Promise.all([
+    myGroups(userId),
+    db.from("p2p_group_assignment_submissions").select("assignment_id,attempt,status,feedback,submitted_at,reviewed_at").eq("user_id", userId),
+  ]);
   const route = (scope: GroupScope, assignmentId: string): WorkRoute => ({ pathname: "/learning/assignment/[assignmentId]", params: { assignmentId, s: scope } });
   const ctx = (g: { name: string }, lessonTitle: string | null) => (lessonTitle ? `${g.name} · ${lessonTitle}` : g.name);
   const byId = new Map<string, { scope: GroupScope; id: string; name: string }>();
-  for (const g of groups) {
+  const work = await Promise.all(groups.map(async (g) => getWorkStatus(g.scope, g.id, userId, await canManageGroupLearning(g.scope, g.id, userId))));
+  for (const [gi, g] of groups.entries()) {
     byId.set(g.id, g);
-    const canManage = await canManageGroupLearning(g.scope, g.id, userId);
-    const w = await getWorkStatus(g.scope, g.id, userId, canManage);
+    const w = work[gi];
     for (const a of w.toDo) out.toDo.push({ key: `${g.scope}:${a.assignmentId}`, source: g.scope, title: a.title, context: ctx(g, a.lessonTitle), state: a.state, dueAt: a.dueAt, at: null, feedback: null, route: route(g.scope, a.assignmentId) });
     for (const a of w.toReview) out.toReview.push({ key: `review:${g.scope}:${a.assignmentId}`, source: g.scope, title: a.title, context: ctx(g, a.lessonTitle), state: "awaiting_review", dueAt: null, at: null, feedback: null, waiting: a.waiting, route: route(g.scope, a.assignmentId) });
   }
 
-  // My own latest attempt per published check in a group I still belong to.
-  const { data: subs } = await db.from("p2p_group_assignment_submissions").select("assignment_id,attempt,status,feedback,submitted_at,reviewed_at").eq("user_id", userId);
+  // My own latest attempt per published check in a group I still belong to (read above, with the groups).
   const latest = new Map<string, { assignment_id: string; attempt: number; status: string; feedback: string | null; submitted_at: string; reviewed_at: string | null }>();
   for (const s of (subs ?? []) as any[]) if (!latest.has(s.assignment_id) || latest.get(s.assignment_id)!.attempt < s.attempt) latest.set(s.assignment_id, s);
   if (!latest.size) return;
@@ -191,9 +197,14 @@ async function groupOverview(userId: string, out: LearningOverview) {
 }
 
 export async function getLearningOverview(userId: string): Promise<LearningOverview> {
-  const out: LearningOverview = { toDo: [], awaitingReview: [], feedback: [], toReview: [] };
-  await coreOverview(userId, out);
-  await groupOverview(userId, out);
+  // Kingdom School work and group work are gathered at the same time, then joined in the same order as before.
+  const core: LearningOverview = { toDo: [], awaitingReview: [], feedback: [], toReview: [] };
+  const group: LearningOverview = { toDo: [], awaitingReview: [], feedback: [], toReview: [] };
+  await Promise.all([coreOverview(userId, core), groupOverview(userId, group)]);
+  const out: LearningOverview = {
+    toDo: [...core.toDo, ...group.toDo], awaitingReview: [...core.awaitingReview, ...group.awaitingReview],
+    feedback: [...core.feedback, ...group.feedback], toReview: [...core.toReview, ...group.toReview],
+  };
   // Sent-back work first, then by due date (soonest), then newest.
   const urgency = (x: WorkItem) => (x.state === "revision_requested" || x.state === "returned" ? 0 : 1);
   out.toDo.sort((a, b) => urgency(a) - urgency(b) || (time(a.dueAt) || Infinity) - (time(b.dueAt) || Infinity) || newestFirst(a, b));

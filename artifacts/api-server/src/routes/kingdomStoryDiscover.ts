@@ -36,15 +36,39 @@ async function caller(req: Request, res: Response): Promise<string | null> {
   return userId;
 }
 
+// Speed (owner 2026-12-10 "we want everything to load fast"): the published catalogue — stories, categories and
+// editorial collections — is the same for everyone, so it is read once and kept for a minute instead of on every
+// visit by every person. Personal shelves (progress, saves, last opened) are still read fresh each time.
+// A change in the Studio shows within a minute.
+const CATALOGUE_TTL = 60_000;
+type Catalogue = { stories: any[]; cats: any[]; cols: any[]; items: any[] };
+let catalogue: { at: number; data: Promise<Catalogue> } | null = null;
+function publishedCatalogue(): Promise<Catalogue> {
+  if (catalogue && Date.now() - catalogue.at < CATALOGUE_TTL) return catalogue.data;
+  const data = (async () => {
+    const [{ data: pub, error }, { data: cats }, cr] = await Promise.all([
+      db.from("p2p_kingdom_stories").select("*").eq("status", "published"),
+      db.from("p2p_kingdom_story_categories").select("id,slug,title,icon,display_order").eq("status", "published").order("display_order", { ascending: true }),
+      db.from("p2p_kingdom_story_collections").select("id,slug,title,description,display_order").eq("status", "published").order("display_order", { ascending: true }),
+    ]);
+    if (error) throw error;
+    const cols = cr.error ? [] : ((cr.data ?? []) as any[]);
+    const { data: items } = cols.length
+      ? await db.from("p2p_kingdom_story_collection_items").select("collection_id,story_id,display_order").in("collection_id", cols.map((c: any) => c.id)).order("display_order", { ascending: true })
+      : { data: [] as any[] };
+    return { stories: (pub ?? []) as any[], cats: (cats ?? []) as any[], cols, items: (items ?? []) as any[] };
+  })();
+  catalogue = { at: Date.now(), data };
+  data.catch(() => { if (catalogue?.data === data) catalogue = null; });   // a failed read is never kept
+  return data;
+}
+
 router.get("/discover", async (req, res) => {
   const userId = await caller(req, res);
   if (!userId) return;
-  const [{ data: pub, error }, { data: cats }] = await Promise.all([
-    db.from("p2p_kingdom_stories").select("*").eq("status", "published"),
-    db.from("p2p_kingdom_story_categories").select("id,slug,title,icon,display_order").eq("status", "published").order("display_order", { ascending: true }),
-  ]);
-  if (error) return res.status(500).json({ error: "Couldn't load Kingdom Stories." });
-  const stories = (pub ?? []) as any[];
+  let cat: Catalogue;
+  try { cat = await publishedCatalogue(); } catch { return res.status(500).json({ error: "Couldn't load Kingdom Stories." }); }
+  const { stories, cats, cols, items } = cat;
   // Compare real times (a driver may hand back Date objects, whose String() starts with the weekday).
   const at = (v: unknown) => (v ? new Date(v as string).getTime() || 0 : 0);
   const byTopic = (a: any, b: any) => (a.topic_number ?? 1e6) - (b.topic_number ?? 1e6) || at(a.published_at) - at(b.published_at);
@@ -69,14 +93,9 @@ router.get("/discover", async (req, res) => {
   const recentIds = views.filter((v) => published.has(v.story_id)).map((v) => v.story_id as string);
 
   // Editorial collections (published, with their published stories in order).
-  let collections: { id: string; slug: string; title: string; description: string | null; ids: string[] }[] = [];
-  const { data: cols, error: colErr } = await db.from("p2p_kingdom_story_collections").select("id,slug,title,description,display_order").eq("status", "published").order("display_order", { ascending: true });
-  if (!colErr && cols?.length) {
-    const { data: items } = await db.from("p2p_kingdom_story_collection_items").select("collection_id,story_id,display_order").in("collection_id", cols.map((c: any) => c.id)).order("display_order", { ascending: true });
-    collections = (cols as any[]).map((c) => ({ id: c.id, slug: c.slug, title: c.title, description: c.description ?? null,
-      ids: ((items ?? []) as any[]).filter((i) => i.collection_id === c.id && published.has(i.story_id)).map((i) => i.story_id as string) }))
-      .filter((c) => c.ids.length > 0);
-  }
+  const collections: { id: string; slug: string; title: string; description: string | null; ids: string[] }[] = cols.map((c) => ({ id: c.id, slug: c.slug, title: c.title, description: c.description ?? null,
+    ids: items.filter((i) => i.collection_id === c.id && published.has(i.story_id)).map((i) => i.story_id as string) }))
+    .filter((c) => c.ids.length > 0);
 
   const catRows = ((cats ?? []) as any[]).map((c) => ({ category: { id: c.id, slug: c.slug, title: c.title, icon: c.icon ?? null },
     ids: stories.filter((s) => s.category_id === c.id).sort(byTopic).slice(0, ROW).map((s) => s.id as string),
@@ -104,13 +123,18 @@ router.get("/discover", async (req, res) => {
   const all = [...new Set([...(featured ? [featured.id] : []), ...slideIds.map((x) => x.id), ...(journey ? [journey.storyId, ...journey.upNext.slice(0, ROW)] : []), ...recommended.map((r) => r.storyId), ...continueIds.slice(0, ROW), ...favouriteIds.slice(0, ROW), ...laterIds.slice(0, ROW), ...recentIds.slice(0, ROW),
     ...collections.flatMap((c) => c.ids.slice(0, ROW)), ...catRows.flatMap((r) => r.ids), ...recentlyAdded])];
   const lastChapterIds = [...new Set(views.map((v) => v.last_chapter_id).filter(Boolean))] as string[];
-  const { data: chNums } = lastChapterIds.length ? await db.from("p2p_kingdom_story_chapters").select("id,chapter_number").in("id", lastChapterIds) : { data: [] as any[] };
-  const numOf = new Map(((chNums ?? []) as any[]).map((c) => [c.id as string, c.chapter_number as number]));
-  const extra = new Map(views.map((v) => [v.story_id as string, { lastOpenedAt: v.last_opened_at, lastChapterId: v.last_chapter_id ?? null, lastChapterNumber: v.last_chapter_id ? numOf.get(v.last_chapter_id) ?? null : null }]));
-  const cardList = await storyCards(userId, all, extra);
+  // The story cards (which need the resume chapter numbers) and the hero pictures are built at the same time.
+  const [cardList, heroes] = await Promise.all([
+    (async () => {
+      const { data: chNums } = lastChapterIds.length ? await db.from("p2p_kingdom_story_chapters").select("id,chapter_number").in("id", lastChapterIds) : { data: [] as any[] };
+      const numOf = new Map(((chNums ?? []) as any[]).map((c) => [c.id as string, c.chapter_number as number]));
+      const extra = new Map(views.map((v) => [v.story_id as string, { lastOpenedAt: v.last_opened_at, lastChapterId: v.last_chapter_id ?? null, lastChapterNumber: v.last_chapter_id ? numOf.get(v.last_chapter_id) ?? null : null }]));
+      return storyCards(userId, all, extra);
+    })(),
+    heroesFor([...new Set([featured?.id, ...slideIds.map((x) => x.id)].filter(Boolean) as string[])]),
+  ]);
   const card = new Map(cardList.map((c) => [c.id as string, c]));
   const pick = (list: string[]) => list.map((id) => card.get(id)).filter(Boolean);
-  const heroes = await heroesFor([...new Set([featured?.id, ...slideIds.map((x) => x.id)].filter(Boolean) as string[])]);
 
   return res.json({
     featured: featured && card.get(featured.id) ? { ...card.get(featured.id), hero: heroes.get(featured.id) ?? null } : null,
