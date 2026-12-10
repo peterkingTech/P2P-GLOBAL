@@ -51,7 +51,8 @@ A.setTranslatorFetcherForTests(async () => ({ ok: false, status: 403, json: asyn
 e = null; try { await A.azureTranslate(src, "de"); } catch (x) { e = x; }
 ok("monthly allowance used up (403) → a plain 'continues next month' error (never a paid tier)", e?.code === "quota" && /next month/.test(e.message));
 const eng = readFileSync(path.join(root, "src/lib/translationEngine.ts"), "utf8");
-ok("engine: provider switch, licence check before anything is sent, drafts only", eng.includes('if (translationProvider() === "azure")') && eng.includes("await assertTranslationLicensed(contentType, contentId);") && eng.includes('status: "draft",'));
+// Owner 2026-12-10: new translations are published straight away, marked as automatic (no named approver).
+ok("engine: provider switch, licence check before anything is sent, published as automatic approvals", eng.includes('if (translationProvider() === "azure")') && eng.includes("await assertTranslationLicensed(contentType, contentId);") && eng.includes('status: "approved",') && eng.includes("approved_by: null,") && !eng.includes('status: "draft",'));
 ok("engine: content credited to another author is not translated without confirmed rights", eng.includes("TRANSLATION_LICENSED_MODULES") && eng.includes("class TranslationLicenceError"));
 ok("engine: Bible verse text is still never sent", eng.includes("verse_text is NEVER sent to AI"));
 console.log(`azureTranslator (api): ${pass} passed, ${fail} failed`);

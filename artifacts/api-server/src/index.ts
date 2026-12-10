@@ -207,7 +207,7 @@ cron.schedule("0 8 * * *", async () => {
 });
 
 // Failed translations — automatic retry every 20 minutes, a few at a time (owner 2026-12-10). Stops by itself when
-// Azure is busy or this month's free allowance is used up; results are drafts for review.
+// Azure is busy or this month's free allowance is used up; results are published straight away (owner 2026-12-10).
 cron.schedule("7,27,47 * * * *", async () => {
   try {
     const result = await retryFailedTranslations();

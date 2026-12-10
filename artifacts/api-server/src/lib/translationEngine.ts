@@ -24,7 +24,7 @@ const supabaseRead  = createClient(SUPABASE_URL, SERVICE_ROLE_KEY || ANON_KEY);
 
 const TRANSLATION_MODEL = "claude-haiku-4-5-20251001";
 // Which service translates (owner 2026-11-19): "azure" = Azure AI Translator free tier (no credit needed), "anthropic"
-// = Claude (needs Anthropic credit). Results are DRAFTS for review either way.
+// = Claude (needs Anthropic credit). Results are published as approved (owner 2026-12-10); the Review Queue can revise them.
 const translationProvider = () => ((process.env.TRANSLATION_PROVIDER ?? "anthropic").toLowerCase() === "azure" ? "azure" : "anthropic");
 const providerLabel = () => (translationProvider() === "azure" ? "azure-translator-f0" : TRANSLATION_MODEL);
 
@@ -633,7 +633,11 @@ export async function translateAndStore(
       description: translated.description ?? null,
       body: translated.body ?? null,
       metadata: translated.metadata ?? {},
-      status: "draft",
+      // Published straight away (owner 2026-12-10: "approve new translations automatically too"). approved_by stays
+      // empty so automatic approvals are told apart from a reviewer's; the Review Queue can still edit or reject them.
+      status: "approved",
+      approved_at: new Date().toISOString(),
+      approved_by: null,
       translated_at: new Date().toISOString(),
     };
 
@@ -705,7 +709,7 @@ const isLicenceProblem = (e: string | null) => /licen|copyright|rights/i.test(e 
  * Automatic retry of failed translations (owner 2026-12-10: "use Azure" for failed translations; until now retry was
  * manual only). Each run takes a few items — the newest open failed job per item — whose wait has passed
  * (30 min, then 2 h, then 8 h), skips items already translated and licence refusals, and stops the whole run as soon
- * as the provider is busy or the monthly allowance is used up (those don't count as attempts). Results are drafts.
+ * as the provider is busy or the monthly allowance is used up (those don't count as attempts). Results are published straight away (owner 2026-12-10).
  */
 export async function retryFailedTranslations(limit = 8): Promise<{ tried: number; done: number; failed: number; paused: string | null; closed: number }> {
   const out = { tried: 0, done: 0, failed: 0, paused: null as string | null, closed: 0 };
