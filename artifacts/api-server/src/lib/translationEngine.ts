@@ -603,7 +603,7 @@ export async function translateAndStore(
   contentType: ContentType,
   contentId: string,
   languageCode: string,
-  options: { triggeredBy?: string; force?: boolean } = {}
+  options: { triggeredBy?: string; force?: boolean; jobId?: string } = {}
 ): Promise<StoredTranslation> {
   const { triggeredBy = "admin", force = false } = options;
 
@@ -618,7 +618,8 @@ export async function translateAndStore(
   const source = await fetchEnglishSource(contentType, contentId);
   if (!source) throw new Error(`Content not found: ${contentType}/${contentId}`);
 
-  const jobId = await createJob(contentType, contentId, languageCode, triggeredBy);
+  // A retry reuses its own job row, so a retried job always ends as completed or failed (never left "retrying").
+  const jobId = options.jobId ?? await createJob(contentType, contentId, languageCode, triggeredBy);
 
   try {
     const { result: translated, cost_usd } = await callAI(contentType, source, languageCode);
@@ -676,15 +677,64 @@ export async function retryJob(jobId: string): Promise<StoredTranslation> {
 
   await supabaseAdmin
     .from("p2p_translation_jobs")
-    .update({ status: "retrying", attempts: job.attempts + 1, started_at: new Date().toISOString() })
+    .update({ status: "retrying", attempts: job.attempts + 1, started_at: new Date().toISOString(), ai_provider: providerLabel() })
     .eq("id", jobId);
 
-  return translateAndStore(
-    job.content_type as ContentType,
-    job.content_id,
-    job.language,
-    { triggeredBy: job.triggered_by, force: true }
-  );
+  try {
+    return await translateAndStore(
+      job.content_type as ContentType,
+      job.content_id,
+      job.language,
+      { triggeredBy: job.triggered_by, force: true, jobId }
+    );
+  } catch (err) {
+    // Busy or out of this month's free allowance: not the content's fault — don't use up an attempt.
+    if (isProviderPause(err)) await supabaseAdmin.from("p2p_translation_jobs").update({ attempts: job.attempts }).eq("id", jobId);
+    throw err;
+  }
+}
+
+/** Errors that mean "try later" (speed limit, monthly allowance, provider not configured), not "this content fails". */
+function isProviderPause(err: unknown): boolean {
+  const code = (err as { code?: string } | null)?.code;
+  return code === "rate_limited" || code === "quota" || code === "not_configured";
+}
+const isLicenceProblem = (e: string | null) => /licen|copyright|rights/i.test(e ?? "");
+
+/**
+ * Automatic retry of failed translations (owner 2026-12-10: "use Azure" for failed translations; until now retry was
+ * manual only). Each run takes a few items — the newest open failed job per item — whose wait has passed
+ * (30 min, then 2 h, then 8 h), skips items already translated and licence refusals, and stops the whole run as soon
+ * as the provider is busy or the monthly allowance is used up (those don't count as attempts). Results are drafts.
+ */
+export async function retryFailedTranslations(limit = 8): Promise<{ tried: number; done: number; failed: number; paused: string | null; closed: number }> {
+  const out = { tried: 0, done: 0, failed: 0, paused: null as string | null, closed: 0 };
+  if (translationProvider() === "azure" && !(process.env.AZURE_TRANSLATOR_KEY || process.env.AZURE_TRANSLATION_KEY)) { out.paused = "not_configured"; return out; }
+  const { data, error } = await supabaseAdmin.from("p2p_translation_jobs")
+    .select("id,content_type,content_id,language,attempts,max_attempts,completed_at,last_error")
+    .eq("status", "failed").order("completed_at", { ascending: false }).limit(300);
+  if (error) throw error;
+  const now = Date.now();
+  const seen = new Set<string>();
+  for (const j of (data ?? []) as { id: string; content_type: string; content_id: string; language: string; attempts: number; max_attempts: number; completed_at: string | null; last_error: string | null }[]) {
+    if (out.tried >= limit) break;
+    const item = `${j.content_type}|${j.content_id}|${j.language}`;
+    if (seen.has(item)) continue;
+    seen.add(item);
+    if (j.attempts >= j.max_attempts || isLicenceProblem(j.last_error)) continue;
+    const waitMs = 30 * 60_000 * Math.pow(4, Math.max(0, j.attempts - 1));
+    if (j.completed_at && now - new Date(j.completed_at).getTime() < waitMs) continue;
+    // Already translated meanwhile (e.g. by another job): close this one instead of translating again.
+    const { data: have } = await supabaseAdmin.from("p2p_content_translations").select("id").eq("content_type", j.content_type).eq("content_id", j.content_id).eq("language_code", j.language).maybeSingle();
+    if (have) { await supabaseAdmin.from("p2p_translation_jobs").update({ attempts: j.max_attempts }).eq("id", j.id); out.closed++; continue; }
+    out.tried++;
+    try { await retryJob(j.id); out.done++; }
+    catch (err) {
+      if (isProviderPause(err)) { out.paused = (err as { code?: string }).code ?? "paused"; break; }
+      out.failed++;
+    }
+  }
+  return out;
 }
 
 /** Batch translate all modules/lessons in a curriculum */
