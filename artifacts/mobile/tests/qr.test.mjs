@@ -210,7 +210,11 @@ slots = []; slot = 0;
 const nodes = expand(QrShareSheet({ spec: prof, visible: true, onClose() {} }));
 const qr = nodes.find((n) => n.type === QRCode);
 ok("sheet: renders the QR with exactly the spec URL", qr && qr.props.value === prof.url);
-ok("sheet: black on white, quiet zone, error correction, no logo over the code", qr && qr.props.color === "#000000" && qr.props.backgroundColor === "#FFFFFF" && qr.props.quietZone >= 8 && ["M", "Q", "H"].includes(qr.props.ecl) && !("logo" in qr.props));
+ok("sheet: black on white, quiet zone, error correction, no logo over the code", qr && qr.props.color === "#000000" && qr.props.backgroundColor === "#FFFFFF" && qr.props.quietZone >= 8 && qr.props.ecl === "M" && !("logo" in qr.props));
+slots = []; slot = 0;
+const badged = expand(QrShareSheet({ spec: prof, visible: true, onClose() {}, centerBadge: (s) => ({ type: "Badge", props: { s } }) }));
+const bq = badged.find((n) => n.type === QRCode), bb = badged.find((n) => n.type === "Badge");
+ok("sheet: centre badge → highest error correction, small badge (≤ 22% of the code)", bq && bq.props.ecl === "H" && bb && bb.props.s <= bq.props.size * 0.22, `${bb?.props.s} of ${bq?.props.size}`);
 ok("sheet: readable size on a phone", qr && qr.props.size >= 200, String(qr?.props.size));
 const texts = nodes.filter((n) => n.type === RN.Text).map((n) => [].concat(n.props.children).join(""));
 ok("sheet: shows the caption and what scanning does", texts.includes("Scan to view my profile") && texts.some((t) => /doesn't connect you/.test(t)));
@@ -267,6 +271,7 @@ ok("profile tab: My QR code uses profileQr(@username)", /profileQr\(profile\?\.u
 ok("profile tab: no username → explains instead of a broken code", /Set a username first", "Your QR code links/.test(tab));
 ok("profile tab: Scan opens the scanner", /router\.push\("\/qr\/scan"/.test(tab));
 ok("profile tab: Share P2P Global is a separate app QR", /setQrSpec\(appQr\(\)\)/.test(tab) && /Share P2P Global/.test(tab));
+ok("profile tab: My QR code carries the member's photo, Share P2P Global the app logo", /qrSpec\?\.kind === "app"\s*\?\s*\(s\) => <Image source=\{APP_LOGO\}/.test(tab) && /qrSpec\?\.kind === "profile" \? \(s\) => <Avatar photoUrl=\{profile\?\.avatarUrl\}/.test(tab) && /require\("@\/assets\/images\/icon\.png"\)/.test(tab));
 
 const cd = src("app/circles/[id].tsx");
 ok("circle: QR button only for active members", /isMember \? \(\s*<TouchableOpacity onPress=\{\(\) => setQrOpen\(true\)\}/.test(cd) && /circle\?\.members\?\.some\(\(m\) => m\.userId === profile\.id\)/.test(cd));

@@ -15,14 +15,18 @@ interface Props {
   spec: QrSpec | null;
   visible: boolean;
   onClose(): void;
+  /** Small picture in the middle of the code: the member's photo on "My QR code", the app logo on
+   *  "Share P2P Global". Given the badge's size in points. With a badge the code uses the highest error
+   *  correction (H, ~30% recoverable); the badge covers about 5% of it, so it still scans. */
+  centerBadge?: (size: number) => React.ReactNode;
 }
 
 // One QR presentation for profiles, Circles and app sharing (lib/qrLinks.ts
 // decides what goes in each code). The code is always black on white with a
-// quiet zone and medium error correction, and nothing is drawn over it, so it
-// scans in any theme. "Enlarge" fills the screen for scanning across a room.
+// quiet zone; medium error correction, or high when a small centre badge
+// (photo or logo) sits over the middle, so it scans in any theme. "Enlarge" fills the screen for scanning across a room.
 // Copy and Share send the same link the code contains.
-export function QrShareSheet({ spec, visible, onClose }: Props) {
+export function QrShareSheet({ spec, visible, onClose, centerBadge }: Props) {
   const { colors } = useTheme();
   const styles = makeStyles(colors);
   const insets = useSafeAreaInsets();
@@ -40,6 +44,7 @@ export function QrShareSheet({ spec, visible, onClose }: Props) {
 
   if (!spec) return null;
   const size = enlarged ? Math.min(width - 48, height - 260, 420) : Math.min(width - 120, 240);
+  const badge = Math.round(size * 0.2);
 
   async function copy() {
     if (!spec) return;
@@ -52,7 +57,12 @@ export function QrShareSheet({ spec, visible, onClose }: Props) {
 
   const code = (
     <View style={styles.qrCard} accessible accessibilityRole="image" accessibilityLabel={`QR code. ${spec.caption}`}>
-      <QRCode value={spec.url} size={size} color="#000000" backgroundColor="#FFFFFF" ecl="M" quietZone={12} />
+      <QRCode value={spec.url} size={size} color="#000000" backgroundColor="#FFFFFF" ecl={centerBadge ? "H" : "M"} quietZone={12} />
+      {centerBadge ? (
+        <View style={styles.badgeLayer} pointerEvents="none">
+          <View style={[styles.badge, { width: badge + 8, height: badge + 8, borderRadius: (badge + 8) / 2 }]}>{centerBadge(badge)}</View>
+        </View>
+      ) : null}
     </View>
   );
 
@@ -101,6 +111,8 @@ const makeStyles = (c: AppColors) =>
     header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: "100%", marginBottom: 12 },
     title: { flex: 1, fontSize: 17, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     qrCard: { backgroundColor: "#FFFFFF", borderRadius: 16, padding: 12, borderWidth: 1, borderColor: c.borderBeige, alignItems: "center" },
+    badgeLayer: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
+    badge: { backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", overflow: "hidden" },
     caption: { fontSize: 15, fontWeight: "600", color: c.textDark, fontFamily: "Inter_600SemiBold", marginTop: 14, textAlign: "center" },
     note: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 6, textAlign: "center", lineHeight: 17, paddingHorizontal: 8 },
     link: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 10, textAlign: "center" },

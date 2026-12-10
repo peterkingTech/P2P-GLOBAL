@@ -10,8 +10,11 @@ import {
   Platform,
   Modal,
   ActivityIndicator,
+  Image,
 } from "react-native";
 import { Stack, useRouter } from "expo-router";
+// The app logo (same art as the app icon) shown in the middle of the "Share P2P Global" QR code.
+const APP_LOGO = require("@/assets/images/icon.png");
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useScrollToTopOnTabReselect, useTabCapsuleTopInset } from "@/components/IPadTabCapsule";
 import { useLayout, MAX_CONTENT_WIDTH, centeredMaxWidth, useSheetWidth } from "@/hooks/useLayout";
@@ -477,7 +480,10 @@ function ProfileScreen() {
             <Text style={styles.qrActionText}>Share P2P Global</Text>
           </TouchableOpacity>
         </View>
-        <QrShareSheet spec={qrSpec} visible={qrSpec !== null} onClose={() => setQrSpec(null)} />
+        <QrShareSheet spec={qrSpec} visible={qrSpec !== null} onClose={() => setQrSpec(null)}
+          centerBadge={qrSpec?.kind === "app"
+            ? (s) => <Image source={APP_LOGO} style={{ width: s, height: s, borderRadius: s / 2 }} resizeMode="contain" accessibilityIgnoresInvertColors />
+            : qrSpec?.kind === "profile" ? (s) => <Avatar photoUrl={profile?.avatarUrl} name={profile?.displayName} size={s} /> : undefined} />
 
         {/* Spiritual Gifts */}
         <Text style={styles.sectionTitle}>{t("profile.spiritualGifts")}</Text>
