@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -46,7 +46,11 @@ function Signboard({ cat, width, height, featured, fullBleed, onPress }: { cat: 
 
 export function CategorySignboards({ categories, onOpen, featuredId }: { categories: SignboardCategory[]; onOpen: (c: SignboardCategory) => void; featuredId?: string | null }) {
   const { s } = useStoryStyles(makeStyles);
-  const { width } = useWindowDimensions();
+  const { width: windowWidth } = useWindowDimensions();
+  // The space this section really gets (a browser's scrollbar makes it narrower than the window — sizing from the
+  // window made the last card of each row wrap and left a gap on the right; owner 2026-12-11 photo).
+  const [measured, setMeasured] = useState<number | null>(null);
+  const width = measured ?? windowWidth;
   if (!categories.length) return null;
   // Full screen (owner 2026-12-11 "make the collection area full screen to match other features"): the featured
   // collection runs edge to edge like the hero at the top of the page, and the other collections use the whole width
@@ -59,7 +63,7 @@ export function CategorySignboards({ categories, onOpen, featuredId }: { categor
   const columns = width >= 1100 ? 3 : width >= 700 ? 2 : 1;
   const featuredH = Math.round(Math.min(width / (columns > 1 ? 2.6 : 1.15), columns > 1 ? 560 : 460));
   return (
-    <View style={s.wrap}>
+    <View style={s.wrap} onLayout={(e) => { const w = Math.floor(e.nativeEvent.layout.width); if (w > 0 && w !== measured) setMeasured(w); }}>
       <View style={s.head}>
         <Text style={s.sectionTitle} accessibilityRole="header">Story Collections</Text>
         <Text style={s.sectionSub}>Every category of Kingdom Stories</Text>
@@ -70,10 +74,16 @@ export function CategorySignboards({ categories, onOpen, featuredId }: { categor
           contentContainerStyle={{ paddingHorizontal: pad, gap, paddingTop: gap }} accessibilityLabel="More story collections"
           renderItem={({ item }) => { const w = Math.round(inner * 0.8); return <Signboard cat={item} width={w} height={Math.round(w / 1.55)} onPress={() => onOpen(item)} />; }} />
       ) : (
-        <View style={[s.grid, { paddingHorizontal: pad, gap, paddingTop: gap }]}>
-          {rest.map((c) => {
-            const w = (inner - gap * (columns - 1)) / columns;
-            return <Signboard key={c.id} cat={c} width={w} height={Math.round(w / 1.7)} onPress={() => onOpen(c)} />;
+        <View style={{ paddingHorizontal: pad, gap, paddingTop: gap }}>
+          {/* Full rows across the whole width; a shorter last row stretches its cards so no space is left empty. */}
+          {Array.from({ length: Math.ceil(rest.length / columns) }, (_, r) => rest.slice(r * columns, r * columns + columns)).map((row, r) => {
+            const rowH = Math.round((inner - gap * (columns - 1)) / columns / 1.7);
+            const w = Math.floor((inner - gap * (row.length - 1)) / row.length);
+            return (
+              <View key={r} style={[s.grid, { gap }]}>
+                {row.map((c) => <Signboard key={c.id} cat={c} width={w} height={rowH} onPress={() => onOpen(c)} />)}
+              </View>
+            );
           })}
         </View>
       )}
@@ -101,6 +111,6 @@ function makeStyles(T: StoryPalette) {
     meta: { color: "rgba(255,255,255,0.82)", fontSize: 12.5, fontFamily: "Inter_600SemiBold", flexShrink: 1 },
     explore: { flexDirection: "row", alignItems: "center", gap: 2, backgroundColor: "#FFFFFF", borderRadius: 14, paddingHorizontal: 11, paddingVertical: 5 },
     exploreText: { color: "#111111", fontSize: 12.5, fontFamily: "Inter_700Bold" },
-    grid: { flexDirection: "row", flexWrap: "wrap" },
+    grid: { flexDirection: "row" },
   });
 }
