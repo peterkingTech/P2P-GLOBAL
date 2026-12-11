@@ -268,8 +268,22 @@ export const APP_STYLES: AppStyle[] = [
 // Midnight — only for people who have never chosen a theme (saved choices are never overwritten).
 export const DEFAULT_APP_STYLE_ID = DEFAULT_THEME_ID;
 
+// A saved theme choice may carry the appearance the person picked under it (owner 2026-12-11: every theme in Light
+// and Dark): "theme-ocean@light", "theme-ocean@dark" or "theme-ocean@system". No suffix = the theme's own look, exactly
+// as before. Older app versions don't know the suffixed ids and simply keep their own saved choice.
+export type ThemeAppearance = "light" | "dark" | "system";
+export function parseStyleChoice(choice: string | null | undefined): { id: string; appearance: ThemeAppearance | null } {
+  const [id, a] = String(choice ?? "").split("@");
+  return { id, appearance: a === "light" || a === "dark" || a === "system" ? a : null };
+}
+export function styleChoice(id: string, appearance: ThemeAppearance | null): string {
+  return appearance && THEME_CATALOG.some((d) => d.id === id) ? `${id}@${appearance}` : id;
+}
+export const isKnownStyleChoice = (choice: string | null | undefined) => APP_STYLES.some((s) => s.id === parseStyleChoice(choice).id);
+
 export function getAppStyle(id: string | null | undefined): AppStyle {
-  return APP_STYLES.find((s) => s.id === id) ?? APP_STYLES.find((s) => s.id === DEFAULT_APP_STYLE_ID)!;
+  const base = parseStyleChoice(id).id;
+  return APP_STYLES.find((s) => s.id === base) ?? APP_STYLES.find((s) => s.id === DEFAULT_APP_STYLE_ID)!;
 }
 
 // Styles shown under the "Seasonal" section (Spring included via alsoInSeasonal).
@@ -323,7 +337,7 @@ export function deriveLegacyColors(tokens: StyleTokens, mode: "light" | "dark"):
 // the AppColors object every existing screen renders with.
 // Every style comes out COMPLETE (constants/themeTokens.ts): all semantic tokens, Prayer following the theme.
 export function resolveAppStyleColors(style: AppStyle, resolvedMode: "light" | "dark"): AppColors {
-  if (isCatalogStyle(style)) return completeColors(buildThemeColors(style.definition));
+  if (isCatalogStyle(style)) return completeColors(buildThemeColors(style.definition, resolvedMode));
   if (style.isExisting) return completeColors(THEMES[style.legacyThemeName]);
   const tokens = resolvedMode === "dark" ? style.dark : style.light;
   return completeColors({ ...deriveLegacyColors(tokens, resolvedMode), success: tokens.success, warning: tokens.warning, error: tokens.error,

@@ -1,6 +1,6 @@
 import { supabaseServiceRole as db } from "./supabase";
 import { BOOK_CODES } from "./bibleService";
-import { attributionOf, canCache, canPlayRecordedAudio, isServable, offlineAllowed, providerOf, textCopyAllowed as licenceTextCopyAllowed, type TranslationRow } from "./bibleLicence";
+import { attributionOf, readerFacingName, canCache, canPlayRecordedAudio, isServable, offlineAllowed, providerOf, textCopyAllowed as licenceTextCopyAllowed, type TranslationRow } from "./bibleLicence";
 import { getHelloAoBooks, getHelloAoCatalogue, getHelloAoChapter, HelloAoError, type HelloAoTranslation } from "./bibleProviders/helloao";
 import { CURATED_TRANSLATIONS } from "./bibleProviders/helloaoRegistry";
 import { audioEditionFor } from "./bibleAudio";
@@ -127,7 +127,7 @@ export function displayAbbreviation(r: Pick<TRow, "translation_code" | "translat
   return own;
 }
 export const publicTranslation = (r: TRow) => ({
-  code: r.translation_code, name: r.translation_name, language: r.language, isDefault: r.is_default_for_language, textCopyAllowed: textCopyAllowed(r),
+  code: r.translation_code, name: readerFacingName(r.translation_name), language: r.language, isDefault: r.is_default_for_language, textCopyAllowed: textCopyAllowed(r),
   // Additions (older app versions ignore them):
   provider: providerOf(r) === "helloao" ? "helloao" : providerOf(r) === "youversion" ? "youversion" : "api.bible",
   providerName: providerOf(r) === "helloao" ? "Free Use Bible API (AO Lab)" : providerOf(r) === "youversion" ? "YouVersion" : "API.Bible",
@@ -263,7 +263,7 @@ async function helloAoChapter(t: TRow, book: { code: string; name: string; chapt
   try {
     const c = await getHelloAoChapter(String(t.provider_translation_id), book.code, chapter);
     return {
-      translation: { code: t.translation_code, name: t.translation_name, textCopyAllowed: textCopyAllowed(t), provider: "helloao", textDirection: t.text_direction === "rtl" ? "rtl" : "ltr", offlineAllowed: offlineAllowed(t) },
+      translation: { code: t.translation_code, name: readerFacingName(t.translation_name), textCopyAllowed: textCopyAllowed(t), provider: "helloao", textDirection: t.text_direction === "rtl" ? "rtl" : "ltr", offlineAllowed: offlineAllowed(t) },
       book: { code: book.code, name: book.name, chapters: book.chapters }, chapter,
       verses: c.verses.map(({ wordsOfJesus: _w, jesusRanges, ...v }) => ({ ...v, ...(jesusRanges?.length ? { emphasis: { jesus: jesusRanges } } : {}) })), headings: c.headings,
       copyright: attributionOf(t),
@@ -332,7 +332,7 @@ export async function getChapter(bookCode: string, chapter: number, translationC
     return b && Number.isInteger(n) && n >= 1 ? { bookCode: b.code, chapter: n } : null;
   };
   const value: Chapter = {
-    translation: { code: t.translation_code, name: t.translation_name, textCopyAllowed: textCopyAllowed(t), offlineAllowed: offlineAllowed(t) },
+    translation: { code: t.translation_code, name: readerFacingName(t.translation_name), textCopyAllowed: textCopyAllowed(t), offlineAllowed: offlineAllowed(t) },
     book: { code: book.code, name: book.name, chapters: book.chapters }, chapter,
     verses: parsed.verses, headings: parsed.headings,
     copyright: (json.data?.copyright as string | undefined)?.trim() || null,
@@ -357,7 +357,7 @@ async function youVersionChapter(t: TRow, book: { code: string; name: string; ch
     if (chapter < book.chapters) next = { bookCode: book.code, chapter: chapter + 1 };
     else for (let i = idx + 1; i < CANON.length; i++) if (inVersion(CANON[i].code)) { next = { bookCode: CANON[i].code, chapter: 1 }; break; }
     return {
-      translation: { code: t.translation_code, name: t.translation_name, textCopyAllowed: false, provider: "youversion", textDirection: t.text_direction === "rtl" ? "rtl" : "ltr", offlineAllowed: false },
+      translation: { code: t.translation_code, name: readerFacingName(t.translation_name), textCopyAllowed: false, provider: "youversion", textDirection: t.text_direction === "rtl" ? "rtl" : "ltr", offlineAllowed: false },
       book: { code: book.code, name: book.name, chapters: book.chapters }, chapter,
       verses: c.verses.map((v) => withJesusRanges(v)), headings: c.headings,
       copyright: c.copyright, previous, next,

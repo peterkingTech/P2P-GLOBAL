@@ -9,6 +9,7 @@ import {
   parseVerseRef,
   bibleServiceConfigured,
 } from "../lib/bibleService";
+import { readerFacingName } from "../lib/bibleLicence";
 
 const API_BIBLE_BASE = "https://api.scripture.api.bible/v1";
 
@@ -104,7 +105,7 @@ router.post("/passage", async (req, res) => {
         : err(res, "The Bible service isn't set up on the server yet", 503);
     }
     const missing = end - startVerse + 1 - verses.length;
-    return ok(res, { translationCode: translation.translation_code, translationName: translation.translation_name, book, chapter, verses,
+    return ok(res, { translationCode: translation.translation_code, translationName: readerFacingName(translation.translation_name), book, chapter, verses,
       ...(missing > 0 ? { incomplete: true, missingVerses: missing, reason: configured ? "not_in_translation" : "service_not_configured" } : {}) });
   } catch (e: any) {
     return err(res, e.message ?? "Passage lookup failed", 500);
@@ -120,7 +121,7 @@ router.get("/translations", async (req, res) => {
 
   try {
     const translations = await getAvailableTranslations(lang);
-    return ok(res, translations);
+    return ok(res, (translations as any[]).map((t) => (t && typeof t === "object" && "translation_name" in t ? { ...t, translation_name: readerFacingName(t.translation_name) } : t)));
   } catch (e: any) {
     return err(res, e.message ?? "Lookup failed", 500);
   }

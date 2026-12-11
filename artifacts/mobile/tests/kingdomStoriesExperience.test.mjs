@@ -172,11 +172,12 @@ ok("api: opening a story is not progress", apiSrc("lib/kingdomStoryLibrary.ts").
 const home = src("app/kingdom-stories/index.tsx");
 ok("screen: hero kicker says why (Featured / Next in your journey / Start here)", home.includes('featured: "Featured", journey: "Next in your biblical journey", first: "Start here"'));
 ok("screen: Start / Continue / Review + View Story Details", home.includes("{hAction.label}") && home.includes("View Story Details"));
-ok("screen: sections in priority order", ["Continue Your Stories", "Next in your biblical journey", "Coming up in", "Recommended for You", "home.categoryRows.map", "Browse by category"]
+ok("screen: sections in priority order", ["Continue Your Stories", "Next in your biblical journey", "Coming up in", "Recommended for You", "<CategorySignboards", "home.categoryRows.map"]
   .map((w) => home.indexOf(w)).every((v, i, a) => v > 0 && (i === 0 || v > a[i - 1])));
 ok("screen: never started → begin at the first story", home.includes('journey?.state === "start"') && home.includes("Begin at the beginning"));
 ok("screen: loading, failure with retry, empty catalogue, no search results", ["ActivityIndicator", "couldn't load", "Try again", "will appear here as new stories are published", "No published stories match"].every((w) => home.includes(w)));
-ok("screen: categories keep published and planned counts apart", home.includes("categoryCountLabels(cat)") && home.includes("counts.planned"));
+// 2026-12-11: categories became signboards (components/kingdom-stories/CategorySignboards.tsx) — still two separate counts.
+ok("screen: categories keep published and planned counts apart", src("components/kingdom-stories/CategorySignboards.tsx").includes("categoryCountLabels(cat)") && src("components/kingdom-stories/CategorySignboards.tsx").includes("counts.planned"));
 ok("screen: older API still works (falls back to `featured`)", home.includes("home.hero ?? (home.featured ?"));
 ok("screen: missing artwork has a fallback", src("components/kingdom-stories/DiscoverRow.tsx").includes('name="book-outline"'));
 ok("screen: no auto-advancing carousel or autoplay", !/setInterval|autoplay|autoPlay/i.test(home + src("components/kingdom-stories/DiscoverRow.tsx")));

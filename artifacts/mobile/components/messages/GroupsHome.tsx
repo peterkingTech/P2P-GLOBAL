@@ -1,11 +1,14 @@
 import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useMemo, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, ScrollView } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, ScrollView, Platform } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTheme } from "@/contexts/ThemeContext";
 import type { AppColors } from "@/constants/themes";
-import type { ConversationSummary } from "@/contexts/DataContext";
+import { useData, type ConversationSummary } from "@/contexts/DataContext";
+import { ChatOptionsSheet, ChatToast, type ChatOption } from "@/components/messages/ChatOptionsSheet";
+import { chatRemovalAvailable, removalCopy } from "@/lib/chatRemoval";
+import { useLayout } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { timeAgo } from "@/lib/timeFormat";
 import { myGroups, myInvitations, type MyCommunity, type MyGroup } from "@/lib/groupsApi";
@@ -36,6 +39,14 @@ export default function GroupsHome({ conversations, bottomPad = 90 }: { conversa
   const [invites, setInvites] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
+  // Delete chat for me (owner 2026-12-11): the group chat leaves my list but I stay in the group; Leave group is a
+  // separate action in Group info. A deleted group chat comes back when someone posts a new message.
+  const { hiddenConversationIds, removeChat } = useData();
+  const { isTablet } = useLayout();
+  const showMoreButton = Platform.OS === "web" || isTablet;
+  const [sheetFor, setSheetFor] = useState<MyGroup | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const hideToast = useCallback(() => setToast(null), []);
 
   const load = useCallback(async () => {
     try {
@@ -55,10 +66,17 @@ export default function GroupsHome({ conversations, bottomPad = 90 }: { conversa
       id: x.id, name: x.name, description: null, photoUrl: null, kind: x.conversationType ?? "peer_group",
       communityId: null, familyId: null, churchId: null, isAnnouncements: false, posting: "everyone", archived: false, myRole: "member", members: 0,
     }));
-    const list = [...(data?.groups ?? []), ...fromChats].filter((g) => !g.archived || g.myRole === "admin");
+    const hidden = new Set(hiddenConversationIds);
+    const list = [...(data?.groups ?? []), ...fromChats].filter((g) => (!g.archived || g.myRole === "admin") && !hidden.has(g.id));
     const f = list.filter((g) => filter === "all" || (filter === "private" ? g.kind === "private_group" : filter === "family_church" ? g.kind === "family" || g.kind === "church" : filter === "circles" ? g.kind === "circle" : g.kind === "peer_group"));
     return f.sort((a, b) => (convById.get(b.id)?.lastMessageAt ?? "").localeCompare(convById.get(a.id)?.lastMessageAt ?? ""));
-  }, [data, filter, convById]);
+  }, [data, filter, convById, hiddenConversationIds]);
+  const groupInfoRoute = (g: MyGroup): string | null =>
+    g.kind === "private_group" ? `/groups/${g.id}` : g.kind === "family" && g.familyId ? `/family/${g.familyId}` : g.kind === "church" ? "/church" : null;
+  const sheetOptions = (g: MyGroup): ChatOption[] => {
+    const route = groupInfoRoute(g);
+    return route ? [{ key: "info", icon: "information-circle-outline", label: "Group info (members, Leave group)", onPress: () => router.push(route as any) }] : [];
+  };
   const openCommunity = (cm: MyCommunity) => {
     if (cm.kind === "family") router.push(`/family/${cm.id}` as any);
     else if (cm.kind === "church") router.push("/church" as any);
@@ -104,7 +122,7 @@ export default function GroupsHome({ conversations, bottomPad = 90 }: { conversa
   );
 
   if (!data && !error && !groups.length) return <View style={s.center}><ActivityIndicator color={c.accentGreen} accessibilityLabel="Loading groups" /></View>;
-  return (
+  return (<>
     <FlatList
       data={groups}
       keyExtractor={(g) => g.id}
@@ -126,9 +144,13 @@ export default function GroupsHome({ conversations, bottomPad = 90 }: { conversa
         const conv = convById.get(g.id);
         const unread = (conv?.unreadCount ?? 0) > 0;
         const kindLabel = g.kind === "private_group" ? (g.isAnnouncements ? "Announcements" : "Private group") : g.kind === "family" ? "Family" : g.kind === "church" ? "Church" : g.kind === "circle" ? "Circle" : "Peer group";
+        const sideButtons = g.kind === "private_group" || showMoreButton;
         return (
-          <TouchableOpacity style={s.row} onPress={() => router.push(`/messages/${g.id}` as any)} onLongPress={() => g.kind === "private_group" && router.push(`/groups/${g.id}` as any)}
-            accessibilityRole="button" accessibilityLabel={`${g.name ?? "Group"}, ${kindLabel}${unread ? `, ${conv?.unreadCount} unread` : ""}`} accessibilityHint={g.kind === "private_group" ? "Long press for group info" : undefined}>
+          // Group info and ⋯ sit beside the row button, never inside it (a button can't contain a button).
+          <View>
+          <TouchableOpacity style={[s.row, sideButtons && { paddingRight: g.kind === "private_group" && showMoreButton ? 84 : 52 }]} onPress={() => router.push(`/messages/${g.id}` as any)} onLongPress={() => setSheetFor(g)}
+            accessibilityRole="button" accessibilityLabel={`${g.name ?? "Group"}, ${kindLabel}${unread ? `, ${conv?.unreadCount} unread` : ""}`} accessibilityHint="Long press for options, including Group info and Delete chat"
+            accessibilityActions={[{ name: "longpress", label: "Chat options" }]} onAccessibilityAction={() => setSheetFor(g)}>
             <View style={s.avatar}><GroupKindIcon kind={g.kind} announcements={g.isAnnouncements} color={c.primaryGreen} /></View>
             <View style={{ flex: 1, gap: 2 }}>
               <View style={s.line}>
@@ -141,21 +163,47 @@ export default function GroupsHome({ conversations, bottomPad = 90 }: { conversa
             <View style={{ alignItems: "flex-end", gap: 4 }}>
               {conv?.lastMessageAt ? <Text style={s.time}>{timeAgo(conv.lastMessageAt, "compact")}</Text> : null}
               {unread ? <View style={s.badge}><Text style={s.badgeText}>{(conv?.unreadCount ?? 0) > 99 ? "99+" : conv?.unreadCount}</Text></View> : null}
+            </View>
+          </TouchableOpacity>
+          {sideButtons ? (
+            <View style={s.side}>
               {g.kind === "private_group" ? (
                 <TouchableOpacity onPress={() => router.push(`/groups/${g.id}` as any)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`${g.name} group info`}>
                   <Ionicons name="information-circle-outline" size={18} color={c.textMuted} />
                 </TouchableOpacity>
               ) : null}
+              {showMoreButton ? (
+                <TouchableOpacity onPress={() => setSheetFor(g)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Options for ${g.name ?? "group"}`}>
+                  <Ionicons name="ellipsis-vertical" size={18} color={c.textMuted} />
+                </TouchableOpacity>
+              ) : null}
             </View>
-          </TouchableOpacity>
+          ) : null}
+          </View>
         );
       }}
     />
-  );
+    <ChatOptionsSheet
+      visible={!!sheetFor}
+      title={sheetFor?.name ?? "Group"}
+      isGroup
+      options={sheetFor ? sheetOptions(sheetFor) : []}
+      canRemove={chatRemovalAvailable() && !!sheetFor && !!convById.get(sheetFor.id)}
+      onRemove={async (mode) => {
+        if (!sheetFor) return null;
+        const err = await removeChat(sheetFor.id, mode);
+        if (!err) setToast(removalCopy(mode, true).done);
+        return err;
+      }}
+      onClose={() => setSheetFor(null)}
+    />
+    <ChatToast message={toast} onHide={hideToast} />
+  </>);
 }
 
 function makeStyles(c: AppColors) {
   return StyleSheet.create({
+    side: { position: "absolute", right: 14, top: 0, bottom: 0, flexDirection: "row", alignItems: "center", gap: 12 },
     invites: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: c.amber, backgroundColor: c.card },
     invitesText: { flex: 1, fontSize: 13.5, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     actions: { flexDirection: "row", gap: 10 },

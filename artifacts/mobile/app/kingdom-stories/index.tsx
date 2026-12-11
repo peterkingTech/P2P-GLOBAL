@@ -17,6 +17,8 @@ import { AppButton, IconButton } from "@/components/ui";
 import { useFullScreenPhotoHeight } from "@/hooks/useLayout";
 import StudyTogetherLink from "@/components/learning/StudyTogetherLink";
 import { IntroVideoGate } from "@/components/introVideo/useIntroVideo";
+import { CategorySignboards, type SignboardCategory } from "@/components/kingdom-stories/CategorySignboards";
+import { currentStoryOf, storyStartGate, GATE_MESSAGE } from "@/lib/storyGate";
 
 // Kingdom Stories — a learning library with a cinematic browse, in the
 // reader's light/dark theme. Everything shown is real:
@@ -91,7 +93,14 @@ export default function KingdomStoriesDiscoverScreen() {
   }, [query]);
 
   const open = (s: { id: string }) => router.push(`/kingdom-stories/${s.id}` as any);
-  const startOrContinue = (s: { id: string }) => router.push({ pathname: "/kingdom-stories/[id]", params: { id: s.id, open: "next" } } as any);
+  // One story at a time (owner 2026-12-11): the current story = the most recent unfinished one. Browsing and story
+  // details stay open for every story; "Start" on a new story while another is unfinished opens its details, which
+  // explain and offer the current story (lib/storyGateRules.ts).
+  const current = home ? currentStoryOf(home.continueLearning) : null;
+  const mayStart = (s: StoryCard) => storyStartGate(s.id, !!progressOf(s), current).allowed;
+  const startOrContinue = (s: StoryCard) => (mayStart(s)
+    ? router.push({ pathname: "/kingdom-stories/[id]", params: { id: s.id, open: "next" } } as any)
+    : open(s));
 
   // Older API (no `heroSlides` / `hero`): the editor's Featured story, as before.
   const one = home ? (home.hero ?? (home.featured ? { ...home.featured, source: "featured" as const } : null)) : null;
@@ -113,6 +122,11 @@ export default function KingdomStoriesDiscoverScreen() {
 
   const hProg = hero ? progressOf(hero) : null;
   const hAction = hero ? storyAction(hero) : null;
+  const heroWaits = !!hero && !!current && !mayStart(hero);
+  const curProg = current ? progressOf(current) : null;
+  // Category signboards: each category's artwork is the cover of its first published story (existing art).
+  const artByCat = new Map((home?.categoryRows ?? []).map((r) => [r.category.id, r.stories.find((x) => x.media?.[0]?.mediaPath)?.media?.[0]?.mediaPath ?? null]));
+  const boards: SignboardCategory[] = categories.map((c) => ({ ...c, art: artByCat.get(c.id) ?? null }));
   const journey = home?.journey ?? null;
   const catInfo = new Map(categories.map((c) => [c.id, c]));
   // The Featured image fills the device screen (owner decision 2026-10-30): full width and height,
@@ -172,8 +186,13 @@ export default function KingdomStoriesDiscoverScreen() {
                 <Text style={styles.heroProgressText}>{hProg.label}</Text>
               </View>
             ) : null}
+            {heroWaits && current ? <Text style={styles.waitNote}>{GATE_MESSAGE}</Text> : null}
             <View style={styles.heroActions}>
-              <AppButton label={hAction.label} onPress={() => startOrContinue(hero)} size="lg" icon={hAction.icon} accessibilityLabel={`${hAction.label}: ${hero.title}${hProg ? `. ${hProg.label}` : ""}`} />
+              {heroWaits && current ? (
+                <AppButton label="Continue current story" onPress={() => startOrContinue(current)} size="lg" icon="book" accessibilityLabel={`Continue your current story: ${current.title}`} />
+              ) : (
+                <AppButton label={hAction.label} onPress={() => startOrContinue(hero)} size="lg" icon={hAction.icon} accessibilityLabel={`${hAction.label}: ${hero.title}${hProg ? `. ${hProg.label}` : ""}`} />
+              )}
               <AppButton label="View Story Details" onPress={() => open(hero)} variant="secondary" size="lg" icon="information-circle-outline" accessibilityLabel={`View story details: ${hero.title}`} />
               <IconButton icon="heart-outline" selectedIcon="heart" selected={heroFav} variant="tinted" onPress={toggleHeroFavourite}
                 color={heroFav ? "#E11D48" : undefined} accessibilityLabel={heroFav ? "Remove from My Favourites" : "Add to My Favourites"} />
@@ -211,8 +230,25 @@ export default function KingdomStoriesDiscoverScreen() {
             </View>
           ) : home ? (
             <>
+              {/* Your current story — the one to finish before starting another (shown unless it's the hero above). */}
+              {current && current.id !== hero?.id ? (
+                <TouchableOpacity style={styles.currentCard} onPress={() => startOrContinue(current)} activeOpacity={0.9}
+                  accessibilityRole="button" accessibilityLabel={`Your current story: ${current.title}. ${curProg?.label ?? ""}. Continue`}>
+                  <View style={styles.currentArt}><CoverArt path={current.media?.[0]?.mediaPath} /></View>
+                  <View style={{ flex: 1, gap: 6 }}>
+                    <Text style={styles.sectionKicker}>Your current story</Text>
+                    <Text style={styles.currentTitle} numberOfLines={2}>{current.title}</Text>
+                    {curProg ? (<>
+                      <View style={styles.heroTrack}><View style={[styles.heroFill, { width: `${Math.max(4, Math.round(curProg.fraction * 100))}%` }]} /></View>
+                      <Text style={styles.heroProgressText}>{curProg.label}</Text>
+                    </>) : null}
+                    <View style={styles.journeyBtn}><Ionicons name="book" size={14} color={T.growth} /><Text style={styles.journeyBtnText}>Continue</Text></View>
+                  </View>
+                </TouchableOpacity>
+              ) : null}
+
               {/* Continue Your Stories — real progress only */}
-              <DiscoverRow title="Continue Your Stories" stories={home.continueLearning} wide onOpen={startOrContinue}
+              <DiscoverRow title="Continue Your Stories" stories={home.continueLearning} wide onOpen={startOrContinue} currentId={current?.id}
                 onSeeAll={() => router.push({ pathname: "/kingdom-stories/library", params: { shelf: "in_progress" } } as any)} />
               {!home.continueLearning.length && journey?.state === "start" ? (
                 <TouchableOpacity style={styles.startHere} onPress={() => startOrContinue(journey.story)} accessibilityRole="button"
@@ -248,7 +284,11 @@ export default function KingdomStoriesDiscoverScreen() {
               <DiscoverRow title={journey?.category ? `Coming up in ${journey.category.title}` : "Coming up"} subtitle="In biblical order" stories={journey?.upNext ?? []} onOpen={open}
                 onSeeAll={journey?.category ? () => { const c = catInfo.get(journey.category!.id); if (c) router.push(`/kingdom-stories/category/${c.slug}` as any); } : undefined} />
 
-              <DiscoverRow title="Recommended for You" stories={(home.recommended ?? []).filter((x) => x.id !== journey?.story.id)} onOpen={open} />
+              <DiscoverRow title="Recommended for You" stories={(home.recommended ?? []).filter((x) => x.id !== journey?.story.id)} onOpen={open} currentId={current?.id} />
+
+              {/* Story Collections — every category as a signboard (replaces the small category grid). */}
+              <CategorySignboards categories={boards} featuredId={journey?.category?.id ?? null}
+                onOpen={(cat) => router.push(`/kingdom-stories/category/${cat.slug}` as any)} />
 
               {home.collections.map((col) => (
                 <DiscoverRow key={col.id} title={col.title} subtitle={col.description} stories={col.stories}
@@ -277,25 +317,6 @@ export default function KingdomStoriesDiscoverScreen() {
                 </TouchableOpacity>
               )}
 
-              {categories.length > 0 && (
-                <View style={{ marginTop: 26, paddingHorizontal: 16, gap: 10 }}>
-                  <Text style={styles.sectionTitle} accessibilityRole="header">Browse by category</Text>
-                  <View style={styles.grid}>
-                    {categories.map((cat) => {
-                      const counts = categoryCountLabels(cat);
-                      return (
-                        <TouchableOpacity key={cat.id} style={styles.catCard} onPress={() => router.push(`/kingdom-stories/category/${cat.slug}` as any)} activeOpacity={0.85}
-                          accessibilityRole="button" accessibilityLabel={`${cat.title}. ${counts.published}${counts.planned ? `, ${counts.planned}` : ""}`}>
-                          <Ionicons name={(cat.icon ?? "book-outline") as any} size={18} color={T.growth} />
-                          <Text style={styles.catTitle} numberOfLines={3}>{cat.title}</Text>
-                          <Text style={[styles.catCount, cat.publishedStories > 0 && { color: T.growth }]}>{counts.published}</Text>
-                          {!!counts.planned && <Text style={styles.catPlanned}>{counts.planned}</Text>}
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </View>
-                </View>
-              )}
             </>
           ) : null}
       </ScrollView>
@@ -323,6 +344,10 @@ function makeStyles(T: StoryPalette) {
     heroFill: { height: 4, backgroundColor: T.growth },
     heroProgressText: { color: T.textSecondary, ...TT.caption },
     heroActions: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8, flexWrap: "wrap" },
+    waitNote: { color: T.textSecondary, ...TT.caption, marginTop: 6 },
+    currentCard: { flexDirection: "row", gap: 14, alignItems: "center", marginHorizontal: 16, marginTop: 22, padding: 12, borderRadius: 16, backgroundColor: T.surfaceRaised, borderWidth: 1, borderColor: T.borderFaint },
+    currentArt: { width: 84, aspectRatio: 2 / 3, borderRadius: 10, overflow: "hidden" },
+    currentTitle: { color: T.textPrimary, ...TT.title, fontSize: 17 },
     searchWrap: { paddingHorizontal: 16, marginTop: 14 },
     searchBox: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: T.surfaceRaised, borderRadius: 12, paddingHorizontal: 12, minHeight: MIN_TOUCH_TARGET, borderWidth: 1, borderColor: T.borderFaint },
     searchInput: { flex: 1, color: T.textPrimary, ...TT.body, paddingVertical: 10 },

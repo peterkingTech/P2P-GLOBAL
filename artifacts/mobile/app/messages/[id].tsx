@@ -572,6 +572,15 @@ export default function ChatScreen() {
       setIsPrivateGroup((kind as any)?.conversation_type === "private_group");
     }
 
+    // Clear chat / Delete chat for me (migration 271): messages from before that moment aren't shown to me again —
+    // the other people still have them. Until the migration is applied the column doesn't exist: full history, as before.
+    let clearedAt: string | null = null;
+    {
+      const { data: st, error: stErr } = await supabase.from("p2p_conversation_settings").select("cleared_at")
+        .eq("user_id", user.id).eq("conversation_id", id).maybeSingle();
+      if (!stErr) clearedAt = ((st as any)?.cleared_at as string | null) ?? null;
+    }
+    const since = clearedAt ?? "1970-01-01T00:00:00Z";
     const [{ data: msgs, error: msgsErr }, { data: pinned, error: pinnedErr }] = await Promise.all([
       supabase
         .from("p2p_messages")
@@ -592,12 +601,14 @@ export default function ChatScreen() {
         // without live evidence it's wrong, this hint is left unchanged.
         .select("id, conversation_id, sender_id, body, created_at, message_type, is_pinned, pinned_label, is_official_response, crisis_context, media_url, media_duration_seconds, call_log_id, reply_to_message_id, deleted_at, p2p_profiles!p2p_messages_sender_id_fkey(full_name, photo_url, username)")
         .eq("conversation_id", id)
+        .gt("created_at", since)
         .order("created_at", { ascending: true }),
       supabase
         .from("p2p_messages")
         .select("id, conversation_id, sender_id, body, created_at, pinned_label, p2p_profiles!p2p_messages_sender_id_fkey(full_name)")
         .eq("conversation_id", id)
         .eq("is_pinned", true)
+        .gt("created_at", since)
         .order("pinned_at", { ascending: false }),
     ]);
 

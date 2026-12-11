@@ -45,7 +45,8 @@ export function p2pLanguage(tag: string | undefined, abbr = ""): string {
 const norm = (s: unknown) => String(s ?? "").toLowerCase().replace(/^ao-/, "").replace(/[^a-z0-9]/g, "");
 const nameNorm = (s: unknown) => String(s ?? "").toLowerCase().replace(/biblica®?|open|®|™|\(.*?\)|\d{4}/g, "").replace(/[^a-z]/g, "");
 const RTL = new Set(["ar", "he", "fa", "ur", "ps", "sd", "ug", "yi", "dv", "ckb"]);
-const clean = (s: string) => s.replace(/\s*\(In Review\)\s*/i, " (in review)").replace(/\s+/g, " ").trim();
+// YouVersion's "(In Review)" note is dropped (owner 2026-12-11: no "In Review" label on Bibles readers see).
+const clean = (s: string) => s.replace(/\s*\(In Review\)\s*/i, " ").replace(/\s+/g, " ").trim();
 
 /** The abbreviation to show (owner 2026-11-19: "how it normally is on YouVersion"): YouVersion's main abbreviation
  *  (ICB, NAV, YCB…), except where that is an internal code (NIV11, ptNVI, polUBG, turytc, urdgvr) — then YouVersion's

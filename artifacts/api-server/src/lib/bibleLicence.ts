@@ -119,3 +119,9 @@ export function approvalProblems(r: Pick<TranslationRow, "licence_status" | "per
   if (!r.provider_translation_id || !ID_RE.test(r.provider_translation_id)) p.push("The AO Lab translation id is missing or invalid.");
   return p;
 }
+
+/** The Bible's name as readers see it (owner 2026-12-11: remove "In Review" from TPT). YouVersion lists some
+ *  editions as "… (In Review)" — a note about their own catalogue, not something readers need. The stored name is
+ *  kept as it is (admins still see it in the licence screens); only reader-facing answers drop the marker. */
+export const readerFacingName = (name: unknown): string =>
+  String(name ?? "").replace(/\s*[([]\s*(?:in|under)\s+review\s*[)\]]/gi, "").replace(/\s+/g, " ").trim();

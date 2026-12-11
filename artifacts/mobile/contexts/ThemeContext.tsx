@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import { Appearance, useColorScheme } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppColors, THEMES, ThemeName, THEME_META } from "@/constants/themes";
-import { AppStyle, APP_STYLES, DEFAULT_APP_STYLE_ID, getAppStyle, isCatalogStyle, resolveAppStyleColors } from "@/constants/appStyles";
+import { AppStyle, APP_STYLES, DEFAULT_APP_STYLE_ID, getAppStyle, isCatalogStyle, isKnownStyleChoice, parseStyleChoice, resolveAppStyleColors, styleChoice, type ThemeAppearance } from "@/constants/appStyles";
 import { supabase } from "./AuthContext";
 import { setLiveColors } from "@/lib/liveColors";
 
@@ -24,6 +24,11 @@ interface ThemeContextValue {
   // App Style API
   styleId: string;
   style: AppStyle;
+  /** For the 15 themes: the appearance the person chose under the theme (Light / Dark / System), or null = the
+   *  theme's own original look. Saved with the theme (this device + profile). */
+  themeAppearance: ThemeAppearance | null;
+  /** Choose a theme AND its appearance in one step (the Sun / Moon buttons under each theme). */
+  setThemeAppearance: (themeId: string, appearance: ThemeAppearance) => void;
   mode: AppearanceMode;
   resolvedMode: "light" | "dark";
   illustrationLevel: IllustrationLevel;
@@ -42,6 +47,8 @@ const ThemeContext = createContext<ThemeContextValue>({
   setTheme: () => {},
   styleId: DEFAULT_APP_STYLE_ID,
   style: defaultStyle,
+  themeAppearance: null,
+  setThemeAppearance: () => {},
   mode: "dark",
   resolvedMode: "dark",
   illustrationLevel: "balanced",
@@ -53,7 +60,9 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [styleId, setStyleId] = useState<string>(DEFAULT_APP_STYLE_ID);
+  // The saved choice: a style id, for the 15 themes optionally with the chosen appearance ("theme-ocean@light").
+  const [styleChoiceId, setStyleId] = useState<string>(DEFAULT_APP_STYLE_ID);
+  const { id: styleId, appearance: themeAppearanceRaw } = parseStyleChoice(styleChoiceId);
   const [mode, setModeState] = useState<AppearanceMode>("system");
   const [illustrationLevel, setIllustrationLevelState] = useState<IllustrationLevel>("balanced");
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -76,7 +85,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         AsyncStorage.getItem(LEGACY_THEME_KEY),
       ]);
 
-      if (savedStyle && APP_STYLES.some((s) => s.id === savedStyle)) {
+      if (savedStyle && isKnownStyleChoice(savedStyle)) {
         setStyleId(savedStyle);
       } else if (legacyTheme && legacyTheme in THEMES) {
         // Migrate a pre-App-Style user: their existing single-palette theme
@@ -121,7 +130,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       // The DB row is the cross-device source of truth once it has ever been
       // written; a device that has never synced (fresh install, existing
       // user) keeps whatever it already resolved locally above.
-      if (data.app_style_id && APP_STYLES.some((s) => s.id === data.app_style_id)) {
+      if (data.app_style_id && isKnownStyleChoice(data.app_style_id as string)) {
         setStyleId(data.app_style_id as string);
         AsyncStorage.setItem(STYLE_KEY, data.app_style_id as string);
       }
@@ -151,12 +160,24 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     supabase.from("p2p_profiles").update(patch).eq("id", userId).then(() => {}, () => {});
   }, [userId]);
 
-  const setStyle = useCallback((id: string) => {
-    if (!APP_STYLES.some((s) => s.id === id)) return;
-    setStyleId(id);
-    AsyncStorage.setItem(STYLE_KEY, id);
-    syncToProfile({ app_style_id: id });
+  const saveChoice = useCallback((choice: string) => {
+    setStyleId(choice);
+    AsyncStorage.setItem(STYLE_KEY, choice);
+    syncToProfile({ app_style_id: choice });
   }, [syncToProfile]);
+
+  // Choosing a theme keeps the Light / Dark the person explicitly picked before (never silently changed); with no
+  // explicit pick the theme shows its own original look.
+  const setStyle = useCallback((id: string) => {
+    if (!isKnownStyleChoice(id)) return;
+    const parsed = parseStyleChoice(id);
+    saveChoice(parsed.appearance ? id : styleChoice(parsed.id, themeAppearanceRaw));
+  }, [saveChoice, themeAppearanceRaw]);
+
+  const setThemeAppearance = useCallback((themeId: string, appearance: ThemeAppearance) => {
+    if (!isKnownStyleChoice(themeId)) return;
+    saveChoice(styleChoice(parseStyleChoice(themeId).id, appearance));
+  }, [saveChoice]);
 
   const setMode = useCallback((m: AppearanceMode) => {
     setModeState(m);
@@ -186,8 +207,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   // The 15 themes and the Original styles each have a fixed light or dark look; only the earlier paired styles follow
   // the Light / Dark / System setting.
+  const phoneMode: "light" | "dark" = (systemScheme ?? Appearance.getColorScheme() ?? "dark") === "dark" ? "dark" : "light";
+  const themeAppearance = isCatalogStyle(style) ? themeAppearanceRaw : null;
   const resolvedMode: "light" | "dark" = isCatalogStyle(style)
-    ? (style.definition.palette.isDark ? "dark" : "light")
+    ? (themeAppearance === "light" || themeAppearance === "dark" ? themeAppearance : themeAppearance === "system" ? phoneMode : style.definition.native)
     : style.isExisting
     ? (THEME_META[style.legacyThemeName].isDark ? "dark" : "light")
     : mode === "system"
@@ -208,6 +231,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         theme, colors, setTheme,
         styleId, style, mode, resolvedMode, illustrationLevel, favorites,
         setStyle, setMode, setIllustrationLevel, toggleFavorite,
+        themeAppearance, setThemeAppearance,
       }}
     >
       {prefsLoaded ? children : null}

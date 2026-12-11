@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable, Image, type ImageSourcePropType } fr
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import type { AppColors } from "@/constants/themes";
+import { isDarkColor } from "@/constants/themeTokens";
 import { CoverArt } from "@/components/kingdom-stories/DiscoverRow";
 import { ARTWORK_FILL } from "@/constants/artwork";
 
@@ -84,7 +85,9 @@ export interface FeaturedLearning {
 export function FeaturedLearningCard({ item, colors, wide, onPress }: { item: FeaturedLearning; colors: AppColors; wide: boolean; onPress: () => void }) {
   const pct = item.progress !== null ? Math.round(item.progress * 100) : null;
   return (
-    <Pressable onPress={onPress} style={({ pressed: p }) => [styles.featured, { backgroundColor: colors.lightCream }, p && pressed]}
+    // Always deep (white text on it): the theme background in dark themes, the theme's own near-black text colour in light ones (owner 2026-12-11:
+    // light versions of every theme — this card had white text on a pale background in light themes).
+    <Pressable onPress={onPress} style={({ pressed: p }) => [styles.featured, { backgroundColor: isDarkColor(colors.lightCream) ? colors.lightCream : colors.textDark }, p && pressed]}
       accessibilityRole="button" accessibilityLabel={`Continue ${item.typeLabel}: ${item.title}${item.detail ? `. ${item.detail}` : ""}${pct !== null ? `. ${pct}% complete` : ""}`}>
       <LinearGradient colors={[`${colors.primaryGreen}73`, `${colors.primaryGreen}14`, "transparent"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={[styles.featuredRow, wide && { gap: 24, padding: 20 }]}>

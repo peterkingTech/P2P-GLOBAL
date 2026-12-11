@@ -35,14 +35,37 @@ const LEVELS: { id: IllustrationLevel; label: string; description: string }[] = 
   { id: "expressive", label: "Expressive", description: "More visual personality, while core screens stay fully readable." },
 ];
 
-// Every style — the 15 themes and the earlier App Styles — is shown the same way (owner 2026-12-10): a miniature
-// screen in that style's colours, its name, a short description, tap to preview, then Apply.
-function ThemeCard({ appStyle, isActive, onPress, colors, previewMode = "dark", isFavorite, onToggleFavorite }: {
-  appStyle: AppStyle; isActive: boolean; onPress: () => void; colors: AppColors; previewMode?: "light" | "dark";
-  isFavorite?: boolean; onToggleFavorite?: () => void;
+// Light / Dark under each of the 15 themes (owner 2026-12-11): a Sun and a Moon, the selected one clearly filled.
+// Tapping one applies that theme in that appearance straight away (and it is saved like any theme choice).
+function AppearancePills({ theme, selected, onPick, colors }: {
+  theme: AppStyle; selected: "light" | "dark" | null; onPick: (a: "light" | "dark") => void; colors: AppColors;
 }) {
   const styles = makeStyles(colors);
-  const preview = resolveAppStyleColors(appStyle, previewMode);
+  return (
+    <View style={styles.pills} accessibilityRole="radiogroup" accessibilityLabel={`${theme.name} appearance`}>
+      {([["light", "sunny", "Light"], ["dark", "moon", "Dark"]] as const).map(([value, icon, label]) => {
+        const on = selected === value;
+        return (
+          <TouchableOpacity key={value} style={[styles.pill, on && styles.pillOn]} onPress={() => onPick(value)} activeOpacity={0.85}
+            accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${theme.name}, ${label}`}
+            accessibilityHint={on ? "Selected" : `Apply ${theme.name} in ${label.toLowerCase()} appearance`} hitSlop={4}>
+            <Ionicons name={(on ? icon : `${icon}-outline`) as any} size={15} color={on ? colors.buttonPrimaryText! : colors.textMid} />
+            <Text style={[styles.pillText, on && styles.pillTextOn]}>{label}</Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
+// Every style — the 15 themes and the earlier App Styles — is shown the same way (owner 2026-12-10): a miniature
+// screen in that style's colours, its name, a short description, tap to preview, then Apply.
+function ThemeCard({ appStyle, isActive, onPress, colors, previewMode, isFavorite, onToggleFavorite, footer }: {
+  appStyle: AppStyle; isActive: boolean; onPress: () => void; colors: AppColors; previewMode?: "light" | "dark";
+  isFavorite?: boolean; onToggleFavorite?: () => void; footer?: React.ReactNode;
+}) {
+  const styles = makeStyles(colors);
+  const preview = resolveAppStyleColors(appStyle, previewMode ?? (isCatalogStyle(appStyle) ? appStyle.definition.native : "dark"));
   const kind = isCatalogStyle(appStyle) ? "theme" : "style";
   // The favourite star is a sibling of the card button, never inside it (a button can't contain a button).
   return (
@@ -58,6 +81,7 @@ function ThemeCard({ appStyle, isActive, onPress, colors, previewMode = "dark", 
       </View>
       <Text style={styles.themeDesc} numberOfLines={2}>{isActive ? "Active" : appStyle.description}</Text>
     </TouchableOpacity>
+    {footer}
     {onToggleFavorite ? (
       <View style={styles.favStar}>
         <IconButton icon={isFavorite ? "star" : "star-outline"} onPress={onToggleFavorite} size="sm"
@@ -72,7 +96,7 @@ function ThemeCard({ appStyle, isActive, onPress, colors, previewMode = "dark", 
 export default function AppearanceScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { colors, style, styleId, mode, setMode, resolvedMode, setStyle, favorites, toggleFavorite, illustrationLevel, setIllustrationLevel } = useTheme();
+  const { colors, style, styleId, mode, setMode, resolvedMode, setStyle, favorites, toggleFavorite, illustrationLevel, setIllustrationLevel, themeAppearance, setThemeAppearance } = useTheme();
   const styles = makeStyles(colors);
   const [categoryFilter, setCategoryFilter] = useState<AppStyleCategory | "all">("all");
   const [previewing, setPreviewing] = useState<AppStyle | null>(null);
@@ -114,7 +138,7 @@ export default function AppearanceScreen() {
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}>
         {/* 1. Themes — tap one to preview it, then Apply Theme */}
         <Text style={styles.sectionLabel} accessibilityRole="header">THEMES</Text>
-        <Text style={styles.hint}>Now using {style.name}. Tap a theme to preview it — nothing changes until you apply it.</Text>
+        <Text style={styles.hint}>Now using {style.name}{isCatalogStyle(style) ? ` · ${themeAppearance === "system" ? "Automatic" : resolvedMode === "dark" ? "Dark" : "Light"}` : ""}. Tap a theme to preview it, or pick ☀ Light or ☾ Dark under any theme to use it straight away.</Text>
         {onEarlierStyle ? (
           <View style={styles.notice}>
             <Ionicons name="information-circle-outline" size={18} color={colors.accentText} />
@@ -122,12 +146,32 @@ export default function AppearanceScreen() {
           </View>
         ) : null}
         <View style={styles.grid}>
-          {themes.map((t) => (
-            <View key={t.id} style={[styles.gridItem, { width: `${100 / themeColumns}%` as any }]}>
-              <ThemeCard appStyle={t} isActive={t.id === styleId} onPress={() => setPreviewing(t)} colors={colors} />
-            </View>
-          ))}
+          {themes.map((t) => {
+            const active = t.id === styleId;
+            const shown: "light" | "dark" | null = active && themeAppearance !== "system" ? resolvedMode : null;
+            return (
+              <View key={t.id} style={[styles.gridItem, { width: `${100 / themeColumns}%` as any }]}>
+                <ThemeCard appStyle={t} isActive={active} onPress={() => setPreviewing(t)} colors={colors}
+                  previewMode={active ? resolvedMode : undefined}
+                  footer={<AppearancePills theme={t} selected={shown} onPick={(a) => setThemeAppearance(t.id, a)} colors={colors} />} />
+              </View>
+            );
+          })}
         </View>
+        {/* Automatic: the current theme follows the phone's light / dark setting (kept from the earlier System option). */}
+        {isCatalogStyle(style) ? (
+          <TouchableOpacity style={[styles.row, { marginTop: 6 }, themeAppearance === "system" && styles.rowActive]} activeOpacity={0.85}
+            onPress={() => setThemeAppearance(style.id, themeAppearance === "system" ? resolvedMode : "system")}
+            accessibilityRole="switch" accessibilityState={{ checked: themeAppearance === "system" }}
+            accessibilityLabel={`Automatic light or dark. ${style.name} follows your phone's appearance setting.`}>
+            <Ionicons name="phone-portrait-outline" size={20} color={colors.textMid} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowTitle}>Automatic</Text>
+              <Text style={styles.rowDesc}>{style.name} switches between Light and Dark with your phone. Picking ☀ or ☾ turns this off.</Text>
+            </View>
+            <Ionicons name={themeAppearance === "system" ? "checkmark-circle" : "ellipse-outline"} size={22} color={themeAppearance === "system" ? colors.accentText! : colors.textMuted} />
+          </TouchableOpacity>
+        ) : null}
 
         {/* 2. Earlier styles — kept for everyone who chose one; collapsed by default */}
         <TouchableOpacity style={[styles.row, { marginTop: 18 }]} onPress={() => setShowEarlier((v) => !v)} activeOpacity={0.85}
@@ -213,6 +257,11 @@ function makeStyles(c: AppColors) {
     themeNameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6, paddingHorizontal: 2 },
     themeName: { flex: 1, fontSize: 14, color: c.textDark, fontFamily: "Inter_700Bold" },
     favStar: { position: "absolute", right: 4, bottom: 34 },
+    pills: { flexDirection: "row", gap: 6, marginTop: 6 },
+    pill: { flex: 1, minHeight: 36, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 18, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card },
+    pillOn: { backgroundColor: c.buttonPrimaryBackground!, borderColor: c.buttonPrimaryBackground! },
+    pillText: { fontSize: 12.5, color: c.textMid, fontFamily: "Inter_600SemiBold" },
+    pillTextOn: { color: c.buttonPrimaryText!, fontFamily: "Inter_700Bold" },
     themeDesc: { fontSize: 11.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 15, paddingHorizontal: 2, minHeight: 30 },
     notice: { flexDirection: "row", gap: 8, alignItems: "flex-start", padding: 12, borderRadius: 12, backgroundColor: c.accentSurface, marginBottom: 12 },
     noticeText: { flex: 1, fontSize: 13, color: c.textDark, fontFamily: "Inter_400Regular", lineHeight: 18 },

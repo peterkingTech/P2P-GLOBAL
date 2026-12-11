@@ -35,6 +35,7 @@ import { getMountainForPlan } from "./data/learningModel";
 import type { Lesson, PrayerRequest, PrayerWallPostType, PrayerWallVisibility, PrayerWallReactionType, PrayerWallPost, PrayerWallComment, HelpRequestTier, HelpRequestStatus, HelpRequest, UserChurchSummary, ConversationType, ConversationSummary, IncomingMessageBannerInfo, AdminFeedbackInput, AdminStats, AdminActivityEntry, AdminAccountEntry, ChurchRole, Church, ChurchSocialAccountData, ChurchSocialAccount, ChurchRegistrationData, ChurchUpdateData, LearningGoalTargetType, LearningGoal, LearningGoalCreateData, GroveData, ChurchMember, ChurchMemberProfile, ChurchCohort, ChurchCohortData, ChurchAnnouncementStatus, ChurchAnnouncement, ChurchAnnouncementCreateData, ContactDepartment, ContactMessageStatus, ContactPriority, ContactMessageListItem, ContactAdminInboxItem, ContactThread, ContactAdminMessageDetail, ContactMessageSendData, ContactMessageSendResult, ContactDeptStats, OfficialMessageSendData, OfficialMessageSendResult, OfficialMailDraft, OfficialMailDraftSaveData, OfficialMailDraftSaveResult, SentOfficialMessage, ComposeUserSearchResult, OfficialMailThread, ModerationFlagStatus, ModerationContentType, ModerationFlag, TeamProfile, DiscoveryConnectionStatus, DiscoverablePeer, DiscoverySearchOptions, DiscoverySearchResult, UsernameSearchResult, PublicUserProfile, VerificationStatus, BlockedUserEntry, PeerGroup, GroupMember, UserNote, UserHighlight, JournalReflection, AppNotification, JournalTimelineEntry, StudySession, ForestNode, MenteeBranchInfo, TreeData, FruitCatalogEntry, EarnedFruit, FruitProgressEntry, FruitCelebration, CategoryCompletion, PeerConfirmationType, PendingPeerConfirmation, CallType, IncomingCallInfo, CircleSessionInvite, FamilyWorshipInvite, Mission, Assignment, AssignmentQuestion, PendingEvaluation, SubmitterEvaluationContext, SubmissionStatus, QuestionSubmission, MySubmission, SubmitContentParams, GrowthEventType, GrowthEvent, ForestStats, GenerationalForestData } from "./data/types";
 import { buildTreeData } from "./data/types";
 import { reviewsUnlocked } from "@/lib/contentPreview";
+import { isHiddenForMe, isMissingSchema, noteChatRemovalSupport, removeChatForMe, visibleAfterClear, type ChatRemovalMode } from "@/lib/chatRemoval";
 // Data shapes and pure helpers live in contexts/data/; re-exported so every
 // existing `import … from "@/contexts/DataContext"` keeps working.
 export * from "./data/learningModel";
@@ -220,6 +221,12 @@ interface DataContextValue {
   unpinConversation: (conversationId: string) => Promise<string | null>;
   addToFavourites: (conversationId: string) => Promise<string | null>;
   removeFromFavourites: (conversationId: string) => Promise<string | null>;
+  /** Delete Chat / Clear Chat for me only (migration 271). Returns null on success, or a message to show. */
+  removeChat: (conversationId: string, mode: ChatRemovalMode) => Promise<string | null>;
+  /** Chats I deleted that have no newer message yet — hidden from every chat list (Chats and Groups). */
+  hiddenConversationIds: string[];
+  /** When I last cleared each chat (Delete or Clear): I don't see messages from before. */
+  clearedAtByConversation: Record<string, string>;
   submitAdminFeedback: (data: AdminFeedbackInput) => Promise<string | null>;
   pendingConnectionRequestCount: number;
   incomingMessageBanner: IncomingMessageBannerInfo | null;
@@ -426,6 +433,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   reviewerRef.current = reviewsUnlocked(profile?.role);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [conversationsLoading, setConversationsLoading] = useState(false);
+  const [hiddenConversationIds, setHiddenConversationIds] = useState<string[]>([]);
+  const [clearedAtByConversation, setClearedAtByConversation] = useState<Record<string, string>>({});
   const [conversationsLoadError, setConversationsLoadError] = useState<string | null>(null);
   const [pendingConnectionRequestCount, setPendingConnectionRequestCount] = useState(0);
   const [adminStats, setAdminStats] = useState<AdminStats | null>(null);
@@ -3835,7 +3844,11 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         console.error("loadConversations: chunked query failed", err.message);
       };
 
-      const [convs, allMembers, recentMessages, settingsRows] = await Promise.all([
+      // Delete/Clear chat (migration 271): read hidden_at / cleared_at too. Until the migration is applied those columns
+      // don't exist — then the settings are read exactly as before and the actions simply aren't offered.
+      let removalColumnsMissing = false;
+      const settingsColumns = "conversation_id, is_pinned, is_favourite, is_muted";
+      const [convs, allMembers, recentMessages, settingsRowsFirst] = await Promise.all([
         selectInChunks<any>(
           "p2p_conversations", "id, type, conversation_type, name, group_id, circle_id, is_pinned_by_system", "id", convIds,
           undefined, reportChunkError
@@ -3851,10 +3864,18 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           (q) => q.order("created_at", { ascending: false }).limit(500), reportChunkError
         ),
         selectInChunks<any>(
-          "p2p_conversation_settings", "conversation_id, is_pinned, is_favourite, is_muted", "conversation_id", convIds,
-          (q) => q.eq("user_id", profile.id), reportChunkError
+          "p2p_conversation_settings", `${settingsColumns}, hidden_at, cleared_at`, "conversation_id", convIds,
+          (q) => q.eq("user_id", profile.id),
+          (err) => { if (isMissingSchema(err)) removalColumnsMissing = true; else reportChunkError(err); }
         ),
       ]);
+      let settingsRows = settingsRowsFirst;
+      if (removalColumnsMissing) {
+        settingsRows = await selectInChunks<any>("p2p_conversation_settings", settingsColumns, "conversation_id", convIds,
+          (q) => q.eq("user_id", profile.id), reportChunkError);
+      }
+      noteChatRemovalSupport(!removalColumnsMissing);
+      const settingsByConv = new Map<string, any>((settingsRows ?? []).map((s: any) => [s.conversation_id as string, s]));
 
       const otherMemberByConv = new Map<string, any>();
       const memberCountByConv = new Map<string, number>();
@@ -3866,13 +3887,14 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       const lastMsgByConv = new Map<string, any>();
       const unreadCountByConv = new Map<string, number>();
       for (const m of (recentMessages ?? []) as any[]) {
+        // Messages from before I cleared/deleted this chat are gone for me: not the preview, not unread.
+        if (!visibleAfterClear(m.created_at, settingsByConv.get(m.conversation_id)?.cleared_at)) continue;
         if (!lastMsgByConv.has(m.conversation_id)) lastMsgByConv.set(m.conversation_id, m);
         const lastRead = lastReadById.get(m.conversation_id);
         if (m.sender_id !== profile.id && (!lastRead || m.created_at > lastRead)) {
           unreadCountByConv.set(m.conversation_id, (unreadCountByConv.get(m.conversation_id) ?? 0) + 1);
         }
       }
-      const settingsByConv = new Map((settingsRows ?? []).map((s: any) => [s.conversation_id, s]));
 
       // Message receipts — status of the user's OWN last message per
       // conversation (Sent / Delivered / Read), derived exactly like the
@@ -3947,6 +3969,13 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           isMuted: settings?.is_muted ?? false,
         };
       });
+      // Deleted for me: left out until a newer message arrives (then it is back, like WhatsApp).
+      const hiddenIds = results.filter((r) => isHiddenForMe(settingsByConv.get(r.id)?.hidden_at, r.lastMessageAt)).map((r) => r.id);
+      const clearedMap: Record<string, string> = {};
+      for (const [cid, st] of settingsByConv) if (st?.cleared_at) clearedMap[cid] = st.cleared_at as string;
+      setHiddenConversationIds(hiddenIds);
+      setClearedAtByConversation(clearedMap);
+      if (hiddenIds.length) { const hidden = new Set(hiddenIds); results.splice(0, results.length, ...results.filter((r) => !hidden.has(r.id))); }
       results.sort((a, b) => {
         if (a.isPinnedBySystem !== b.isPinnedBySystem) return a.isPinnedBySystem ? -1 : 1;
         if (a.isPinnedByUser !== b.isPinnedByUser) return a.isPinnedByUser ? -1 : 1;
@@ -4079,6 +4108,22 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const unpinConversation = useCallback((id: string) => upsertConversationSetting(id, { is_pinned: false }), [upsertConversationSetting]);
   const addToFavourites = useCallback((id: string) => upsertConversationSetting(id, { is_favourite: true, favourited_at: new Date().toISOString() }), [upsertConversationSetting]);
   const removeFromFavourites = useCallback((id: string) => upsertConversationSetting(id, { is_favourite: false }), [upsertConversationSetting]);
+
+  const removeChat = useCallback(async (conversationId: string, mode: ChatRemovalMode): Promise<string | null> => {
+    if (!profile) return "Not authenticated";
+    const { error, at } = await removeChatForMe(conversationId, mode);
+    if (error) return error;
+    const when = at ?? new Date().toISOString();
+    // Update the lists at once (the next load reads the same from the server).
+    setClearedAtByConversation((prev) => ({ ...prev, [conversationId]: when }));
+    if (mode === "delete") {
+      setHiddenConversationIds((prev) => (prev.includes(conversationId) ? prev : [...prev, conversationId]));
+      setConversations((prev) => prev.filter((c) => c.id !== conversationId));
+    } else {
+      setConversations((prev) => prev.map((c) => (c.id === conversationId ? { ...c, lastMessage: null, lastMessageStatus: null, unreadCount: 0 } : c)));
+    }
+    return null;
+  }, [profile]);
 
   const submitAdminFeedback = useCallback(async (data: AdminFeedbackInput): Promise<string | null> => {
     if (!profile) return "Not authenticated";
@@ -4995,6 +5040,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       familyWorshipInvite, dismissFamilyWorshipInvite,
       unreadNotificationCount, getMyNotifications, markNotificationRead, markAllNotificationsRead, refreshUnreadNotificationCount,
       conversations, conversationsLoading, conversationsLoadError, totalUnreadCount, mostRecentUnread, loadConversations,
+      removeChat, hiddenConversationIds, clearedAtByConversation,
       pinMessage, unpinMessage, pinConversation, unpinConversation, addToFavourites, removeFromFavourites,
       submitAdminFeedback, pendingConnectionRequestCount,
       incomingMessageBanner, dismissMessageBanner, setActiveConversationId,

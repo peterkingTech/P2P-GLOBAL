@@ -28,6 +28,7 @@ import { SavedReflectionShare } from "@/components/reflections/ReflectionShareCh
 import { AppButton, IconButton } from "@/components/ui";
 import SharedStudySheet from "@/components/study/SharedStudySheet";
 import { showAlert } from "@/lib/alerts";
+import { useCurrentStory, storyStartGate } from "@/lib/storyGate";
 
 // One chapter of a Kingdom Story, read like a page of an illustrated book.
 // Order: opening illustration, title, Scripture, the narrative (further
@@ -101,6 +102,17 @@ export default function KingdomStoryChapterScreen() {
     }
   }, [id, lessonParam, lang]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+
+  // One story at a time (owner 2026-12-11): a chapter link (notification, share, old bookmark) can't START a second
+  // story while another is unfinished — the story page then explains and offers the current story. Stories already
+  // begun, and editors' previews, open as always.
+  const { current: currentStory } = useCurrentStory();
+  useEffect(() => {
+    if (!story || story.status !== "published" || !currentStory) return;
+    if (!storyStartGate(story.id, !!story.progress?.started || !!story.progress?.finished, currentStory).allowed) {
+      router.replace({ pathname: "/kingdom-stories/[id]", params: { id: story.id } } as any);
+    }
+  }, [story, currentStory]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Per chapter: the resume point (never progress) and this reader's own answers.
   const loadedCh = story?.chapters?.find((x) => x.id === chapterId);

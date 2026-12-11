@@ -22,10 +22,12 @@ import StoryImage from "@/components/kingdom-stories/StoryImage";
 import { ScriptureChips } from "@/components/kingdom-stories/ScriptureLinks";
 import KingdomStoryMediaGallery from "@/components/KingdomStoryMediaGallery";
 import { AppButton, IconButton } from "@/components/ui";
-import { CoverArt } from "@/components/kingdom-stories/DiscoverRow";
+import { useCurrentStory, storyStartGate, currentStoryOf, setStoryAside, GATE_MESSAGE } from "@/lib/storyGate";
+import type { DiscoverHome } from "@/lib/kingdomStoriesApi";
+import { CoverArt, progressOf } from "@/components/kingdom-stories/DiscoverRow";
 import { useFullScreenPhotoHeight } from "@/hooks/useLayout";
 import { listenTime, secondsForWords, summaryLine, wordCount } from "@/lib/listen/timing";
-import { showAlert } from "@/lib/alerts";
+import { showAlert, confirmAction } from "@/lib/alerts";
 
 // A Kingdom Story as a book: cover, introduction, the reader's progress,
 // Start/Continue Reading, a table of contents (each chapter's status in words
@@ -61,6 +63,10 @@ export default function KingdomStoryBookScreen() {
   const [shareOpen, setShareOpen] = useState(false);
   const [studyOpen, setStudyOpen] = useState(false);
   const [mine, setMine] = useState<{ favourite: boolean; later: boolean }>({ favourite: false, later: false });
+  // One story at a time (owner 2026-12-11): browsing is always open; STARTING a new story waits until the current one
+  // is finished (lib/storyGateRules.ts). Continuing or reviewing is never blocked.
+  const { current: currentStory, refresh: refreshCurrent } = useCurrentStory();
+  const [settingAside, setSettingAside] = useState(false);
 
   // Reloaded whenever the book comes back into view, so finishing a chapter
   // updates the contents and progress straight away.
@@ -73,7 +79,10 @@ export default function KingdomStoryBookScreen() {
       setStory(st);
       if (st.mine) setMine(st.mine);
       if (st.status === "published") markStoryOpened(st.id); // Recently viewed (never counts as progress)
-      if (open === "next" && !autoOpened.current) {
+      // Start / Continue from discovery opens the reader — unless this would START a second story.
+      const knownCurrent = currentStoryOf(peekCached<DiscoverHome>(qk.storiesHome())?.continueLearning);
+      const autoAllowed = storyStartGate(st.id, !!st.progress?.started || !!st.progress?.finished, knownCurrent).allowed;
+      if (open === "next" && !autoOpened.current && autoAllowed) {
         autoOpened.current = true;
         const chs = [...(st.chapters ?? [])].sort((a, b) => a.chapterNumber - b.chapterNumber);
         const target = (st.progress?.finished ? chs[0] : chs.find((ch) => ch.id === st.progress?.currentChapterId)) ?? chs[0];
@@ -101,6 +110,11 @@ export default function KingdomStoryBookScreen() {
     void loadNarration(story.id, "intro", introLang).then((n) => { introNarration.current = { key, n }; });
   }, [story?.id, introLang]); // eslint-disable-line react-hooks/exhaustive-deps
   const introKey = story ? `story-intro:${story.id}` : "";
+  // Editors' previews and stories already begun are never held back; while the current story is still loading, nothing is.
+  const startGate = story && story.status === "published" && currentStory
+    ? storyStartGate(story.id, !!story.progress?.started || !!story.progress?.finished, currentStory)
+    : ({ allowed: true } as const);
+  const gateProgress = !startGate.allowed ? progressOf(startGate.current) : null;
   const listeningIntro = !!story && listenState.content?.key === introKey && listenState.status !== "idle";
   const onListenIntro = async () => {
     if (!story || !introSections.length) return;
@@ -110,7 +124,7 @@ export default function KingdomStoryBookScreen() {
       const n = await Promise.race([loadNarration(story.id, "intro", introLang), new Promise<null>((r) => setTimeout(() => r(null), 3000))]);
       introNarration.current = { key, n };
     }
-    const first = [...(story.chapters ?? [])].sort((a, b) => a.chapterNumber - b.chapterNumber).find((x) => x.learning?.state !== "locked");
+    const first = startGate.allowed ? [...(story.chapters ?? [])].sort((a, b) => a.chapterNumber - b.chapterNumber).find((x) => x.learning?.state !== "locked") : undefined;
     void listen.play({
       key: introKey, owner: "story-intro", kind: "story-intro", route: { pathname: "/kingdom-stories/[id]", params: { id: story.id } }, highlight: "sentence", title: story.title, subtitle: "Introduction", language: introLang, sections: introSections,
       narration: introNarration.current?.n ?? undefined,
@@ -138,6 +152,7 @@ export default function KingdomStoryBookScreen() {
   const current = chapters.find((ch) => ch.id === story.progress?.currentChapterId) ?? null;
   const preview = story.status !== "published";
   const openChapter = (ch: KingdomStoryChapter) => {
+    if (!startGate.allowed) return showAlert(GATE_MESSAGE, `You're reading “${startGate.current.title}”. Finish it first — you can keep exploring other stories meanwhile.`);
     if (ch.learning?.state === "locked") return showAlert(`Chapter ${ch.chapterNumber} is locked`, lockedMessage(chapters, ch.id));
     router.push({ pathname: "/kingdom-stories/chapter", params: { id: story.id, chapter: ch.id } } as any);
   };
@@ -206,7 +221,39 @@ export default function KingdomStoryBookScreen() {
             </View>
           )}
 
-          {primary && (
+          {!startGate.allowed ? (
+            // Another story is in progress: this one can be explored, but starts after the current one is finished.
+            <View style={s.gateCard} accessibilityRole="summary">
+              <View style={s.gateHead}>
+                <Ionicons name="bookmark-outline" size={18} color={c.accentText!} />
+                <Text style={s.gateTitle}>{GATE_MESSAGE}</Text>
+              </View>
+              <Text style={s.gateText}>You can read about this story and its chapters now. It will be ready to start as soon as you finish:</Text>
+              <TouchableOpacity style={s.gateCurrent} activeOpacity={0.88}
+                onPress={() => router.push({ pathname: "/kingdom-stories/[id]", params: { id: startGate.current.id, open: "next" } } as any)}
+                accessibilityRole="button" accessibilityLabel={`Continue your current story: ${startGate.current.title}`}>
+                <View style={s.gateArt}><CoverArt path={startGate.current.media?.[0]?.mediaPath} /></View>
+                <View style={{ flex: 1, gap: 6 }}>
+                  <Text style={s.gateKicker}>Your current story</Text>
+                  <Text style={s.gateStory} numberOfLines={2}>{startGate.current.title}</Text>
+                  {gateProgress ? (
+                    <View style={s.gateTrack}><View style={[s.gateFill, { width: `${Math.max(4, Math.round(gateProgress.fraction * 100))}%` }]} /></View>
+                  ) : null}
+                  {gateProgress ? <Text style={s.gateMeta}>{gateProgress.label}</Text> : null}
+                </View>
+              </TouchableOpacity>
+              <AppButton label="Continue current story" accessibilityLabel={`Continue your current story: ${startGate.current.title}`} icon="book" size="lg"
+                onPress={() => router.push({ pathname: "/kingdom-stories/[id]", params: { id: startGate.current.id, open: "next" } } as any)} />
+              <TouchableOpacity disabled={settingAside} onPress={() => confirmAction(
+                  "Set your current story aside?",
+                  `If “${startGate.current.title}” won't open or play, you can set it aside: it moves to Saved for Later with all your progress, and you can start another story. You can come back to it any time.`,
+                  async () => { setSettingAside(true); try { await setStoryAside(startGate.current.id); refreshCurrent(); } catch (e: any) { showAlert("Couldn't set it aside", e?.message ?? "Please try again."); } finally { setSettingAside(false); } },
+                  { confirmLabel: "Set aside" })}
+                accessibilityRole="button" accessibilityLabel="Having trouble with your current story? Set it aside" style={s.gateHelp}>
+                <Text style={s.gateHelpText}>{settingAside ? "Setting it aside…" : "Having trouble with your current story?"}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : primary && (
             // Study Alone = your own reading; Study Together = a shared study
             // with a peer or your group (each person keeps their own progress).
             <View style={s.studyModes}>
@@ -401,6 +448,19 @@ function StoryWithoutChapters({ story, s }: { story: KingdomStory; s: ReturnType
 function makeStyles(c: AppColors) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.lightCream },
+    gateCard: { marginTop: 14, padding: 16, gap: 12, borderRadius: 16, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
+    gateHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+    gateTitle: { flex: 1, fontSize: 15.5, lineHeight: 21, color: c.textDark, fontFamily: "Inter_700Bold" },
+    gateText: { fontSize: 14, lineHeight: 20, color: c.textMid, fontFamily: "Inter_400Regular" },
+    gateCurrent: { flexDirection: "row", gap: 12, alignItems: "center", padding: 10, borderRadius: 14, backgroundColor: c.cardBeige },
+    gateArt: { width: 64, aspectRatio: 2 / 3, borderRadius: 8, overflow: "hidden" },
+    gateKicker: { fontSize: 11.5, letterSpacing: 0.5, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase" },
+    gateStory: { fontSize: 15, lineHeight: 20, color: c.textDark, fontFamily: "Inter_700Bold" },
+    gateTrack: { height: 4, borderRadius: 2, backgroundColor: c.borderBeige, overflow: "hidden" },
+    gateFill: { height: 4, backgroundColor: c.progressFill },
+    gateMeta: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_500Medium" },
+    gateHelp: { alignSelf: "center", minHeight: 40, justifyContent: "center", paddingHorizontal: 8 },
+    gateHelpText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_500Medium", textDecorationLine: "underline" },
     center: { alignItems: "center", justifyContent: "center" },
     muted: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
     header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, marginBottom: 4 },

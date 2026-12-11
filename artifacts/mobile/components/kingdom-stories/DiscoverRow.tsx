@@ -74,7 +74,7 @@ export function storyAction(s: StoryCard): { label: "Start Story" | "Continue St
   return p.finished ? { label: "Review Story", icon: "refresh" } : { label: "Continue Story", icon: "book" };
 }
 
-export function StoryPosterCard({ story, onPress, width = 132, wide = false }: { story: StoryCard; onPress: () => void; width?: number; wide?: boolean }) {
+export function StoryPosterCard({ story, onPress, width = 132, wide = false, isCurrent = false }: { story: StoryCard; onPress: () => void; width?: number; wide?: boolean; isCurrent?: boolean }) {
   const { s } = useStoryStyles(makeStyles);
   const cover = story.media?.[0] ?? null;
   const prog = progressOf(story);
@@ -83,7 +83,7 @@ export function StoryPosterCard({ story, onPress, width = 132, wide = false }: {
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={{ width: w }}
       accessibilityRole="button"
-      accessibilityLabel={[story.reasonLabel, num, story.title, story.category?.title, prog?.label, story.mine?.favourite ? "In your favourites" : null].filter(Boolean).join(". ")}>
+      accessibilityLabel={[isCurrent ? "Your current story" : null, story.reasonLabel, num, story.title, story.category?.title, prog?.label, story.mine?.favourite ? "In your favourites" : null].filter(Boolean).join(". ")}>
       <View style={[s.poster, { aspectRatio: wide ? 16 / 9 : 2 / 3 }]}>
         {/* The whole cover shows (credit included); nothing is laid over its lower corners. */}
         <CoverArt path={cover?.mediaPath} />
@@ -92,7 +92,7 @@ export function StoryPosterCard({ story, onPress, width = 132, wide = false }: {
       </View>
       {prog && prog.fraction < 1 ? <View style={s.track}><View style={[s.fill, { width: `${Math.max(4, Math.round(prog.fraction * 100))}%` }]} /></View> : null}
       <View style={s.posterText}>
-        {story.reasonLabel ? <Text style={s.reason} numberOfLines={2}>{story.reasonLabel}</Text> : null}
+        {isCurrent ? <Text style={s.reason} numberOfLines={1}>Current story</Text> : story.reasonLabel ? <Text style={s.reason} numberOfLines={2}>{story.reasonLabel}</Text> : null}
         <Text style={s.posterTitle} numberOfLines={2}>{story.title}</Text>
         {prog ? <Text style={s.posterMeta} numberOfLines={1}>{prog.label}</Text>
           : wide && story.category?.title ? <Text style={s.posterMeta} numberOfLines={1}>{story.category.title}</Text> : null}
@@ -101,8 +101,10 @@ export function StoryPosterCard({ story, onPress, width = 132, wide = false }: {
   );
 }
 
-export function DiscoverRow({ title, subtitle, stories, onOpen, onSeeAll, wide = false, width }: {
+export function DiscoverRow({ title, subtitle, stories, onOpen, onSeeAll, wide = false, width, currentId }: {
   title: string; subtitle?: string | null; stories: StoryCard[]; onOpen: (s: StoryCard) => void; onSeeAll?: () => void; wide?: boolean; width?: number;
+  /** The reader's current story (marked "Current story" on its card). */
+  currentId?: string | null;
 }) {
   const { T, s } = useStoryStyles(makeStyles);
   if (!stories.length) return null;
@@ -119,7 +121,7 @@ export function DiscoverRow({ title, subtitle, stories, onOpen, onSeeAll, wide =
       </View>
       <FlatList horizontal data={stories} keyExtractor={(x) => x.id} showsHorizontalScrollIndicator={Platform.OS === "web"}
         accessibilityLabel={title} initialNumToRender={5} windowSize={5}
-        contentContainerStyle={s.rowList} renderItem={({ item }) => <StoryPosterCard story={item} wide={wide} width={width} onPress={() => onOpen(item)} />} />
+        contentContainerStyle={s.rowList} renderItem={({ item }) => <StoryPosterCard story={item} wide={wide} width={width} isCurrent={!!currentId && item.id === currentId} onPress={() => onOpen(item)} />} />
     </View>
   );
 }

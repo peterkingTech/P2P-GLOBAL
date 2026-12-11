@@ -2,8 +2,11 @@ import { withAlpha } from "@/lib/colorUtils";
 import React, { useMemo, useState } from "react";
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  Platform, ActivityIndicator, TextInput, Alert,
+  Platform, ActivityIndicator, TextInput,
 } from "react-native";
+import { Swipeable } from "react-native-gesture-handler";
+import { ChatOptionsSheet, ChatToast, type ChatOption } from "@/components/messages/ChatOptionsSheet";
+import { chatRemovalAvailable, removalCopy, type ChatRemovalMode } from "@/lib/chatRemoval";
 import { useRouter, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useScrollToTopOnTabReselect, useTabCapsuleTopInset } from "@/components/IPadTabCapsule";
@@ -146,6 +149,13 @@ function makeStyles(c: AppColors) {
       alignItems: "center", justifyContent: "center", paddingHorizontal: 5,
     },
     unreadBadgeText: { color: "#fff", fontSize: 11, fontWeight: "700", fontFamily: "Inter_700Bold" },
+    rowBg: { backgroundColor: c.lightCream },
+    moreBtn: { position: "absolute", right: 12, top: "50%", marginTop: -18, width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+    swipeActions: { flexDirection: "row" },
+    swipeBtn: { width: 84, alignItems: "center", justifyContent: "center", gap: 4 },
+    swipeMore: { backgroundColor: c.textMuted },
+    swipeDelete: { backgroundColor: c.error ?? "#C62828" },
+    swipeText: { color: "#fff", fontSize: 12.5, fontFamily: "Inter_600SemiBold" },
   });
 }
 
@@ -162,8 +172,22 @@ function MessagesTab() {
   const {
     conversations, conversationsLoading, conversationsLoadError, loadConversations,
     pendingConnectionRequestCount, addToFavourites, removeFromFavourites,
-    pinConversation, unpinConversation,
+    pinConversation, unpinConversation, removeChat,
   } = useData();
+  const { isTablet } = useLayout();
+  // Desktop and tablet layouts get a visible ⋯ button; phones use long press or swipe left.
+  const showMoreButton = Platform.OS === "web" || isTablet;
+  const [sheetFor, setSheetFor] = useState<ConversationSummary | null>(null);
+  const [sheetConfirm, setSheetConfirm] = useState<ChatRemovalMode | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const hideToast = React.useCallback(() => setToast(null), []);
+  const swipeRefs = React.useRef(new Map<string, Swipeable | null>());
+  // Support threads (crisis / help, pinned by P2P) always stay in the list.
+  const canRemove = (c: ConversationSummary) => chatRemovalAvailable() && !c.isPinnedBySystem;
+  const openSheet = (c: ConversationSummary, confirm: ChatRemovalMode | null = null) => {
+    swipeRefs.current.get(c.id)?.close();
+    setSheetConfirm(confirm); setSheetFor(c);
+  };
 
   const params = useLocalSearchParams<{ section?: string }>();
   const [section, setSection] = useState<Section>("chats");
@@ -207,11 +231,12 @@ function MessagesTab() {
     return rows;
   }, [chats, tab, search]);
 
-  function handleLongPressRow(item: ConversationSummary) {
-    const options: { text: string; style?: "default" | "cancel" | "destructive"; onPress?: () => void }[] = [];
+  function sheetOptions(item: ConversationSummary): ChatOption[] {
+    const options: ChatOption[] = [];
     options.push({
-      text: item.isFavourite ? "Remove from Favourites" : "Add to Favourites",
-      onPress: () => (item.isFavourite ? removeFromFavourites(item.id) : addToFavourites(item.id)).then(loadConversations),
+      key: "fav", icon: item.isFavourite ? "star" : "star-outline",
+      label: item.isFavourite ? "Remove from Favourites" : "Add to Favourites",
+      onPress: () => { void (item.isFavourite ? removeFromFavourites(item.id) : addToFavourites(item.id)).then(loadConversations); },
     });
     // isPinnedBySystem (p2p_conversations.is_pinned_by_system, admin-only,
     // e.g. a linked help-request thread — see admin.ts's
@@ -222,12 +247,28 @@ function MessagesTab() {
     // pin/unpin toggle — official-response conversations use the exact
     // same p2p_conversation_settings mechanism as every other chat.
     options.push({
-      text: item.isPinnedByUser ? "Unpin" : "Pin",
-      onPress: () => (item.isPinnedByUser ? unpinConversation(item.id) : pinConversation(item.id)).then(loadConversations),
+      key: "pin", icon: "pin-outline",
+      label: item.isPinnedByUser ? "Unpin" : "Pin",
+      onPress: () => { void (item.isPinnedByUser ? unpinConversation(item.id) : pinConversation(item.id)).then(loadConversations); },
     });
-    options.push({ text: "Cancel", style: "cancel" });
-    Alert.alert(item.name ?? "Conversation", undefined, options);
+    return options;
   }
+  // Long press opens the same options sheet on every platform (Alert menus don't exist on web).
+  function handleLongPressRow(item: ConversationSummary) { openSheet(item); }
+  const renderSwipeActions = (item: ConversationSummary) => (
+    <View style={styles.swipeActions}>
+      <TouchableOpacity style={[styles.swipeBtn, styles.swipeMore]} onPress={() => openSheet(item)} accessibilityRole="button" accessibilityLabel={`More options for ${item.name ?? "chat"}`}>
+        <Ionicons name="ellipsis-horizontal" size={20} color="#fff" />
+        <Text style={styles.swipeText}>More</Text>
+      </TouchableOpacity>
+      {canRemove(item) ? (
+        <TouchableOpacity style={[styles.swipeBtn, styles.swipeDelete]} onPress={() => openSheet(item, "delete")} accessibilityRole="button" accessibilityLabel={`Delete chat with ${item.name ?? "this person"}`}>
+          <Ionicons name="trash-outline" size={20} color="#fff" />
+          <Text style={styles.swipeText}>Delete</Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
 
   const emptyMessages: Record<TabKey, { title: string; sub: string }> = {
     all: { title: "No chats yet", sub: "Start a conversation from a peer's profile." },
@@ -383,11 +424,23 @@ function MessagesTab() {
           renderItem={({ item }) => {
             const unread = item.unreadCount > 0;
             return (
+              <Swipeable
+                ref={(r) => { swipeRefs.current.set(item.id, r); }}
+                renderRightActions={() => renderSwipeActions(item)}
+                overshootRight={false}
+                friction={1.6}
+                onSwipeableWillOpen={() => swipeRefs.current.forEach((r, k) => { if (k !== item.id) r?.close(); })}
+              >
+              {/* The ⋯ button is a sibling of the row button (a button can't contain a button). */}
+              <View>
               <TouchableOpacity accessibilityRole="button"
-                style={styles.row}
+                style={[styles.row, styles.rowBg, showMoreButton && { paddingRight: 56 }]}
                 activeOpacity={0.8}
                 onPress={() => router.push(`/messages/${item.id}` as any)}
                 onLongPress={() => handleLongPressRow(item)}
+                accessibilityHint="Long press or swipe left for options, including Delete chat"
+                accessibilityActions={[{ name: "longpress", label: "Chat options" }, ...(canRemove(item) ? [{ name: "delete", label: "Delete chat" }] : [])]}
+                onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === "delete") openSheet(item, "delete"); else openSheet(item); }}
               >
                 {item.type === "group" ? (
                   <View style={styles.avatarCircle}>
@@ -441,12 +494,36 @@ function MessagesTab() {
                   )}
                 </View>
               </TouchableOpacity>
+              {showMoreButton ? (
+                <TouchableOpacity style={styles.moreBtn} onPress={() => openSheet(item)} hitSlop={6}
+                  accessibilityRole="button" accessibilityLabel={`Options for ${item.name ?? "chat"}`}>
+                  <Ionicons name="ellipsis-vertical" size={18} color={colors.textMuted} />
+                </TouchableOpacity>
+              ) : null}
+              </View>
+              </Swipeable>
             );
           }}
         />
       )}
       </>) : null}
       </View>
+      <ChatOptionsSheet
+        visible={!!sheetFor}
+        title={sheetFor?.name ?? "Chat"}
+        isGroup={sheetFor?.type === "group"}
+        options={sheetFor ? sheetOptions(sheetFor) : []}
+        canRemove={!!sheetFor && canRemove(sheetFor)}
+        initialConfirm={sheetConfirm}
+        onRemove={async (mode) => {
+          if (!sheetFor) return null;
+          const err = await removeChat(sheetFor.id, mode);
+          if (!err) setToast(removalCopy(mode, sheetFor.type === "group").done);
+          return err;
+        }}
+        onClose={() => { setSheetFor(null); setSheetConfirm(null); }}
+      />
+      <ChatToast message={toast} onHide={hideToast} />
     </View>
   );
 }

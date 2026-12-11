@@ -13,6 +13,7 @@ import {
   IPadTabCapsule, TabCapsuleContentTopContext, TabReselectContext, capsuleContentTop, createTabReselectEmitter, useIPadTabCapsuleVisible,
 } from "@/components/IPadTabCapsule";
 import { usePrayerBadge } from "@/hooks/usePrayerBadge";
+import { BibleIcon } from "@/components/icons/BibleIcon";
 import "@/lib/i18n";
 
 
@@ -72,7 +73,8 @@ function NativeTabLayout() {
         <NativeTabs.Trigger.Label>{t("tabs.learn")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="bible">
-        <NativeTabs.Trigger.Icon sf={{ default: "book", selected: "book.fill" }} />
+        {/* A real Bible (closed book, cross, ribbon) — P2P's own drawing; iOS tints it (owner 2026-12-11). */}
+        <NativeTabs.Trigger.Icon src={{ default: require("@/assets/images/tab-bible.png"), selected: require("@/assets/images/tab-bible-filled.png") }} renderingMode="template" />
         <NativeTabs.Trigger.Label>{bibleLabel(t)}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="messages">
@@ -170,7 +172,9 @@ function ClassicTabLayout() {
           options={{
             title: tab.label,
             tabBarLabel: ({ color }) => <TabLabel label={tab.label} color={color} baseFontSize={10} />,
-            tabBarIcon: ({ color, focused }) => (
+            tabBarIcon: ({ color, focused }) => tab.name === "bible" ? (
+              <BibleIcon size={23} color={color} filled={focused} />
+            ) : (
               <Ionicons
                 name={focused ? tab.iconActive : tab.icon}
                 size={22}
