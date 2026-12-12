@@ -120,11 +120,6 @@ export default function TestimonyDetailScreen() {
 
         <View style={styles.actionsWrap}>
           <Text style={styles.actionsTitle}>What would you like to do?</Text>
-          <TouchableOpacity accessibilityRole="button" style={styles.actionRow} onPress={() => router.push("/prayer/pray-with-me" as any)}>
-            <Ionicons name="hand-left-outline" size={18} color={c.accentGreen} />
-            <Text style={styles.actionText}>Pray</Text>
-            <Ionicons name="chevron-forward" size={16} color={c.textMuted} />
-          </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" style={styles.actionRow} onPress={() => router.push("/kingdom-school" as any)}>
             <Ionicons name="book-outline" size={18} color={c.accentGreen} />
             <Text style={styles.actionText}>Study in Kingdom School</Text>

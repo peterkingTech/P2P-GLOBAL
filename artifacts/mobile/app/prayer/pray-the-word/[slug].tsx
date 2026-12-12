@@ -231,12 +231,10 @@ export default function PrayTheWordFlowScreen() {
             <View style={styles.labelPill}><Text style={styles.labelPillText}>REMEMBER</Text></View>
             <Text style={styles.promptText}>{currentScripture.referenceDisplay}</Text>
 
-            <AppButton label={scriptureSaved ? "Scripture Saved" : "Save Scripture"} onPress={handleSaveScripture} variant="outline" icon={scriptureSaved ? "bookmark" : "bookmark-outline"} disabled={scriptureSaved} />
-
             <AppButton label={savedThisRound ? "Saved to Journal" : "Add to Journal"} onPress={handleAddToJournal} variant="outline" icon={savedThisRound ? "checkmark-circle" : "book-outline"} disabled={saving || savedThisRound} loading={saving} />
 
-            {/* Stage 7 ecosystem connections — route into EXISTING systems only */}
-            <AppButton label="Pray With Me" onPress={() => router.push({ pathname: "/prayer/pray-with-me", params: { scriptureRef: currentScripture.referenceDisplay, topicTitle: topic.title } } as any)} variant="outline" icon="people-outline" />
+            {/* Stage 7 ecosystem connections — route into EXISTING systems only. (Save Scripture / Pray With Me removed with
+                the Prayer simplification, owner 2026-12-12.) */}
             <AppButton label="Study This Scripture" onPress={() => router.push({ pathname: "/prayer/study/[scriptureId]", params: { scriptureId: currentScripture.id, topicTitle: topic.title } } as any)} variant="outline" icon="school-outline" />
             {topic.slug === "family" && (
               <AppButton label="Take to Family Circle Prayer" onPress={() => router.push("/family/prayer" as any)} variant="outline" icon="home-outline" />

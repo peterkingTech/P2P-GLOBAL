@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/contexts/ThemeContext";
 import type { AppColors } from "@/constants/themes";
 import { getTopics, type PrayerTopic } from "@/lib/prayerTopicsApi";
-import { getRecentPrayerActivity, getSavedScriptures } from "@/lib/prayerLibraryApi";
 
 // "Pray the Word" Stage 2 — "Turn Scripture into prayer." Topic discovery
 // landing screen. Deliberately calm: no counts-as-status, no likes, no
@@ -21,15 +20,9 @@ export default function PrayTheWordScreen() {
   const [topics, setTopics] = useState<PrayerTopic[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [recentCount, setRecentCount] = useState(0);
-  const [savedCount, setSavedCount] = useState(0);
-
   const load = useCallback(async () => {
     try {
-      const [t, recent, saved] = await Promise.all([getTopics(), getRecentPrayerActivity(), getSavedScriptures()]);
-      setTopics(t);
-      setRecentCount(recent.length);
-      setSavedCount(saved.length);
+      setTopics(await getTopics());
     } finally {
       setLoading(false);
     }
@@ -58,20 +51,15 @@ export default function PrayTheWordScreen() {
         <TextInput style={styles.searchInput} value={search} onChangeText={setSearch} placeholder="Search topics..." placeholderTextColor={c.textMuted} />
       </View>
 
+      {/* The two ways in besides the topics (owner 2026-12-12 Prayer simplification; the saved/recent library was removed). */}
       <View style={styles.quickRow}>
         <TouchableOpacity accessibilityRole="button" style={styles.quickCard} onPress={() => router.push("/prayer/discover" as any)}>
           <Ionicons name="compass-outline" size={18} color={c.accentGreen} />
           <Text style={styles.quickCardText}>What are you carrying today?</Text>
         </TouchableOpacity>
-      </View>
-      <View style={[styles.quickRow, { marginTop: 8 }]}>
-        <TouchableOpacity accessibilityRole="button" style={styles.quickCardHalf} onPress={() => router.push("/prayer/library" as any)}>
-          <Ionicons name="bookmark-outline" size={16} color={c.accentGreen} />
-          <Text style={styles.quickCardHalfText}>Saved Scriptures{savedCount > 0 ? ` (${savedCount})` : ""}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" style={styles.quickCardHalf} onPress={() => router.push("/prayer/library" as any)}>
-          <Ionicons name="time-outline" size={16} color={c.accentGreen} />
-          <Text style={styles.quickCardHalfText}>Recently Prayed{recentCount > 0 ? ` (${recentCount})` : ""}</Text>
+        <TouchableOpacity accessibilityRole="button" style={styles.quickCard} onPress={() => router.push("/prayer/paths" as any)}>
+          <Ionicons name="trail-sign-outline" size={18} color={c.accentGreen} />
+          <Text style={styles.quickCardText}>Prayer Paths</Text>
         </TouchableOpacity>
       </View>
 
@@ -116,11 +104,6 @@ function makeStyles(c: AppColors) {
       borderWidth: 1, borderColor: c.accentGreen, borderRadius: 12, padding: 14,
     },
     quickCardText: { flex: 1, fontSize: 14, color: c.accentText!, fontFamily: "Inter_600SemiBold" },
-    quickCardHalf: {
-      flex: 1, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: c.card, borderWidth: 1,
-      borderColor: c.borderBeige, borderRadius: 10, padding: 10, justifyContent: "center",
-    },
-    quickCardHalfText: { fontSize: 12, color: c.textMid, fontFamily: "Inter_500Medium" },
     sectionHeading: { fontSize: 12, fontWeight: "700", color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 18, marginBottom: 10, paddingHorizontal: 16 },
     centerFill: { flex: 1, alignItems: "center", justifyContent: "center" },
     emptyText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },

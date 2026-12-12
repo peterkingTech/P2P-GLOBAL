@@ -140,7 +140,9 @@ const link = src("components/bible/ReadInBibleLink.tsx");
 ok("ReadInBibleLink renders nothing for unreadable references and can close a Modal first", /if \(!readerTarget\(reference\)\) return null/.test(link) && /beforeOpen\?\.\(\)/.test(link));
 for (const f of ["app/prayer/study/[scriptureId].tsx", "app/prayer/pray-the-word/[slug].tsx", "app/prayer/paths/[slug].tsx", "app/fruit/[fruitKey].tsx", "app/living-tree.tsx", "components/study/StudyLessonTab.tsx", "components/study/StudyScriptureTab.tsx"])
   ok(`${f}: Read in Bible link`, /<ReadInBibleLink reference=/.test(src(f)));
-ok("Prayer tab modal closes before opening the reader", /<ReadInBibleLink reference=\{activePrayer\?\.scripture_reference\}[^>]*beforeOpen=\{\(\) => setActivePrayer\(null\)\}/.test(src("components/more/PrayerHome.tsx")));
+// The Prayer tab's written-prayer library (and its reader sheet) was removed with the Prayer simplification
+// (owner 2026-12-12) — so no sheet there can sit on top of the reader any more.
+ok("Prayer tab has no library sheet that could cover the reader", !/activePrayer|<Modal/.test(src("components/more/PrayerHome.tsx")));
 const os = src("lib/openScripture.ts");
 ok("openScripture pushes (keeps the current screen/call mounted)", /router\.push\(/.test(os) && !/router\.replace/.test(os));
 const myBible = src("components/family/MyBibleSheet.tsx");

@@ -1,7 +1,7 @@
 import { withAlpha } from "@/lib/colorUtils";
 import React, { useState, useEffect, useCallback } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Modal } from "react-native";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth, supabase } from "@/contexts/AuthContext";
@@ -14,20 +14,21 @@ import { useSheetWidth } from "@/hooks/useLayout";
 import { openScripture } from "@/lib/openScripture";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
-type Filter = "all" | "answered" | "unanswered";
+type Tab = "journal" | "confessions";
+interface ConfessionSummary { confession_lines: { declaration: string }[] | null; morning_notification: boolean; notification_time: string | null }
 const PAGE_SIZE = 20;
 
 const STATUS_LABELS: Record<JournalStatus, string> = {
   still_praying: "Still Praying", trusting_god: "Trusting God", god_is_answering: "God Is Answering",
   answered: "Answered", no_longer_needed: "No Longer Needed",
 };
-const STATUS_OPTIONS: JournalStatus[] = ["still_praying", "trusting_god", "god_is_answering", "answered", "no_longer_needed"];
+// "Answered" is no longer offered (owner 2026-12-12: "remove the answered"); testimonies go on the Testimony Wall.
+const STATUS_OPTIONS: JournalStatus[] = ["still_praying", "trusting_god", "god_is_answering", "no_longer_needed"];
 
 
-// "Pray the Word" Stage 4 — Prayer Journal 2.0. Reads/writes now go
-// through the paginated routes/prayerJournal.ts API (never loading the
-// user's whole history at once); the existing simple "Write a Prayer"
-// modal and "Mark as Answered" flow are preserved exactly as before.
+// My Prayers (owner 2026-12-12): one personal screen — Journal (write your own prayers, private to you; paginated
+// routes/prayerJournal.ts API) and Confessions (your personal faith declarations, built in /prayer/build-confession).
+// No "mark as answered" step any more; earlier answered entries simply stay in the journal with their notes.
 export default function PrayerJournalScreen() {
   const sheetWidth = useSheetWidth();
   const insets = useSafeAreaInsets();
@@ -43,9 +44,10 @@ export default function PrayerJournalScreen() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
+  const [tab, setTab] = useState<Tab>("journal");
+  const [confession, setConfession] = useState<ConfessionSummary | null>(null);
+  const [confessionLoaded, setConfessionLoaded] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [answerNotesDraft, setAnswerNotesDraft] = useState<Record<string, string>>({});
   const [scriptureCache, setScriptureCache] = useState<Record<string, string>>({});
 
   const [writeOpen, setWriteOpen] = useState(compose === "true");
@@ -53,8 +55,8 @@ export default function PrayerJournalScreen() {
   const [newText, setNewText] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const loadPage = useCallback(async (pageNum: number, currentFilter: Filter) => {
-    const result = await getMyJournal(pageNum, PAGE_SIZE, currentFilter === "all" ? undefined : currentFilter);
+  const loadPage = useCallback(async (pageNum: number) => {
+    const result = await getMyJournal(pageNum, PAGE_SIZE);
     setTotal(result.total);
     return result.entries;
   }, []);
@@ -63,21 +65,30 @@ export default function PrayerJournalScreen() {
     if (!profile?.id) return;
     setLoading(true);
     try {
-      const first = await loadPage(0, filter);
+      const first = await loadPage(0);
       setEntries(first);
       setPage(0);
     } finally {
       setLoading(false);
     }
-  }, [profile?.id, filter, loadPage]);
+  }, [profile?.id, loadPage]);
 
   useEffect(() => { reload(); }, [reload]);
+
+  // Confessions: re-read whenever the screen comes back into view (after building or editing them).
+  useFocusEffect(useCallback(() => {
+    if (!profile?.id) return;
+    let live = true;
+    supabase.from("p2p_personal_confessions").select("confession_lines,morning_notification,notification_time").eq("user_id", profile.id).maybeSingle()
+      .then(({ data }) => { if (live) { setConfession((data as ConfessionSummary) ?? null); setConfessionLoaded(true); } });
+    return () => { live = false; };
+  }, [profile?.id]));
 
   async function loadMore() {
     setLoadingMore(true);
     try {
       const nextPage = page + 1;
-      const more = await loadPage(nextPage, filter);
+      const more = await loadPage(nextPage);
       setEntries((prev) => [...prev, ...more]);
       setPage(nextPage);
     } finally {
@@ -94,15 +105,6 @@ export default function PrayerJournalScreen() {
     setNewCategory("");
     setWriteOpen(false);
     reload();
-  }
-
-  async function markAnswered(id: string) {
-    try {
-      await updateJournalEntry(id, { isAnswered: true, answerNotes: answerNotesDraft[id]?.trim() || null, status: "answered" });
-      reload();
-    } catch (e: any) {
-      showAlert("Couldn't save", e.message ?? "Please try again.");
-    }
   }
 
   async function handleSetStatus(id: string, status: JournalStatus) {
@@ -143,38 +145,65 @@ export default function PrayerJournalScreen() {
 
   const searchLower = search.trim().toLowerCase();
   const filtered = entries.filter((e) => !searchLower || e.prayerText.toLowerCase().includes(searchLower));
-  const answeredArchive = entries.filter((e) => e.isAnswered).sort((a, b) => new Date(b.answeredAt ?? 0).getTime() - new Date(a.answeredAt ?? 0).getTime());
   const hasMore = entries.length < total;
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.headerBar}>
         <TouchableOpacity accessibilityLabel="Back" accessibilityRole="button" onPress={() => router.back()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Ionicons name="arrow-back" size={22} color="#fff" />
+          <Ionicons name="arrow-back" size={22} color={colors.upperRoomCream} />
         </TouchableOpacity>
-        <Text style={styles.headerBarTitle}>Prayer Journal</Text>
-        <TouchableOpacity accessibilityLabel="Add" accessibilityRole="button" onPress={() => { setNewCategory(""); setWriteOpen(true); }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Ionicons name="add" size={24} color={colors.upperRoomAmber} />
-        </TouchableOpacity>
+        <Text style={styles.headerBarTitle} accessibilityRole="header">My Prayers</Text>
+        {tab === "journal" ? (
+          <TouchableOpacity accessibilityLabel="Write a prayer" accessibilityRole="button" onPress={() => { setNewCategory(""); setWriteOpen(true); }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <Ionicons name="add" size={24} color={colors.upperRoomAmber} />
+          </TouchableOpacity>
+        ) : <View style={{ width: 24 }} />}
       </View>
 
-      <View style={styles.searchBar}>
-        <Ionicons name="search" size={16} color={colors.upperRoomMuted} />
-        <TextInput style={styles.searchInput} value={search} onChangeText={setSearch} placeholder="Search your prayers..." placeholderTextColor={colors.upperRoomMuted} />
-      </View>
-      <View style={styles.filterRow}>
-        {(["all", "unanswered", "answered"] as Filter[]).map((f) => (
-          <TouchableOpacity accessibilityRole="button" key={f} style={[styles.filterChip, filter === f && styles.filterChipActive]} onPress={() => setFilter(f)}>
-            <Text style={[styles.filterChipText, filter === f && styles.filterChipTextActive]}>{f.charAt(0).toUpperCase() + f.slice(1)}</Text>
+      <View style={styles.tabRow} accessibilityRole="tablist">
+        {([["journal", "Journal", "create-outline"], ["confessions", "Confessions", "megaphone-outline"]] as const).map(([key, label, icon]) => (
+          <TouchableOpacity key={key} accessibilityRole="tab" accessibilityState={{ selected: tab === key }} style={[styles.tabBtn, tab === key && styles.tabBtnActive]} onPress={() => setTab(key)}>
+            <Ionicons name={icon} size={14} color={tab === key ? colors.upperRoomAmber : colors.upperRoomMuted} />
+            <Text style={[styles.tabBtnText, tab === key && styles.tabBtnTextActive]}>{label}</Text>
           </TouchableOpacity>
         ))}
+      </View>
+
+      {tab === "confessions" ? (
+        <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 60 }]} showsVerticalScrollIndicator={false}>
+          <Text style={styles.confessionIntro}>Your personal faith declarations from Scripture — speak them over your life each day.</Text>
+          {!confessionLoaded ? (
+            <ActivityIndicator color={colors.upperRoomAmber} style={{ marginTop: 30 }} />
+          ) : confession?.confession_lines?.length ? (
+            <View style={styles.entryCard}>
+              {confession.confession_lines.map((l, i) => (
+                <Text key={i} style={styles.confessionLine}>{l.declaration}</Text>
+              ))}
+              <Text style={styles.entryDate}>
+                {confession.morning_notification ? `Morning reminder set${confession.notification_time ? ` · ${confession.notification_time.slice(0, 5)}` : ""}` : "No morning reminder set"}
+              </Text>
+            </View>
+          ) : (
+            <Text style={styles.emptyText}>You haven't built a personal confession yet.</Text>
+          )}
+          <AppButton label={confession?.confession_lines?.length ? "Edit My Confession" : "Build My Confession"} onPress={() => router.push("/prayer/build-confession" as any)}
+            variant="outline" icon="hammer-outline" style={{ marginTop: 14 }} />
+        </ScrollView>
+      ) : (<>
+      <View style={styles.searchBar}>
+        <Ionicons name="search" size={16} color={colors.upperRoomMuted} />
+        <TextInput style={styles.searchInput} value={search} onChangeText={setSearch} placeholder="Search your prayers..." placeholderTextColor={colors.upperRoomMuted} accessibilityLabel="Search your prayers" />
       </View>
 
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 60 }]} showsVerticalScrollIndicator={false}>
         {loading ? (
           <ActivityIndicator color={colors.upperRoomAmber} style={{ marginTop: 40 }} />
         ) : filtered.length === 0 ? (
-          <Text style={styles.emptyText}>No prayers match here yet.</Text>
+          <View style={{ alignItems: "center", gap: 12 }}>
+            <Text style={styles.emptyText}>{search.trim() ? "No prayers match your search." : "No prayers written yet."}</Text>
+            {!search.trim() ? <AppButton label="Write a Prayer" onPress={() => { setNewCategory(""); setWriteOpen(true); }} variant="outline" icon="create-outline" /> : null}
+          </View>
         ) : (
           filtered.map((e) => {
             const expanded = expandedId === e.id;
@@ -184,29 +213,18 @@ export default function PrayerJournalScreen() {
                 <View style={styles.entryTopRow}>
                   <Text style={styles.entryDate}>{new Date(e.createdAt).toLocaleDateString()}</Text>
                   {e.category ? <View style={styles.categoryTag}><Text style={styles.categoryTagText}>{isPathEntry ? "Prayer Path" : e.category}</Text></View> : null}
-                  {e.status && <View style={styles.statusTag}><Text style={styles.statusTagText}>{STATUS_LABELS[e.status]}</Text></View>}
-                  {e.isAnswered && <Ionicons name="checkmark-circle" size={16} color={colors.upperRoomAmber} />}
+                  {e.status && e.status !== "answered" && <View style={styles.statusTag}><Text style={styles.statusTagText}>{STATUS_LABELS[e.status]}</Text></View>}
                 </View>
                 <Text style={styles.entryText} numberOfLines={expanded ? undefined : 2}>{e.prayerText}</Text>
                 {expanded && (
                   <View style={styles.expandedBox}>
-                    {e.isAnswered ? (
-                      e.answerNotes ? <Text style={styles.answerNotesText}>{e.answerNotes}</Text> : null
-                    ) : (
+                    {/* Notes written on earlier answered entries stay visible (the person's own words). */}
+                    {e.answerNotes ? <Text style={styles.answerNotesText}>{e.answerNotes}</Text> : null}
+                    {!e.isAnswered && (
                       <>
-                        <TextInput
-                          style={styles.answerNotesInput}
-                          placeholder="How did God answer this? (optional)"
-                          placeholderTextColor={colors.upperRoomMuted}
-                          value={answerNotesDraft[e.id] ?? ""}
-                          onChangeText={(v) => setAnswerNotesDraft((prev) => ({ ...prev, [e.id]: v }))}
-                          multiline
-                        />
-                        <AppButton label="Mark as Answered" onPress={() => markAnswered(e.id)} icon="checkmark" style={{ marginTop: 10 }} />
-
                         <Text style={styles.statusLabel}>How is this prayer going?</Text>
                         <View style={styles.statusChipRow}>
-                          {STATUS_OPTIONS.filter((s) => s !== "answered").map((s) => (
+                          {STATUS_OPTIONS.map((s) => (
                             <TouchableOpacity accessibilityRole="button" key={s} style={[styles.statusChip, e.status === s && styles.statusChipActive]} onPress={() => handleSetStatus(e.id, s)}>
                               <Text style={[styles.statusChipText, e.status === s && styles.statusChipTextActive]}>{STATUS_LABELS[s]}</Text>
                             </TouchableOpacity>
@@ -222,7 +240,6 @@ export default function PrayerJournalScreen() {
                       {isPathEntry && (
                         <AppButton label="Continue Path" onPress={() => handleContinuePath(e)} variant="outline" size="sm" icon="trail-sign-outline" />
                       )}
-                      <AppButton label="Pray With Me" onPress={() => router.push("/prayer/pray-with-me" as any)} variant="outline" size="sm" icon="people-outline" />
                       <AppButton label="Pray Again" onPress={() => handlePrayAgain(e)} variant="outline" size="sm" icon="refresh-outline" />
                     </View>
                   </View>
@@ -235,23 +252,8 @@ export default function PrayerJournalScreen() {
         {!loading && hasMore && (
           <AppButton label="Load More" onPress={loadMore} variant="tertiary" disabled={loadingMore} loading={loadingMore} />
         )}
-
-        {answeredArchive.length > 0 && (
-          <>
-            <Text style={styles.sectionHeading}>Answered Prayers — Your Testimony</Text>
-            {answeredArchive.map((e) => (
-              <View key={e.id} style={[styles.entryCard, styles.answeredArchiveCard]}>
-                <View style={styles.entryTopRow}>
-                  <Text style={styles.entryDate}>{e.answeredAt ? new Date(e.answeredAt).toLocaleDateString() : ""}</Text>
-                  <Ionicons name="checkmark-circle" size={16} color={colors.upperRoomAmber} />
-                </View>
-                <Text style={styles.entryText}>{e.prayerText}</Text>
-                {e.answerNotes ? <Text style={styles.answerNotesText}>{e.answerNotes}</Text> : null}
-              </View>
-            ))}
-          </>
-        )}
       </ScrollView>
+      </>)}
 
       <Modal visible={writeOpen} animationType="slide" transparent onRequestClose={() => setWriteOpen(false)}>
         <View style={styles.modalOverlay}>
@@ -277,15 +279,16 @@ function makeStyles(c: AppColors) {
     headerBarTitle: { fontSize: 16, fontWeight: "700", color: c.upperRoomCream, fontFamily: "Inter_700Bold" },
     searchBar: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: c.upperRoomCard, borderWidth: 1, borderColor: c.upperRoomBorder, borderRadius: 12, marginHorizontal: 16, paddingHorizontal: 12, paddingVertical: 10 },
     searchInput: { flex: 1, fontSize: 14, color: c.upperRoomCream, fontFamily: "Inter_400Regular" },
-    filterRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16, marginTop: 10 },
-    filterChip: { borderWidth: 1, borderColor: c.upperRoomBorder, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
-    filterChipActive: { backgroundColor: c.upperRoomAmber, borderColor: c.upperRoomAmber },
-    filterChipText: { fontSize: 12, color: c.upperRoomMuted, fontFamily: "Inter_500Medium" },
-    filterChipTextActive: { color: c.upperRoomOnAmber!, fontWeight: "700" },
+    tabRow: { flexDirection: "row", marginHorizontal: 16, marginBottom: 12, backgroundColor: c.upperRoomCard, borderRadius: 12, borderWidth: 1, borderColor: c.upperRoomBorder, padding: 4 },
+    tabBtn: { flex: 1, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", paddingVertical: 9, borderRadius: 9 },
+    tabBtnActive: { backgroundColor: withAlpha(c.upperRoomAmber, 0.18) },
+    tabBtnText: { fontSize: 13, color: c.upperRoomMuted, fontFamily: "Inter_600SemiBold" },
+    tabBtnTextActive: { color: c.upperRoomAmber },
+    confessionIntro: { fontSize: 13, color: c.upperRoomMuted, fontFamily: "Inter_400Regular", lineHeight: 19, marginBottom: 12 },
+    confessionLine: { fontSize: 14, color: c.upperRoomCream, fontFamily: "Inter_400Regular", lineHeight: 21, marginBottom: 8 },
     scroll: { padding: 16 },
     emptyText: { fontSize: 13, color: c.upperRoomMuted, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 40 },
     entryCard: { backgroundColor: c.upperRoomCard, borderWidth: 1, borderColor: c.upperRoomBorder, borderRadius: 14, padding: 14, marginBottom: 10 },
-    answeredArchiveCard: { borderColor: withAlpha(c.upperRoomAmber, 0.35) },
     entryTopRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap" },
     entryDate: { fontSize: 11, color: c.upperRoomMuted, fontFamily: "Inter_400Regular" },
     categoryTag: { backgroundColor: withAlpha(c.upperRoomAmber, 0.12), borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
@@ -295,7 +298,6 @@ function makeStyles(c: AppColors) {
     entryText: { fontSize: 14, color: c.upperRoomCream, fontFamily: "Inter_400Regular", lineHeight: 20 },
     expandedBox: { marginTop: 12, borderTopWidth: 1, borderTopColor: c.upperRoomBorder, paddingTop: 12 },
     answerNotesText: { fontSize: 13, color: c.upperRoomAmber, fontFamily: "Inter_400Regular", fontStyle: "italic", lineHeight: 19, marginTop: 6 },
-    answerNotesInput: { backgroundColor: "rgba(255,255,255,0.04)", borderWidth: 1, borderColor: c.upperRoomBorder, borderRadius: 10, padding: 10, color: c.upperRoomCream, fontSize: 13, fontFamily: "Inter_400Regular", minHeight: 50 },
     statusLabel: { fontSize: 11, color: c.upperRoomMuted, fontFamily: "Inter_500Medium", marginTop: 12, marginBottom: 6 },
     statusChipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
     statusChip: { borderWidth: 1, borderColor: c.upperRoomBorder, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5 },

@@ -219,10 +219,8 @@ export default function PrayerPathFlowScreen() {
               <AppButton label="Write Reflection" onPress={handleWriteCompletionReflection} variant="outline" icon="create-outline" disabled={saving} loading={saving} />
             ) : <Text style={styles.savedNote}>Saved to your journal.</Text>}
 
-            <AppButton label={pathSaved ? "Path Saved" : "Save Path"} onPress={handleSavePath} variant="outline" icon={pathSaved ? "bookmark" : "bookmark-outline"} disabled={pathSaved} />
-
-            <AppButton label="Pray With Me" onPress={() => router.push("/prayer/pray-with-me" as any)} variant="outline" icon="people-outline" />
-
+            {/* Save Path / Pray With Me removed with the Prayer simplification (owner 2026-12-12): the saved-items library and
+                prayer scheduling are no longer on the Prayer page; a path remembers its own progress. */}
             {!!path.topicId && (
               <AppButton label="Explore Pray the Word" onPress={() => router.push("/prayer/pray-the-word" as any)} variant="outline" icon="book-outline" />
             )}
