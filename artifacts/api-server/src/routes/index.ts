@@ -11,6 +11,8 @@ import prayerPathsRouter from "./prayerPaths";
 import prayerJournalRouter from "./prayerJournal";
 import prayerLibraryRouter from "./prayerLibrary";
 import missionsRouter from "./missions";
+import musicRouter from "./music";
+import missionsSocialRouter from "./missionsSocial";
 import kingdomWinsRouter from "./kingdomWins";
 import kingdomStoriesRouter from "./kingdomStories";
 import studioRouter from "./studio";
@@ -85,6 +87,8 @@ router.use("/prayer", prayerTopicsRouter); // "Pray the Word" Stage 1 — topics
 router.use("/prayer", prayerPathsRouter); // "Pray the Word" Stage 3 — Prayer Paths live under /prayer/paths/* and /prayer/admin/* (paths differ, handled internally)
 router.use("/prayer", prayerJournalRouter); // "Pray the Word" Stage 4 — Journal 2.0 additive API, live under /prayer/journal/* (paths differ, handled internally)
 router.use("/prayer", prayerLibraryRouter); // "Pray the Word" Stage 5 — Personal Prayer Library (saved items, recent, answered), live under /prayer/saved-*, /prayer/library/*, /prayer/recent, /prayer/activity
+router.use("/music", musicRouter); // P2P Gospel Music service (2026-12-12) — OFF unless MUSIC_ENABLED; approved tracks only; admin review super_admin/admin_content
+router.use("/missions/social", missionsSocialRouter); // Missions like / comment (comments likeable) — needs 274; off until then
 router.use("/missions", missionsRouter); // Missions — new independent content domain (fields/stories/prayer points), separate from legacy p2p_missions and the Prayer Wall
 router.use("/kingdom-wins", kingdomWinsRouter); // Kingdom Wins / Testimonies — peer-authored "look what God has done" domain, independent from the Prayer Wall and Missions
 router.use("/kingdom-stories", kingdomStoriesRouter); // Kingdom Stories — P2P-curated EDITORIAL content (Christian history/revival/missions/etc.), admin_content/super_admin write-gated, distinct from peer-authored Kingdom Wins

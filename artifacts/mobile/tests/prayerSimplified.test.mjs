@@ -15,17 +15,17 @@ const home = src("components/more/PrayerHome.tsx");
 // Code only (comments describe what was removed, by name).
 const code = home.replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/^\s*\/\/.*$/gm, "");
 // Kept
-ok("Begin with Jesus at the top, one line", home.includes('"/prayer/sinners-prayer"') && home.indexOf("Begin with Jesus") < home.indexOf("Pray the Word"));
-ok("Pray the Word + What Are You Carrying? + Prayer Paths", ["/prayer/pray-the-word", "/prayer/discover", "/prayer/paths"].every((r) => home.includes(`"${r}"`)));
+ok("Begin with Jesus kept as one quiet line (redesign 2026-12-12: inside A Moment with God)", home.includes('"/prayer/sinners-prayer"') && home.includes("prayer.v2.beginWithJesus"));
+ok("Pray the Word on the page; What Are You Carrying? + Prayer Paths inside Pray the Word", home.includes('"/prayer/pray-the-word"') && ["/prayer/discover", "/prayer/paths"].every((r) => src("app/prayer/pray-the-word/index.tsx").includes(`"${r}"`)));
 ok("My Prayers (journal + confessions) and the Testimony Wall", home.includes('"/prayer/journal"') && home.includes("My Prayers") && home.includes('"/prayer/testimony/feed"') && home.includes("Testimony Wall"));
-ok("Prayer Wall: everyone / peer group, pray, amen, comments, report, anonymous", home.includes("Prayer Wall") && home.includes('"peer_group"') && home.includes('"praying"') && home.includes('"amen"') && home.includes("<CommentsPanel") && home.includes("reportContent") && home.includes("isAnonymous"));
+ok("Pray Together: Global / My Peer Groups, I'm praying, encouragement + report on the request", home.includes("prayer.v2.togetherTitle") && home.includes('"peer"') && home.includes("setPraying(") && src("app/prayer/request/[id].tsx").includes("reportContent") && src("app/prayer/request/new.tsx").includes("prayer.v2.postAnonymously"));
 // Removed from the page
 for (const r of ["/prayer/pray-with-me", "/prayer/availability", "/prayer/requests", "/prayer/my-prayer", "/prayer/library", "/prayer/invitation", "/prayer/gathering", "/prayer/build-confession"])
   ok(`page no longer links ${r}`, !home.includes(`"${r}`));
 ok("no Pray Now / Upcoming Prayer / availability calls", !/getAvailableNow|getMyGatherings|getMyInvitations|Pray Now|Upcoming Prayer/.test(code));
 ok("no written-prayer library", !/p2p_prayer_library|LIBRARY_CATEGORIES|Prayer Library/.test(home));
-ok("no 'Most engaged' sort — newest first", !/engaged/.test(code) && home.includes('getPrayerWallPosts("recent")'));
-ok("no 'mark as answered' anywhere on the page; new wall posts are requests (testimonies go to the Testimony Wall)", !/markPostAnswered|markAnswered|onAnswer|onTestify|answeredFromPostId: answered/.test(home) && home.includes('postType: "request"'));
+ok("no 'Most engaged' sort — newest first (server orders by created_at desc)", !/engaged/.test(code) && /order by p.created_at desc/.test(readFileSync(path.join(root, "..", "..", "migrations/272_prayer_requests_visibility.sql"), "utf8")));
+ok("no 'mark as answered' anywhere; new requests are requests (testimonies go to the Testimony Wall)", !/markPostAnswered|markAnswered|onAnswer|onTestify/.test(home + src("app/prayer/request/[id].tsx")) && src("lib/prayerRequestsApi.ts").includes('post_type: "request"'));
 
 const journal = src("app/prayer/journal.tsx");
 ok("My Prayers screen: Journal + Confessions tabs", journal.includes("My Prayers") && journal.includes('["journal", "Journal"') && journal.includes('["confessions", "Confessions"') && journal.includes('"/prayer/build-confession"'));

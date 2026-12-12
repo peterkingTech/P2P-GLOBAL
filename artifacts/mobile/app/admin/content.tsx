@@ -25,7 +25,7 @@ import { confirmAction } from "@/lib/alerts";
 type ContentTab = "curriculum" | "prayer";
 
 type PrayerPostRow = {
-  id: string; user_id: string; post_type: string; body: string; status: string;
+  id: string; user_id?: string; post_type: string; body: string; status: string;
   is_anonymous: boolean; created_at: string; user_name?: string;
 };
 
@@ -84,7 +84,7 @@ function PrayerSection() {
     setLoading(true);
     const q = supabase
       .from("p2p_prayer_wall_posts")
-      .select("id,user_id,post_type,body,status,is_anonymous,created_at")
+      .select("id,post_type,body,status,is_anonymous,created_at")
       .order("created_at", { ascending: false })
       .limit(100);
     const { data } = await q;

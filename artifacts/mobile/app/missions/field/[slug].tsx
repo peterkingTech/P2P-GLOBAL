@@ -49,19 +49,8 @@ export default function MissionFieldScreen() {
           </View>
         )}
 
-        <AppButton label="Pray for This Mission Field" onPress={() => router.push({ pathname: "/prayer/pray-with-me", params: { topicTitle: field.title, missionFieldId: field.id } } as any)} icon="hand-left-outline" style={{ marginTop: 20 }} />
-
-        {field.prayerPoints.length > 0 && (
-          <View style={{ marginTop: 22 }}>
-            <Text style={styles.sectionHeading}>Prayer Points</Text>
-            {field.prayerPoints.map((p) => (
-              <View key={p.id} style={styles.prayerPointCard}>
-                <Text style={styles.prayerPointTitle}>{p.title}</Text>
-                <Text style={styles.prayerPointDesc}>{p.description}</Text>
-              </View>
-            ))}
-          </View>
-        )}
+        {/* Owner 2026-12-12: no Pray / Pray With Me in Missions — the "Pray for This Mission Field" button and the
+            Prayer Points list were removed from this screen (prayer points stay in the database). */}
 
         <View style={{ marginTop: 22 }}>
           <Text style={styles.sectionHeading}>Mission Stories</Text>

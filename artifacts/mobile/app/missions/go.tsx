@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/contexts/ThemeContext";
 import type { AppColors } from "@/constants/themes";
 import { AppButton } from "@/components/ui";
-import { PRAYER_ROUTE } from "@/lib/moreRoutes";
 
 const REFLECTION_QUESTIONS = [
   "What has this story stirred in you?",
@@ -43,15 +42,7 @@ export default function MissionGoScreen() {
           just stories, Scripture, and questions to sit with.
         </Text>
 
-        <TouchableOpacity accessibilityRole="button" style={styles.card} onPress={() => router.push(PRAYER_ROUTE as any)}>
-          <Ionicons name="hand-left-outline" size={20} color={c.accentGreen} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitle}>Pray</Text>
-            <Text style={styles.cardSub}>Commit to pray for a mission field or worker.</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={16} color={c.textMuted} />
-        </TouchableOpacity>
-
+        {/* Owner 2026-12-12: the "Pray" card was removed from Missions. */}
         <TouchableOpacity accessibilityRole="button" style={styles.card} onPress={() => router.push("/missions/learn" as any)}>
           <Ionicons name="school-outline" size={20} color={c.accentGreen} />
           <View style={{ flex: 1 }}>

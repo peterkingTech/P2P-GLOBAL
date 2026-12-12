@@ -133,7 +133,7 @@ export default function NotificationsScreen() {
     }
     // Family Circle join request / approval (invite links) — same
     // destination as tapping the push.
-    if (n.notificationType === "family_join_request" || n.notificationType === "family_join_approved" || n.notificationType === "assignment_reviewed") {
+    if (n.notificationType === "family_join_request" || n.notificationType === "family_join_approved" || n.notificationType === "assignment_reviewed" || n.notificationType === "prayer_request_comment") {
       const path = pathForNotification(n.notificationType, n.data);
       if (path !== "/notifications") router.push(path as any);
       return;

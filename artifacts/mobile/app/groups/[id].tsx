@@ -180,6 +180,11 @@ export default function GroupInfo() {
             onPress={() => confirm(g.archived ? "Reopen the group?" : "Close the group?", g.archived ? "Members can post again." : "Members keep its history, but no one can post or join.", () => act(() => updateGroup(g.id, { archived: !g.archived }), "Saved."))} />
         </View>
       ) : null}
+      {/* Community Policy (owner 2026-12-12): on in every group, can't be switched off — always one tap away. */}
+      <View style={[s.card, { borderColor: "transparent", backgroundColor: "transparent" }]}>
+        <AppButton label="Community Policy" variant="tertiary" icon="shield-checkmark-outline" onPress={() => router.push("/community-policy" as any)}
+          accessibilityHint="What is and isn't allowed in every P2P group" />
+      </View>
       {me ? (
         <View style={[s.card, { borderColor: "transparent", backgroundColor: "transparent" }]}>
           <AppButton label="Leave group" variant="tertiary" icon="exit-outline"

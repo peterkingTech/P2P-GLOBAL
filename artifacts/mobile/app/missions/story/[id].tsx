@@ -1,6 +1,6 @@
 import { withAlpha } from "@/lib/colorUtils";
 import React, { useEffect, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView, TextInput } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,10 +15,18 @@ import SignedPhotoView from "@/components/SignedPhotoView";
 import { openScripture } from "@/lib/openScripture";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
+import { timeAgo } from "@/lib/timeFormat";
+import ShareStorySheet from "@/components/kingdom-stories/ShareStorySheet";
+import {
+  getStorySocial, likeStory, commentOnStory, deleteMissionComment, likeMissionComment, missionShareMessage,
+  type MissionStorySocial,
+} from "@/lib/missionsSocialApi";
 
 
-// Missions Stage 2-4 — story-first detail page. Primary actions are Pray /
-// Scripture / Watch / Save, never a like/share/follow row.
+// Missions story page. Owner 2026-12-12: the only actions are LIKE, COMMENT (each comment can be liked) and SHARE
+// (inside P2P to a chat, or outside with the phone's share sheet). Pray / Pray With Me / Kingdom School buttons and
+// the Prayer Points list were removed from this page — nothing was deleted (prayer points stay in the database).
+// Likes and comments need migration 274; until then the page offers Share and says comments open with the update.
 export default function MissionStoryScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -30,6 +38,11 @@ export default function MissionStoryScreen() {
   const [story, setStory] = useState<MissionStoryDetail | null>(null);
   const [scripture, setScripture] = useState<ScriptureReference | null>(null);
   const [saved, setSaved] = useState(false);
+  const [social, setSocial] = useState<MissionStorySocial>({ enabled: false, likeCount: 0, iLike: false, comments: [] });
+  const [comment, setComment] = useState("");
+  const [posting, setPosting] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const loadSocial = async (storyId: string) => setSocial(await getStorySocial(storyId));
 
   useEffect(() => {
     if (!id) return;
@@ -40,6 +53,7 @@ export default function MissionStoryScreen() {
         if (s.scriptureReferenceId) {
           getScriptureReference(s.scriptureReferenceId).then(setScripture).catch(() => {});
         }
+        void loadSocial(id);
         const savedList = await getSavedMissionStories();
         setSaved(savedList.some((x) => x.story?.id === id));
       } catch (e: any) {
@@ -60,12 +74,30 @@ export default function MissionStoryScreen() {
     }
   }
 
-  function handlePray() {
-    // Leads into the existing private Prayer experience — the Journal's
-    // own quick-compose entry point (already supports ?compose=true) —
-    // rather than guessing a Pray the Word TOPIC slug from a mission-focus
-    // tag, which is a different, incompatible curated vocabulary.
-    router.push("/prayer/journal?compose=true" as any);
+  async function toggleLike() {
+    if (!story || !social.enabled) return;
+    const on = !social.iLike;
+    setSocial((x) => ({ ...x, iLike: on, likeCount: x.likeCount + (on ? 1 : -1) }));
+    try { await likeStory(story.id, on); } catch { void loadSocial(story.id); }
+  }
+
+  async function toggleCommentLike(id: string, on: boolean) {
+    if (!story) return;
+    setSocial((x) => ({ ...x, comments: x.comments.map((c) => (c.id === id ? { ...c, iLike: on, likeCount: c.likeCount + (on ? 1 : -1) } : c)) }));
+    try { await likeMissionComment(id, on); } catch { void loadSocial(story.id); }
+  }
+
+  async function sendComment() {
+    if (!story || !comment.trim() || posting) return;
+    setPosting(true);
+    try { await commentOnStory(story.id, comment.trim()); setComment(""); await loadSocial(story.id); }
+    catch (e: any) { showAlert("Couldn't post your comment", e.message ?? "Please try again."); }
+    finally { setPosting(false); }
+  }
+
+  async function removeComment(id: string) {
+    if (!story) return;
+    try { await deleteMissionComment(id); await loadSocial(story.id); } catch (e: any) { showAlert("Couldn't delete", e.message ?? "Please try again."); }
   }
 
   if (loading) return <View style={[styles.screen, styles.centerFill]}><ActivityIndicator color={c.accentGreen} /></View>;
@@ -116,22 +148,55 @@ export default function MissionStoryScreen() {
           </TouchableOpacity>
         )}
 
-        {story.prayerPoints.length > 0 && (
-          <View style={styles.prayerPointsWrap}>
-            <Text style={styles.sectionHeading}>Prayer Points</Text>
-            {story.prayerPoints.map((p) => (
-              <View key={p.id} style={styles.prayerPointCard}>
-                <Text style={styles.prayerPointTitle}>{p.title}</Text>
-                <Text style={styles.prayerPointDesc}>{p.description}</Text>
-              </View>
-            ))}
+        <View style={styles.actionsRow}>
+          {social.enabled ? (
+            <TouchableOpacity style={styles.action} onPress={toggleLike} accessibilityRole="button" accessibilityState={{ selected: social.iLike }}
+              accessibilityLabel={social.iLike ? `Unlike. ${social.likeCount} likes` : `Like. ${social.likeCount} likes`}>
+              <Ionicons name={social.iLike ? "heart" : "heart-outline"} size={22} color={social.iLike ? c.accentGreen : c.textMid} />
+              <Text style={styles.actionText}>{social.likeCount || ""} Like</Text>
+            </TouchableOpacity>
+          ) : null}
+          <View style={styles.action} accessibilityLabel={`${social.comments.length} comments`}>
+            <Ionicons name="chatbubble-outline" size={21} color={c.textMid} />
+            <Text style={styles.actionText}>{social.comments.length || ""} Comment</Text>
           </View>
-        )}
+          <TouchableOpacity style={styles.action} onPress={() => setSharing(true)} accessibilityRole="button" accessibilityLabel="Share inside P2P or outside">
+            <Ionicons name="share-social-outline" size={21} color={c.textMid} />
+            <Text style={styles.actionText}>Share</Text>
+          </TouchableOpacity>
+        </View>
 
-        <View style={styles.actionsWrap}>
-          <AppButton label="Pray" onPress={handlePray} icon="hand-left-outline" />
-          <AppButton label="Pray With Me" onPress={() => router.push({ pathname: "/prayer/pray-with-me", params: { topicTitle: story.title, missionStoryId: story.id } } as any)} variant="outline" icon="people-outline" />
-          <AppButton label="Kingdom School" onPress={() => router.push("/kingdom-school" as any)} variant="outline" icon="school-outline" />
+        <View style={styles.commentsWrap}>
+          <Text style={styles.sectionHeading}>Comments</Text>
+          {!social.enabled ? (
+            <Text style={styles.emptyText}>Likes and comments open with the next Missions update. You can share this story now.</Text>
+          ) : (
+            <>
+              {social.comments.length === 0 ? <Text style={styles.emptyText}>No comments yet.</Text> : social.comments.map((cm) => (
+                <View key={cm.id} style={styles.commentCard}>
+                  <View style={styles.commentHead}>
+                    <Text style={styles.commentWho}>{cm.isMine ? "You" : cm.authorName}<Text style={styles.commentTime}> · {timeAgo(cm.createdAt, "ago")}</Text></Text>
+                    {cm.isMine ? (
+                      <TouchableOpacity hitSlop={10} onPress={() => removeComment(cm.id)} accessibilityRole="button" accessibilityLabel="Delete your comment">
+                        <Ionicons name="trash-outline" size={15} color={c.textMuted} />
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
+                  <Text style={styles.commentBody}>{cm.body}</Text>
+                  <TouchableOpacity style={styles.commentLike} onPress={() => toggleCommentLike(cm.id, !cm.iLike)} hitSlop={6} accessibilityRole="button"
+                    accessibilityState={{ selected: cm.iLike }} accessibilityLabel={`${cm.iLike ? "Unlike" : "Like"} comment. ${cm.likeCount} likes`}>
+                    <Ionicons name={cm.iLike ? "heart" : "heart-outline"} size={15} color={cm.iLike ? c.accentGreen : c.textMuted} />
+                    {cm.likeCount ? <Text style={styles.commentTime}>{cm.likeCount}</Text> : null}
+                  </TouchableOpacity>
+                </View>
+              ))}
+              <View style={styles.composer}>
+                <TextInput style={styles.input} value={comment} onChangeText={setComment} placeholder="Write a comment" placeholderTextColor={c.textMuted}
+                  maxLength={1000} multiline accessibilityLabel="Write a comment" />
+                <AppButton label="Post" size="sm" onPress={sendComment} loading={posting} disabled={!comment.trim()} />
+              </View>
+            </>
+          )}
         </View>
 
         {story.relatedStories.length > 0 && (
@@ -145,6 +210,8 @@ export default function MissionStoryScreen() {
           </View>
         )}
       </ScrollView>
+      <ShareStorySheet visible={sharing} onClose={() => setSharing(false)} story={{ id: story.id, title: story.title }}
+        message={missionShareMessage(story)} heading="Share this mission story" note="Only the story's title, summary and link are shared." />
     </View>
   );
 }
@@ -171,7 +238,18 @@ function makeStyles(c: AppColors) {
     prayerPointCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 12, gap: 4 },
     prayerPointTitle: { fontSize: 13, color: c.textDark, fontFamily: "Inter_700Bold" },
     prayerPointDesc: { fontSize: 12, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 17 },
-    actionsWrap: { gap: 10, marginTop: 24 },
+    actionsRow: { flexDirection: "row", gap: 8, marginTop: 22, borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.borderBeige, paddingVertical: 6 },
+    action: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44 },
+    actionText: { fontSize: 13.5, color: c.textMid, fontFamily: "Inter_600SemiBold" },
+    commentsWrap: { marginTop: 20, gap: 10 },
+    commentCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, padding: 12, gap: 6 },
+    commentHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+    commentWho: { flexShrink: 1, fontSize: 13, color: c.textDark, fontFamily: "Inter_600SemiBold" },
+    commentTime: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
+    commentBody: { fontSize: 14, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 20 },
+    commentLike: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", minHeight: 28 },
+    composer: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
+    input: { flex: 1, minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card, color: c.textDark, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14.5, fontFamily: "Inter_400Regular" },
     relatedCard: { backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 10, padding: 12, marginBottom: 8 },
     relatedTitle: { fontSize: 13, color: c.textDark, fontFamily: "Inter_600SemiBold" },
   });

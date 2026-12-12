@@ -230,8 +230,9 @@ export default function DiscoverTab({ topSlot, reselectKey = "more" }: { topSlot
     { key: "username", icon: "at-outline" as const, title: "Find by Username", count: null, sub: "Already know their @username? Connect directly", route: "/connect/by-username" as const },
     { key: "connections", icon: "checkmark-done-circle-outline" as const, title: "P2P Connections", count: null, sub: "Incoming, sent and accepted connections", route: "/connections" as const },
     { key: "countries", icon: "earth-outline" as const, title: t("discover.countriesReached"), count: forestStats.countriesReached.length, sub: t("discover.countriesReachedSub"), route: "/living-tree" as const },
-    // Missions left the tab bar; this card is now its entry point.
-    { key: "missions", icon: "flag-outline" as const, title: t("discover.missions"), count: missions.length, sub: t("discover.missionsSub"), route: "/missions" as const },
+    // Owner 2026-12-12: Missions moved to the More tab's top switch (Prayer | Discover | Missions); About P2P — the 11
+    // introduction films — takes its place here (it still opens full screen in More).
+    { key: "about", icon: "play-circle-outline" as const, title: t("introVideos.aboutP2P", "About P2P"), count: null, sub: t("missions.v2.aboutSub"), route: "/(tabs)/more?section=about" as const },
   ];
 
   return (

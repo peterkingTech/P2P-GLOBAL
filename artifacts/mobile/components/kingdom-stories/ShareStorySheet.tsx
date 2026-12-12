@@ -19,9 +19,13 @@ interface Props {
   visible: boolean;
   onClose: () => void;
   story: { id: string; title: string; subtitle?: string | null; topicNumber?: number | null };
+  /** Reuse for other content (Missions, 2026-12-12): the text to send, the sheet title and the privacy line. */
+  message?: string;
+  heading?: string;
+  note?: string;
 }
 
-export default function ShareStorySheet({ visible, onClose, story }: Props) {
+export default function ShareStorySheet({ visible, onClose, story, message: customMessage, heading, note }: Props) {
   const { colors: c } = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
   const { conversations } = useData();
@@ -29,7 +33,7 @@ export default function ShareStorySheet({ visible, onClose, story }: Props) {
   const [sending, setSending] = useState<string | null>(null);
   const [sent, setSent] = useState<Record<string, true>>({});
   const [error, setError] = useState<string | null>(null);
-  const message = storyShareMessage(story);
+  const message = customMessage ?? storyShareMessage(story);
 
   // Most recent chats first; official broadcast accounts don't take replies.
   const chats = useMemo(() => [...conversations].filter((cv) => !cv.otherUserIsOfficial)
@@ -49,10 +53,10 @@ export default function ShareStorySheet({ visible, onClose, story }: Props) {
       <TouchableOpacity accessibilityRole="button" style={styles.overlay} activeOpacity={1} onPress={onClose} accessibilityLabel="Close sharing">
         <TouchableOpacity activeOpacity={1} style={styles.sheet}>
           <View style={styles.header}>
-            <Text style={styles.title} accessibilityRole="header">Share this story</Text>
+            <Text style={styles.title} accessibilityRole="header">{heading ?? "Share this story"}</Text>
             <IconButton icon="close" accessibilityLabel="Close" onPress={onClose} color={c.textDark} />
           </View>
-          <Text style={styles.sub}>Only the story is shared — never your progress, notes or answers.</Text>
+          <Text style={styles.sub}>{note ?? "Only the story is shared — never your progress, notes or answers."}</Text>
           {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
           <ScrollView contentContainerStyle={{ paddingBottom: 8 }}>
             <Text style={styles.group}>Send in a P2P chat</Text>

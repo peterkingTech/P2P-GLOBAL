@@ -230,6 +230,12 @@ export function pathForNotification(
     const route = typeof data?.route === "string" ? data.route : "";
     return ["/prayer/build-confession", "/prayer/journal", "/my-discipleship/journal", "/daily-word"].includes(route) ? route : PRAYER_ROUTE;
   }
+  // New encouragement on my prayer request (migration 272) → that request; it re-checks access on open, so a
+  // deleted or no-longer-shared request shows "no longer available" instead of its content.
+  if (notificationType === "prayer_request_comment") {
+    const postId = typeof data?.postId === "string" && /^[0-9a-f-]{36}$/i.test(data.postId) ? data.postId : null;
+    return postId ? `/prayer/request/${postId}` : PRAYER_ROUTE;
+  }
   if ((notificationType === "new_message" || notificationType === "official_message_received") && conversationId) {
     return `/messages/${conversationId}`;
   }

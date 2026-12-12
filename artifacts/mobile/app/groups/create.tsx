@@ -124,6 +124,11 @@ export default function CreateGroup() {
           <EvaluationModePicker mode={evaluationMode} canChange group="group" onChange={(m) => setEvaluationMode(m)} />
         ) : null}
         {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
+        {/* Owner 2026-12-12: the P2P Community Policy is on from the moment a group is created. */}
+        <Text style={s.policyNote}>
+          The P2P Community Policy applies in every group from the start and can’t be switched off: no abuse, scams, money requests, advertising or selling.{" "}
+          <Text style={s.policyLink} onPress={() => router.push("/community-policy" as any)} accessibilityRole="link">Read the policy</Text>
+        </Text>
       </ScrollView>
       <View style={[s.footer, { paddingBottom: insets.bottom + 10 }]}>
         <AppButton label={community ? "Create community" : planId ? "Create group and start the plan" : "Create group"} onPress={create} loading={busy} disabled={!name.trim() || busy} />
@@ -145,6 +150,8 @@ function makeStyles(c: AppColors) {
     option: { flexDirection: "row", gap: 12, alignItems: "flex-start", paddingVertical: 4 },
     optionTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium" },
+    policyNote: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 18 },
+    policyLink: { color: c.accentText ?? c.accentGreen, fontFamily: "Inter_600SemiBold", textDecorationLine: "underline" },
     planBanner: { flexDirection: "row", gap: 10, padding: 14, borderRadius: 14, backgroundColor: `${c.accentGreen}14`, borderLeftWidth: 3, borderLeftColor: c.amber },
     planKicker: { fontSize: 11, color: c.accentText!, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.4 },
     planTitle: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold", marginVertical: 2 },
