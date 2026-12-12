@@ -23,9 +23,11 @@ interface Props {
   message?: string;
   heading?: string;
   note?: string;
+  /** false = only inside P2P (e.g. a post that isn't public). Default true. */
+  allowOutside?: boolean;
 }
 
-export default function ShareStorySheet({ visible, onClose, story, message: customMessage, heading, note }: Props) {
+export default function ShareStorySheet({ visible, onClose, story, message: customMessage, heading, note, allowOutside = true }: Props) {
   const { colors: c } = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
   const { conversations } = useData();
@@ -76,11 +78,13 @@ export default function ShareStorySheet({ visible, onClose, story, message: cust
                 </TouchableOpacity>
               );
             })}
+            {allowOutside ? <>
             <Text style={styles.group}>Outside P2P</Text>
             <TouchableOpacity style={styles.row} onPress={() => { Share.share({ message }).catch(() => {}); }} accessibilityRole="button" accessibilityLabel="Share outside P2P">
               <Ionicons name="share-outline" size={24} color={c.textMid} />
               <Text style={[styles.name, { flex: 1 }]}>Other apps…</Text>
             </TouchableOpacity>
+            </> : null}
           </ScrollView>
         </TouchableOpacity>
       </TouchableOpacity>

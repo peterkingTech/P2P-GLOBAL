@@ -17,6 +17,7 @@ import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 import { timeAgo } from "@/lib/timeFormat";
 import ShareStorySheet from "@/components/kingdom-stories/ShareStorySheet";
+import CommentsSheet from "@/components/missions/CommentsSheet";
 import {
   getStorySocial, likeStory, commentOnStory, deleteMissionComment, likeMissionComment, missionShareMessage,
   type MissionStorySocial,
@@ -42,6 +43,7 @@ export default function MissionStoryScreen() {
   const [comment, setComment] = useState("");
   const [posting, setPosting] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [showComments, setShowComments] = useState(false);
   const loadSocial = async (storyId: string) => setSocial(await getStorySocial(storyId));
 
   useEffect(() => {
@@ -156,47 +158,24 @@ export default function MissionStoryScreen() {
               <Text style={styles.actionText}>{social.likeCount || ""} Like</Text>
             </TouchableOpacity>
           ) : null}
-          <View style={styles.action} accessibilityLabel={`${social.comments.length} comments`}>
+          <TouchableOpacity style={styles.action} onPress={() => setShowComments(true)} accessibilityRole="button" accessibilityLabel={`Comments (${social.comments.length})`}>
             <Ionicons name="chatbubble-outline" size={21} color={c.textMid} />
             <Text style={styles.actionText}>{social.comments.length || ""} Comment</Text>
-          </View>
+          </TouchableOpacity>
           <TouchableOpacity style={styles.action} onPress={() => setSharing(true)} accessibilityRole="button" accessibilityLabel="Share inside P2P or outside">
             <Ionicons name="share-social-outline" size={21} color={c.textMid} />
             <Text style={styles.actionText}>Share</Text>
           </TouchableOpacity>
         </View>
 
+        {/* Instagram-style (owner 2026-12-12): a short preview here; the Comment button opens everyone's comments. */}
         <View style={styles.commentsWrap}>
-          <Text style={styles.sectionHeading}>Comments</Text>
-          {!social.enabled ? (
-            <Text style={styles.emptyText}>Likes and comments open with the next Missions update. You can share this story now.</Text>
-          ) : (
-            <>
-              {social.comments.length === 0 ? <Text style={styles.emptyText}>No comments yet.</Text> : social.comments.map((cm) => (
-                <View key={cm.id} style={styles.commentCard}>
-                  <View style={styles.commentHead}>
-                    <Text style={styles.commentWho}>{cm.isMine ? "You" : cm.authorName}<Text style={styles.commentTime}> · {timeAgo(cm.createdAt, "ago")}</Text></Text>
-                    {cm.isMine ? (
-                      <TouchableOpacity hitSlop={10} onPress={() => removeComment(cm.id)} accessibilityRole="button" accessibilityLabel="Delete your comment">
-                        <Ionicons name="trash-outline" size={15} color={c.textMuted} />
-                      </TouchableOpacity>
-                    ) : null}
-                  </View>
-                  <Text style={styles.commentBody}>{cm.body}</Text>
-                  <TouchableOpacity style={styles.commentLike} onPress={() => toggleCommentLike(cm.id, !cm.iLike)} hitSlop={6} accessibilityRole="button"
-                    accessibilityState={{ selected: cm.iLike }} accessibilityLabel={`${cm.iLike ? "Unlike" : "Like"} comment. ${cm.likeCount} likes`}>
-                    <Ionicons name={cm.iLike ? "heart" : "heart-outline"} size={15} color={cm.iLike ? c.accentGreen : c.textMuted} />
-                    {cm.likeCount ? <Text style={styles.commentTime}>{cm.likeCount}</Text> : null}
-                  </TouchableOpacity>
-                </View>
-              ))}
-              <View style={styles.composer}>
-                <TextInput style={styles.input} value={comment} onChangeText={setComment} placeholder="Write a comment" placeholderTextColor={c.textMuted}
-                  maxLength={1000} multiline accessibilityLabel="Write a comment" />
-                <AppButton label="Post" size="sm" onPress={sendComment} loading={posting} disabled={!comment.trim()} />
-              </View>
-            </>
-          )}
+          {social.comments.slice(-2).map((cm) => (
+            <Text key={cm.id} style={styles.commentBody} numberOfLines={2}><Text style={styles.commentWho}>{cm.isMine ? "You" : cm.authorName} </Text>{cm.body}</Text>
+          ))}
+          <Text style={styles.emptyText} onPress={() => setShowComments(true)} accessibilityRole="button">
+            {social.comments.length ? `View all ${social.comments.length} ${social.comments.length === 1 ? "comment" : "comments"}` : "Add a comment…"}
+          </Text>
         </View>
 
         {story.relatedStories.length > 0 && (
@@ -210,6 +189,7 @@ export default function MissionStoryScreen() {
           </View>
         )}
       </ScrollView>
+      <CommentsSheet target={showComments ? { kind: "stories", id: story.id } : null} onClose={() => { setShowComments(false); void loadSocial(story.id); }} />
       <ShareStorySheet visible={sharing} onClose={() => setSharing(false)} story={{ id: story.id, title: story.title }}
         message={missionShareMessage(story)} heading="Share this mission story" note="Only the story's title, summary and link are shared." />
     </View>

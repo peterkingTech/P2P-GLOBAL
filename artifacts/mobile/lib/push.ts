@@ -232,6 +232,16 @@ export function pathForNotification(
   }
   // New encouragement on my prayer request (migration 272) → that request; it re-checks access on open, so a
   // deleted or no-longer-shared request shows "no longer available" instead of its content.
+  // Missions network (migrations 274/277): invitations → Invitations; account activity → that account's dashboard;
+  // collaboration answers → the post; project answers → the project. Ids are checked; the screens re-check access.
+  const missionId = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
+  if (notificationType === "mission_admin_invite" || notificationType === "mission_collab_invite" || notificationType === "mission_project_invite") return "/missions/invitations";
+  if (notificationType === "mission_admin_update" || notificationType === "mission_account_activity") {
+    const pid = missionId(data?.profileId);
+    return pid ? `/missions/manage/${pid}` : "/missions/invitations";
+  }
+  if (notificationType === "mission_collab_update") { const id = missionId(data?.postId); return id ? `/missions/post/${id}` : "/missions/invitations"; }
+  if (notificationType === "mission_project_update") { const id = missionId(data?.projectId); return id ? `/missions/project/${id}` : "/missions/invitations"; }
   if (notificationType === "prayer_request_comment") {
     const postId = typeof data?.postId === "string" && /^[0-9a-f-]{36}$/i.test(data.postId) ? data.postId : null;
     return postId ? `/prayer/request/${postId}` : PRAYER_ROUTE;

@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, ActivityIndicator, TextInput, useWindowDimensions, Image } from "react-native";
+import React, { useCallback, useMemo, useRef, useState } from "react";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, ActivityIndicator, TextInput, useWindowDimensions } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -9,83 +9,24 @@ import { useLayout, centeredMaxWidth } from "@/hooks/useLayout";
 import { useTheme } from "@/contexts/ThemeContext";
 import type { AppColors } from "@/constants/themes";
 import { withAlpha } from "@/lib/colorUtils";
-import { timeAgo } from "@/lib/timeFormat";
+import { getMissionStories, getMissionFields, getSavedMissionStories, type MissionStory, type MissionField } from "@/lib/missionsApi";
+import { MISSION_CATEGORIES } from "@/lib/missionCategories";
 import {
-  getMissionStories, getMissionFields, getSavedMissionStories, getMissionMediaSignedUrl,
-  type MissionStory, type MissionField,
-} from "@/lib/missionsApi";
-import { MISSION_CATEGORIES, categoryForFocus } from "@/lib/missionCategories";
+  getFeed, getCounts, getMyAccounts, getMyPosts, getMyProjects, getMyCollaborations, getMySaved, getInvitations, searchAccounts,
+  ACCOUNT_KIND_LABEL, type MissionAccount, type MissionPost, type ProjectSummary, type SocialKind,
+} from "@/lib/missionsNetApi";
+import MissionCard, { feedItemDate, feedItemKey, type FeedItem } from "./MissionCard";
+import CommentsSheet from "./CommentsSheet";
+import MissionShareSheet from "./MissionShareSheet";
 
-// Missions inside the More tab (owner 2026-12-12: "change Missions with About P2P on the More tab"; brief
-// "Missions Network Redesign"). Four areas for every member — Feed, Discover, Create, My Missions — and no admin
-// dashboard here (that lives in Admin only).
-// What works today uses the existing data: published mission stories (photo / video / written), mission fields
-// and saved stories. Member posting, Following, projects, collaborations, collections, the Mission Journey, mission
-// profiles and drafts need the Missions network tables (migration 274, proposed — not applied); until then those
-// places say so plainly instead of showing empty promises. No popularity counts, no rankings, no advertising.
+// Missions inside the More tab — Feed, Discover, Create, My Missions (owner briefs 2026-12-12). Instagram-style cards
+// with like / comment / share / save on the card itself. Feed "For You" mixes member posts and the existing mission
+// stories, newest first; "Following" = accounts you follow and posts they collaborate on. No ranking, no ads.
 
 type Area = "feed" | "discover" | "create" | "mine";
-type FeedTab = "forYou" | "following" | "discover";
 type MineTab = "posts" | "projects" | "collaborations" | "saved" | "drafts";
 
-function useStoryMedia(story: MissionStory) {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    if (story.mediaPath && story.mediaType === "photo") getMissionMediaSignedUrl(story.mediaPath).then((u) => { if (live) setUrl(u); }).catch(() => {});
-    return () => { live = false; };
-  }, [story.mediaPath, story.mediaType]);
-  return url;
-}
-
-function FeedCard({ story, width, onOpen, onPlay }: { story: MissionStory; width: number; onOpen: () => void; onPlay: () => void }) {
-  const { colors } = useTheme();
-  const s = makeStyles(colors);
-  const { t } = useTranslation();
-  const photo = useStoryMedia(story);
-  const cat = categoryForFocus(story.missionFocus?.[0]);
-  const mediaH = Math.round(Math.min(width, 640) * (story.mediaType === "video" ? 1.25 : 0.8));
-  return (
-    <View style={s.post}>
-      <View style={s.postHead}>
-        <View style={s.avatar}><Ionicons name="earth" size={16} color={colors.accentGreen} /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.postWho} numberOfLines={1}>{story.authorName || t("missions.v2.p2pMissions")}</Text>
-          <Text style={s.postMeta} numberOfLines={1}>
-            {[story.missionField?.title, story.missionField?.country, timeAgo(story.publishedAt ?? story.createdAt, "ago")].filter(Boolean).join(" · ")}
-          </Text>
-        </View>
-      </View>
-      {story.mediaType ? (
-        <TouchableOpacity activeOpacity={0.92} onPress={story.mediaType === "video" ? onPlay : onOpen} style={[s.media, { height: mediaH }]}
-          accessibilityRole="button" accessibilityLabel={story.mediaType === "video" ? `${t("missions.v2.playVideo")}: ${story.title}` : story.title}>
-          {photo ? <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
-          {story.mediaType === "video" ? (
-            <View style={s.playBadge}><Ionicons name="play" size={28} color={colors.card} /></View>
-          ) : !photo ? <ActivityIndicator color={colors.accentGreen} /> : null}
-        </TouchableOpacity>
-      ) : null}
-      <TouchableOpacity onPress={onOpen} accessibilityRole="button" style={s.postBody}>
-        {cat ? <Text style={s.cat}>{cat.label}</Text> : null}
-        <Text style={s.postTitle}>{story.title}</Text>
-        {story.summary ? <Text style={s.postText} numberOfLines={3}>{story.summary}</Text> : null}
-        <Text style={s.more}>{t("missions.v2.readMore")}</Text>
-      </TouchableOpacity>
-    </View>
-  );
-}
-
-function Pending({ icon, title, text }: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string }) {
-  const { colors } = useTheme();
-  const s = makeStyles(colors);
-  return (
-    <View style={s.pending}>
-      <Ionicons name={icon} size={28} color={colors.textMuted} />
-      <Text style={s.pendingTitle}>{title}</Text>
-      <Text style={s.pendingText}>{text}</Text>
-    </View>
-  );
-}
+const postItem = (p: MissionPost): FeedItem => ({ type: "post", post: p, likeCount: p.likeCount, iLike: p.iLike, commentCount: p.commentCount, saved: p.saved });
 
 export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlot?: React.ReactNode; reselectKey?: string }) {
   const insets = useSafeAreaInsets();
@@ -98,60 +39,129 @@ export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlo
   const s = makeStyles(colors);
   const { contentMaxWidth } = useLayout();
   const { width: winW } = useWindowDimensions();
-  const width = Math.min(winW, contentMaxWidth ?? winW) - 32;
+  const cardW = Math.min(winW, contentMaxWidth ?? winW, 680) - 32;
   const topPad = insets.top + capsuleTopInset + (Platform.OS === "web" ? 67 : 0);
 
   const [area, setArea] = useState<Area>("feed");
-  const [feedTab, setFeedTab] = useState<FeedTab>("forYou");
-  const [mineTab, setMineTab] = useState<MineTab>("saved");
+  const [feedTab, setFeedTab] = useState<"forYou" | "following">("forYou");
+  const [mineTab, setMineTab] = useState<MineTab>("posts");
+  const [items, setItems] = useState<FeedItem[]>([]);
+  const [following, setFollowing] = useState<FeedItem[]>([]);
   const [stories, setStories] = useState<MissionStory[]>([]);
   const [fields, setFields] = useState<MissionField[]>([]);
-  const [saved, setSaved] = useState<MissionStory[]>([]);
+  const [accounts, setAccounts] = useState<MissionAccount[]>([]);
+  const [invites, setInvites] = useState(0);
+  const [mine, setMine] = useState<{ posts: FeedItem[]; drafts: FeedItem[]; saved: FeedItem[]; projects: ProjectSummary[]; collabProjects: ProjectSummary[]; collabPosts: FeedItem[] }>({ posts: [], drafts: [], saved: [], projects: [], collabProjects: [], collabPosts: [] });
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
+  const [foundAccounts, setFoundAccounts] = useState<MissionAccount[]>([]);
+  const [comments, setComments] = useState<{ kind: SocialKind; id: string } | null>(null);
+  const [sharing, setSharing] = useState<FeedItem | null>(null);
+
+  const withStoryCounts = useCallback(async (list: MissionStory[], savedIds: Set<string>): Promise<FeedItem[]> => {
+    const counts = list.length ? await getCounts(list.map((x) => x.id), []).catch(() => null) : null;
+    return list.map((st) => ({ type: "story", story: st, likeCount: counts?.stories?.[st.id]?.likeCount ?? 0, iLike: !!counts?.stories?.[st.id]?.iLike,
+      commentCount: counts?.stories?.[st.id]?.commentCount ?? 0, saved: savedIds.has(st.id) }));
+  }, []);
 
   const load = useCallback(async () => {
     setFailed(false);
     try {
-      const [st, fl, sv] = await Promise.all([
-        getMissionStories({ limit: 30 }),
-        getMissionFields(),
-        getSavedMissionStories().catch(() => []),
+      const [st, fl, sv, feed, fol, acc, inv] = await Promise.all([
+        getMissionStories({ limit: 30 }), getMissionFields(), getSavedMissionStories().catch(() => []),
+        getFeed("forYou").catch(() => ({ posts: [] as MissionPost[] })), getFeed("following").catch(() => ({ posts: [] as MissionPost[] })),
+        getMyAccounts().catch(() => ({ accounts: [] as MissionAccount[], pendingAdminInvites: 0 })), getInvitations().catch(() => null),
       ]);
+      const savedStoryIds = new Set(sv.map((x) => x.story?.id).filter((x): x is string => !!x));
+      const storyItems = await withStoryCounts(st.stories, savedStoryIds);
       setStories(st.stories);
       setFields(fl);
-      setSaved(sv.map((x) => x.story).filter((x): x is MissionStory => !!x));
+      setItems([...feed.posts.map(postItem), ...storyItems].sort((a, b) => (feedItemDate(b) ?? "").localeCompare(feedItemDate(a) ?? "")));
+      setFollowing(fol.posts.map(postItem));
+      setAccounts(acc.accounts);
+      setInvites(inv ? inv.adminInvites.length + inv.collabInvites.length + inv.projectInvites.length : 0);
+      // My Missions
+      const [pub, drafts, saved, projects, collabs] = await Promise.all([
+        getMyPosts("published").catch(() => ({ posts: [] })), getMyPosts("draft").catch(() => ({ posts: [] })), getMySaved().catch(() => ({ posts: [] })),
+        getMyProjects().catch(() => ({ projects: [] })), getMyCollaborations().catch(() => ({ projects: [], posts: [] })),
+      ]);
+      const savedStories = await withStoryCounts(sv.map((x) => x.story).filter((x): x is MissionStory => !!x), savedStoryIds);
+      setMine({ posts: pub.posts.map(postItem), drafts: drafts.posts.map(postItem), saved: [...saved.posts.map(postItem), ...savedStories],
+        projects: projects.projects, collabProjects: collabs.projects, collabPosts: collabs.posts.map(postItem) });
     } catch {
       setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [withStoryCounts]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
-  const openStory = (id: string) => router.push(`/missions/story/${id}` as any);
-  const openReels = (id?: string) => router.push((id ? `/missions/reels?start=${id}` : "/missions/reels") as any);
+  const replace = (next: FeedItem) => {
+    const k = feedItemKey(next);
+    const swap = (list: FeedItem[]) => list.map((x) => (feedItemKey(x) === k ? next : x));
+    setItems(swap); setFollowing(swap);
+    setMine((m) => ({ ...m, posts: swap(m.posts), drafts: swap(m.drafts), saved: swap(m.saved), collabPosts: swap(m.collabPosts) }));
+  };
+  const setCommentCount = (kind: SocialKind, id: string, n: number) => {
+    const k = `${kind === "posts" ? "p" : "s"}:${id}`;
+    const swap = (list: FeedItem[]) => list.map((x) => (feedItemKey(x) === k ? ({ ...x, commentCount: n } as FeedItem) : x));
+    setItems(swap); setFollowing(swap);
+  };
+  const play = (i: FeedItem) => router.push(`/missions/reels?start=${feedItemKey(i)}` as any);
 
-  const discoverStories = useMemo(() => {
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const cat = MISSION_CATEGORIES.find((c) => c.key === category);
-    return stories.filter((st) => (!cat || st.missionFocus?.some((f) => cat.focusTags.includes(f)))
-      && (!q || [st.title, st.summary ?? "", st.missionField?.title ?? "", st.missionField?.country ?? ""].some((x) => x.toLowerCase().includes(q))));
-  }, [stories, query, category]);
-  const hasVideo = stories.some((st) => st.mediaType === "video");
+    return items.filter((i) => {
+      const text = i.type === "post" ? [i.post.caption, i.post.account?.name, i.post.placeLabel].join(" ") : [i.story.title, i.story.summary, i.story.missionField?.title, i.story.missionField?.country].join(" ");
+      const inCat = !cat || (i.type === "post" ? i.post.category === cat.key : i.story.missionFocus?.some((f) => cat.focusTags.includes(f)));
+      return inCat && (!q || text.toLowerCase().includes(q));
+    });
+  }, [items, query, category]);
+  const runAccountSearch = useCallback(async (q: string) => {
+    setQuery(q);
+    if (q.trim().length >= 2) setFoundAccounts((await searchAccounts(q.trim()).catch(() => ({ profiles: [] }))).profiles);
+    else setFoundAccounts([]);
+  }, []);
+
+  const cards = (list: FeedItem[]) => (
+    <View style={{ gap: 16 }}>
+      {list.map((i) => <MissionCard key={feedItemKey(i)} item={i} width={cardW} onComments={(k, id) => setComments({ kind: k, id })} onShare={setSharing} onPlay={play} onChange={replace} />)}
+    </View>
+  );
+  const Empty = ({ icon, title, text, action, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string; action?: string; onPress?: () => void }) => (
+    <View style={s.empty}>
+      <Ionicons name={icon} size={30} color={colors.textMuted} />
+      <Text style={s.emptyTitle}>{title}</Text>
+      <Text style={s.emptyText}>{text}</Text>
+      {action ? <TouchableOpacity style={s.primary} onPress={onPress} accessibilityRole="button"><Text style={s.primaryText}>{action}</Text></TouchableOpacity> : null}
+    </View>
+  );
+  const Chip = ({ on, label, onPress, icon }: { on: boolean; label: string; onPress: () => void; icon?: string }) => (
+    <TouchableOpacity onPress={onPress} style={[s.chip, on && s.chipOn]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+      {icon ? <Ionicons name={icon as any} size={14} color={on ? colors.accentGreen : colors.textMuted} /> : null}
+      <Text style={[s.chipText, on && s.chipTextOn]}>{label}</Text>
+    </TouchableOpacity>
+  );
+  const ProjectRow = ({ p }: { p: ProjectSummary }) => (
+    <TouchableOpacity style={s.row} onPress={() => router.push(`/missions/project/${p.id}` as any)} accessibilityRole="button">
+      <Ionicons name="flag-outline" size={20} color={colors.accentGreen} />
+      <View style={{ flex: 1 }}>
+        <Text style={s.rowTitle}>{p.title}</Text>
+        <Text style={s.rowMeta}>{[p.role ? `You: ${p.role}${p.memberStatus === "invited" ? " (invited)" : ""}` : null, p.status, p.region].filter(Boolean).join(" · ")}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+    </TouchableOpacity>
+  );
 
   const areas: [Area, string, keyof typeof Ionicons.glyphMap][] = [
     ["feed", t("missions.v2.feed"), "albums-outline"], ["discover", t("missions.v2.discover"), "compass-outline"],
     ["create", t("missions.v2.create"), "add-circle-outline"], ["mine", t("missions.v2.myMissions"), "person-circle-outline"],
   ];
-
-  const feedList = (list: MissionStory[]) => (
-    <View style={{ gap: 14 }}>
-      {list.map((st) => <FeedCard key={st.id} story={st} width={width} onOpen={() => openStory(st.id)} onPlay={() => openReels(st.id)} />)}
-    </View>
-  );
+  const needAccount = accounts.length === 0;
+  const goCreate = (path: string) => router.push((needAccount && !path.startsWith("/missions/profile") ? "/missions/profile/new?then=" + encodeURIComponent(path) : path) as any);
 
   return (
     <View style={[s.container, { paddingTop: topPad }]}>
@@ -160,60 +170,65 @@ export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlo
         <View style={s.areaRow} accessibilityRole="tablist">
           {areas.map(([key, label, icon]) => (
             <TouchableOpacity key={key} onPress={() => setArea(key)} style={[s.areaBtn, area === key && s.areaOn]} accessibilityRole="tab" accessibilityState={{ selected: area === key }}>
-              <Ionicons name={icon} size={18} color={area === key ? colors.accentGreen : colors.textMuted} />
+              <View>
+                <Ionicons name={icon} size={19} color={area === key ? colors.accentGreen : colors.textMuted} />
+                {key === "mine" && invites ? <View style={s.dot} /> : null}
+              </View>
               <Text style={[s.areaText, area === key && s.areaTextOn]} numberOfLines={1}>{label}</Text>
             </TouchableOpacity>
           ))}
         </View>
-        <ScrollView ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 100 }} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 100, alignItems: "center" }} keyboardShouldPersistTaps="handled">
+          <View style={{ width: cardW }}>
           {loading ? <ActivityIndicator color={colors.accentGreen} style={{ marginTop: 40 }} /> : failed ? (
-            <Pending icon="cloud-offline-outline" title={t("missions.v2.loadFailedTitle")} text={t("missions.v2.loadFailed")} />
+            <Empty icon="cloud-offline-outline" title={t("missions.v2.loadFailedTitle")} text={t("missions.v2.loadFailed")} action="Try again" onPress={() => { setLoading(true); void load(); }} />
           ) : area === "feed" ? (
             <>
               <View style={s.chips}>
-                {([["forYou", t("missions.v2.forYou")], ["following", t("missions.v2.following")], ["discover", t("missions.v2.discover")]] as const).map(([k, label]) => (
-                  <TouchableOpacity key={k} onPress={() => setFeedTab(k)} style={[s.chip, feedTab === k && s.chipOn]} accessibilityRole="tab" accessibilityState={{ selected: feedTab === k }}>
-                    <Text style={[s.chipText, feedTab === k && s.chipTextOn]}>{label}</Text>
-                  </TouchableOpacity>
-                ))}
-                {hasVideo ? (
-                  <TouchableOpacity onPress={() => openReels()} style={[s.chip, s.reelsChip]} accessibilityRole="button" accessibilityLabel={t("missions.v2.watchReels")}>
-                    <Ionicons name="play-circle-outline" size={15} color={colors.accentGreen} />
-                    <Text style={[s.chipText, { color: colors.accentText ?? colors.accentGreen }]}>{t("missions.v2.reels")}</Text>
-                  </TouchableOpacity>
-                ) : null}
+                <Chip on={feedTab === "forYou"} label={t("missions.v2.forYou")} onPress={() => setFeedTab("forYou")} />
+                <Chip on={feedTab === "following"} label={t("missions.v2.following")} onPress={() => setFeedTab("following")} />
+                <View style={{ flex: 1 }} />
+                <TouchableOpacity onPress={() => router.push("/missions/reels" as any)} style={[s.chip, s.reels]} accessibilityRole="button" accessibilityLabel={t("missions.v2.watchReels")}>
+                  <Ionicons name="play-circle-outline" size={15} color={colors.accentGreen} />
+                  <Text style={[s.chipText, s.chipTextOn]}>{t("missions.v2.reels")}</Text>
+                </TouchableOpacity>
               </View>
-              {feedTab === "following" ? (
-                <Pending icon="person-add-outline" title={t("missions.v2.followingTitle")} text={t("missions.v2.needsUpdate")} />
-              ) : stories.length === 0 ? (
-                <Pending icon="earth-outline" title={t("missions.v2.emptyFeedTitle")} text={t("missions.v2.emptyFeed")} />
-              ) : feedList(feedTab === "discover" ? [...stories].reverse() : stories)}
+              {feedTab === "forYou" ? (items.length ? cards(items) : <Empty icon="earth-outline" title={t("missions.v2.emptyFeedTitle")} text={t("missions.v2.emptyFeed")} />)
+                : following.length ? cards(following)
+                : <Empty icon="person-add-outline" title="Follow missionaries, churches and ministries" text="Posts from accounts you follow — and posts they collaborate on — appear here. Find accounts in Discover." action="Discover accounts" onPress={() => setArea("discover")} />}
             </>
           ) : area === "discover" ? (
             <>
               <View style={s.search}>
                 <Ionicons name="search" size={17} color={colors.textMuted} />
-                <TextInput style={s.searchInput} value={query} onChangeText={setQuery} placeholder={t("missions.v2.searchPlaceholder")} placeholderTextColor={colors.textMuted} accessibilityLabel={t("missions.v2.searchPlaceholder")} />
+                <TextInput style={s.searchInput} value={query} onChangeText={runAccountSearch} placeholder="Search posts, accounts, places" placeholderTextColor={colors.textMuted} accessibilityLabel="Search Missions" />
               </View>
+              {foundAccounts.length ? (
+                <>
+                  <Text style={s.heading}>Accounts</Text>
+                  {foundAccounts.map((a) => (
+                    <TouchableOpacity key={a.id} style={s.row} onPress={() => router.push(`/missions/profile/${a.id}` as any)} accessibilityRole="button">
+                      <Ionicons name={a.kind === "church" ? "home-outline" : a.kind === "organisation" ? "business-outline" : "person-outline"} size={20} color={colors.accentGreen} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={s.rowTitle}>{a.name}{a.verified ? " ✓" : ""}</Text>
+                        <Text style={s.rowMeta}>{ACCOUNT_KIND_LABEL[a.kind]}{a.region ? ` · ${a.region}` : ""}</Text>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
+                </>
+              ) : null}
               <TouchableOpacity style={s.mapCard} onPress={() => router.push("/missions/map" as any)} accessibilityRole="button">
                 <Ionicons name="map-outline" size={24} color={colors.accentGreen} />
                 <View style={{ flex: 1 }}>
-                  <Text style={s.mapTitle}>{t("missions.v2.mapTitle")}</Text>
-                  <Text style={s.mapText}>{t("missions.v2.mapText")}</Text>
+                  <Text style={s.rowTitle}>{t("missions.v2.mapTitle")}</Text>
+                  <Text style={s.rowMeta}>{t("missions.v2.mapText")}</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
               </TouchableOpacity>
               <Text style={s.heading}>{t("missions.v2.categories")}</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-                <TouchableOpacity onPress={() => setCategory(null)} style={[s.chip, !category && s.chipOn]} accessibilityRole="button" accessibilityState={{ selected: !category }}>
-                  <Text style={[s.chipText, !category && s.chipTextOn]}>{t("missions.v2.all")}</Text>
-                </TouchableOpacity>
-                {MISSION_CATEGORIES.map((c) => (
-                  <TouchableOpacity key={c.key} onPress={() => setCategory(c.key)} style={[s.chip, category === c.key && s.chipOn]} accessibilityRole="button" accessibilityState={{ selected: category === c.key }}>
-                    <Ionicons name={c.icon as any} size={14} color={category === c.key ? colors.accentGreen : colors.textMuted} />
-                    <Text style={[s.chipText, category === c.key && s.chipTextOn]}>{t(`missions.v2.cat.${c.key}`, c.label)}</Text>
-                  </TouchableOpacity>
-                ))}
+                <Chip on={!category} label={t("missions.v2.all")} onPress={() => setCategory(null)} />
+                {MISSION_CATEGORIES.map((c) => <Chip key={c.key} on={category === c.key} label={t(`missions.v2.cat.${c.key}`, c.label)} icon={c.icon} onPress={() => setCategory(c.key)} />)}
               </ScrollView>
               {fields.length ? (
                 <>
@@ -221,16 +236,16 @@ export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlo
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
                     {fields.map((f) => (
                       <TouchableOpacity key={f.id} style={s.field} onPress={() => router.push(`/missions/field/${f.slug}` as any)} accessibilityRole="button">
-                        <Text style={s.fieldTitle} numberOfLines={2}>{f.title}</Text>
-                        <Text style={s.fieldMeta}>{[f.country, f.region].filter(Boolean).join(" · ")}</Text>
+                        <Text style={s.rowTitle} numberOfLines={2}>{f.title}</Text>
+                        <Text style={s.rowMeta}>{[f.country, f.region].filter(Boolean).join(" · ")}</Text>
                       </TouchableOpacity>
                     ))}
                   </ScrollView>
                 </>
               ) : null}
-              <Text style={s.heading}>{t("missions.v2.stories")}</Text>
-              {discoverStories.length ? feedList(discoverStories) : <Text style={s.mapText}>{t("missions.v2.noMatches")}</Text>}
-              <View style={s.linkRow}>
+              <Text style={s.heading}>Posts and stories</Text>
+              {filtered.length ? cards(filtered) : <Text style={s.rowMeta}>{t("missions.v2.noMatches")}</Text>}
+              <View style={s.links}>
                 <TouchableOpacity style={s.link} onPress={() => router.push("/missions/learn" as any)} accessibilityRole="button"><Text style={s.linkText}>{t("missions.v2.learn")}</Text></TouchableOpacity>
                 <TouchableOpacity style={s.link} onPress={() => router.push("/missions/go" as any)} accessibilityRole="button"><Text style={s.linkText}>{t("missions.v2.go")}</Text></TouchableOpacity>
                 <TouchableOpacity style={s.link} onPress={() => router.push("/kingdom-wins" as any)} accessibilityRole="button"><Text style={s.linkText}>{t("missions.v2.kingdomWins")}</Text></TouchableOpacity>
@@ -239,40 +254,69 @@ export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlo
           ) : area === "create" ? (
             <>
               <Text style={s.lead}>{t("missions.v2.createLead")}</Text>
+              {needAccount ? <Text style={s.note}>First, set up your mission profile — as yourself, your church or your ministry. It takes a minute.</Text> : null}
               {([
-                ["videocam-outline", t("missions.v2.createReel"), t("missions.v2.createReelText")],
-                ["images-outline", t("missions.v2.createPhotos"), t("missions.v2.createPhotosText")],
-                ["newspaper-outline", t("missions.v2.createUpdate"), t("missions.v2.createUpdateText")],
-                ["flag-outline", t("missions.v2.createProject"), t("missions.v2.createProjectText")],
-                ["id-card-outline", t("missions.v2.createProfile"), t("missions.v2.createProfileText")],
-              ] as const).map(([icon, title, text]) => (
-                <View key={title} style={[s.createRow, s.disabled]} accessibilityState={{ disabled: true }} accessibilityLabel={`${title}. ${text}. ${t("missions.v2.needsUpdateShort")}`}>
-                  <Ionicons name={icon} size={22} color={colors.textMuted} />
+                ["videocam-outline", t("missions.v2.createReel"), t("missions.v2.createReelText"), "/missions/post/new?kind=reel"],
+                ["images-outline", t("missions.v2.createPhotos"), t("missions.v2.createPhotosText"), "/missions/post/new?kind=photo"],
+                ["newspaper-outline", t("missions.v2.createUpdate"), t("missions.v2.createUpdateText"), "/missions/post/new?kind=update"],
+                ["flag-outline", t("missions.v2.createProject"), t("missions.v2.createProjectText"), "/missions/project/new"],
+                ["id-card-outline", t("missions.v2.createProfile"), t("missions.v2.createProfileText"), "/missions/profile/new"],
+              ] as const).map(([icon, title, text, path]) => (
+                <TouchableOpacity key={path} style={s.createRow} onPress={() => goCreate(path)} accessibilityRole="button" accessibilityLabel={`${title}. ${text}`}>
+                  <Ionicons name={icon} size={22} color={colors.accentGreen} />
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={s.createTitle}>{title}</Text>
-                    <Text style={s.mapText}>{text}</Text>
+                    <Text style={s.rowTitle}>{title}</Text>
+                    <Text style={s.rowMeta}>{text}</Text>
                   </View>
-                </View>
+                  <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                </TouchableOpacity>
               ))}
-              <Text style={s.note}>{t("missions.v2.needsUpdate")}</Text>
             </>
           ) : (
             <>
+              {/* My accounts + invitations */}
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 8 }}>
+                {accounts.map((a) => (
+                  <TouchableOpacity key={a.id} style={s.account} onPress={() => router.push(`/missions/manage/${a.id}` as any)} accessibilityRole="button" accessibilityLabel={`Manage ${a.name}`}>
+                    <Ionicons name={a.kind === "church" ? "home-outline" : a.kind === "organisation" ? "business-outline" : "person-outline"} size={16} color={colors.accentGreen} />
+                    <Text style={s.accountText} numberOfLines={1}>{a.name}</Text>
+                    <Text style={s.accountRole}>{a.role === "owner" ? "Owner" : "Admin"}</Text>
+                  </TouchableOpacity>
+                ))}
+                <TouchableOpacity style={s.account} onPress={() => router.push("/missions/profile/new" as any)} accessibilityRole="button">
+                  <Ionicons name="add" size={16} color={colors.accentGreen} /><Text style={s.accountText}>New profile</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[s.account, invites ? s.accountAlert : null]} onPress={() => router.push("/missions/invitations" as any)} accessibilityRole="button">
+                  <Ionicons name="mail-unread-outline" size={16} color={colors.accentGreen} /><Text style={s.accountText}>Invitations{invites ? ` (${invites})` : ""}</Text>
+                </TouchableOpacity>
+              </ScrollView>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
                 {([["posts", t("missions.v2.myPosts")], ["projects", t("missions.v2.myProjects")], ["collaborations", t("missions.v2.collaborations")], ["saved", t("missions.v2.saved")], ["drafts", t("missions.v2.drafts")]] as const).map(([k, label]) => (
-                  <TouchableOpacity key={k} onPress={() => setMineTab(k)} style={[s.chip, mineTab === k && s.chipOn]} accessibilityRole="tab" accessibilityState={{ selected: mineTab === k }}>
-                    <Text style={[s.chipText, mineTab === k && s.chipTextOn]}>{label}</Text>
-                  </TouchableOpacity>
+                  <Chip key={k} on={mineTab === k} label={label} onPress={() => setMineTab(k)} />
                 ))}
               </ScrollView>
               <View style={{ marginTop: 12 }}>
-                {mineTab === "saved" ? (saved.length ? feedList(saved) : <Pending icon="bookmark-outline" title={t("missions.v2.savedEmptyTitle")} text={t("missions.v2.savedEmpty")} />)
-                  : <Pending icon="construct-outline" title={t(`missions.v2.${mineTab === "posts" ? "myPosts" : mineTab === "projects" ? "myProjects" : mineTab}`)} text={t("missions.v2.needsUpdate")} />}
+                {mineTab === "posts" ? (mine.posts.length ? cards(mine.posts) : <Empty icon="images-outline" title="No posts yet" text="Share a Reel, photos or an update from Create." action="Create a post" onPress={() => goCreate("/missions/post/new?kind=photo")} />)
+                  : mineTab === "drafts" ? (mine.drafts.length ? cards(mine.drafts) : <Empty icon="document-outline" title="No drafts" text="Posts you save as a draft stay here, private to you and your account's administrators, until you publish them." />)
+                  : mineTab === "saved" ? (mine.saved.length ? cards(mine.saved) : <Empty icon="bookmark-outline" title={t("missions.v2.savedEmptyTitle")} text={t("missions.v2.savedEmpty")} />)
+                  : mineTab === "projects" ? (mine.projects.length ? <View style={{ gap: 10 }}>{mine.projects.map((p) => <ProjectRow key={p.id} p={p} />)}</View>
+                    : <Empty icon="flag-outline" title="No projects yet" text="Start a mission project, invite your team and record its Mission Journey." action="Start a project" onPress={() => goCreate("/missions/project/new")} />)
+                  : (mine.collabProjects.length || mine.collabPosts.length) ? (
+                    <View style={{ gap: 12 }}>
+                      {mine.collabProjects.length ? <Text style={s.heading}>Projects you work on</Text> : null}
+                      {mine.collabProjects.map((p) => <ProjectRow key={p.id} p={p} />)}
+                      {mine.collabPosts.length ? <Text style={s.heading}>Posts you collaborate on</Text> : null}
+                      {mine.collabPosts.length ? cards(mine.collabPosts) : null}
+                    </View>
+                  ) : <Empty icon="people-outline" title="No collaborations yet" text="When a church, ministry or missionary invites you to their project or to a post, it appears here. Check Invitations." action="Open Invitations" onPress={() => router.push("/missions/invitations" as any)} />}
               </View>
             </>
           )}
+          </View>
         </ScrollView>
       </View>
+      <CommentsSheet target={comments} onClose={() => setComments(null)} onCountChange={setCommentCount} />
+      <MissionShareSheet item={sharing} onClose={() => setSharing(null)} />
     </View>
   );
 }
@@ -280,48 +324,40 @@ export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlo
 function makeStyles(c: AppColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: c.lightCream },
-    areaRow: { flexDirection: "row", marginHorizontal: 16, marginTop: 12, marginBottom: 8, borderBottomWidth: 1, borderBottomColor: c.borderBeige },
+    areaRow: { flexDirection: "row", marginHorizontal: 16, marginTop: 12, marginBottom: 6, borderBottomWidth: 1, borderBottomColor: c.borderBeige },
     areaBtn: { flex: 1, alignItems: "center", gap: 3, paddingVertical: 8, minHeight: 52, borderBottomWidth: 2, borderBottomColor: "transparent" },
     areaOn: { borderBottomColor: c.accentGreen },
     areaText: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_600SemiBold" },
     areaTextOn: { color: c.accentText ?? c.accentGreen },
-    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginVertical: 10 },
+    dot: { position: "absolute", top: -2, right: -4, width: 8, height: 8, borderRadius: 4, backgroundColor: c.accentGreen },
+    chips: { flexDirection: "row", alignItems: "center", gap: 8, marginVertical: 10 },
     chip: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card },
     chipOn: { borderColor: c.accentGreen, backgroundColor: withAlpha(c.accentGreen, 0.1) },
-    reelsChip: { marginLeft: "auto" },
     chipText: { fontSize: 13, color: c.textMid, fontFamily: "Inter_600SemiBold" },
     chipTextOn: { color: c.accentText ?? c.accentGreen },
-    post: { backgroundColor: c.card, borderRadius: 18, borderWidth: 1, borderColor: c.borderBeige, overflow: "hidden" },
-    postHead: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12 },
-    avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: withAlpha(c.accentGreen, 0.12), alignItems: "center", justifyContent: "center" },
-    postWho: { fontSize: 14, color: c.textDark, fontFamily: "Inter_600SemiBold" },
-    postMeta: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    media: { width: "100%", backgroundColor: c.cardBeige, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-    playBadge: { width: 64, height: 64, borderRadius: 32, backgroundColor: withAlpha(c.textDark, 0.55), alignItems: "center", justifyContent: "center" },
-    postBody: { padding: 14, gap: 4 },
-    cat: { fontSize: 11.5, color: c.accentText ?? c.accentGreen, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
-    postTitle: { fontSize: 16.5, lineHeight: 22, color: c.textDark, fontFamily: "Inter_700Bold" },
-    postText: { fontSize: 14, lineHeight: 20, color: c.textMid, fontFamily: "Inter_400Regular" },
-    more: { fontSize: 13, color: c.accentText ?? c.accentGreen, fontFamily: "Inter_600SemiBold", marginTop: 4 },
-    pending: { alignItems: "center", gap: 8, paddingVertical: 36, paddingHorizontal: 24 },
-    pendingTitle: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
-    pendingText: { fontSize: 14, lineHeight: 20, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", maxWidth: 520 },
+    reels: { borderColor: withAlpha(c.accentGreen, 0.5) },
+    empty: { alignItems: "center", gap: 8, paddingVertical: 36, paddingHorizontal: 20 },
+    emptyTitle: { fontSize: 16, color: c.textDark, fontFamily: "Inter_700Bold", textAlign: "center" },
+    emptyText: { fontSize: 14, lineHeight: 20, color: c.textMuted, fontFamily: "Inter_400Regular", textAlign: "center", maxWidth: 480 },
+    primary: { marginTop: 8, minHeight: 42, paddingHorizontal: 18, borderRadius: 21, backgroundColor: c.accentGreen, justifyContent: "center" },
+    primaryText: { fontSize: 14, color: c.card, fontFamily: "Inter_700Bold" },
     search: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 46, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card, marginTop: 8 },
     searchInput: { flex: 1, fontSize: 15, color: c.textDark, fontFamily: "Inter_400Regular", paddingVertical: 10 },
     mapCard: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 14, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: withAlpha(c.accentGreen, 0.4), backgroundColor: withAlpha(c.accentGreen, 0.08) },
-    mapTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
-    mapText: { fontSize: 13, lineHeight: 18, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    heading: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.7, marginTop: 22, marginBottom: 10 },
+    heading: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.7, marginTop: 20, marginBottom: 10 },
     field: { width: 180, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card, gap: 6 },
-    fieldTitle: { fontSize: 14.5, color: c.textDark, fontFamily: "Inter_700Bold" },
-    fieldMeta: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
-    linkRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 20 },
+    row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card, marginBottom: 8 },
+    rowTitle: { fontSize: 15, color: c.textDark, fontFamily: "Inter_700Bold" },
+    rowMeta: { fontSize: 13, lineHeight: 18, color: c.textMuted, fontFamily: "Inter_400Regular" },
+    links: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 20 },
     link: { minHeight: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: c.borderBeige, justifyContent: "center", backgroundColor: c.card },
     linkText: { fontSize: 13.5, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     lead: { fontSize: 14.5, lineHeight: 21, color: c.textMid, fontFamily: "Inter_400Regular", marginVertical: 12 },
+    note: { fontSize: 13.5, lineHeight: 19, color: c.textDark, fontFamily: "Inter_500Medium", marginBottom: 12, padding: 12, borderRadius: 12, backgroundColor: withAlpha(c.accentGreen, 0.08) },
     createRow: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card, marginBottom: 10 },
-    disabled: { opacity: 0.7 },
-    createTitle: { fontSize: 15.5, color: c.textDark, fontFamily: "Inter_700Bold" },
-    note: { fontSize: 13, lineHeight: 19, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 6 },
+    account: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card, maxWidth: 240 },
+    accountAlert: { borderColor: c.accentGreen },
+    accountText: { fontSize: 13.5, color: c.textDark, fontFamily: "Inter_600SemiBold", flexShrink: 1 },
+    accountRole: { fontSize: 11, color: c.textMuted, fontFamily: "Inter_600SemiBold" },
   });
 }
