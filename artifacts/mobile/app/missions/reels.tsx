@@ -45,7 +45,7 @@ function ReelView({ reel, active, height, muted, onToggleMute, onLike, onComment
 
   return (
     <View style={[styles.reel, { height }]}>
-      {url ? <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} /> : <ActivityIndicator color={OVER} />}
+      {url ? <VideoView player={player} style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]} contentFit="cover" nativeControls={false} /> : <ActivityIndicator color={OVER} />}
       <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={() => setPaused((v) => !v)} accessibilityRole="button" accessibilityLabel={paused ? t("missions.v2.play") : t("missions.v2.pause")} />
       {paused ? <View style={styles.pausedIcon} pointerEvents="none"><Ionicons name="play" size={44} color={OVER} /></View> : null}
       <View style={styles.side}>

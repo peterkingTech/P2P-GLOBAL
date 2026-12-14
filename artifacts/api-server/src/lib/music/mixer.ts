@@ -74,7 +74,7 @@ async function mixVideo(dir: string, videoUrl: string, wavUrl: string, o: { star
 
 /** Photos: one minute of the song from the chosen start, faded out → M4A. */
 async function cutClip(dir: string, wavUrl: string, o: { start: number; mv: number; trackSeconds: number | null }) {
-  const out = join(dir, "clip.m4a");
+  const out = join(dir, "clip.mp4");
   const len = Math.max(5, Math.min(PHOTO_CLIP_SECONDS, o.trackSeconds ? o.trackSeconds - o.start : PHOTO_CLIP_SECONDS));
   const args = ["-hide_banner", "-loglevel", "error", "-y", "-ss", String(o.start), "-t", len.toFixed(2), "-i", wavUrl,
     "-af", `volume=${o.mv.toFixed(2)},afade=t=in:d=0.5,afade=t=out:st=${Math.max(0, len - 2.5).toFixed(2)}:d=2.5`,
@@ -141,8 +141,10 @@ async function processPost(postId: string) {
       const lic = await license(post, m, post.author_user_id, false);
       const { data: tr } = await db.from("p2p_music_tracks").select("duration_seconds").eq("id", m.trackId).maybeSingle();
       const out = await cutClip(dir, lic.url, { start, mv, trackSeconds: tr?.duration_seconds ?? null });
-      const audioPath = `${post.author_user_id}/posts/music-${postId}-${Date.now()}.m4a`;
-      await upload(audioPath, out, "audio/mp4");
+      // Saved as an audio-only MP4: the private mission-media bucket accepts video/mp4 (not audio/mp4), and every
+      // player (phones and browsers) plays an MP4 that has only sound.
+      const audioPath = `${post.author_user_id}/posts/music-${postId}-${Date.now()}.mp4`;
+      await upload(audioPath, out, "video/mp4");
       await setMusic(postId, { ...m, status: "ready", error: null, licenceId: lic.licenceId, audioPath, readyAt: new Date().toISOString() });
     }
     logger.info({ postId }, "music added to mission post");

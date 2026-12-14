@@ -2,10 +2,11 @@ import React, { useCallback, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, useWindowDimensions, Alert, Platform, StyleSheet, Image, Modal, Pressable, Linking, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CommentsSheet from "@/components/missions/CommentsSheet";
 import MissionShareSheet from "@/components/missions/MissionShareSheet";
-import { InlineVideo, PhotoMusic, MuteButton } from "@/components/missions/PostMedia";
+import { InlineVideo, PhotoMusic, MuteButton, stageFor, mediaRatioOf, Backdrop, FitImage, fitFor } from "@/components/missions/PostMedia";
 import { musicLine } from "@/lib/musicApi";
 import { categoryLabel } from "@/lib/missionCategories";
 import { timeAgo } from "@/lib/timeFormat";
@@ -23,6 +24,18 @@ import {
 
 const OVER = "#FFFFFF";
 const SCRIM = "rgba(0,0,0,0.45)";
+
+// Readability over photos and video (owner 2026-12-14): soft full-width fades, not a box — the top fades down behind the
+// controls, the bottom fades up behind the name, song and caption. Text-only posts have a solid background and no fade.
+function Fades({ show }: { show: boolean }) {
+  if (!show) return null;
+  return (
+    <>
+      <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0.55)", "rgba(0,0,0,0)"]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: 170 }} />
+      <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.78)"]} locations={[0, 0.45, 1]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "42%" }} />
+    </>
+  );
+}
 
 function confirm(title: string, msg: string, ok: () => void) {
   if (Platform.OS === "web") { if (typeof window !== "undefined" && window.confirm(`${title}\n\n${msg}`)) ok(); return; }
@@ -109,25 +122,31 @@ export default function MissionPostScreen() {
     } catch (e: any) { setError(e?.message || "The video couldn't be prepared."); }
     finally { setBusy(null); }
   };
-  const onPage = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / Math.max(1, width)));
   const place = [post.placeLabel, post.countryCode].filter(Boolean).join(", ");
   const meta = [categoryLabel(post.category), place, timeAgo(post.publishedAt ?? post.createdAt, "ago")].filter(Boolean).join(" · ");
 
+  // Fit every screen: edge to edge on phones; on tablets and computers a frame in the post's own shape, as large as the
+  // screen allows, over a blurred backdrop.
+  const { wide, stageW, left } = stageFor(width, height, mediaRatioOf(video ?? images[0] ?? null));
+  const onPage = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / Math.max(1, stageW)));
+  const textSize = Math.round(Math.max(20, Math.min(30, stageW / 17)));
+
   return (
     <View style={st.screen}>
-      {/* Media, edge to edge */}
+      {wide ? <Backdrop imageUrl={images[0]?.url ?? null} tone={video || images.length ? "#000000" : "#07121F"} /> : null}
+      <View style={{ position: "absolute", top: 0, bottom: 0, left, width: stageW, overflow: "hidden" }}>
       {video ? (
         <View style={StyleSheet.absoluteFill}>
-          <InlineVideo active={active} paused={paused} url={video.url} trimStart={video.trimStart ?? null} trimEnd={video.trimEnd ?? null} contentFit="contain" />
+          <InlineVideo active={active} paused={paused} url={video.url} trimStart={video.trimStart ?? null} trimEnd={video.trimEnd ?? null} contentFit={fitFor(video.width, video.height, stageW, height)} />
           <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={() => setPaused((v) => !v)} accessibilityRole="button" accessibilityLabel={paused ? "Play" : "Pause"} />
           {paused ? <View style={st.pausedIcon} pointerEvents="none"><Ionicons name="play" size={44} color={OVER} /></View> : null}
         </View>
       ) : images.length ? (
         <View style={StyleSheet.absoluteFill}>
-          <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onPage} style={{ width, height }}>
+          <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onPage} style={{ width: stageW, height }}>
             {images.map((m) => (
-              <View key={m.id} style={{ width, height, alignItems: "center", justifyContent: "center" }}>
-                {m.url ? <Image source={{ uri: m.url }} style={{ width, height }} resizeMode="contain" accessibilityIgnoresInvertColors /> : <ActivityIndicator color={OVER} />}
+              <View key={m.id} style={{ width: stageW, height, alignItems: "center", justifyContent: "center" }}>
+                {m.url ? <FitImage url={m.url} mediaW={(m as any).width ?? null} mediaH={(m as any).height ?? null} width={stageW} height={height} /> : <ActivityIndicator color={OVER} />}
               </View>
             ))}
           </ScrollView>
@@ -135,11 +154,14 @@ export default function MissionPostScreen() {
           {images.length > 1 ? <View style={[st.dots, { top: insets.top + 60 }]}>{images.map((m, i) => <View key={m.id} style={[st.dot, i === page && st.dotOn]} />)}</View> : null}
         </View>
       ) : (
-        <View style={[StyleSheet.absoluteFill, st.textOnly]}>
-          <Text style={st.updateText}>{post.caption}</Text>
+        <View style={[StyleSheet.absoluteFill, st.textOnly, wide && { paddingRight: 28 }]}>
+          <Text style={[st.updateText, { fontSize: textSize, lineHeight: Math.round(textSize * 1.4) }]}>{post.caption}</Text>
         </View>
       )}
 
+      {/* The fade sits behind the name and caption on EVERY post (text too), across the whole frame. */}
+      <Fades show />
+      </View>
       {/* Top bar */}
       <View style={[st.top, { paddingTop: insets.top + 8 }]} pointerEvents="box-none">
         <TouchableOpacity onPress={close} style={st.topBtn} accessibilityRole="button" accessibilityLabel="Back"><Ionicons name="arrow-back" size={24} color={OVER} /></TouchableOpacity>
@@ -152,7 +174,7 @@ export default function MissionPostScreen() {
       </View>
 
       {/* Side actions */}
-      <View style={[st.side, { bottom: insets.bottom + 150 }]}>
+      <View style={[st.side, { bottom: insets.bottom + 150, right: wide ? Math.max(10, left - 64) : 10 }]}>
         <TouchableOpacity onPress={toggleLike} style={st.sideBtn} accessibilityRole="button" accessibilityState={{ selected: post.iLike }} accessibilityLabel={post.iLike ? "Unlike" : "Like"}>
           <Ionicons name={post.iLike ? "heart" : "heart-outline"} size={28} color={OVER} />
         </TouchableOpacity>
@@ -173,7 +195,7 @@ export default function MissionPostScreen() {
       </View>
 
       {/* Bottom: account, music, caption */}
-      <View style={[st.bottom, { paddingBottom: insets.bottom + 18 }]}>
+      <View style={[st.bottom, { paddingBottom: insets.bottom + 18, left, right: undefined, width: stageW, paddingRight: wide ? 16 : 72 }]}>
         <TouchableOpacity style={st.who} onPress={() => post.account && router.push(`/missions/profile/${post.account.id}` as any)} accessibilityRole="button" accessibilityLabel={`${post.account?.name ?? "Account"} profile`}>
           {post.account?.logoUrl ? <Image source={{ uri: post.account.logoUrl }} style={st.avatar} /> : <View style={[st.avatar, st.avatarFallback]}><Ionicons name="earth" size={15} color={OVER} /></View>}
           <Text style={st.name} numberOfLines={1}>
@@ -233,7 +255,7 @@ function MenuRow({ icon, label, help, onPress, danger }: { icon: keyof typeof Io
 const st = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#000000" },
   pausedIcon: { position: "absolute", alignSelf: "center", top: "45%", width: 84, height: 84, borderRadius: 42, backgroundColor: SCRIM, alignItems: "center", justifyContent: "center" },
-  textOnly: { alignItems: "center", justifyContent: "center", padding: 32, backgroundColor: "#0B1B2E" },
+  textOnly: { alignItems: "center", justifyContent: "center", paddingVertical: 32, paddingLeft: 28, paddingRight: 76, backgroundColor: "#0B1B2E" }, // clear of the side buttons
   updateText: { color: OVER, fontSize: 22, lineHeight: 31, fontFamily: "Inter_600SemiBold", textAlign: "center" },
   top: { position: "absolute", left: 0, right: 0, top: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: 12 },
   topBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: SCRIM, alignItems: "center", justifyContent: "center" },
@@ -245,7 +267,7 @@ const st = StyleSheet.create({
   sideBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: SCRIM, alignItems: "center", justifyContent: "center", marginTop: 6 },
   muteSide: { position: "relative", right: 0, bottom: 0, width: 48, height: 48, borderRadius: 24, marginTop: 6 },
   count: { color: OVER, fontSize: 12.5, fontFamily: "Inter_700Bold" },
-  bottom: { position: "absolute", left: 0, right: 72, bottom: 0, paddingHorizontal: 16, paddingTop: 14, gap: 5, backgroundColor: SCRIM },
+  bottom: { position: "absolute", left: 0, right: 72, bottom: 0, paddingHorizontal: 16, paddingTop: 14, gap: 5 },
   who: { flexDirection: "row", alignItems: "center", gap: 9 },
   avatar: { width: 32, height: 32, borderRadius: 16 },
   avatarFallback: { backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },

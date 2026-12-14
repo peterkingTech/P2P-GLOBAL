@@ -42,7 +42,7 @@ function MoreTab() {
         options={[
           { value: "prayer", label: "Prayer", icon: "wifi-outline" },
           { value: "discover", label: "Discover", icon: "compass-outline" },
-          { value: "missions", label: t("missions.v2.title", "Missions"), icon: "flag-outline" },
+          { value: "missions", label: t("missions.v2.title", "Missions"), icon: "earth-outline" },
         ]}
       />
     </View>

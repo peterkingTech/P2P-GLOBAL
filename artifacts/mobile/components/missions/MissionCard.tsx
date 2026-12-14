@@ -106,22 +106,18 @@ export default function MissionCard({ item, width, active = false, onComments, o
       {/* Media */}
       {hasMedia ? (
         isVideo ? (
-          active ? (
-            <View style={[s.media, { height: mediaH }]}>
-              <TouchableOpacity activeOpacity={1} onPress={toggleMissionsMuted} style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Sound on or off">
-                <InlineVideo active url={post?.media.find((m) => m.type === "video")?.url ?? null} path={story?.mediaPath ?? null}
-                  trimStart={post?.media.find((m) => m.type === "video")?.trimStart ?? null} trimEnd={post?.media.find((m) => m.type === "video")?.trimEnd ?? null} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => onPlay(item)} hitSlop={8} style={s.expand} accessibilityRole="button" accessibilityLabel="Open full screen">
-                <Ionicons name="expand" size={17} color="#FFFFFF" />
-              </TouchableOpacity>
-              <MuteButton />
-            </View>
-          ) : (
-            <TouchableOpacity activeOpacity={0.9} onPress={() => onPlay(item)} style={[s.media, { height: mediaH }]} accessibilityRole="button" accessibilityLabel="Play video">
-              <View style={s.play}><Ionicons name="play" size={30} color={colors.card} /></View>
+          // No play button (owner 2026-12-14): the video is always shown and plays by itself while it is the post on
+          // screen; scrolling away pauses it on its current frame. Tap = sound on/off; corner button = full screen.
+          <View style={[s.media, { height: mediaH }]}>
+            <TouchableOpacity activeOpacity={1} onPress={toggleMissionsMuted} style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Sound on or off">
+              <InlineVideo active={active} url={post?.media.find((m) => m.type === "video")?.url ?? null} path={story?.mediaPath ?? null}
+                trimStart={post?.media.find((m) => m.type === "video")?.trimStart ?? null} trimEnd={post?.media.find((m) => m.type === "video")?.trimEnd ?? null} />
             </TouchableOpacity>
-          )
+            <TouchableOpacity onPress={() => onPlay(item)} hitSlop={8} style={s.expand} accessibilityRole="button" accessibilityLabel="Open full screen">
+              <Ionicons name="expand" size={17} color="#FFFFFF" />
+            </TouchableOpacity>
+            {active ? <MuteButton /> : null}
+          </View>
         ) : images.length ? (
           <View>
             {post?.music?.audioUrl ? <PhotoMusic url={post.music.audioUrl} active={active} /> : null}

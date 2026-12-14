@@ -27,6 +27,8 @@ export const COLLECTIONS: MusicCollection[] = [
   { key: "gospel", label: "Gospel and Worship", filter: { genre: "gospelreligion" }, about: "Gospel, worship and praise songs" },
   { key: "hymns", label: "Hymns", filter: { genre: "gospel hymns" }, about: "Hymns" },
   { key: "instrumental", label: "Instrumental", filter: { genre: "gospelreligion", vocals: "instrumental" }, about: "Gospel music without singing" },
+  // Added 2026-12-14: sacred classical tagged Christian by the publisher (88 tracks: Handel, Orthodox choirs, psalms).
+  { key: "sacred", label: "Sacred and Choir", filter: { genre: "classical", theme: "christianity" }, about: "Sacred classical and choir music" },
 ];
 export const collectionByKey = (k: string) => COLLECTIONS.find((c) => c.key === k) ?? null;
 

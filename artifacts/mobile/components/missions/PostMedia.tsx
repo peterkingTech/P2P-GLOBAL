@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { View, TouchableOpacity, StyleSheet, ActivityIndicator, type StyleProp, type ViewStyle } from "react-native";
+import { View, TouchableOpacity, StyleSheet, ActivityIndicator, Image, type StyleProp, type ViewStyle } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEventListener } from "expo";
 import { createAudioPlayer, type AudioPlayer } from "expo-audio";
@@ -23,8 +23,8 @@ export function InlineVideo({ url, path, active, trimStart, trimEnd, contentFit 
   const [src, setSrc] = useState<string | null>(url ?? null);
   useEffect(() => { if (url) setSrc(url); }, [url]);
   useEffect(() => {
-    if (!src && path && active) { let live = true; getMissionMediaSignedUrl(path).then((u) => { if (live) setSrc(u); }).catch(() => {}); return () => { live = false; }; }
-  }, [src, path, active]);
+    if (!src && path) { let live = true; getMissionMediaSignedUrl(path).then((u) => { if (live) setSrc(u); }).catch(() => {}); return () => { live = false; }; }
+  }, [src, path]);
   const player = useVideoPlayer(src ? { uri: src } : null, (p) => { p.loop = true; p.timeUpdateEventInterval = 0.25; });
   useEffect(() => { player.muted = muted; }, [player, muted]);
   useEffect(() => {
@@ -38,7 +38,8 @@ export function InlineVideo({ url, path, active, trimStart, trimEnd, contentFit 
   useEventListener(player, "timeUpdate", ({ currentTime }) => { if (trimEnd && currentTime >= trimEnd) player.currentTime = trimStart ?? 0; });
   return (
     <View style={[styles.fill, style]}>
-      {src ? <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={contentFit} nativeControls={false} /> : <ActivityIndicator color={OVER} />}
+      {/* width/height 100%: on the web a <video> otherwise keeps its own pixel size and spills out of the frame */}
+      {src ? <VideoView player={player} style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]} contentFit={contentFit} nativeControls={false} /> : <ActivityIndicator color={OVER} />}
     </View>
   );
 }
@@ -75,3 +76,61 @@ const styles = StyleSheet.create({
   fill: { width: "100%", height: "100%", backgroundColor: "#000000", alignItems: "center", justifyContent: "center", overflow: "hidden" },
   mute: { position: "absolute", right: 10, bottom: 10, width: 34, height: 34, borderRadius: 17, backgroundColor: SCRIM, alignItems: "center", justifyContent: "center" },
 });
+
+/**
+ * Responsive "stage" for full-screen posts (owner 2026-12-14: "it should fit all screens"). Phones and narrow windows:
+ * the post fills the screen edge to edge. Tablets and computers: the post sits in a tall centred frame sized from the
+ * screen's height (so a portrait photo or Reel isn't cropped to a strip), and the rest of the screen shows a blurred,
+ * darkened copy of the same picture — the whole screen is still used.
+ */
+export function stageFor(width: number, height: number, mediaRatio?: number | null) {
+  const wide = width >= 700 && width > height * 0.75;
+  if (!wide) return { wide, stageW: width, left: 0 }; // phones: unchanged, edge to edge
+  // Bigger screens (owner 2026-12-14): the frame takes the post's own shape and grows as big as the screen allows, so
+  // the whole photo or video shows large and uncut. Text posts / unknown sizes: a generous portrait frame.
+  const target = mediaRatio && mediaRatio > 0 ? height * mediaRatio : height * 0.8;
+  const stageW = Math.round(Math.min(width - 150, Math.max(420, target)));
+  return { wide, stageW, left: Math.round((width - stageW) / 2) };
+}
+
+/** Width ÷ height of a post's first photo or video, when known. */
+export function mediaRatioOf(m: { width?: number | null; height?: number | null } | null | undefined): number | null {
+  return m && m.width && m.height ? m.width / m.height : null;
+}
+
+/** Full-screen background behind the stage on wide screens. */
+export function Backdrop({ imageUrl, tone = "#000000" }: { imageUrl?: string | null; tone?: string }) {
+  return (
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: tone }]} pointerEvents="none">
+      {imageUrl ? <Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={40} /> : null}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.55)" }]} />
+    </View>
+  );
+}
+
+/**
+ * How a photo or video fits its frame (owner 2026-12-14: "it looks cropped out"). If its shape is close to the frame's
+ * (within ~20%) it fills the frame edge to edge; otherwise the WHOLE picture is shown — never cut off — and the space
+ * around it is filled (photos: a blurred copy of themselves; videos: dark). Unknown size → fill.
+ */
+export function fitFor(mediaW: number | null | undefined, mediaH: number | null | undefined, frameW: number, frameH: number): "cover" | "contain" {
+  if (!mediaW || !mediaH || !frameW || !frameH) return "cover";
+  const ratio = (mediaW / mediaH) / (frameW / frameH);
+  return ratio >= 0.8 && ratio <= 1.25 ? "cover" : "contain";
+}
+
+/** A photo that fills its frame when the shapes match, or shows whole over a blurred copy of itself when they don't. */
+export function FitImage({ url, mediaW, mediaH, width, height }: { url: string; mediaW?: number | null; mediaH?: number | null; width: number; height: number }) {
+  const fit = fitFor(mediaW, mediaH, width, height);
+  return (
+    <View style={{ width, height, overflow: "hidden", backgroundColor: "#000000" }}>
+      {fit === "contain" ? (
+        <>
+          <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={36} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }]} />
+        </>
+      ) : null}
+      <Image source={{ uri: url }} style={{ width, height }} resizeMode={fit} accessibilityIgnoresInvertColors />
+    </View>
+  );
+}

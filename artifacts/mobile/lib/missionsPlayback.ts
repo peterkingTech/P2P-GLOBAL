@@ -22,3 +22,15 @@ export function useMissionsMuted(): boolean {
     () => muted,
   );
 }
+
+// Web: browsers allow sound only after the person interacts with the page. The first tap or key press anywhere turns
+// Missions sound on (like opening Instagram and tapping once); the speaker button still turns it off again.
+if (Platform.OS === "web" && typeof window !== "undefined") {
+  const first = () => {
+    window.removeEventListener("pointerdown", first, true);
+    window.removeEventListener("keydown", first, true);
+    setMissionsMuted(false);
+  };
+  window.addEventListener("pointerdown", first, true);
+  window.addEventListener("keydown", first, true);
+}

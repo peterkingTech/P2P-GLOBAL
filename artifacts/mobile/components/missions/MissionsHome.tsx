@@ -17,6 +17,8 @@ import {
   ACCOUNT_KIND_LABEL, type MissionAccount, type MissionPost, type ProjectSummary, type SocialKind,
 } from "@/lib/missionsNetApi";
 import MissionCard, { feedItemDate, feedItemKey, type FeedItem } from "./MissionCard";
+import FullFeed from "./FullFeed";
+import { MHeader } from "./ui";
 import CommentsSheet from "./CommentsSheet";
 import MissionShareSheet from "./MissionShareSheet";
 
@@ -29,7 +31,15 @@ type MineTab = "posts" | "projects" | "collaborations" | "saved" | "drafts";
 
 const postItem = (p: MissionPost): FeedItem => ({ type: "post", post: p, likeCount: p.likeCount, iLike: p.iLike, commentCount: p.commentCount, saved: p.saved });
 
-export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlot?: React.ReactNode; reselectKey?: string }) {
+// Missions (owner 2026-12-14): More → Missions IS the full-screen feed (components/missions/FullFeed.tsx). Discover,
+// Create and My Missions are no longer tabs; the feed's top-right icons open them (app/missions/hub/[area].tsx) and
+// this component shows each exactly as its tab did.
+export default function MissionsHome({ topSlot, reselectKey = "more", standaloneArea }: { topSlot?: React.ReactNode; reselectKey?: string; standaloneArea?: "discover" | "create" | "mine" }) {
+  if (!standaloneArea) return <FullFeed embedded topSlot={topSlot} />;
+  return <MissionsHubBody reselectKey={reselectKey} standaloneArea={standaloneArea} />;
+}
+
+function MissionsHubBody({ topSlot, reselectKey = "more", standaloneArea }: { topSlot?: React.ReactNode; reselectKey?: string; standaloneArea: "discover" | "create" | "mine" }) {
   const insets = useSafeAreaInsets();
   const capsuleTopInset = useTabCapsuleTopInset(insets.top);
   const scrollRef = useRef<ScrollView>(null);
@@ -41,9 +51,16 @@ export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlo
   const { contentMaxWidth } = useLayout();
   const { width: winW } = useWindowDimensions();
   const cardW = Math.min(winW, contentMaxWidth ?? winW, 680) - 32;
-  const topPad = insets.top + capsuleTopInset + (Platform.OS === "web" ? 67 : 0);
+  const topPad = 0; // the screen header (MHeader) handles the safe area
+  void capsuleTopInset;
 
-  const [area, setArea] = useState<Area>("feed");
+  const [area, setAreaState] = useState<Area>(standaloneArea);
+  // Switching Discover / Create / My Missions always starts at the top (owner 2026-12-14). Feed opens the
+  // TOTAL-full-screen feed (app/missions/feed.tsx) — one post per screen, on every screen size.
+  const setArea = (a: Area) => {
+    if (a === "feed") { router.push(`/missions/feed?tab=${feedTab}` as any); return; }
+    setAreaState(a); scrollRef.current?.scrollTo({ y: 0, animated: false });
+  };
   const [feedTab, setFeedTab] = useState<"forYou" | "following">("forYou");
   const [mineTab, setMineTab] = useState<MineTab>("posts");
   const [items, setItems] = useState<FeedItem[]>([]);
@@ -203,8 +220,9 @@ export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlo
   return (
     <View style={[s.container, { paddingTop: topPad }]}>
       <View style={[{ flex: 1 }, centeredMaxWidth(contentMaxWidth)]}>
+        <MHeader title={area === "create" ? t("missions.v2.create") : area === "mine" ? t("missions.v2.myMissions") : t("missions.v2.discover")} />
         {topSlot}
-        <View style={s.areaRow} accessibilityRole="tablist">
+        <View style={[s.areaRow, { display: "none" }]} accessibilityRole="tablist">
           {areas.map(([key, label, icon]) => (
             <TouchableOpacity key={key} onPress={() => setArea(key)} style={[s.areaBtn, area === key && s.areaOn]} accessibilityRole="tab" accessibilityState={{ selected: area === key }}>
               <View>
