@@ -1,5 +1,5 @@
 import { withAlpha } from "@/lib/colorUtils";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import {
   Image,
 } from "react-native";
 import { Stack, useRouter } from "expo-router";
+import { getMyReviews } from "@/lib/contentReviewApi";
 // The app logo (same art as the app icon) shown in the middle of the "Share P2P Global" QR code.
 const APP_LOGO = require("@/assets/images/icon.png");
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -259,6 +260,9 @@ function ProfileScreen() {
   const tabScrollRef = React.useRef<ScrollView>(null);
   useScrollToTopOnTabReselect("profile", tabScrollRef);
   const router = useRouter();
+  // Content Review Portal: the row appears only for people invited to review content (brief 2026-12-14).
+  const [reviewCount, setReviewCount] = useState(0);
+  useEffect(() => { getMyReviews().then((r) => setReviewCount(r.reviews.filter((x) => x.myStatus !== "declined" && x.myStatus !== "invite_expired").length)).catch(() => {}); }, []);
   const { profile, signOut, updateProfile } = useAuth();
   const { submitHelpRequest, getMyInviteLink, modules } = useData();
   const { stageIndex: growthStage } = useGrowthStage();
@@ -519,6 +523,7 @@ function ProfileScreen() {
             { icon: "headset-outline", label: "My Scripture Library", route: "/library" },
             { icon: "document-text-outline", label: "My notes", route: "/notes" },
             { icon: "color-wand-outline", label: "My highlights", route: "/highlights" },
+            ...(reviewCount ? [{ icon: "clipboard-outline", label: `Content reviews (${reviewCount})`, route: "/review" }] : []),
           ].map((item) => (
             <TouchableOpacity accessibilityRole="button" key={item.route} style={styles.settingsRow} activeOpacity={0.8} onPress={() => router.push(item.route as any)}>
               <Ionicons name={item.icon as any} size={20} color={hueTile(ROW_HUE[item.route] ?? "sky", colors)?.fg ?? colors.textMid} />

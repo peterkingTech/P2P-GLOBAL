@@ -14,6 +14,7 @@ import missionsRouter from "./missions";
 import musicRouter from "./music";
 import missionsSocialRouter from "./missionsSocial";
 import missionsMapRouter from "./missionsMap";
+import contentReviewsRouter from "./contentReviews";
 import missionsNetworkRouter from "./missionsNetwork";
 import kingdomWinsRouter from "./kingdomWins";
 import kingdomStoriesRouter from "./kingdomStories";
@@ -91,6 +92,7 @@ router.use("/prayer", prayerJournalRouter); // "Pray the Word" Stage 4 — Journ
 router.use("/prayer", prayerLibraryRouter); // "Pray the Word" Stage 5 — Personal Prayer Library (saved items, recent, answered), live under /prayer/saved-*, /prayer/library/*, /prayer/recent, /prayer/activity
 router.use("/music", musicRouter); // P2P Gospel Music service (2026-12-12) — OFF unless MUSIC_ENABLED; approved tracks only; admin review super_admin/admin_content
 router.use("/missions/net", missionsNetworkRouter); // Missions network: accounts + administrators, posts + collaborators, feed, projects + Mission Journey (274/277)
+router.use("/content-reviews", contentReviewsRouter); // P2P Content Review Portal — review packages, reviewer read-only access, feedback (280)
 router.use("/missions/map", missionsMapRouter); // Missions Discovery Map — public map points, nearby, place search, location reports (279)
 router.use("/missions/social", missionsSocialRouter); // Missions like / comment (comments likeable) — needs 274; off until then
 router.use("/missions", missionsRouter); // Missions — new independent content domain (fields/stories/prayer points), separate from legacy p2p_missions and the Prayer Wall

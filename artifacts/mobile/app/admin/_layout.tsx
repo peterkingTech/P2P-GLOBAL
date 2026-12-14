@@ -79,6 +79,8 @@ const NAV_ITEMS = [
   { label: "Dashboard", path: "/admin", icon: "grid" as const, roles: Array.from(ADMIN_ROLES), section: "Overview" },
   { label: "Content", path: "/admin/content", icon: "library" as const, roles: ["peer_guide", "church_leader", "regional_admin", "super_admin", "admin_content"], section: "Content" },
   { label: "Kingdom Stories", path: "/admin/kingdom-stories", icon: "book" as const, roles: ["super_admin", "admin_content"], section: "Content" },
+  { label: "Content Reviews", path: "/admin/content-reviews", icon: "clipboard" as const, roles: ["super_admin", "admin_content"], section: "Content" },
+  { label: "Missions Map Reports", path: "/admin/mission-map", icon: "map" as const, roles: ["super_admin", "admin_content", "admin_moderation"], section: "Content" },
   // Official Kingdom Stories narration (P2P Voices, 2026-11-18): OWNER ONLY — the API requires super_admin on every action.
   { label: "Story Narration", path: "/admin/narrations", icon: "mic" as const, roles: ["super_admin"], section: "Content" },
   // About P2P introduction videos (2026-11-26): language review — the API enforces review/publish roles (routes/introVideos).

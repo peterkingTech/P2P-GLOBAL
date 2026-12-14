@@ -2,6 +2,7 @@ import { Router } from "express";
 import { titlesByMember } from "../lib/communityLeadership";
 import { createClient } from "@supabase/supabase-js";
 import { verifyCaller } from "../lib/supabase";
+import { cleanMedia, legacyFields, mediaColumnReady, mediaOf } from "../lib/announcementMedia";
 
 const router = Router();
 
@@ -953,6 +954,8 @@ function mapAnnouncement(row: Record<string, unknown>, authorName?: string | nul
     isPinned: row.is_pinned ?? false, createdAt: row.created_at, expiresAt: row.expires_at ?? null,
     announcementType: row.announcement_type ?? "general", announcementTypeOther: row.announcement_type_other ?? null,
     imageUrl: row.image_url ?? null, videoUrl: row.video_url ?? null,
+    // Ordered photos + videos (migration 280); falls back to the single image/video of older announcements.
+    media: mediaOf(row),
     publishAt: row.publish_at ?? null, status: row.status ?? "published",
     isFeatured: row.is_featured ?? false, audience: row.audience ?? "entire_church",
     updatedAt: row.updated_at ?? row.created_at,
@@ -976,13 +979,18 @@ router.post("/churches/:churchId/announcements", async (req, res) => {
   if (!requesterId) return err(res, "Unauthorized", 401);
   const {
     title, body, expiresAt, announcementType, announcementTypeOther,
-    imageUrl, videoUrl, publishAt, isFeatured,
+    imageUrl, videoUrl, publishAt, isFeatured, media: rawMedia,
   } = req.body as Record<string, unknown>;
-  if (typeof title !== "string" || !title.trim() || typeof body !== "string" || !body.trim()) {
-    return err(res, "title and body are required", 400);
-  }
   const requester = await getMembership(churchId, requesterId);
   if (!requester || !LEADERSHIP_ROLES.includes(requester.role)) return err(res, "Leadership access required", 403);
+  // Photos / videos (brief 2026-12-14): only this church's announcement uploads. A media-only announcement needs a
+  // title; its description may be empty.
+  let media: ReturnType<typeof cleanMedia> = [];
+  try { media = cleanMedia(rawMedia, churchId); } catch (e: any) { return err(res, e.message, 400); }
+  if (typeof title !== "string" || !title.trim() || (!media.length && (typeof body !== "string" || !body.trim()))) {
+    return err(res, "Add a title and a description, photo or video", 400);
+  }
+  const mediaCols = media.length ? { ...legacyFields(media), ...((await mediaColumnReady()) ? { media } : {}) } : {};
 
   const type = typeof announcementType === "string" && ANNOUNCEMENT_TYPES.includes(announcementType) ? announcementType : "general";
   if (isFeatured === true) {
@@ -995,16 +1003,17 @@ router.post("/churches/:churchId/announcements", async (req, res) => {
   const status = !publishAtIso || new Date(publishAtIso) <= new Date() ? "published" : "scheduled";
 
   const { data, error } = await db.from("p2p_church_announcements").insert({
-    church_id: churchId, title: (title as string).trim(), body: (body as string).trim(), author_id: requesterId,
+    church_id: churchId, title: (title as string).trim(), body: typeof body === "string" ? body.trim() : "", author_id: requesterId,
     expires_at: expiresAt || null, announcement_type: type,
     announcement_type_other: type === "other" ? (announcementTypeOther as string)?.trim() || null : null,
     image_url: imageUrl || null, video_url: videoUrl || null, publish_at: publishAtIso, status,
     is_featured: isFeatured === true,
+    ...mediaCols,
   }).select("*").single();
   if (error || !data) return err(res, error?.message ?? "Failed to post announcement", 500);
 
   if (status === "published") {
-    await notifyChurchAnnouncement(churchId, requesterId as string, (title as string).trim(), (body as string).trim(), data.id as string);
+    await notifyChurchAnnouncement(churchId, requesterId as string, (title as string).trim(), (typeof body === "string" && body.trim()) || (media.some((m) => m.type === "video") ? "New video" : "New photos"), data.id as string);
   }
   return res.status(201).json(mapAnnouncement(data as Record<string, unknown>));
 });
@@ -1031,6 +1040,13 @@ router.put("/churches/:churchId/announcements/:id", async (req, res) => {
   if (fields.announcementTypeOther !== undefined) updates.announcement_type_other = fields.announcementTypeOther;
   if (fields.imageUrl !== undefined) updates.image_url = fields.imageUrl;
   if (fields.videoUrl !== undefined) updates.video_url = fields.videoUrl;
+  if (fields.media !== undefined) {
+    try {
+      const media = cleanMedia(fields.media, churchId);
+      Object.assign(updates, legacyFields(media));
+      if (await mediaColumnReady()) updates.media = media;
+    } catch (e: any) { return err(res, e.message, 400); }
+  }
   if (fields.expiresAt !== undefined) updates.expires_at = fields.expiresAt;
   if (fields.isFeatured !== undefined) updates.is_featured = fields.isFeatured;
   // Re-publishing (status -> published) or rescheduling recomputes status

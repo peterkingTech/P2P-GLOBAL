@@ -32,6 +32,8 @@ import AudioRecorder from "@/components/AudioRecorder";
 import VideoRecorder from "@/components/VideoRecorder";
 import { useTheme } from "@/contexts/ThemeContext";
 import { communityNames, previewState, useContainerStatus, useLeaderPreview } from "@/lib/contentPreview";
+import { useReviewAccess } from "@/lib/contentReviewApi";
+import FeedbackSheet from "@/components/review/FeedbackSheet";
 import { LeaderPreviewBanner, NotAvailableYet, PreviewBanner } from "@/components/learning/PreviewBanner";
 import { AppColors } from "@/constants/themes";
 import { useTranslation } from "react-i18next";
@@ -641,7 +643,7 @@ export default function LessonScreen() {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const styles = makeStyles(colors);
-  const { id, mode } = useLocalSearchParams<{ id: string; mode?: string }>();
+  const { id, mode, review: reviewId } = useLocalSearchParams<{ id: string; mode?: string; review?: string }>();
   // Opened from a live Family Gathering: its call keeps running underneath.
   // A second (1:1 "Study Together") call must not start on top of it.
   const activeGathering = useActiveGathering();
@@ -677,7 +679,14 @@ export default function LessonScreen() {
   // answers, completion, study time or sharing, and the participant locks don't apply.
   const leader = useLeaderPreview({ lessonId: id }, mode === "leader" && !!user?.id);
   const leaderOn = mode === "leader" && leader?.allowed === true;
-  const pv = previewState(useContainerStatus({ lessonId: id }), authProfile?.role, leaderOn);
+  // Content Review Portal (brief 2026-12-14): opened with mode=review&review=<package> by an invited reviewer —
+  // confirmed by the server for THIS lesson in THIS active package. Same read-only preview as Leader Preview: no
+  // answers, progress, completion, study time or sharing, no locks; nothing changes for anyone else.
+  const reviewCheck = useReviewAccess(reviewId, id, mode === "review" && !!user?.id);
+  const reviewOn = mode === "review" && reviewCheck?.allowed === true;
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [feedbackSent, setFeedbackSent] = useState(false);
+  const pv = previewState(useContainerStatus({ lessonId: id }), authProfile?.role, leaderOn || reviewOn);
   useStudyTimeTracker(user?.id, lessonFocused && !pv.preview);
   const {
     lessons, markLessonComplete,
@@ -822,7 +831,8 @@ export default function LessonScreen() {
       if (!id) return;
       // Leader Preview: wait for the server's answer; a confirmed leader reads every lesson without the locks.
       if (mode === "leader" && user?.id && leader === undefined) return;
-      if (leaderOn) { if (!cancelled) { setIsLessonLocked(false); setLockChecked(true); } return; }
+      if (mode === "review" && user?.id && reviewCheck === undefined) return;
+      if (leaderOn || reviewOn) { if (!cancelled) { setIsLessonLocked(false); setLockChecked(true); } return; }
       const state = await getKingdomSchoolLockState(user?.id);
       let locked = state.lessonLocked.get(id) ?? false;
       // Plan-scoped elective (owner brief 2026-11-19 §5): a lesson that one of this person's organised Learning Plans
@@ -837,7 +847,7 @@ export default function LessonScreen() {
       }
     })();
     return () => { cancelled = true; };
-  }, [id, user?.id, getKingdomSchoolLockState, mode, leader, leaderOn]);
+  }, [id, user?.id, getKingdomSchoolLockState, mode, leader, leaderOn, reviewCheck, reviewOn]);
 
   // Load lesson content
   useEffect(() => {
@@ -1105,8 +1115,26 @@ export default function LessonScreen() {
         )}
       </View>
 
-      {pv.leader ? <LeaderPreviewBanner what="lesson" communities={communityNames(leader?.communities ?? [])} />
+      {reviewOn ? (
+        <View style={styles.reviewBanner} accessibilityRole="summary">
+          <Ionicons name="clipboard-outline" size={18} color={colors.accentGreen} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.reviewBannerTitle}>P2P Content Review · read-only</Text>
+            <Text style={styles.reviewBannerText} numberOfLines={2}>{feedbackSent ? "Thank you — your feedback was sent." : reviewCheck?.reviewTitle ? `For "${reviewCheck.reviewTitle}". Nothing you do here changes the lesson or anyone's progress.` : "Nothing you do here changes the lesson or anyone's progress."}</Text>
+          </View>
+          <TouchableOpacity onPress={() => setFeedbackOpen(true)} style={styles.reviewBannerBtn} accessibilityRole="button" accessibilityLabel="Give feedback on this lesson">
+            <Text style={styles.reviewBannerBtnText}>Give feedback</Text>
+          </TouchableOpacity>
+        </View>
+      ) : mode === "review" && reviewCheck && !reviewCheck.allowed ? (
+        <View style={styles.reviewBanner}><Ionicons name="lock-closed-outline" size={18} color={colors.textMuted} /><Text style={[styles.reviewBannerText, { flex: 1 }]}>{reviewCheck.reason ?? "This lesson isn't part of a review you can open."}</Text></View>
+      ) : pv.leader ? <LeaderPreviewBanner what="lesson" communities={communityNames(leader?.communities ?? [])} />
         : pv.preview ? <PreviewBanner status={pv.status} what="lesson" /> : null}
+      {reviewOn && reviewId && content ? (
+        <FeedbackSheet visible={feedbackOpen} reviewId={reviewId} onClose={() => setFeedbackOpen(false)} onSaved={() => setFeedbackSent(true)}
+          target={{ level: "lesson", id, title: content.title ?? "This lesson", lessonId: id }}
+          sections={(content.sections ?? []).map((sec: any) => ({ id: sec.id, title: sec.title ?? null }))} />
+      ) : null}
 
       {isLoading || !content ? (
         <View style={styles.loadingContainer}><ActivityIndicator color={colors.accentGreen} /></View>
@@ -1330,6 +1358,12 @@ export default function LessonScreen() {
 function makeStyles(c: AppColors) {
   return StyleSheet.create({
   container: { flex: 1, backgroundColor: c.lightCream },
+  // Content Review Portal banner (mode=review)
+  reviewBanner: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 16, marginTop: 8, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: withAlpha(c.accentGreen, 0.35), backgroundColor: withAlpha(c.accentGreen, 0.08) },
+  reviewBannerTitle: { fontSize: 13.5, color: c.textDark, fontFamily: "Inter_700Bold" },
+  reviewBannerText: { fontSize: 12.5, color: c.textMid, fontFamily: "Inter_400Regular", lineHeight: 17 },
+  reviewBannerBtn: { paddingHorizontal: 12, minHeight: 38, borderRadius: 10, backgroundColor: c.accentGreen, alignItems: "center", justifyContent: "center" },
+  reviewBannerBtnText: { color: "#FFFFFF", fontSize: 13, fontFamily: "Inter_700Bold" },
   header: {
     flexDirection: "row", alignItems: "center", gap: 12,
     paddingHorizontal: 16, paddingVertical: 12,

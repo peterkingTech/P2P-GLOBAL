@@ -15,17 +15,27 @@ const OVER = "#FFFFFF";
 const SCRIM = "rgba(0,0,0,0.45)";
 
 /** A looping video that plays only while `active`. Give `url`, or `path` for older mission stories. */
-export function InlineVideo({ url, path, active, trimStart, trimEnd, contentFit = "cover", style, paused = false }: {
+export function InlineVideo({ url, path, active, trimStart, trimEnd, contentFit = "cover", style, paused = false, muted: mutedProp, loop = true, onEnd, onPlayingChange, restartKey }: {
   url?: string | null; path?: string | null; active: boolean; trimStart?: number | null; trimEnd?: number | null;
   contentFit?: "cover" | "contain"; style?: StyleProp<ViewStyle>; paused?: boolean;
+  /** Church Announcements (2026-12-14): their own sound setting (start muted) instead of the Missions one. */
+  muted?: boolean;
+  /** false = play once (announcements show a Replay button via onEnd). */
+  loop?: boolean;
+  onEnd?: () => void;
+  onPlayingChange?: (playing: boolean) => void;
+  /** Change to start again from the beginning (Replay). */
+  restartKey?: number;
 }) {
-  const muted = useMissionsMuted();
+  const missionsMuted = useMissionsMuted();
+  const muted = mutedProp ?? missionsMuted;
   const [src, setSrc] = useState<string | null>(url ?? null);
   useEffect(() => { if (url) setSrc(url); }, [url]);
   useEffect(() => {
     if (!src && path) { let live = true; getMissionMediaSignedUrl(path).then((u) => { if (live) setSrc(u); }).catch(() => {}); return () => { live = false; }; }
   }, [src, path]);
-  const player = useVideoPlayer(src ? { uri: src } : null, (p) => { p.loop = true; p.timeUpdateEventInterval = 0.25; });
+  const player = useVideoPlayer(src ? { uri: src } : null, (p) => { p.loop = loop; p.timeUpdateEventInterval = 0.25; });
+  useEffect(() => { player.loop = loop; }, [player, loop]);
   useEffect(() => { player.muted = muted; }, [player, muted]);
   useEffect(() => {
     if (!src) return;
@@ -34,8 +44,15 @@ export function InlineVideo({ url, path, active, trimStart, trimEnd, contentFit 
       try { player.play(); } catch { /* the browser may refuse until the page is touched */ }
     } else player.pause();
   }, [active, paused, src, player, trimStart]);
+  useEffect(() => {
+    if (!restartKey || !src) return;
+    player.currentTime = trimStart ?? 0;
+    try { player.play(); } catch { /* ignore */ }
+  }, [restartKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Trimmed Reels loop between their start and end.
   useEventListener(player, "timeUpdate", ({ currentTime }) => { if (trimEnd && currentTime >= trimEnd) player.currentTime = trimStart ?? 0; });
+  useEventListener(player, "playToEnd", () => { onEnd?.(); });
+  useEventListener(player, "playingChange", ({ isPlaying }) => { onPlayingChange?.(isPlaying); });
   return (
     <View style={[styles.fill, style]}>
       {/* width/height 100%: on the web a <video> otherwise keeps its own pixel size and spills out of the frame */}

@@ -258,11 +258,16 @@ export interface ChurchAnnouncement {
   announcementType: ChurchAnnouncementType; announcementTypeOther: string | null;
   imageUrl: string | null; videoUrl: string | null; publishAt: string | null;
   status: ChurchAnnouncementStatus; isFeatured: boolean; audience: string; updatedAt: string;
+  /** Ordered photos and videos (brief 2026-12-14). Older announcements: their single image / video. */
+  media?: AnnouncementMediaItem[];
 }
+
+export interface AnnouncementMediaItem { type: "image" | "video"; url: string; width?: number | null; height?: number | null; durationSeconds?: number | null }
 
 export interface ChurchAnnouncementCreateData {
   title: string; body: string; expiresAt?: string; announcementType?: ChurchAnnouncementType;
   announcementTypeOther?: string; imageUrl?: string; videoUrl?: string; publishAt?: string; isFeatured?: boolean;
+  media?: AnnouncementMediaItem[];
 }
 
 export type ContactDepartment = "help_request" | "crisis_response" | "p2p_support" | "marketing";

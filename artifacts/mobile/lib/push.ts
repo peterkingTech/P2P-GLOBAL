@@ -240,6 +240,9 @@ export function pathForNotification(
     const pid = missionId(data?.profileId);
     return pid ? `/missions/manage/${pid}` : "/missions/invitations";
   }
+  // Content Review Portal: reviewers go to the review; admins (accepted / declined / feedback / finished) to the admin page.
+  if (notificationType === "content_review_invite" || notificationType === "content_review_update" || notificationType === "content_review_closed") { const id = missionId(data?.reviewId); return id ? `/review/${id}` : "/review"; }
+  if (["content_review_accepted", "content_review_declined", "content_review_feedback", "content_review_completed"].includes(notificationType ?? "")) { const id = missionId(data?.reviewId); return id ? `/admin/content-review/${id}` : "/admin/content-reviews"; }
   if (notificationType === "mission_new_post") { const id = missionId(data?.postId); return id ? `/missions/post/${id}` : "/(tabs)/more?section=missions"; }
   if (notificationType === "mission_collab_update") { const id = missionId(data?.postId); return id ? `/missions/post/${id}` : "/missions/invitations"; }
   if (notificationType === "mission_project_update") { const id = missionId(data?.projectId); return id ? `/missions/project/${id}` : "/missions/invitations"; }

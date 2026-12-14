@@ -1,12 +1,14 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, Platform, Modal, FlatList, Image, Switch } from "react-native";
-import { Stack, useRouter, useFocusEffect } from "expo-router";
+import { Stack, useRouter, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, ChurchAnnouncement, ChurchAnnouncementType } from "@/contexts/DataContext";
 import { resolveMediaUpload } from "@/lib/mediaUpload";
+import { AnnouncementGallery } from "@/components/church/AnnouncementMedia";
+import type { AnnouncementMediaItem } from "@/contexts/data/types";
 import colors from "@/constants/colors";
 import { themedStyles } from "@/lib/themedStyles";
 
@@ -26,6 +28,7 @@ const STATUS_COLORS: Record<string, string> = {
   draft: colors.textMuted, scheduled: "#D97706", published: colors.accentGreen, archived: colors.textMuted,
 };
 const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
+const MAX_MEDIA_ITEMS = 10; // same limit as the server (lib/announcementMedia.ts)
 const MAX_VIDEO_SECONDS = 90;
 
 export default function ChurchAnnouncementsManagementScreen() {
@@ -44,9 +47,13 @@ export default function ChurchAnnouncementsManagementScreen() {
   const [body, setBody] = useState("");
   const [announcementType, setAnnouncementType] = useState<ChurchAnnouncementType>("general");
   const [announcementTypeOther, setAnnouncementTypeOther] = useState("");
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const [uploadingMedia, setUploadingMedia] = useState(false);
+  // Photos + videos, in the order members will see them (brief 2026-12-14). Uploaded to this church's announcement
+  // folder in church-media (leadership-only storage rule) — never Missions storage.
+  const [media, setMedia] = useState<AnnouncementMediaItem[]>([]);
+  const [uploadingMedia, setUploadingMedia] = useState<string | null>(null);
+  const [previewW, setPreviewW] = useState(0);
+  const { compose } = useLocalSearchParams<{ compose?: string }>();
+  useEffect(() => { if (compose === "1") setComposerOpen(true); }, [compose]);
   const [scheduleLater, setScheduleLater] = useState(false);
   const [publishAt, setPublishAt] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
@@ -54,7 +61,7 @@ export default function ChurchAnnouncementsManagementScreen() {
   const [posting, setPosting] = useState(false);
 
   const load = useCallback(async () => {
-    if (!userChurch) return;
+    if (!userChurch) { setLoading(false); return; } // not in a church: show the empty state, not a spinner
     setLoading(true);
     setItems(await getAnnouncements(userChurch.id, true));
     setLoading(false);
@@ -64,46 +71,64 @@ export default function ChurchAnnouncementsManagementScreen() {
 
   function resetForm() {
     setTitle(""); setBody(""); setAnnouncementType("general"); setAnnouncementTypeOther("");
-    setImageUrl(null); setVideoUrl(null); setScheduleLater(false); setPublishAt(""); setExpiresAt(""); setIsFeatured(false);
+    setMedia([]); setScheduleLater(false); setPublishAt(""); setExpiresAt(""); setIsFeatured(false);
   }
 
   async function handlePickMedia() {
     if (!userChurch) return;
+    const room = MAX_MEDIA_ITEMS - media.length;
+    if (room <= 0) { showAlert("That's the most", `An announcement can have up to ${MAX_MEDIA_ITEMS} photos and videos.`); return; }
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) { showAlert("Permission needed", "Please allow photo library access to attach media."); return; }
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.All, quality: 0.8, videoMaxDuration: MAX_VIDEO_SECONDS });
-    if (result.canceled || !result.assets?.[0]) return;
-    const asset = result.assets[0];
-    if (asset.fileSize && asset.fileSize > MAX_MEDIA_BYTES) { showAlert("File too large", "Please choose a file under 25MB."); return; }
-    if (asset.type === "video" && asset.duration && asset.duration / 1000 > MAX_VIDEO_SECONDS) {
-      showAlert("Video too long", `Please choose a video under ${MAX_VIDEO_SECONDS} seconds.`);
-      return;
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.All, quality: 0.8, videoMaxDuration: MAX_VIDEO_SECONDS,
+      allowsMultipleSelection: true, selectionLimit: room, orderedSelection: true,
+    });
+    if (result.canceled || !result.assets?.length) return;
+    const assets = result.assets.slice(0, room);
+    const skipped: string[] = [];
+    for (let i = 0; i < assets.length; i++) {
+      const asset = assets[i];
+      if (asset.fileSize && asset.fileSize > MAX_MEDIA_BYTES) { skipped.push("a file over 25 MB"); continue; }
+      if (asset.type === "video" && asset.duration && asset.duration / 1000 > MAX_VIDEO_SECONDS) { skipped.push(`a video over ${MAX_VIDEO_SECONDS} seconds`); continue; }
+      setUploadingMedia(`Uploading ${i + 1} of ${assets.length}…`);
+      try {
+        const isVideo = asset.type === "video";
+        const { ext, contentType } = resolveMediaUpload({ ...asset, mimeType: asset.mimeType ?? (isVideo ? "video/mp4" : "image/jpeg") });
+        const path = `${userChurch.id}/announcements/${Date.now()}-${i}/media.${ext}`;
+        const response = await fetch(asset.uri);
+        const arrayBuffer = await response.arrayBuffer();
+        const { error } = await supabase.storage.from("church-media").upload(path, arrayBuffer, { contentType, upsert: true });
+        if (error) { skipped.push(`one file (${error.message})`); continue; }
+        const { data } = supabase.storage.from("church-media").getPublicUrl(path);
+        const item: AnnouncementMediaItem = {
+          type: isVideo ? "video" : "image", url: data.publicUrl,
+          width: asset.width || null, height: asset.height || null,
+          durationSeconds: isVideo && asset.duration ? (asset.duration > 1000 ? asset.duration / 1000 : asset.duration) : null,
+        };
+        setMedia((list) => [...list, item]);
+      } catch { skipped.push("one file"); }
     }
-    setUploadingMedia(true);
-    try {
-      const isVideo = asset.type === "video";
-      const { ext, contentType } = resolveMediaUpload({ ...asset, mimeType: asset.mimeType ?? (isVideo ? "video/mp4" : "image/jpeg") });
-      const path = `${userChurch.id}/announcements/${Date.now()}/media.${ext}`;
-      const response = await fetch(asset.uri);
-      const arrayBuffer = await response.arrayBuffer();
-      const { error } = await supabase.storage.from("church-media").upload(path, arrayBuffer, { contentType, upsert: true });
-      if (error) { showAlert("Upload failed", error.message); return; }
-      const { data } = supabase.storage.from("church-media").getPublicUrl(path);
-      const url = `${data.publicUrl}?t=${Date.now()}`;
-      if (isVideo) { setVideoUrl(url); setImageUrl(null); } else { setImageUrl(url); setVideoUrl(null); }
-    } finally {
-      setUploadingMedia(false);
-    }
+    setUploadingMedia(null);
+    if (skipped.length) showAlert("Some files weren't added", `Skipped: ${skipped.join(", ")}.`);
   }
 
+  const moveMedia = (i: number, d: -1 | 1) => setMedia((list) => {
+    const j = i + d;
+    if (j < 0 || j >= list.length) return list;
+    const next = [...list]; [next[i], next[j]] = [next[j], next[i]]; return next;
+  });
+  const removeMedia = (i: number) => setMedia((list) => list.filter((_, k) => k !== i));
+  const canPublish = !!title.trim() && (!!body.trim() || media.length > 0) && !uploadingMedia;
+
   async function handlePost() {
-    if (!userChurch || !title.trim() || !body.trim()) return;
+    if (!userChurch || !canPublish) return;
     if (scheduleLater && !publishAt.trim()) { showAlert("Choose a publish date", ""); return; }
     setPosting(true);
     const { error } = await createAnnouncement(userChurch.id, {
       title: title.trim(), body: body.trim(),
       announcementType, announcementTypeOther: announcementType === "other" ? announcementTypeOther.trim() : undefined,
-      imageUrl: imageUrl ?? undefined, videoUrl: videoUrl ?? undefined,
+      media,
       publishAt: scheduleLater ? new Date(publishAt).toISOString() : undefined,
       expiresAt: expiresAt.trim() ? new Date(expiresAt).toISOString() : undefined,
       isFeatured,
@@ -175,9 +200,33 @@ export default function ChurchAnnouncementsManagementScreen() {
               <TextInput style={styles.input} value={announcementTypeOther} onChangeText={setAnnouncementTypeOther} placeholder="Example: Weekly Discipleship Challenge" placeholderTextColor={colors.textMuted} />
             )}
 
-            <AppButton label={imageUrl || videoUrl ? "Replace media" : "Add Image or Video"} onPress={handlePickMedia} variant="tertiary" size="sm" icon="attach" disabled={uploadingMedia} loading={uploadingMedia} />
-            {imageUrl && <Image source={{ uri: imageUrl }} style={styles.mediaPreview} />}
-            {videoUrl && <View style={styles.videoAttachedRow}><Ionicons name="videocam" size={16} color={colors.textMid} /><Text style={styles.helperText}>Video attached</Text></View>}
+            <AppButton label={media.length ? "Add more photos or videos" : "Add photos or videos"} onPress={handlePickMedia} variant="secondary" size="sm" icon="images-outline" disabled={!!uploadingMedia || media.length >= MAX_MEDIA_ITEMS} loading={!!uploadingMedia} />
+            {uploadingMedia ? <Text style={styles.helperText}>{uploadingMedia}</Text> : <Text style={styles.helperText}>Up to {MAX_MEDIA_ITEMS} photos and videos (videos up to {MAX_VIDEO_SECONDS} seconds, files up to 25 MB). Use the arrows to change the order.</Text>}
+            {media.map((m, i) => (
+              <View key={m.url + i} style={styles.mediaRow}>
+                {m.type === "image"
+                  ? <Image source={{ uri: m.url }} style={styles.mediaThumb} accessibilityIgnoresInvertColors />
+                  : <View style={[styles.mediaThumb, styles.videoThumb]}><Ionicons name="videocam" size={20} color="#fff" /></View>}
+                <Text style={[styles.toggleLabel, { flex: 1 }]}>{m.type === "image" ? `Photo ${i + 1}` : `Video ${i + 1}${m.durationSeconds ? ` · ${Math.round(m.durationSeconds)} s` : ""}`}</Text>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Move earlier" disabled={i === 0} onPress={() => moveMedia(i, -1)} hitSlop={6} style={styles.iconBtn}><Ionicons name="arrow-up" size={18} color={i === 0 ? colors.borderBeige : colors.textDark} /></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Move later" disabled={i === media.length - 1} onPress={() => moveMedia(i, 1)} hitSlop={6} style={styles.iconBtn}><Ionicons name="arrow-down" size={18} color={i === media.length - 1 ? colors.borderBeige : colors.textDark} /></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={() => removeMedia(i)} hitSlop={6} style={styles.iconBtn}><Ionicons name="close-circle-outline" size={20} color={colors.textMuted} /></TouchableOpacity>
+              </View>
+            ))}
+
+            {title.trim() || body.trim() || media.length ? (
+              <View style={{ gap: 6, marginTop: 6 }}>
+                <Text style={styles.toggleLabel}>Preview — how members will see it</Text>
+                <View style={styles.card}>
+                  {isFeatured ? <Text style={styles.featuredBadge}>⭐ FEATURED</Text> : null}
+                  <Text style={styles.cardTitle}>{title.trim() || "Title"}</Text>
+                  {body.trim() ? <Text style={[styles.cardBody, { lineHeight: 19 }]}>{body.trim()}</Text> : null}
+                  <View onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w && Math.abs(w - previewW) > 1) setPreviewW(w); }}>
+                    <AnnouncementGallery media={media} width={previewW} active={composerOpen} />
+                  </View>
+                </View>
+              </View>
+            ) : null}
 
             <View style={styles.toggleRow}>
               <Text style={styles.toggleLabel}>Feature this announcement</Text>
@@ -194,7 +243,7 @@ export default function ChurchAnnouncementsManagementScreen() {
 
             <View style={styles.modalBtnRow}>
               <AppButton label="Cancel" onPress={() => { setComposerOpen(false); resetForm(); }} variant="outline" style={{ flex: 1 }} />
-              <AppButton label={scheduleLater ? "Schedule" : "Publish"} onPress={handlePost} disabled={posting || !title.trim() || !body.trim()} loading={posting} style={{ flex: 1 }} />
+              <AppButton label={scheduleLater ? "Schedule" : "Publish"} onPress={handlePost} disabled={posting || !canPublish} loading={posting} style={{ flex: 1 }} />
             </View>
           </ScrollView>
         </View>
@@ -240,8 +289,10 @@ const styles = themedStyles(() => StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 12, color: colors.textDark, fontSize: 14, fontFamily: "Inter_400Regular",
   },
   textArea: { minHeight: 80, textAlignVertical: "top" },
-  mediaPreview: { width: "100%", height: 140, borderRadius: 10, backgroundColor: colors.card },
-  videoAttachedRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  mediaRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderBeige, borderRadius: 10, padding: 8 },
+  mediaThumb: { width: 52, height: 52, borderRadius: 8, backgroundColor: colors.lightCream },
+  videoThumb: { backgroundColor: "#1F2937", alignItems: "center", justifyContent: "center" },
+  iconBtn: { width: 34, height: 34, alignItems: "center", justifyContent: "center" },
   helperText: { fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" },
   toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 4 },
   toggleLabel: { fontSize: 13, color: colors.textDark, fontFamily: "Inter_500Medium" },
