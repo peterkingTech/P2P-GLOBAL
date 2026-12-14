@@ -27,7 +27,12 @@
 // Community invitations and links use the same endpoints with ?type=community.
 import { Router, type Request, type Response } from "express";
 import { createHash, randomBytes } from "node:crypto";
-import { supabaseServiceRole as db, verifyCaller } from "../lib/supabase";
+import { supabaseServiceRole as db, verifyCaller, SUPABASE_PUBLIC_URL } from "../lib/supabase";
+
+// Group / community pictures (owner 2026-12-12): only images stored in P2P's own avatar storage are accepted —
+// never an outside web address (which could track who opens the group).
+const AVATAR_PREFIX = `${SUPABASE_PUBLIC_URL.replace(/\/+$/, "")}/storage/v1/object/public/avatars/`;
+const okPhoto = (v: unknown) => v === null || (typeof v === "string" && v.startsWith(AVATAR_PREFIX) && v.length < 600);
 import { dispatchNotificationNow } from "../lib/pushDispatch";
 import { hasGranted, titlesByMember, type Capability } from "../lib/communityLeadership";
 
@@ -293,14 +298,14 @@ router.get("/communities/:id", async (req, res) => {
       db.from("p2p_conversation_members").select("conversation_id,role").eq("user_id", userId),
     ]);
     const ms = (mem.data ?? []) as { user_id: string; role: string; joined_at: string }[];
-    const prof = ms.length ? ((await db.from("p2p_profiles").select("id,full_name,photo_url").in("id", ms.map((m) => m.user_id))).data ?? []) as { id: string; full_name: string | null; photo_url: string | null }[] : [];
+    const prof = ms.length ? ((await db.from("p2p_profiles").select("id,full_name,photo_url,username").in("id", ms.map((m) => m.user_id))).data ?? []) as { id: string; full_name: string | null; photo_url: string | null; username: string | null }[] : [];
     const nameOf = new Map(prof.map((p) => [p.id, p]));
     const inGroup = new Map(((myGroups.data ?? []) as { conversation_id: string; role: string }[]).map((x) => [x.conversation_id, x.role]));
     const admin = role !== "member";
     const titles = await titlesByMember("community", req.params.id);
     return ok(res, {
       id: c.id, name: c.name, description: c.description, photoUrl: c.photo_url, archived: !!c.archived_at, myRole: role, isCreator: c.created_by === userId,
-      members: ms.map((m) => ({ id: m.user_id, role: m.role, name: nameOf.get(m.user_id)?.full_name || "P2P participant", photoUrl: nameOf.get(m.user_id)?.photo_url ?? null, titles: titles.get(m.user_id) ?? [] })),
+      members: ms.map((m) => ({ id: m.user_id, role: m.role, name: nameOf.get(m.user_id)?.full_name || "P2P participant", photoUrl: nameOf.get(m.user_id)?.photo_url ?? null, username: nameOf.get(m.user_id)?.username ?? null, titles: titles.get(m.user_id) ?? [] })),
       // Members see the groups they belong to; administrators see every group in the community.
       groups: ((groups.data ?? []) as Record<string, any>[]).filter((g) => admin || inGroup.has(g.id))
         .map((g) => ({ id: g.id, name: g.name, description: g.description, isAnnouncements: g.is_announcements, posting: g.posting, archived: !!g.archived_at, member: inGroup.has(g.id), myRole: inGroup.get(g.id) ?? null })),
@@ -316,7 +321,7 @@ router.patch("/communities/:id", async (req, res) => {
     if (cr === "member" && b.archived !== undefined) throw new GroupError("Only community administrators can close a community.", 403);
     if (typeof b.name === "string") { const n = text(b.name, 80); if (!n) throw new GroupError("Give the community a name."); patch.name = n; }
     if (typeof b.description === "string") patch.description = text(b.description, 1000) || null;
-    if (typeof b.photoUrl === "string" || b.photoUrl === null) patch.photo_url = b.photoUrl || null;
+    if ((typeof b.photoUrl === "string" || b.photoUrl === null) && okPhoto(b.photoUrl)) patch.photo_url = b.photoUrl || null;
     if (typeof b.archived === "boolean") patch.archived_at = b.archived ? new Date().toISOString() : null;
     must(await db.from("p2p_communities").update(patch).eq("id", req.params.id));
     if (typeof b.archived === "boolean") must(await db.from("p2p_conversations").update({ archived_at: b.archived ? new Date().toISOString() : null }).eq("community_id", req.params.id));
@@ -408,7 +413,7 @@ router.get("/:id", async (req, res) => {
   try {
     const { g, role } = await groupFor(req.params.id, userId);
     const mem = must(await db.from("p2p_conversation_members").select("user_id,role,joined_at").eq("conversation_id", g.id)) as { user_id: string; role: string; joined_at: string }[];
-    const prof = (must(await db.from("p2p_profiles").select("id,full_name,photo_url").in("id", mem.map((m) => m.user_id))) as { id: string; full_name: string | null; photo_url: string | null }[]);
+    const prof = (must(await db.from("p2p_profiles").select("id,full_name,photo_url,username").in("id", mem.map((m) => m.user_id))) as { id: string; full_name: string | null; photo_url: string | null; username: string | null }[]);
     const nameOf = new Map(prof.map((p) => [p.id, p]));
     const community = g.community_id ? (must(await db.from("p2p_communities").select("id,name").eq("id", g.community_id).maybeSingle()) as { id: string; name: string } | null) : null;
     const titles = await titlesByMember("private_group", g.id);
@@ -417,7 +422,7 @@ router.get("/:id", async (req, res) => {
       isAnnouncements: g.is_announcements, community, myRole: role, isCreator: g.created_by === userId,
       // Who evaluates participants here (migration 264; "leader" until it is applied).
       evaluationMode: (g as { evaluation_mode?: string }).evaluation_mode === "peer" ? "peer" : "leader",
-      members: mem.map((m) => ({ id: m.user_id, role: m.role, name: nameOf.get(m.user_id)?.full_name || "P2P participant", photoUrl: nameOf.get(m.user_id)?.photo_url ?? null, isMe: m.user_id === userId, titles: titles.get(m.user_id) ?? [] }))
+      members: mem.map((m) => ({ id: m.user_id, role: m.role, name: nameOf.get(m.user_id)?.full_name || "P2P participant", photoUrl: nameOf.get(m.user_id)?.photo_url ?? null, username: nameOf.get(m.user_id)?.username ?? null, isMe: m.user_id === userId, titles: titles.get(m.user_id) ?? [] }))
         .sort((a, b) => (a.role === b.role ? a.name.localeCompare(b.name) : a.role === "admin" ? -1 : 1)),
     });
   } catch (e) { return fail(res, e); }
@@ -433,7 +438,7 @@ router.patch("/:id", async (req, res) => {
     if (r.role !== "admin" && (b.posting !== undefined || b.archived !== undefined || b.evaluationMode !== undefined)) throw new GroupError("Only group administrators can change these settings.", 403);
     if (typeof b.name === "string") { const n = text(b.name, 80); if (!n) throw new GroupError("Give the group a name."); patch.name = n; }
     if (typeof b.description === "string") patch.description = text(b.description, 1000) || null;
-    if (typeof b.photoUrl === "string" || b.photoUrl === null) patch.photo_url = b.photoUrl || null;
+    if ((typeof b.photoUrl === "string" || b.photoUrl === null) && okPhoto(b.photoUrl)) patch.photo_url = b.photoUrl || null;
     if (b.posting === "admins" || b.posting === "everyone") patch.posting = b.posting;
     if (typeof b.archived === "boolean") patch.archived_at = b.archived ? new Date().toISOString() : null;
     if (Object.keys(patch).length) must(await db.from("p2p_conversations").update(patch).eq("id", req.params.id).eq("conversation_type", "private_group"));

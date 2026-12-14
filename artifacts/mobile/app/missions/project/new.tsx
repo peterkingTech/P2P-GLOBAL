@@ -3,7 +3,9 @@ import { View, Text, ScrollView, Switch } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { AppButton } from "@/components/ui";
 import { MHeader, MField, MChoice, MChips, MSection, useMissionStyles } from "@/components/missions/ui";
-import { MISSION_CATEGORIES } from "@/lib/missionCategories";
+import { CategoryDropdown } from "@/components/missions/CategoryDropdown";
+import { LocationField } from "@/components/missions/LocationPicker";
+import type { ChosenLocation } from "@/lib/missionsMapApi";
 import { getMyAccounts, createProject, ACCOUNT_KIND_LABEL, type MissionAccount } from "@/lib/missionsNetApi";
 
 // Start a mission project under one of your accounts (owner or administrator). The project gets its own team and a
@@ -19,6 +21,7 @@ export default function NewMissionProject() {
   const [category, setCategory] = useState<string | null>(null);
   const [country, setCountry] = useState("");
   const [region, setRegion] = useState("");
+  const [location, setLocation] = useState<ChosenLocation | null>(null);
   const [visibility, setVisibility] = useState<"public" | "members" | "private">("public");
   const [onMap, setOnMap] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -37,7 +40,7 @@ export default function NewMissionProject() {
     if (!asId || title.trim().length < 2) return;
     setSaving(true); setError(null);
     try {
-      const r = await createProject({ profileId: asId, title: title.trim(), description: description.trim(), category, countryCode: country || null, region: region.trim(), visibility, showOnMap: onMap });
+      const r = await createProject({ profileId: asId, title: title.trim(), description: description.trim(), category, countryCode: country || null, region: region.trim(), visibility, showOnMap: onMap, location });
       router.replace(`/missions/project/${r.id}` as any);
     } catch (e: any) { setError(e?.message || "The project couldn't be created."); }
     finally { setSaving(false); }
@@ -48,10 +51,11 @@ export default function NewMissionProject() {
       <MHeader title="New mission project" />
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         {accounts.length > 1 ? <MChoice label="Project of" value={asId} onChange={setAsId} options={accounts.map((a) => ({ value: a.id, label: a.name, help: ACCOUNT_KIND_LABEL[a.kind] }))} /> : null}
-        <MField label="Title" value={title} onChangeText={setTitle} maxLength={140} placeholder="e.g. Easter Outreach in Ajegunle" />
+        <MField label="Title" value={title} onChangeText={setTitle} maxLength={140} placeholder="e.g. Easter Outreach in Lagos" />
         <MField label="About the project" value={description} onChangeText={setDescription} multiline maxLength={4000} placeholder="What is the mission, who is it for, and what are you trusting God for?" />
-        <MSection title="Category"><MChips value={category} onChange={setCategory} options={MISSION_CATEGORIES.map((c) => ({ value: c.key, label: c.label }))} /></MSection>
+        <CategoryDropdown value={category} onChange={setCategory} />
         <MField label="Country code (optional)" value={country} onChangeText={(v) => setCountry(v.toUpperCase().slice(0, 2))} autoCapitalize="characters" maxLength={2} placeholder="NG" />
+        <LocationField value={location} onChange={(v) => { setLocation(v); if (v) setOnMap(true); if (v?.countryCode && !country) setCountry(v.countryCode); }} category={category} />
         <MField label="Region (optional)" value={region} onChangeText={setRegion} maxLength={80} placeholder="e.g. Northern Nigeria" help="A region only — never an address or the exact place of vulnerable people." />
         <MChoice label="Who can see the project" value={visibility} onChange={setVisibility} options={[
           { value: "public", label: "Everyone on P2P", icon: "earth-outline" },

@@ -7,7 +7,9 @@ import { MHeader, MSection, useMissionStyles } from "@/components/missions/ui";
 import MissionCard, { feedItemKey, type FeedItem } from "@/components/missions/MissionCard";
 import CommentsSheet from "@/components/missions/CommentsSheet";
 import MissionShareSheet from "@/components/missions/MissionShareSheet";
-import { getAccount, followAccount, getCollections, ACCOUNT_KIND_LABEL, type SocialKind } from "@/lib/missionsNetApi";
+import { getAccount, followAccount, setPostNotifications, getCollections, updateAccount, ACCOUNT_KIND_LABEL, type SocialKind } from "@/lib/missionsNetApi";
+import { pickSquareImage, uploadMissionLogo } from "@/lib/pictureUpload";
+import { useAuth } from "@/contexts/AuthContext";
 import { MISSION_CATEGORIES } from "@/lib/missionCategories";
 
 // A mission profile (individual, church, ministry/organisation, other). Type is always shown; the verified mark only
@@ -18,6 +20,7 @@ export default function MissionProfileScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, s } = useMissionStyles();
+  const { user } = useAuth();
   const { width } = useWindowDimensions();
   const cardW = Math.min(width, 720) - 32;
   const [data, setData] = useState<Awaited<ReturnType<typeof getAccount>> | null>(null);
@@ -28,6 +31,7 @@ export default function MissionProfileScreen() {
   const [comments, setComments] = useState<{ kind: SocialKind; id: string } | null>(null);
   const [sharing, setSharing] = useState<FeedItem | null>(null);
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -43,6 +47,18 @@ export default function MissionProfileScreen() {
     if (!data) return;
     setBusy(true);
     try { await followAccount(data.profile.id, !data.profile.isFollowing); await load(); } finally { setBusy(false); }
+  }
+
+  // "Turn on post notifications" (owner 2026-12-14, like Instagram's bell). Turning it on also follows.
+  async function toggleNotify() {
+    if (!data) return;
+    setBusy(true); setNotice(null);
+    const on = !data.profile.notifyPosts;
+    try {
+      await setPostNotifications(data.profile.id, on);
+      setNotice(on ? `You'll be notified when ${data.profile.name} posts.` : "Post notifications turned off.");
+      await load();
+    } catch (e: any) { setNotice(e?.message || "That didn't work."); } finally { setBusy(false); }
   }
 
   if (error) return <View style={s.screen}><MHeader title="Mission profile" /><Text style={[s.text, { padding: 24 }]}>{error}</Text></View>;
@@ -71,6 +87,17 @@ export default function MissionProfileScreen() {
             {status ? <Text style={s.muted}>{status}</Text> : null}
           </View>
         </View>
+        {manages ? (
+          <TouchableOpacity accessibilityRole="button" style={{ minHeight: 36, justifyContent: "center", marginTop: 6 }} onPress={async () => {
+            try {
+              const asset = await pickSquareImage(); if (!asset || !user) return;
+              await updateAccount(p.id, { logoPath: await uploadMissionLogo(user.id, p.id, asset) });
+              await load();
+            } catch (e: any) { setError(e?.message ?? "The picture didn't upload."); }
+          }}>
+            <Text style={[s.muted, { color: colors.accentText ?? colors.accentGreen, fontFamily: "Inter_600SemiBold" }]}>{p.logoUrl ? "Change profile picture" : "Add a profile picture"}</Text>
+          </TouchableOpacity>
+        ) : null}
         {p.description ? <Text style={[s.text, { marginTop: 14 }]}>{p.description}</Text> : null}
         <Text style={[s.muted, { marginTop: 8 }]}>
           {[p.region, p.countryCode].filter(Boolean).join(", ")}
@@ -80,7 +107,14 @@ export default function MissionProfileScreen() {
         <View style={{ flexDirection: "row", gap: 10, marginTop: 16 }}>
           {manages ? <AppButton label="Manage account" icon="settings-outline" onPress={() => router.push(`/missions/manage/${p.id}` as any)} style={{ flex: 1 }} />
             : <AppButton label={p.isFollowing ? "Following" : "Follow"} icon={p.isFollowing ? "checkmark" : "person-add-outline"} variant={p.isFollowing ? "secondary" : "primary"} loading={busy} onPress={toggleFollow} style={{ flex: 1 }} />}
+          {!manages && p.notifyReady !== false ? (
+            <TouchableOpacity onPress={toggleNotify} disabled={busy} style={{ width: 48, minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: p.notifyPosts ? colors.accentGreen : colors.borderBeige, alignItems: "center", justifyContent: "center" }}
+              accessibilityRole="switch" accessibilityState={{ checked: !!p.notifyPosts }} accessibilityLabel={p.notifyPosts ? "Post notifications on. Turn off" : "Turn on post notifications"}>
+              <Ionicons name={p.notifyPosts ? "notifications" : "notifications-outline"} size={21} color={p.notifyPosts ? colors.accentGreen : colors.textDark} />
+            </TouchableOpacity>
+          ) : null}
         </View>
+        {notice ? <Text style={[s.muted, { marginTop: 8 }]}>{notice}</Text> : null}
 
         <View style={s.tabRow}>
           {(["posts", "projects", "collections"] as const).map((k) => (

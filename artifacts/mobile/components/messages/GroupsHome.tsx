@@ -12,6 +12,7 @@ import { useLayout } from "@/hooks/useLayout";
 import { AppButton } from "@/components/ui";
 import { timeAgo } from "@/lib/timeFormat";
 import { myGroups, myInvitations, type MyCommunity, type MyGroup } from "@/lib/groupsApi";
+import { Avatar } from "@/components/Avatar";
 
 // Groups & Communities — private, member-only spaces. Everything shown here is something the person
 // belongs to (the server never lists a group or community to a non-member). Family and Church appear as
@@ -103,7 +104,8 @@ export default function GroupsHome({ conversations, bottomPad = 90 }: { conversa
             {data.communities.map((cm) => (
               <TouchableOpacity key={`${cm.kind}:${cm.id}`} style={s.community} onPress={() => openCommunity(cm)} accessibilityRole="button"
                 accessibilityLabel={`${cm.name}, ${cm.kind === "community" ? "community" : cm.kind}${cm.myRole !== "member" ? ", you are an administrator" : ""}`}>
-                <View style={s.communityIcon}><GroupKindIcon kind={cm.kind} color={c.primaryGreen} /></View>
+                {cm.photoUrl ? <Avatar photoUrl={cm.photoUrl} name={cm.name} size={44} />
+                  : <View style={s.communityIcon}><GroupKindIcon kind={cm.kind} color={c.primaryGreen} /></View>}
                 <Text style={s.communityName} numberOfLines={2}>{cm.name}</Text>
                 <Text style={s.communityKind}>{cm.kind === "community" ? `${cm.groupIds.length} ${cm.groupIds.length === 1 ? "group" : "groups"}` : cm.kind === "family" ? "Family" : "Church"}</Text>
               </TouchableOpacity>
@@ -151,7 +153,8 @@ export default function GroupsHome({ conversations, bottomPad = 90 }: { conversa
           <TouchableOpacity style={[s.row, sideButtons && { paddingRight: g.kind === "private_group" && showMoreButton ? 84 : 52 }]} onPress={() => router.push(`/messages/${g.id}` as any)} onLongPress={() => setSheetFor(g)}
             accessibilityRole="button" accessibilityLabel={`${g.name ?? "Group"}, ${kindLabel}${unread ? `, ${conv?.unreadCount} unread` : ""}`} accessibilityHint="Long press for options, including Group info and Delete chat"
             accessibilityActions={[{ name: "longpress", label: "Chat options" }]} onAccessibilityAction={() => setSheetFor(g)}>
-            <View style={s.avatar}><GroupKindIcon kind={g.kind} announcements={g.isAnnouncements} color={c.primaryGreen} /></View>
+            {g.photoUrl ? <Avatar photoUrl={g.photoUrl} name={g.name} size={46} />
+              : <View style={s.avatar}><GroupKindIcon kind={g.kind} announcements={g.isAnnouncements} color={c.primaryGreen} /></View>}
             <View style={{ flex: 1, gap: 2 }}>
               <View style={s.line}>
                 {unread ? <View style={s.dot} /> : null}
@@ -165,6 +168,10 @@ export default function GroupsHome({ conversations, bottomPad = 90 }: { conversa
               {unread ? <View style={s.badge}><Text style={s.badgeText}>{(conv?.unreadCount ?? 0) > 99 ? "99+" : conv?.unreadCount}</Text></View> : null}
             </View>
           </TouchableOpacity>
+          {/* Tap the group picture → the group's profile (info). A sibling over the picture, not a button inside the row. */}
+          {groupInfoRoute(g) ? (
+            <TouchableOpacity style={s.avatarTap} onPress={() => router.push(groupInfoRoute(g) as any)} accessibilityRole="button" accessibilityLabel={`${g.name ?? "Group"} profile`} />
+          ) : null}
           {sideButtons ? (
             <View style={s.side}>
               {g.kind === "private_group" ? (
@@ -204,6 +211,7 @@ export default function GroupsHome({ conversations, bottomPad = 90 }: { conversa
 function makeStyles(c: AppColors) {
   return StyleSheet.create({
     side: { position: "absolute", right: 14, top: 0, bottom: 0, flexDirection: "row", alignItems: "center", gap: 12 },
+    avatarTap: { position: "absolute", left: 20, top: 13, width: 46, height: 46, borderRadius: 23 },
     invites: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: c.amber, backgroundColor: c.card },
     invitesText: { flex: 1, fontSize: 13.5, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     actions: { flexDirection: "row", gap: 10 },

@@ -120,11 +120,8 @@ export default function MissionStoryScreen() {
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 40 }}>
         <Text style={styles.title}>{story.title}</Text>
         <View style={styles.metaRow}>
-          {!!story.missionField && (
-            <TouchableOpacity accessibilityRole="button" onPress={() => router.push(`/missions/field/${story.missionField!.slug}` as any)}>
-              <Text style={styles.fieldLink}>{story.missionField.title}, {story.missionField.country}</Text>
-            </TouchableOpacity>
-          )}
+          {/* Mission fields are no longer shown — categories replace them (owner 2026-12-14); the country stays. */}
+          {!!story.missionField?.country && <Text style={styles.fieldLink}>{story.missionField.country}</Text>}
         </View>
         {story.missionFocus.length > 0 && (
           <View style={styles.focusRow}>

@@ -1,31 +1,24 @@
 import { Router } from "express";
 import { supabaseServiceRole as db, verifyCaller } from "../lib/supabase";
 import { requireAdmin, requireRole } from "../middleware/adminAuth";
-import { rightsFoundry } from "../lib/music/rightsFoundry";
-import type { MusicProvider } from "../lib/music/provider";
+import { COLLECTIONS, DAILY_SEARCH_LIMIT, MusicLimitError, blockedIds, musicEnabled as catalogueEnabled, provider, recordTrack, searchCatalogue, seenTrack } from "../lib/music/catalogue";
 
 // P2P Gospel Music API (owner brief 2026-12-12, parts 10–14). Mounted at /music. OFF by default.
 //
 // Switches (environment, names only — never values in code; changing them needs the owner's approval):
-//   MUSIC_ENABLED=true          members may search/preview APPROVED tracks (needs migration 275 + approved tracks)
-//   MUSIC_SYNC_ENABLED=true     licensed sync on publish (also needs the use confirmed in p2p_music_providers)
+//   MUSIC_ENABLED=true          members can search Gospel music, preview it, and add a song to a Reel
 //   RIGHTS_FOUNDRY_API_TOKEN    provider token (server only)
-// Today: no token, no switches → members get {enabled:false}; admin catalogue tools say "not connected".
+//   MUSIC_DAILY_SEARCH_LIMIT    optional, provider searches per member per day (default 60)
 //
-// Rules enforced HERE, not in the app:
-//   • Members only ever receive tracks whose review_status is 'approved' in P2P's own table — a track id that is not
-//     approved is refused even if someone edits the request. Unknown = no.
-//   • Catalogue search against the provider is ADMIN-ONLY (super_admin / admin_content — never Peer Guides or
-//     organisation members), for review; results land as 'pending' and stay invisible until approved.
-//   • No licence is requested when someone opens the picker or plays a preview — only when a post is published with
-//     music, and only if the use is confirmed (p2p_music_providers.permitted_uses) and MUSIC_SYNC_ENABLED is on.
-//   • Signed URLs are passed through, never stored; audio is never downloaded or kept by P2P.
+// Rules enforced HERE, not in the app (owner 2026-12-14: free picking like Instagram, no approval step):
+//   • Members search only inside P2P's Gospel collections (lib/music/catalogue.ts) and never get explicit tracks.
+//   • Admins can remove a song (review_status removed / rejected / restricted): it disappears from search and can't be
+//     added to new posts. Posts already published keep it.
+//   • No licence is requested when someone opens the picker or plays a preview — only when a Reel with music is
+//     published (lib/music/mixer.ts adds the song to the video once; viewers cost nothing).
+//   • Signed URLs are passed through, never stored; the WAV master is streamed into the mix and never kept.
 
 const router = Router();
-const PROVIDERS: Record<string, MusicProvider> = { rights_foundry: rightsFoundry };
-const provider = PROVIDERS.rights_foundry;
-const musicEnabled = () => process.env.MUSIC_ENABLED === "true";
-const syncEnabled = () => process.env.MUSIC_SYNC_ENABLED === "true";
 const musicAdmin = [requireAdmin, requireRole("super_admin", "admin_content")] as const;
 
 const tablesMissing = (e: any) => !!e && (e.code === "42P01" || /relation .* does not exist|Could not find the table/i.test(e.message ?? ""));
@@ -34,46 +27,58 @@ async function logUsage(kind: string, userId: string | null, extra: Record<strin
   try { await db.from("p2p_music_usage_events").insert({ provider: provider.key, kind, user_id: userId, ...extra }); } catch { /* usage log is best-effort */ }
 }
 
+const MUSIC_ADMIN_ROLES = new Set(["super_admin", "admin_content"]);
+async function canRemoveSongs(userId: string) {
+  const { data } = await db.from("p2p_profiles").select("role").eq("id", userId).maybeSingle();
+  return MUSIC_ADMIN_ROLES.has(String(data?.role ?? ""));
+}
+
 // ── Members ───────────────────────────────────────────────────────────────────────────────────────────────────
+// Free picking (owner 2026-12-14): any Gospel song from the collections in lib/music/catalogue.ts, no approval step.
 router.get("/status", async (req, res) => {
   const userId = await verifyCaller(req);
   if (!userId) return res.status(401).json({ error: "Sign in required." });
-  return res.json({ enabled: musicEnabled() && provider.configured(), syncEnabled: musicEnabled() && syncEnabled() });
+  return res.json({
+    enabled: catalogueEnabled(), syncEnabled: catalogueEnabled(),
+    collections: COLLECTIONS.map((c) => ({ key: c.key, label: c.label, about: c.about })),
+    dailySearchLimit: DAILY_SEARCH_LIMIT,
+    canRemoveSongs: await canRemoveSongs(userId),
+  });
 });
 
-// Approved Gospel catalogue only (P2P's table), searchable by title / artist / P2P category.
-router.get("/tracks", async (req, res) => {
+// Search inside one Gospel collection. Previews come back as short-lived links (played only when the member taps).
+router.get("/search", async (req, res) => {
   const userId = await verifyCaller(req);
   if (!userId) return res.status(401).json({ error: "Sign in required." });
-  if (!musicEnabled()) return res.status(503).json({ error: "Gospel music is not available yet.", enabled: false });
-  const q = String(req.query.q ?? "").trim().slice(0, 100);
-  const category = String(req.query.category ?? "").trim();
-  let query = db.from("p2p_music_tracks").select("id,title,artist,album,duration_seconds,p2p_categories,language")
-    .eq("review_status", "approved").order("title").limit(50);
-  if (q) query = query.or(`title.ilike.%${q.replace(/[%,()]/g, " ")}%,artist.ilike.%${q.replace(/[%,()]/g, " ")}%`);
-  if (category) query = query.contains("p2p_categories", [category]);
-  const { data, error } = await query;
-  if (tablesMissing(error)) return res.status(503).json({ error: "Gospel music is not available yet.", enabled: false });
-  if (error) return res.status(500).json({ error: "Could not load music." });
-  void logUsage("search", userId);
-  return res.json({ tracks: data ?? [] });
-});
-
-// A preview the member asked for (tap to play) — approved tracks only; the signed link is not stored.
-router.get("/tracks/:id/preview", async (req, res) => {
-  const userId = await verifyCaller(req);
-  if (!userId) return res.status(401).json({ error: "Sign in required." });
-  if (!musicEnabled() || !provider.configured()) return res.status(503).json({ error: "Gospel music is not available yet." });
-  const { data: t, error } = await db.from("p2p_music_tracks").select("id,provider,provider_track_id,review_status").eq("id", req.params.id).maybeSingle();
-  if (error || !t || t.review_status !== "approved") return res.status(404).json({ error: "This track can't be used." });
+  if (!catalogueEnabled()) return res.status(503).json({ error: "Gospel music is not available yet.", enabled: false });
+  const page = Math.min(20, Math.max(1, Number(req.query.page) || 1));
   try {
-    const p = await provider.getPreview(t.provider_track_id);
-    if (!p) return res.status(404).json({ error: "No preview for this track." });
-    void logUsage("preview", userId, { track_id: t.id });
+    const r = await searchCatalogue(userId, String(req.query.collection ?? "gospel"), String(req.query.q ?? ""), page);
+    if (!r.cached) void logUsage("search", userId, { credits: page === 1 ? 2 : 1, detail: { collection: r.collection, q: String(req.query.q ?? "").slice(0, 100) || null, page } });
+    res.setHeader("Cache-Control", "private, no-store");
+    return res.json(r);
+  } catch (e: any) {
+    if (e instanceof MusicLimitError) return res.status(429).json({ error: e.message });
+    void logUsage("error", userId, { detail: { op: "search", status: e.status ?? null } });
+    return res.status(502).json({ error: "Music couldn't load right now. Please try again." });
+  }
+});
+
+// A fresh preview link when the one from the search has expired (one track lookup = 1 credit). Not stored.
+router.get("/preview/:trackId", async (req, res) => {
+  const userId = await verifyCaller(req);
+  if (!userId) return res.status(401).json({ error: "Sign in required." });
+  if (!catalogueEnabled()) return res.status(503).json({ error: "Gospel music is not available yet." });
+  const id = String(req.params.trackId);
+  if (!/^\d{1,12}$/.test(id) || (await blockedIds([id])).size) return res.status(404).json({ error: "This song can't be used." });
+  try {
+    const p = await provider.getPreview(id);
+    if (!p) return res.status(404).json({ error: "No preview for this song." });
+    void logUsage("track_detail", userId, { credits: 1, detail: { providerTrackId: id, for: "preview" } });
     res.setHeader("Cache-Control", "private, no-store");
     return res.json({ url: p.url, expiresInSeconds: p.expiresInSeconds });
   } catch (e: any) {
-    void logUsage("error", userId, { track_id: t.id, detail: { op: "preview", status: e.status ?? null } });
+    void logUsage("error", userId, { detail: { op: "preview", status: e.status ?? null } });
     return res.status(502).json({ error: "The preview couldn't load right now." });
   }
 });
@@ -87,7 +92,7 @@ router.get("/admin/status", ...musicAdmin, async (_req, res) => {
   const { data: row, error } = await db.from("p2p_music_providers").select("*").eq("key", provider.key).maybeSingle();
   return res.json({
     provider: provider.name, configured, reachable: health.ok, credits,
-    switches: { MUSIC_ENABLED: musicEnabled(), MUSIC_SYNC_ENABLED: syncEnabled() },
+    switches: { MUSIC_ENABLED: process.env.MUSIC_ENABLED === "true" },
     record: tablesMissing(error) ? null : row, migration275: !tablesMissing(error),
   });
 });
@@ -137,9 +142,27 @@ router.post("/admin/tracks/:id/review", ...musicAdmin, async (req, res) => {
   return res.json({ ok: true });
 });
 
-// Licensed sync is deliberately NOT exposed as a route yet. It belongs inside "publish a mission post with music"
-// (Missions network, migration 274) and will only run when: the track is approved, MUSIC_SYNC_ENABLED is on, and the
-// needed use (personal_sync / commercial_sync for church, ministry or organisation accounts) is listed in
-// p2p_music_providers.permitted_uses — confirmed in writing by the provider. See docs/music/rights-foundry-phase-a.md.
+// Remove a song straight from the picker (super_admin / admin_content). It disappears from search for everyone and
+// can't be added to new posts; posts already published keep it. Undo: POST /admin/tracks/:id/review {status:"pending"}.
+router.post("/admin/remove-song", ...musicAdmin, async (req, res) => {
+  const id = String(req.body?.trackId ?? "");
+  if (!/^\d{1,12}$/.test(id)) return res.status(400).json({ error: "Unknown song." });
+  const actor = (req as any).adminUserId ?? null;
+  try {
+    const track = seenTrack(id) ?? (await provider.getTrack(id));
+    if (!track) return res.status(404).json({ error: "Song not found." });
+    const rowId = await recordTrack(track);
+    if (!rowId) return res.status(500).json({ error: "Could not record the song." });
+    const { data: before } = await db.from("p2p_music_tracks").select("review_status").eq("id", rowId).maybeSingle();
+    const note = typeof req.body?.note === "string" && req.body.note.trim() ? req.body.note.trim().slice(0, 300) : "Removed from the picker";
+    await db.from("p2p_music_tracks").update({ review_status: "removed", review_note: note, reviewed_by: actor, reviewed_at: new Date().toISOString() }).eq("id", rowId);
+    await db.from("p2p_music_review_log").insert({ track_id: rowId, from_status: before?.review_status ?? null, to_status: "removed", note, actor_id: actor });
+    return res.json({ ok: true });
+  } catch (e: any) {
+    return res.status(502).json({ error: e.message || "Could not remove the song." });
+  }
+});
+
+// Licensed sync is not a route: it happens inside publishing a Reel with music (lib/music/mixer.ts).
 
 export default router;

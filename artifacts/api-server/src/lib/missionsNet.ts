@@ -140,7 +140,8 @@ export async function hydratePosts(userId: string, posts: any[]) {
     authorIds.length ? db.from("p2p_profiles").select("id,full_name").in("id", authorIds) : Promise.resolve({ data: [] as any[] }),
     myAccounts(userId),
   ]);
-  const signed = await signPaths([...(media.data ?? []).map((m) => m.storage_path), ...(profiles.data ?? []).map((p) => p.logo_path).filter(Boolean)]);
+  const audioPaths = posts.map((p) => (p.music?.status === "ready" ? p.music.audioPath : null)).filter((x): x is string => typeof x === "string");
+  const signed = await signPaths([...audioPaths, ...(media.data ?? []).map((m) => m.storage_path), ...(profiles.data ?? []).map((p) => p.logo_path).filter(Boolean)]);
   const prof = new Map((profiles.data ?? []).map((p) => [p.id, publicProfile(p, signed)]));
   const proj = new Map((projects.data ?? []).map((p: any) => [p.id, p.title]));
   const auth = new Map((authors.data ?? []).map((a: any) => [a.id, a.full_name]));
@@ -163,6 +164,45 @@ export async function hydratePosts(userId: string, posts: any[]) {
       commentCount: (comments.data ?? []).filter((c) => c.post_id === p.id).length,
       saved: (saves.data ?? []).some((s) => s.post_id === p.id),
       canManage: manages,
+      // Map location (migration 279): only the PUBLIC point; the chosen point (geo_lat/lng) never leaves the server.
+      location: typeof p.public_lat === "number" && typeof p.public_lng === "number" && !p.map_hidden_at
+        ? { lat: p.public_lat, lng: p.public_lng, label: p.location_label ?? null, approximate: p.location_visibility !== "exact" }
+        : null,
+      locationVisibility: manages ? p.location_visibility ?? null : undefined,
+      locationLabel: manages ? p.location_label ?? null : undefined,
+      // Gospel music (lib/music/mixer.ts): everyone sees the song once it is in the video; the account's managers
+      // also see "adding…" / "couldn't be added".
+      music: p.music && (p.music.status === "ready" || manages)
+        ? { title: p.music.title ?? null, artist: p.music.artist ?? null, status: p.music.status ?? null,
+            // Photo posts: the one-minute song clip the app plays while the post is on screen.
+            audioUrl: p.music.status === "ready" && p.music.audioPath ? signed.get(p.music.audioPath) ?? null : null,
+            hasExport: manages ? !!p.music.exportPath : undefined }
+        : null,
     };
   });
+}
+
+/**
+ * "Turn on post notifications" (migration 278, owner 2026-12-14): tell followers who asked to be notified that an
+ * account posted. Only for posts everyone or followers may see; never the people who manage the account. A post
+ * with music is announced when the song is in the video (lib/music/mixer.ts), so nobody opens it half-finished.
+ * Sent once per post (activity log is the record). Before 278 is applied the column is missing → silently nothing.
+ */
+export async function notifyNewPost(postId: string) {
+  try {
+    const { data: p } = await db.from("p2p_mission_posts").select("id,profile_id,kind,caption,visibility,status").eq("id", postId).maybeSingle();
+    if (!p || p.status !== "published" || !["public", "followers"].includes(p.visibility)) return;
+    const { data: already } = await db.from("p2p_mission_profile_activity").select("id").eq("profile_id", p.profile_id).eq("action", "followers_notified").eq("post_id", postId).limit(1);
+    if (already?.length) return;
+    const { data: fans, error } = await db.from("p2p_mission_follows").select("follower_id").eq("profile_id", p.profile_id).eq("notify_posts", true);
+    if (error || !fans?.length) return;
+    const managers = new Set(await accountDeciders(p.profile_id));
+    const to = fans.map((f) => f.follower_id).filter((u) => !managers.has(u));
+    if (!to.length) return;
+    const { data: prof } = await db.from("p2p_mission_profiles").select("name").eq("id", p.profile_id).maybeSingle();
+    const what = p.kind === "reel" ? "a new Reel" : p.kind === "photo" ? "new photos" : "an update";
+    const snippet = (p.caption ?? "").replace(/\s+/g, " ").trim().slice(0, 90);
+    await notify(to, `${prof?.name ?? "A mission"} shared ${what}`, snippet || "Tap to see it.", "mission_new_post", { postId: p.id, profileId: p.profile_id });
+    await db.from("p2p_mission_profile_activity").insert({ profile_id: p.profile_id, actor_id: null, action: "followers_notified", post_id: p.id, detail: { count: to.length } });
+  } catch { /* notifications never block publishing */ }
 }

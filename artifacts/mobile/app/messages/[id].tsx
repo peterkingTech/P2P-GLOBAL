@@ -369,6 +369,7 @@ export default function ChatScreen() {
   const [isDirect, setIsDirect] = useState(false);
   const [otherUserId, setOtherUserId] = useState<string | null>(null);
   const [isPrivateGroup, setIsPrivateGroup] = useState(false);
+  const [groupPhotoUrl, setGroupPhotoUrl] = useState<string | null>(null);
   const [otherUserPhotoUrl, setOtherUserPhotoUrl] = useState<string | null>(null);
   const [otherUserUsername, setOtherUserUsername] = useState<string | null>(null);
   const [otherUserVerified, setOtherUserVerified] = useState(false);
@@ -568,8 +569,9 @@ export default function ChatScreen() {
       setTitle(conv?.name ?? "Group chat");
       setOtherUserOfficialType(null);
       // Separate, error-tolerant read so the chat still loads where the column isn't readable.
-      const { data: kind } = await supabase.from("p2p_conversations").select("conversation_type").eq("id", id).maybeSingle();
+      const { data: kind } = await supabase.from("p2p_conversations").select("conversation_type, photo_url").eq("id", id).maybeSingle();
       setIsPrivateGroup((kind as any)?.conversation_type === "private_group");
+      setGroupPhotoUrl((kind as any)?.photo_url ?? null);
     }
 
     // Clear chat / Delete chat for me (migration 271): messages from before that moment aren't shown to me again —
@@ -1281,10 +1283,13 @@ export default function ChatScreen() {
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
             style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8 }}
-            disabled={!isDirect || !otherUserUsername}
-            onPress={() => openProfile(otherUserUsername)}
+            disabled={isPrivateGroup ? false : !isDirect || !otherUserUsername}
+            onPress={() => (isPrivateGroup && !isDirect ? router.push(`/groups/${id}` as any) : openProfile(otherUserUsername))}
+            accessibilityLabel={isPrivateGroup && !isDirect ? `${title} — group profile` : undefined}
           >
             {isDirect && <Avatar photoUrl={otherUserPhotoUrl} name={title} size={32} />}
+            {/* Group picture (owner 2026-12-12) — tapping it (or the name) opens the group's profile. */}
+            {!isDirect && isPrivateGroup && <Avatar photoUrl={groupPhotoUrl} name={title} size={32} fallbackIcon="people" />}
             <View style={{ flexShrink: 1 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>

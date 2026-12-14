@@ -62,7 +62,7 @@ router.get("/:kind/:id", async (req, res) => {
   if (!t) return res.status(404).json({ error: "Not found." });
   const [likes, comments] = await Promise.all([
     db.from("p2p_mission_likes").select("user_id").eq(col(t), t.id),
-    db.from("p2p_mission_comments").select("id,body,created_at,user_id, author:p2p_profiles!p2p_mission_comments_user_id_fkey ( full_name, photo_url )").eq(col(t), t.id).is("removed_at", null).order("created_at", { ascending: true }).limit(500),
+    db.from("p2p_mission_comments").select("id,body,created_at,user_id, author:p2p_profiles!p2p_mission_comments_user_id_fkey ( full_name, photo_url, username )").eq(col(t), t.id).is("removed_at", null).order("created_at", { ascending: true }).limit(500),
   ]);
   if (missing(likes.error) || missing(comments.error)) return res.json({ enabled: false });
   if (likes.error || comments.error) return res.status(500).json({ error: "Could not load." });
@@ -75,7 +75,7 @@ router.get("/:kind/:id", async (req, res) => {
     iLike: (likes.data ?? []).some((l: any) => l.user_id === user),
     comments: (comments.data ?? []).map((c: any) => {
       const mine = (cl ?? []).filter((x: any) => x.comment_id === c.id);
-      return { id: c.id, body: c.body, createdAt: c.created_at, authorName: c.author?.full_name || "A believer", authorPhoto: c.author?.photo_url ?? null,
+      return { id: c.id, body: c.body, createdAt: c.created_at, authorName: c.author?.full_name || "A believer", authorPhoto: c.author?.photo_url ?? null, authorUsername: c.author?.username ?? null,
         isMine: c.user_id === user, canRemove: c.user_id === user || moderates, likeCount: mine.length, iLike: mine.some((x: any) => x.user_id === user) };
     }),
   });

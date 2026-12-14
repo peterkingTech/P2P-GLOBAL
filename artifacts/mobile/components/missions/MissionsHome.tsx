@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo, useRef, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, ActivityIndicator, TextInput, useWindowDimensions } from "react-native";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, ActivityIndicator, TextInput, useWindowDimensions, Dimensions } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -9,8 +9,9 @@ import { useLayout, centeredMaxWidth } from "@/hooks/useLayout";
 import { useTheme } from "@/contexts/ThemeContext";
 import type { AppColors } from "@/constants/themes";
 import { withAlpha } from "@/lib/colorUtils";
-import { getMissionStories, getMissionFields, getSavedMissionStories, type MissionStory, type MissionField } from "@/lib/missionsApi";
-import { MISSION_CATEGORIES } from "@/lib/missionCategories";
+import { getMissionStories, getSavedMissionStories, type MissionStory } from "@/lib/missionsApi";
+import { findCategory } from "@/lib/missionCategories";
+import { CategoryDropdown } from "@/components/missions/CategoryDropdown";
 import {
   getFeed, getCounts, getMyAccounts, getMyPosts, getMyProjects, getMyCollaborations, getMySaved, getInvitations, searchAccounts,
   ACCOUNT_KIND_LABEL, type MissionAccount, type MissionPost, type ProjectSummary, type SocialKind,
@@ -48,7 +49,6 @@ export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlo
   const [items, setItems] = useState<FeedItem[]>([]);
   const [following, setFollowing] = useState<FeedItem[]>([]);
   const [stories, setStories] = useState<MissionStory[]>([]);
-  const [fields, setFields] = useState<MissionField[]>([]);
   const [accounts, setAccounts] = useState<MissionAccount[]>([]);
   const [invites, setInvites] = useState(0);
   const [mine, setMine] = useState<{ posts: FeedItem[]; drafts: FeedItem[]; saved: FeedItem[]; projects: ProjectSummary[]; collabProjects: ProjectSummary[]; collabPosts: FeedItem[] }>({ posts: [], drafts: [], saved: [], projects: [], collabProjects: [], collabPosts: [] });
@@ -69,15 +69,15 @@ export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlo
   const load = useCallback(async () => {
     setFailed(false);
     try {
-      const [st, fl, sv, feed, fol, acc, inv] = await Promise.all([
-        getMissionStories({ limit: 30 }), getMissionFields(), getSavedMissionStories().catch(() => []),
+      // Mission fields are no longer shown — categories replace them (owner 2026-12-14). The data is kept.
+      const [st, sv, feed, fol, acc, inv] = await Promise.all([
+        getMissionStories({ limit: 30 }), getSavedMissionStories().catch(() => []),
         getFeed("forYou").catch(() => ({ posts: [] as MissionPost[] })), getFeed("following").catch(() => ({ posts: [] as MissionPost[] })),
         getMyAccounts().catch(() => ({ accounts: [] as MissionAccount[], pendingAdminInvites: 0 })), getInvitations().catch(() => null),
       ]);
       const savedStoryIds = new Set(sv.map((x) => x.story?.id).filter((x): x is string => !!x));
       const storyItems = await withStoryCounts(st.stories, savedStoryIds);
       setStories(st.stories);
-      setFields(fl);
       setItems([...feed.posts.map(postItem), ...storyItems].sort((a, b) => (feedItemDate(b) ?? "").localeCompare(feedItemDate(a) ?? "")));
       setFollowing(fol.posts.map(postItem));
       setAccounts(acc.accounts);
@@ -113,10 +113,14 @@ export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlo
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const cat = MISSION_CATEGORIES.find((c) => c.key === category);
+    const cat = findCategory(category);
+    const customWords = !cat && category ? category.trim().toLowerCase() : "";
     return items.filter((i) => {
       const text = i.type === "post" ? [i.post.caption, i.post.account?.name, i.post.placeLabel].join(" ") : [i.story.title, i.story.summary, i.story.missionField?.title, i.story.missionField?.country].join(" ");
-      const inCat = !cat || (i.type === "post" ? i.post.category === cat.key : i.story.missionFocus?.some((f) => cat.focusTags.includes(f)));
+      // Listed category: exact match (posts) or focus tags (stories). Custom: same custom category, or its words in the text.
+      const inCat = !category || (cat
+        ? (i.type === "post" ? i.post.category === cat.key : i.story.missionFocus?.some((f) => cat.focusTags.includes(f)))
+        : (i.type === "post" && (i.post.category ?? "").trim().toLowerCase() === customWords) || text.toLowerCase().includes(customWords));
       return inCat && (!q || text.toLowerCase().includes(q));
     });
   }, [items, query, category]);
@@ -126,9 +130,42 @@ export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlo
     else setFoundAccounts([]);
   }, []);
 
+  // Autoplay (owner 2026-12-14): the card most on screen plays; scrolling on hands over to the next one.
+  const cardRefs = useRef(new Map<string, View>());
+  const [activeKey, setActiveKey] = useState<string | null>(null);
+  const lastCheck = useRef(0);
+  const pickActive = useCallback(() => {
+    const winH = Dimensions.get("window").height;
+    let best: { key: string; seen: number } | null = null;
+    let pending = cardRefs.current.size;
+    if (!pending) { setActiveKey(null); return; }
+    for (const [key, view] of cardRefs.current) {
+      view.measureInWindow((_x, y, _w, h) => {
+        const seen = h > 0 ? Math.max(0, Math.min(winH, y + h) - Math.max(0, y)) / Math.min(h, winH) : 0;
+        if (seen >= 0.55 && (!best || seen > best.seen)) best = { key, seen };
+        if (--pending === 0) setActiveKey(best ? (best as { key: string }).key : null);
+      });
+    }
+  }, []);
+  const onScroll = useCallback(() => {
+    const now = Date.now();
+    if (now - lastCheck.current < 120) return;
+    lastCheck.current = now;
+    pickActive();
+  }, [pickActive]);
+  useEffect(() => { const h = setTimeout(pickActive, 400); return () => clearTimeout(h); }, [area, feedTab, items, following, loading, pickActive]);
+  useFocusEffect(useCallback(() => () => setActiveKey(null), [])); // leaving the screen stops playback
+
   const cards = (list: FeedItem[]) => (
     <View style={{ gap: 16 }}>
-      {list.map((i) => <MissionCard key={feedItemKey(i)} item={i} width={cardW} onComments={(k, id) => setComments({ kind: k, id })} onShare={setSharing} onPlay={play} onChange={replace} />)}
+      {list.map((i) => {
+        const key = feedItemKey(i);
+        return (
+          <View key={key} collapsable={false} ref={(v) => { if (v) cardRefs.current.set(key, v); else cardRefs.current.delete(key); }}>
+            <MissionCard item={i} width={cardW} active={activeKey === key} onComments={(k, id) => setComments({ kind: k, id })} onShare={setSharing} onPlay={play} onChange={replace} />
+          </View>
+        );
+      })}
     </View>
   );
   const Empty = ({ icon, title, text, action, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string; action?: string; onPress?: () => void }) => (
@@ -178,7 +215,7 @@ export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlo
             </TouchableOpacity>
           ))}
         </View>
-        <ScrollView ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 100, alignItems: "center" }} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scrollRef} onScroll={onScroll} onMomentumScrollEnd={pickActive} scrollEventThrottle={64} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 100, alignItems: "center" }} keyboardShouldPersistTaps="handled">
           <View style={{ width: cardW }}>
           {loading ? <ActivityIndicator color={colors.accentGreen} style={{ marginTop: 40 }} /> : failed ? (
             <Empty icon="cloud-offline-outline" title={t("missions.v2.loadFailedTitle")} text={t("missions.v2.loadFailed")} action="Try again" onPress={() => { setLoading(true); void load(); }} />
@@ -225,24 +262,7 @@ export default function MissionsHome({ topSlot, reselectKey = "more" }: { topSlo
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
               </TouchableOpacity>
-              <Text style={s.heading}>{t("missions.v2.categories")}</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-                <Chip on={!category} label={t("missions.v2.all")} onPress={() => setCategory(null)} />
-                {MISSION_CATEGORIES.map((c) => <Chip key={c.key} on={category === c.key} label={t(`missions.v2.cat.${c.key}`, c.label)} icon={c.icon} onPress={() => setCategory(c.key)} />)}
-              </ScrollView>
-              {fields.length ? (
-                <>
-                  <Text style={s.heading}>{t("missions.v2.fields")}</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-                    {fields.map((f) => (
-                      <TouchableOpacity key={f.id} style={s.field} onPress={() => router.push(`/missions/field/${f.slug}` as any)} accessibilityRole="button">
-                        <Text style={s.rowTitle} numberOfLines={2}>{f.title}</Text>
-                        <Text style={s.rowMeta}>{[f.country, f.region].filter(Boolean).join(" · ")}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </ScrollView>
-                </>
-              ) : null}
+              <CategoryDropdown label={t("missions.v2.categories")} value={category} onChange={setCategory} allowAll marginTop={20} placeholder={t("missions.v2.all")} />
               <Text style={s.heading}>Posts and stories</Text>
               {filtered.length ? cards(filtered) : <Text style={s.rowMeta}>{t("missions.v2.noMatches")}</Text>}
               <View style={s.links}>

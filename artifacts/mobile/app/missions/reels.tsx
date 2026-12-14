@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { getMissionStories, getMissionMediaSignedUrl, getSavedMissionStories } from "@/lib/missionsApi";
 import { getFeed, getCounts, like, savePost } from "@/lib/missionsNetApi";
 import { saveMissionStory, unsaveMissionStory } from "@/lib/missionsApi";
-import { categoryForFocus, MISSION_CATEGORIES } from "@/lib/missionCategories";
+import { categoryForFocus, categoryLabel } from "@/lib/missionCategories";
 import { MISSIONS_ROUTE } from "@/lib/moreRoutes";
 import CommentsSheet from "@/components/missions/CommentsSheet";
 import MissionShareSheet from "@/components/missions/MissionShareSheet";
@@ -28,6 +28,7 @@ function ReelView({ reel, active, height, muted, onToggleMute, onLike, onComment
   reel: Reel; active: boolean; height: number; muted: boolean; onToggleMute: () => void; onLike: () => void; onComments: () => void; onShare: () => void; onSave: () => void;
 }) {
   const { t } = useTranslation();
+  const router = useRouter();
   const [url, setUrl] = useState<string | null>(reel.videoUrl ?? null);
   const [paused, setPaused] = useState(false);
   useEffect(() => { if (active && !url && reel.videoPath) getMissionMediaSignedUrl(reel.videoPath).then(setUrl).catch(() => {}); }, [active, url, reel.videoPath]);
@@ -67,11 +68,11 @@ function ReelView({ reel, active, height, muted, onToggleMute, onLike, onComment
         </TouchableOpacity>
       </View>
       <View style={styles.caption} pointerEvents="box-none">
-        <Text style={styles.who}>{reel.who}{reel.place ? ` · ${reel.place}` : ""}</Text>
+        <Text style={styles.who} onPress={reel.type === "post" && reel.post.account ? () => router.push(`/missions/profile/${reel.post.account!.id}` as any) : undefined}>{reel.who}{reel.place ? ` · ${reel.place}` : ""}</Text>
         {reel.category ? <Text style={styles.cat}>{reel.category}</Text> : null}
         {reel.title ? <Text style={styles.title} numberOfLines={2}>{reel.title}</Text> : null}
         {reel.caption ? <Text style={styles.summary} numberOfLines={3}>{reel.caption}</Text> : null}
-        <View style={styles.audioRow}><Ionicons name="musical-note" size={13} color={OVER} /><Text style={styles.audio}>{t("missions.v2.originalAudio")}</Text></View>
+        <View style={styles.audioRow}><Ionicons name="musical-note" size={13} color={OVER} /><Text style={styles.audio} numberOfLines={1}>{reel.type === "post" && reel.post.music?.status === "ready" ? [reel.post.music.title, reel.post.music.artist].filter(Boolean).join(" · ") : t("missions.v2.originalAudio")}</Text></View>
       </View>
     </View>
   );
@@ -105,7 +106,7 @@ export default function MissionReelsScreen() {
         const fromPosts: Reel[] = feed.posts.filter((p) => p.kind === "reel" && p.media[0]?.type === "video").map((p) => ({
           type: "post", post: p, likeCount: p.likeCount, iLike: p.iLike, commentCount: p.commentCount, saved: p.saved,
           videoUrl: p.media[0].url, trimStart: p.media[0].trimStart ?? null, trimEnd: p.media[0].trimEnd ?? null,
-          title: "", who: p.account?.name ?? "P2P Missions", caption: p.caption, category: MISSION_CATEGORIES.find((c) => c.key === p.category)?.label ?? null, place: p.placeLabel ?? p.countryCode,
+          title: "", who: p.account?.name ?? "P2P Missions", caption: p.caption, category: categoryLabel(p.category), place: p.placeLabel ?? p.countryCode,
         }));
         const all = [...fromPosts, ...fromStories].sort((a, b) => ((b.type === "post" ? b.post.publishedAt : b.story.publishedAt) ?? "").localeCompare((a.type === "post" ? a.post.publishedAt : a.story.publishedAt) ?? ""));
         const i = Math.max(0, all.findIndex((r) => feedItemKey(r) === start));

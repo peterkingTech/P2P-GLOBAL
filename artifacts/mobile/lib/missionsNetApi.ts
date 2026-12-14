@@ -17,6 +17,11 @@ export interface MissionPost {
   commentsEnabled: boolean; createdAt: string; publishedAt: string | null; account: MissionAccount | null; publishedBy: string | null;
   project: { id: string; title: string | null } | null; collaborators: (MissionAccount & { status: "accepted" | "invited" })[];
   media: PostMedia[]; likeCount: number; iLike: boolean; commentCount: number; saved: boolean; canManage: boolean;
+  /** Gospel music in the video. status: ready (in the video) · queued/processing (being added) · failed · draft. */
+  /** Public map point (never the chosen point). Managers also get the visibility and label. */
+  location?: { lat: number; lng: number; label: string | null; approximate: boolean } | null;
+  locationVisibility?: string | null; locationLabel?: string | null;
+  music?: { title: string | null; artist: string | null; status: "draft" | "queued" | "processing" | "ready" | "failed" | null; audioUrl?: string | null; hasExport?: boolean } | null;
 }
 export interface ProjectSummary { id: string; title: string; status: string; visibility?: string; category?: string | null; region?: string | null; countryCode?: string | null; role?: string; memberStatus?: string; canPublish?: boolean; profileId?: string }
 
@@ -27,10 +32,16 @@ const net = (p: string, init?: RequestInit) => apiRequest<any>(`/missions/net${p
 export const getMyAccounts = (): Promise<{ ready: boolean; accounts: MissionAccount[]; pendingAdminInvites: number }> => net("/me/accounts");
 export const getMyChurches = (): Promise<{ churches: { id: string; name: string; place: string; verified: boolean; alreadyLinked: boolean }[] }> => net("/me/churches");
 export const createAccount = (b: { kind: AccountKind; name?: string; description?: string; focus?: string[]; countryCode?: string; region?: string; website?: string; churchId?: string; allowCollabInvites?: boolean }) => net("/profiles", { method: "POST", ...j(b) }) as Promise<{ id: string }>;
-export const getAccount = (id: string): Promise<{ profile: MissionAccount & { myRole: string | null; isFollowing: boolean; followers: number }; posts: MissionPost[]; projects: ProjectSummary[] }> => net(`/profiles/${id}`);
+export const getAccount = (id: string): Promise<{ profile: MissionAccount & { myRole: string | null; isFollowing: boolean; followers: number; notifyPosts?: boolean; notifyReady?: boolean }; posts: MissionPost[]; projects: ProjectSummary[] }> => net(`/profiles/${id}`);
 export const updateAccount = (id: string, b: Record<string, unknown>) => net(`/profiles/${id}`, { method: "PATCH", ...j(b) });
 export const requestVerification = (id: string) => net(`/profiles/${id}/request-verification`, { method: "POST" });
 export const followAccount = (id: string, on: boolean) => net(`/profiles/${id}/follow`, { method: "POST", ...j({ on }) });
+/** "Turn on post notifications" for an account (turning on also follows). Needs migration 278. */
+export const setPostNotifications = (id: string, on: boolean) => net(`/profiles/${id}/notify`, { method: "POST", ...j({ on }) });
+/** Public projects shown on the Missions map (country / region only). */
+export const getMissionMap = (): Promise<{ ready: boolean; projects: { id: string; title: string; category: string | null; region: string | null; countryCode: string | null; status: string; account: { id: string; name: string } }[] }> => net("/map");
+/** Owner/administrators: a download link for the Reel file (with music: Rights Foundry Export Sync, made once per post). */
+export const exportPostVideo = (id: string): Promise<{ url: string; fileName: string; withMusic: boolean; creditsUsed: number }> => net(`/posts/${id}/export`, { method: "POST", ...j({}) });
 export const searchAccounts = (q: string, forCollab = false): Promise<{ profiles: MissionAccount[] }> => net(`/profiles/search?q=${encodeURIComponent(q)}${forCollab ? "&forCollab=1" : ""}`);
 export const getDashboard = (id: string) => net(`/profiles/${id}/dashboard`);
 export const getActivity = (id: string): Promise<{ activity: { id: string; action: string; at: string; actor: string | null; subject: string | null; postId: string | null; projectId: string | null }[] }> => net(`/profiles/${id}/activity`);
@@ -40,7 +51,7 @@ export const inviteAdmin = (id: string, user: string) => net(`/profiles/${id}/ad
 export const respondAdminInvite = (id: string, accept: boolean) => net(`/profiles/${id}/admins/respond`, { method: "POST", ...j({ accept }) });
 export const removeAdmin = (id: string, userId: string) => net(`/profiles/${id}/admins/${userId}`, { method: "DELETE" });
 // Posts
-export const createPost = (b: { profileId: string; kind: string; caption?: string; category?: string | null; projectId?: string | null; countryCode?: string | null; placeLabel?: string; visibility: string; commentsEnabled: boolean; media: { path: string; mediaType: "image" | "video"; width?: number; height?: number; durationSeconds?: number; trimStartSeconds?: number; trimEndSeconds?: number }[]; publish: boolean; collaboratorIds: string[] }) =>
+export const createPost = (b: { profileId: string; kind: string; caption?: string; category?: string | null; projectId?: string | null; countryCode?: string | null; placeLabel?: string; visibility: string; commentsEnabled: boolean; media: { path: string; mediaType: "image" | "video"; width?: number; height?: number; durationSeconds?: number; trimStartSeconds?: number; trimEndSeconds?: number }[]; publish: boolean; collaboratorIds: string[]; location?: import("@/lib/missionsMapApi").ChosenLocation | null; music?: { trackId: string; startSeconds: number; musicVolume: number; originalVolume: number } | null }) =>
   net("/posts", { method: "POST", ...j(b) }) as Promise<{ id: string; status: string; invited: number }>;
 export const getPost = (id: string): Promise<{ post: MissionPost }> => net(`/posts/${id}`);
 export const updatePost = (id: string, b: Record<string, unknown>) => net(`/posts/${id}`, { method: "PATCH", ...j(b) });
@@ -55,7 +66,7 @@ export const getMyPosts = (status: "published" | "draft" | "archived", profileId
 export const getMySaved = (): Promise<{ posts: MissionPost[] }> => net("/me/saved");
 export const getInvitations = (): Promise<{ adminInvites: { profileId: string; accountName: string; at: string }[]; collabInvites: { postId: string; forProfileId: string; forAccountName: string; at: string; post: MissionPost | null }[]; projectInvites: { projectId: string; title: string; role: string; canPublish: boolean; at: string }[] }> => net("/me/invitations");
 // Projects
-export const createProject = (b: { profileId: string; title: string; description?: string; category?: string | null; countryCode?: string | null; region?: string; visibility: string; showOnMap: boolean }) => net("/projects", { method: "POST", ...j(b) }) as Promise<{ id: string }>;
+export const createProject = (b: { profileId: string; title: string; description?: string; category?: string | null; countryCode?: string | null; region?: string; visibility: string; showOnMap: boolean; location?: import("@/lib/missionsMapApi").ChosenLocation | null }) => net("/projects", { method: "POST", ...j(b) }) as Promise<{ id: string }>;
 export const getProject = (id: string) => net(`/projects/${id}`);
 export const updateProject = (id: string, b: Record<string, unknown>) => net(`/projects/${id}`, { method: "PATCH", ...j(b) });
 export const inviteProjectMember = (id: string, user: string, role: string, canPublish: boolean) => net(`/projects/${id}/members`, { method: "POST", ...j({ user, role, canPublish }) });
@@ -75,7 +86,7 @@ export const removeFromCollection = (id: string, postId: string) => net(`/collec
 
 // Likes, comments (comments can be liked) — stories and posts alike.
 export type SocialKind = "stories" | "posts";
-export interface SocialComment { id: string; body: string; createdAt: string; authorName: string; authorPhoto: string | null; isMine: boolean; canRemove: boolean; likeCount: number; iLike: boolean }
+export interface SocialComment { id: string; body: string; createdAt: string; authorName: string; authorPhoto: string | null; authorUsername?: string | null; isMine: boolean; canRemove: boolean; likeCount: number; iLike: boolean }
 export const getCounts = (stories: string[], posts: string[]): Promise<{ enabled: boolean; stories: Record<string, { likeCount: number; iLike: boolean; commentCount: number }>; posts: Record<string, { likeCount: number; iLike: boolean; commentCount: number }> }> =>
   apiRequest(`/missions/social/counts?stories=${stories.join(",")}&posts=${posts.join(",")}`);
 export const getSocial = (kind: SocialKind, id: string): Promise<{ enabled: boolean; commentsEnabled: boolean; canModerate: boolean; likeCount: number; iLike: boolean; comments: SocialComment[] }> => apiRequest(`/missions/social/${kind}/${id}`);

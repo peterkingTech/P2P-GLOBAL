@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Switch, useWindowDimensions, Alert, Platform } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Switch, useWindowDimensions, Alert, Platform, Image } from "react-native";
+import { pickSquareImage, uploadMissionLogo } from "@/lib/pictureUpload";
 import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
@@ -100,8 +101,17 @@ export default function ManageMissionAccount() {
       <MHeader title="Manage account" />
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         <View style={[s.card, { borderColor: colors.accentGreen }]}>
-          <Text style={s.muted}>You are managing</Text>
-          <Text style={s.strong}>{acct.name}{acct.verified ? " ✓" : ""}</Text>
+          <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", gap: 12 }} onPress={() => router.push(`/missions/profile/${pid}` as any)} accessibilityRole="button" accessibilityLabel={`${acct.name} profile`}>
+            {acct.logoUrl ? <Image source={{ uri: acct.logoUrl }} style={{ width: 48, height: 48, borderRadius: 24 }} /> : (
+              <View style={{ width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardBeige }}>
+                <Ionicons name={acct.kind === "church" ? "home" : acct.kind === "organisation" ? "business" : "person"} size={22} color={colors.accentGreen} />
+              </View>
+            )}
+            <View style={{ flex: 1 }}>
+              <Text style={s.muted}>You are managing</Text>
+              <Text style={s.strong}>{acct.name}{acct.verified ? " ✓" : ""}</Text>
+            </View>
+          </TouchableOpacity>
           <Text style={s.muted}>{ACCOUNT_KIND_LABEL[acct.kind as keyof typeof ACCOUNT_KIND_LABEL]} · you are {owner ? "the owner" : "an administrator"}</Text>
           <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
             <AppButton label="New post" icon="add" size="sm" onPress={() => router.push(`/missions/post/new?kind=photo&profileId=${pid}` as any)} />
@@ -210,6 +220,21 @@ export default function ManageMissionAccount() {
           )) : <Text style={s.muted}>No activity yet.</Text>
         ) : form ? (
           <>
+            <View style={{ alignItems: "center", gap: 8, marginTop: 8 }}>
+              <TouchableOpacity onPress={() => router.push(`/missions/profile/${pid}` as any)} accessibilityRole="button" accessibilityLabel={`${acct.name} profile`}>
+                {acct.logoUrl ? <Image source={{ uri: acct.logoUrl }} style={{ width: 96, height: 96, borderRadius: 48 }} /> : (
+                  <View style={{ width: 96, height: 96, borderRadius: 48, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardBeige }}>
+                    <Ionicons name={acct.kind === "church" ? "home" : acct.kind === "organisation" ? "business" : "person"} size={38} color={colors.accentGreen} />
+                  </View>
+                )}
+              </TouchableOpacity>
+              <AppButton label={acct.logoUrl ? "Change profile picture" : "Add a profile picture"} icon="image-outline" size="sm" variant="secondary"
+                onPress={() => act(async () => {
+                  const asset = await pickSquareImage(); if (!asset || !user) return;
+                  const path = await uploadMissionLogo(user.id, pid, asset);
+                  await updateAccount(pid, { logoPath: path });
+                }, "Profile picture updated.")} />
+            </View>
             <MField label="Name" value={form.name} onChangeText={(v) => setForm({ ...form, name: v })} maxLength={120} />
             <MField label="About" value={form.description} onChangeText={(v) => setForm({ ...form, description: v })} multiline maxLength={2000} />
             <MField label="Region" value={form.region} onChangeText={(v) => setForm({ ...form, region: v })} maxLength={80} />

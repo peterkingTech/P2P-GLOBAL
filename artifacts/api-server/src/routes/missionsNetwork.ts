@@ -1,9 +1,13 @@
 import { Router, type Request, type Response } from "express";
+import { musicEnabled as musicOn, recordTrack, trackForUse } from "../lib/music/catalogue";
+import { kickMusicQueue, exportPostVideo } from "../lib/music/mixer";
+import { locationColumns, mapColumnsReady } from "../lib/missionsGeo";
+import { clearMapCache } from "./missionsMap";
 import { supabaseServiceRole as db, verifyCaller } from "../lib/supabase";
 import { requireAdmin, requireRole } from "../middleware/adminAuth";
 import {
   UUID, notReady, accountRole, myAccounts, projectRole, canPublishInProject, canViewPost, canViewProject,
-  logActivity, journey, notify, accountDeciders, accountOwners, signPaths, publicProfile, hydratePosts,
+  logActivity, journey, notify, accountDeciders, accountOwners, signPaths, publicProfile, hydratePosts, notifyNewPost,
 } from "../lib/missionsNet";
 
 // Missions network API — mounted at /missions/net (owner briefs 2026-12-12: mission profiles; create a post; Feed
@@ -27,6 +31,21 @@ const KINDS = ["individual", "church", "organisation", "other"];
 const POST_KINDS = ["reel", "photo", "update"]; // no audio posts (owner 2026-12-12)
 const VIS = ["public", "followers", "project", "private"];
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+/** Optional map location (migration 279). undefined = unchanged, null = remove. Throws a friendly {status} error. */
+async function mapLocation(raw: unknown, category: string | null, existing?: { geo_lat?: number | null; geo_lng?: number | null; location_label?: string | null; country_code?: string | null }): Promise<Record<string, unknown>> {
+  if (raw === undefined) return {};
+  if (!(await mapColumnsReady())) {
+    if (raw === null) return {};
+    throw Object.assign(new Error("Adding a place on the map opens with the next update. Your post can be shared without it."), { status: 503 });
+  }
+  clearMapCache();
+  // Change only who sees it (no new point): reuse the point chosen before.
+  const b = raw as any;
+  if (raw && typeof raw === "object" && !Number.isFinite(Number(b.lat)) && existing && typeof existing.geo_lat === "number" && typeof existing.geo_lng === "number") {
+    return locationColumns({ ...b, lat: existing.geo_lat, lng: existing.geo_lng, label: typeof b.label === "string" ? b.label : existing.location_label, countryCode: b.countryCode ?? existing.country_code }, category);
+  }
+  return locationColumns(raw, category);
+}
 const cc = (v: unknown) => (typeof v === "string" && /^[A-Za-z]{2}$/.test(v.trim()) ? v.trim().toUpperCase() : null);
 async function userByIdOrUsername(v: unknown) {
   const s = str(v, 80).replace(/^@/, "");
@@ -134,10 +153,11 @@ router.get("/profiles/:id", async (req: Req, res) => {
       .sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? ""));
     const visible = [];
     for (const post of all) if (await canViewPost(me, post)) visible.push(post);
+    const nf = await db.from("p2p_mission_follows").select("notify_posts").eq("follower_id", me).eq("profile_id", id).maybeSingle();
     const visibleProjects = [];
     for (const pr of projects.data ?? []) if (await canViewProject(me, { ...pr, profile_id: id })) visibleProjects.push(pr);
     return res.json({
-      profile: { ...publicProfile(p, logos), myRole: role, isFollowing: !!follow.data, followers: followers ?? 0 },
+      profile: { ...publicProfile(p, logos), myRole: role, isFollowing: !!follow.data, followers: followers ?? 0, notifyPosts: !nf.error && !!(nf.data as any)?.notify_posts, notifyReady: !nf.error },
       posts: await hydratePosts(me, visible),
       projects: visibleProjects.map((x: any) => ({ id: x.id, title: x.title, category: x.category, region: x.region, countryCode: x.country_code, status: x.status })),
     });
@@ -183,6 +203,21 @@ router.post("/profiles/:id/follow", async (req: Req, res) => {
     : await db.from("p2p_mission_follows").delete().eq("follower_id", req.me!).eq("profile_id", req.params.id);
   if (r.error) return fail(res, r.error);
   return res.json({ ok: true });
+});
+
+// "Turn on post notifications" (migration 278). Turning it on also follows the account.
+router.post("/profiles/:id/notify", async (req: Req, res) => {
+  if (!UUID.test(req.params.id)) return bad(res, "Not found.", 404);
+  const on = req.body?.on === true;
+  const { data: prof } = await db.from("p2p_mission_profiles").select("id,archived_at").eq("id", req.params.id).maybeSingle();
+  if (!prof || prof.archived_at) return bad(res, "Not found.", 404);
+  if (on) {
+    const f = await db.from("p2p_mission_follows").upsert({ follower_id: req.me!, profile_id: req.params.id }, { onConflict: "follower_id,profile_id", ignoreDuplicates: true });
+    if (f.error) return fail(res, f.error);
+  }
+  const r = await db.from("p2p_mission_follows").update({ notify_posts: on }).eq("follower_id", req.me!).eq("profile_id", req.params.id);
+  if (r.error) return r.error.code === "42703" || /notify_posts/.test(r.error.message ?? "") ? bad(res, "Post notifications open with the next update.", 503) : fail(res, r.error);
+  return res.json({ ok: true, notifyPosts: on, following: true });
 });
 
 // ── Account administrators ────────────────────────────────────────────────────────────────────────────────────
@@ -301,8 +336,28 @@ router.post("/posts", async (req: Req, res) => {
   }
   if (visibility === "project" && !projectId) return bad(res, "Choose a project for a project-only post.");
   const publish = b.publish === true;
+  // Gospel music on a Reel (owner 2026-12-14: free picking, like Instagram). Checked here; added to the video on publish.
+  let music: Record<string, unknown> | null = null;
+  let volumes: { original_audio_volume: number; music_volume: number } | null = null;
+  if (b.music && typeof b.music === "object") {
+    if (kind === "update" || !media.length) return bad(res, "Music can be added to a Reel or a photo post.");
+    if (!musicOn()) return bad(res, "Gospel music is not available yet.", 503);
+    const track = await trackForUse(String(b.music.trackId ?? "")).catch(() => null);
+    if (!track) return bad(res, "That song can't be used. Please choose another.");
+    const trackId = await recordTrack(track);
+    const v = (x: unknown, d: number) => { const n = Number(x); return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : d; };
+    const dur = track.durationSeconds ?? 0;
+    const start = Math.max(0, Math.min(Number(b.music.startSeconds) || 0, Math.max(0, dur - 5)));
+    music = { trackId, providerTrackId: track.providerTrackId, title: track.title, artist: track.artist, startSeconds: Math.round(start * 10) / 10, status: publish ? "queued" : "draft", attempts: 0 };
+    // The video's own sound is muted by default once a song is chosen (owner 2026-12-14); the member can turn it up.
+    volumes = { original_audio_volume: kind === "reel" ? v(b.music.originalVolume, 0) : 0, music_volume: v(b.music.musicVolume, 0.8) };
+  }
+  let loc: Record<string, unknown> = {};
+  try { loc = await mapLocation(b.location, str(b.category, 40) || null); } catch (e: any) { return bad(res, e.message, e.status ?? 400); }
   try {
     const { data: post, error } = await db.from("p2p_mission_posts").insert({
+      ...loc,
+      ...(music ? { music, ...volumes } : {}),
       author_user_id: me, profile_id: profileId, project_id: projectId, kind, caption: caption || null,
       category: str(b.category, 40) || null, country_code: cc(b.countryCode), place_label: str(b.placeLabel, 80) || null,
       visibility, status: publish ? "published" : "draft", comments_enabled: b.commentsEnabled !== false,
@@ -323,6 +378,9 @@ router.post("/posts", async (req: Req, res) => {
     if (publish && projectId) await journey(projectId, me, "post", { postId: post.id, title: caption ? caption.slice(0, 120) : null });
     await logActivity(profileId, me, publish ? "post_published" : "draft_saved", { postId: post.id, projectId });
     if (publish && role === "admin") await notify(await accountOwners(profileId), "New post on your mission account", "An administrator published a post for your account.", "mission_account_activity", { profileId, postId: post.id });
+    if (publish) clearMapCache();
+    if (music && publish) kickMusicQueue();
+    else if (publish) void notifyNewPost(post.id);
     return res.json({ id: post.id, status: post.status, invited });
   } catch (e) { return fail(res, e); }
 });
@@ -371,17 +429,43 @@ router.patch("/posts/:id", async (req: Req, res) => {
   if (VIS.includes(b.visibility)) u.visibility = b.visibility;
   if (typeof b.commentsEnabled === "boolean") u.comments_enabled = b.commentsEnabled;
   if (typeof b.placeLabel === "string") u.place_label = str(b.placeLabel, 80) || null;
+  if (typeof b.countryCode === "string") u.country_code = cc(b.countryCode);
+  try { Object.assign(u, await mapLocation(b.location, (u.category as string | null | undefined) ?? p.category ?? null, p)); } catch (e: any) { return bad(res, e.message, e.status ?? 400); }
   let action = "post_edited";
-  if (b.action === "publish" && p.status === "draft") { u.status = "published"; u.published_at = new Date().toISOString(); action = "post_published"; }
+  if (b.action === "publish" && p.status === "draft") {
+    u.status = "published"; u.published_at = new Date().toISOString(); action = "post_published";
+    if (p.music?.status === "draft") u.music = { ...p.music, status: "queued" };
+  }
   if (b.action === "archive" && p.status === "published") { u.status = "archived"; action = "post_archived"; }
   if (b.action === "unarchive" && p.status === "archived") { u.status = "published"; action = "post_restored"; }
   const { error } = await db.from("p2p_mission_posts").update(u).eq("id", p.id);
   if (error) return fail(res, error);
   if (action === "post_published" && p.project_id) await journey(p.project_id, me, "post", { postId: p.id, title: (p.caption ?? "").slice(0, 120) || null });
   await logActivity(p.profile_id, me, action, { postId: p.id });
+  clearMapCache();
+  if (u.music) kickMusicQueue();
+  else if (action === "post_published") void notifyNewPost(p.id);
   if (role === "admin" && action !== "post_edited") await notify(await accountOwners(p.profile_id), "Activity on your mission account", `An administrator ${action === "post_archived" ? "archived" : action === "post_restored" ? "restored" : "published"} a post.`, "mission_account_activity", { profileId: p.profile_id, postId: p.id });
   if (Array.isArray(b.inviteCollaboratorIds)) await inviteCollaborators(me, p, b.inviteCollaboratorIds);
   return res.json({ ok: true });
+});
+
+// Save / share the video FILE outside P2P (owner 2026-12-14). Only the posting account's owner and administrators —
+// everyone else shares a link, as on Instagram. A video with Gospel music needs The Rights Foundry's Export Sync
+// licence: the first export makes and keeps one licensed copy for this post (200 credits), later exports reuse it.
+router.post("/posts/:id/export", async (req: Req, res) => {
+  if (!UUID.test(req.params.id)) return bad(res, "Not found.", 404);
+  const { data: p } = await db.from("p2p_mission_posts").select("id,profile_id,status").eq("id", req.params.id).maybeSingle();
+  if (!p || p.status === "removed") return bad(res, "Not found.", 404);
+  const role = await accountRole(req.me!, p.profile_id);
+  if (!role) return bad(res, "Only the account that posted this can save the video file.", 403);
+  try {
+    const r = await exportPostVideo(p.id, req.me!);
+    await logActivity(p.profile_id, req.me!, "video_exported", { postId: p.id, detail: { withMusic: r.withMusic } });
+    return res.json(r);
+  } catch (e: any) {
+    return bad(res, e?.message || "The video couldn't be prepared. Please try again.", e?.status ?? 502);
+  }
 });
 
 // Remove = hidden everywhere, kept for records (never hard-deleted by members).
@@ -443,6 +527,21 @@ router.delete("/posts/:id/collaborators/:profileId", async (req: Req, res) => {
 });
 
 // ── Feed ──────────────────────────────────────────────────────────────────────────────────────────────────────
+// Missions map (owner 2026-12-14: categories replace mission fields): public, active projects whose team chose
+// "show on the map". Country and region only — never an address.
+router.get("/map", async (_req: Req, res) => {
+  const { data, error } = await db.from("p2p_mission_projects").select("id,title,category,region,country_code,profile_id,status,visibility,show_on_map")
+    .eq("show_on_map", true).eq("visibility", "public").neq("status", "archived").order("created_at", { ascending: false }).limit(500);
+  if (error) return notReady(error) ? res.json({ ready: false, projects: [] }) : fail(res, error);
+  const ids = [...new Set((data ?? []).map((x) => x.profile_id))];
+  const { data: profs } = ids.length ? await db.from("p2p_mission_profiles").select("id,name,archived_at").in("id", ids) : { data: [] as any[] };
+  const name = new Map((profs ?? []).filter((x: any) => !x.archived_at).map((x: any) => [x.id, x.name]));
+  return res.json({ ready: true, projects: (data ?? []).filter((x) => name.has(x.profile_id)).map((x) => ({
+    id: x.id, title: x.title, category: x.category, region: x.region, countryCode: x.country_code, status: x.status,
+    account: { id: x.profile_id, name: name.get(x.profile_id) },
+  })) });
+});
+
 // For You: recent public posts. Following: posts by — or in collaboration with — accounts you follow (+ their
 // followers-only posts). Newest first; no popularity ranking, no paid placement.
 router.get("/feed", async (req: Req, res) => {
@@ -532,8 +631,11 @@ router.post("/projects", async (req: Req, res) => {
   const title = str(b.title, 140);
   if (title.length < 2) return bad(res, "Give the project a title.");
   const visibility = ["public", "members", "private"].includes(b.visibility) ? b.visibility : "private";
+  let loc: Record<string, unknown> = {};
+  try { loc = await mapLocation(b.location, str(b.category, 40) || null); } catch (e: any) { return bad(res, e.message, e.status ?? 400); }
   try {
     const { data: p, error } = await db.from("p2p_mission_projects").insert({
+      ...loc,
       profile_id: profileId, title, description: str(b.description, 4000) || null, category: str(b.category, 40) || null,
       country_code: cc(b.countryCode), region: str(b.region, 80) || null, visibility, show_on_map: b.showOnMap === true, created_by: me,
     }).select("*").single();
@@ -592,6 +694,8 @@ router.patch("/projects/:id", async (req: Req, res) => {
   if (typeof b.region === "string") u.region = str(b.region, 80) || null;
   if (["public", "members", "private"].includes(b.visibility)) u.visibility = b.visibility;
   if (typeof b.showOnMap === "boolean") u.show_on_map = b.showOnMap;
+  try { Object.assign(u, await mapLocation(b.location, (u.category as string | null | undefined) ?? p.category ?? null, p)); } catch (e: any) { return bad(res, e.message, e.status ?? 400); }
+  clearMapCache();
   const statusChanged = ["active", "completed", "archived"].includes(b.status) && b.status !== p.status;
   if (statusChanged) u.status = b.status;
   const { error } = await db.from("p2p_mission_projects").update(u).eq("id", p.id);

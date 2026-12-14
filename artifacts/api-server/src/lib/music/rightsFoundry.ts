@@ -4,7 +4,7 @@ import type { MusicProvider, ProviderTrack } from "./provider";
 // https://docs.therightsfoundry.com/ + openapi.json): base https://api.therightsfoundry.com, HTTP Bearer token
 // (Authorization: Bearer <token>, issued from their dashboard), GET /v1/health (no token), GET /v1/credits,
 // GET /v1/taxonomies, GET /v1/tracks (search/filter), GET /v1/tracks/{id}, POST /v1/tracks/{id}/sync
-// (optional {"external_export": true}). NOT CONNECTED: no token is configured and no call has been made.
+// (optional {"external_export": true}). Every response is wrapped as { success, data } (checked live 2026-12-14).
 // Not documented by them, so not built: a licence-record listing endpoint, webhooks, SDK packages.
 //
 // Their terms that this adapter respects: the token stays on the server; store track IDs, never signed URLs
@@ -35,6 +35,8 @@ function mapTrack(t: any): ProviderTrack {
     providerTrackId: String(id), title: String(title ?? ""), artist: artist ?? null, album: album ?? null,
     durationSeconds: typeof duration === "number" ? duration : null,
     metadata: rest, // genres, sub_genres, main_genre, moods, themes, vocals, explicit… (no signed URLs kept)
+    previewUrl: typeof asset_url === "string" ? asset_url : null,
+    explicit: typeof rest.explicit === "boolean" ? rest.explicit : null,
   };
 }
 
@@ -53,23 +55,26 @@ export const rightsFoundry: MusicProvider = {
     if (p.mood) q.set("mood", p.mood);
     if (p.theme) q.set("theme", p.theme);
     if (p.artist) q.set("artist", p.artist);
+    if (p.vocals) q.set("vocals", p.vocals);
+    if (typeof p.explicit === "boolean") q.set("explicit", String(p.explicit));
     q.set("page", String(Math.max(1, p.page ?? 1)));
     q.set("limit", String(Math.min(100, Math.max(1, p.limit ?? 20))));
     const json = await call(`/v1/tracks?${q}`);
-    const list: any[] = json?.tracks ?? json?.data ?? json?.results ?? [];
-    return { tracks: list.map(mapTrack), raw: { total: json?.total ?? json?.pagination ?? null } };
+    const list: any[] = Array.isArray(json?.data) ? json.data : [];
+    return { tracks: list.map(mapTrack), total: typeof json?.total === "number" ? json.total : null, raw: { page: json?.page ?? null } };
   },
   async getTrack(id) {
-    try { const json = await call(`/v1/tracks/${encodeURIComponent(id)}`); return mapTrack(json?.track ?? json); }
+    try { const json = await call(`/v1/tracks/${encodeURIComponent(id)}`); return json?.data ? mapTrack(json.data) : null; }
     catch (e: any) { if (e.status === 404) return null; throw e; }
   },
   async getPreview(id) {
     const json = await call(`/v1/tracks/${encodeURIComponent(id)}`);
-    const t = json?.track ?? json;
+    const t = json?.data;
     return t?.asset_url ? { url: String(t.asset_url), expiresInSeconds: 3600 } : null;
   },
   async requestSync(id, opts) {
-    const json = await call(`/v1/tracks/${encodeURIComponent(id)}/sync`, { method: "POST", body: JSON.stringify(opts.externalExport ? { external_export: true } : {}) });
+    const res = await call(`/v1/tracks/${encodeURIComponent(id)}/sync`, { method: "POST", body: JSON.stringify(opts.externalExport ? { external_export: true } : {}) });
+    const json = res?.data ?? {};
     return {
       providerReference: String(json?.id ?? ""), creditsCharged: typeof json?.credits_charged === "number" ? json.credits_charged : null,
       downloadUrl: json?.download_url ?? null, expiresAt: json?.expires_at ?? null,

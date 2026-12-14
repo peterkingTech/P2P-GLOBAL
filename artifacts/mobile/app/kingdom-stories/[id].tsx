@@ -356,7 +356,7 @@ export default function KingdomStoryBookScreen() {
           {(story.related?.missionField || story.related?.missionStory || story.related?.curriculum || story.related?.kingdomWin) && (
             <View style={s.actionsRow}>
               {story.related?.missionField && (
-                <AppButton label="Explore Missions" onPress={() => router.push(`/missions/field/${story.related!.missionField!.slug}` as any)} variant="outline" icon="flag-outline" />
+                <AppButton label="Explore Missions" onPress={() => router.push("/(tabs)/more?section=missions" as any)} variant="outline" icon="flag-outline" />
               )}
               {story.related?.missionStory && (
                 <AppButton label="Mission Story" onPress={() => router.push(`/missions/story/${story.related!.missionStory!.id}` as any)} variant="outline" icon="flag-outline" />

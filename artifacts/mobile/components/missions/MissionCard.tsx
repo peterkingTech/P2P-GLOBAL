@@ -6,14 +6,18 @@ import { useTheme } from "@/contexts/ThemeContext";
 import type { AppColors } from "@/constants/themes";
 import { withAlpha } from "@/lib/colorUtils";
 import { timeAgo } from "@/lib/timeFormat";
-import { categoryForFocus, MISSION_CATEGORIES } from "@/lib/missionCategories";
+import { categoryForFocus, categoryLabel } from "@/lib/missionCategories";
+import { musicLine } from "@/lib/musicApi";
+import { InlineVideo, PhotoMusic, MuteButton } from "@/components/missions/PostMedia";
+import { toggleMissionsMuted } from "@/lib/missionsPlayback";
 import { getMissionMediaSignedUrl, saveMissionStory, unsaveMissionStory, type MissionStory } from "@/lib/missionsApi";
 import { like, savePost, ACCOUNT_KIND_LABEL, type MissionPost, type SocialKind } from "@/lib/missionsNetApi";
 
 // One Missions feed card, Instagram-style (owner 2026-12-12: "you can see the like, comment, share without opening
 // it"). Works for member posts and for the existing mission stories. Header: account (+ accepted collaborators, shown
-// together), verified tick only when P2P verified it, place and time. Media: photos swipe; video shows a play button
-// (opens Reels). Action bar: like (heart), comment (opens the comments sheet), share (in P2P or outside), save.
+// together), verified tick only when P2P verified it, place and time. Media: photos swipe; a video plays on its own
+// while the card is on screen (`active`) and loops; tap it for sound on/off, the corner button opens it full screen.
+// A photo post with a song plays the song while on screen. Action bar: like (heart), comment (opens the comments sheet), share (in P2P or outside), save.
 // Then likes, caption, category, project, "View all N comments".
 
 export type FeedItem =
@@ -23,8 +27,8 @@ export type FeedItem =
 export function feedItemKey(i: FeedItem) { return i.type === "post" ? `p:${i.post.id}` : `s:${i.story.id}`; }
 export function feedItemDate(i: FeedItem) { return i.type === "post" ? i.post.publishedAt ?? i.post.createdAt : i.story.publishedAt ?? i.story.createdAt; }
 
-export default function MissionCard({ item, width, onComments, onShare, onPlay, onChange }: {
-  item: FeedItem; width: number;
+export default function MissionCard({ item, width, active = false, onComments, onShare, onPlay, onChange }: {
+  item: FeedItem; width: number; active?: boolean;
   onComments: (kind: SocialKind, id: string) => void;
   onShare: (item: FeedItem) => void;
   onPlay: (item: FeedItem) => void;
@@ -67,9 +71,9 @@ export default function MissionCard({ item, width, onComments, onShare, onPlay, 
   const collabs = post?.collaborators.filter((c) => c.status === "accepted") ?? [];
   const name = account?.name ?? story?.authorName ?? "P2P Missions";
   const verified = !!account?.verified;
-  const place = post ? [post.placeLabel, post.countryCode].filter(Boolean).join(", ") : [story?.missionField?.title, story?.missionField?.country].filter(Boolean).join(", ");
+  const place = post ? [post.placeLabel, post.countryCode].filter(Boolean).join(", ") : story?.missionField?.country ?? ""; // categories replace mission fields (owner 2026-12-14)
   const when = timeAgo(feedItemDate(item), "ago");
-  const cat = post ? MISSION_CATEGORIES.find((c) => c.key === post.category) ?? null : categoryForFocus(story?.missionFocus?.[0]);
+  const catLabel = post ? categoryLabel(post.category) : categoryForFocus(story?.missionFocus?.[0])?.label ?? null;
   const caption = post ? post.caption : [story?.title, story?.summary].filter(Boolean).join(" — ");
   const images = post ? post.media.filter((m) => m.type === "image") : storyPhoto ? [{ id: "s", type: "image" as const, url: storyPhoto, width: null, height: null, durationSeconds: null }] : [];
   const isVideo = post ? post.media.some((m) => m.type === "video") : story?.mediaType === "video";
@@ -91,9 +95,10 @@ export default function MissionCard({ item, width, onComments, onShare, onPlay, 
         <View style={{ flex: 1 }}>
           <Text style={s.name} numberOfLines={1} onPress={openAccount}>
             {name}{verified ? " " : ""}{verified ? <Ionicons name="checkmark-circle" size={13} color={colors.accentGreen} /> : null}
-            {collabs.length ? <Text style={s.and}> and {collabs.length === 1 ? collabs[0].name : `${collabs.length} others`}</Text> : null}
+            {collabs.length ? <Text style={s.and} onPress={() => router.push((collabs.length === 1 ? `/missions/profile/${collabs[0].id}` : `/missions/post/${post!.id}`) as any)}> and {collabs.length === 1 ? collabs[0].name : `${collabs.length} others`}</Text> : null}
           </Text>
           <Text style={s.meta} numberOfLines={1}>{[account ? ACCOUNT_KIND_LABEL[account.kind] : null, place, when].filter(Boolean).join(" · ")}</Text>
+          {musicLine(post?.music) ? <Text style={s.meta} numberOfLines={1} accessibilityLabel={`Music: ${post?.music?.title ?? ""}`}>{musicLine(post?.music)}</Text> : null}
         </View>
         {post?.status && post.status !== "published" ? <Text style={s.badge}>{post.status === "draft" ? "Draft" : "Archived"}</Text> : null}
       </View>
@@ -101,11 +106,25 @@ export default function MissionCard({ item, width, onComments, onShare, onPlay, 
       {/* Media */}
       {hasMedia ? (
         isVideo ? (
-          <TouchableOpacity activeOpacity={0.9} onPress={() => onPlay(item)} style={[s.media, { height: mediaH }]} accessibilityRole="button" accessibilityLabel="Play video">
-            <View style={s.play}><Ionicons name="play" size={30} color={colors.card} /></View>
-          </TouchableOpacity>
+          active ? (
+            <View style={[s.media, { height: mediaH }]}>
+              <TouchableOpacity activeOpacity={1} onPress={toggleMissionsMuted} style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Sound on or off">
+                <InlineVideo active url={post?.media.find((m) => m.type === "video")?.url ?? null} path={story?.mediaPath ?? null}
+                  trimStart={post?.media.find((m) => m.type === "video")?.trimStart ?? null} trimEnd={post?.media.find((m) => m.type === "video")?.trimEnd ?? null} />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => onPlay(item)} hitSlop={8} style={s.expand} accessibilityRole="button" accessibilityLabel="Open full screen">
+                <Ionicons name="expand" size={17} color="#FFFFFF" />
+              </TouchableOpacity>
+              <MuteButton />
+            </View>
+          ) : (
+            <TouchableOpacity activeOpacity={0.9} onPress={() => onPlay(item)} style={[s.media, { height: mediaH }]} accessibilityRole="button" accessibilityLabel="Play video">
+              <View style={s.play}><Ionicons name="play" size={30} color={colors.card} /></View>
+            </TouchableOpacity>
+          )
         ) : images.length ? (
           <View>
+            {post?.music?.audioUrl ? <PhotoMusic url={post.music.audioUrl} active={active} /> : null}
             <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} style={{ width, height: mediaH }}>
               {images.map((m) => (
                 <TouchableOpacity key={m.id} activeOpacity={0.95} onPress={open} style={{ width, height: mediaH }}>
@@ -113,6 +132,7 @@ export default function MissionCard({ item, width, onComments, onShare, onPlay, 
                 </TouchableOpacity>
               ))}
             </ScrollView>
+            {post?.music?.audioUrl ? <MuteButton style={{ bottom: images.length > 1 ? 24 : 10 }} /> : null}
             {images.length > 1 ? (
               <View style={s.dots}>{images.map((m, i) => <View key={m.id} style={[s.dot, i === page && s.dotOn]} />)}</View>
             ) : null}
@@ -146,7 +166,7 @@ export default function MissionCard({ item, width, onComments, onShare, onPlay, 
           </Text>
         ) : null}
         <View style={s.tags}>
-          {cat ? <Text style={s.cat}>{cat.label}</Text> : null}
+          {catLabel ? <Text style={s.cat}>{catLabel}</Text> : null}
           {post?.project?.title ? <Text style={s.project} onPress={() => router.push(`/missions/project/${post.project!.id}` as any)}>· {post.project.title}</Text> : null}
         </View>
         {item.commentCount ? (
@@ -172,6 +192,7 @@ function makeStyles(c: AppColors) {
     meta: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular" },
     badge: { fontSize: 11.5, color: c.textMuted, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5, borderWidth: 1, borderColor: c.borderBeige, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
     media: { width: "100%", backgroundColor: c.cardBeige, alignItems: "center", justifyContent: "center" },
+    expand: { position: "absolute", right: 10, top: 10, width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center" },
     play: { width: 64, height: 64, borderRadius: 32, backgroundColor: withAlpha(c.textDark, 0.55), alignItems: "center", justifyContent: "center" },
     dots: { flexDirection: "row", justifyContent: "center", gap: 5, paddingTop: 8 },
     dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: c.borderBeige },

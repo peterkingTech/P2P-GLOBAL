@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, Modal, TouchableOpacity, FlatList, TextInput, ActivityIndicator, KeyboardAvoidingView, Platform, Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import { useTheme } from "@/contexts/ThemeContext";
 import type { AppColors } from "@/constants/themes";
 import { withAlpha } from "@/lib/colorUtils";
@@ -19,7 +20,10 @@ export default function CommentsSheet({ target, onClose, onCountChange }: {
   onCountChange?: (kind: SocialKind, id: string, count: number) => void;
 }) {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { colors } = useTheme();
+  // Tap a picture or name → that person's P2P profile (owner 2026-12-12).
+  const openPerson = (u?: string | null) => { if (u) { onClose(); router.push(`/profile/${u}` as any); } };
   const s = makeStyles(colors);
   const [items, setItems] = useState<SocialComment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -76,11 +80,13 @@ export default function CommentsSheet({ target, onClose, onCountChange }: {
               ListEmptyComponent={<Text style={s.empty}>{enabled ? "No comments yet. Start the conversation." : "Comments aren't available yet."}</Text>}
               renderItem={({ item: c }) => (
                 <View style={s.row}>
-                  {c.authorPhoto ? <Image source={{ uri: c.authorPhoto }} style={s.avatar} /> : (
-                    <View style={[s.avatar, s.avatarFallback]}><Text style={s.avatarText}>{(c.authorName || "?").charAt(0).toUpperCase()}</Text></View>
-                  )}
+                  <TouchableOpacity disabled={!c.authorUsername} onPress={() => openPerson(c.authorUsername)} accessibilityRole="button" accessibilityLabel={`${c.authorName} profile`}>
+                    {c.authorPhoto ? <Image source={{ uri: c.authorPhoto }} style={s.avatar} /> : (
+                      <View style={[s.avatar, s.avatarFallback]}><Text style={s.avatarText}>{(c.authorName || "?").charAt(0).toUpperCase()}</Text></View>
+                    )}
+                  </TouchableOpacity>
                   <View style={{ flex: 1, gap: 3 }}>
-                    <Text style={s.meta}><Text style={s.name}>{c.isMine ? "You" : c.authorName}</Text>  {timeAgo(c.createdAt, "ago")}</Text>
+                    <Text style={s.meta}><Text style={s.name} onPress={() => openPerson(c.authorUsername)}>{c.isMine ? "You" : c.authorName}</Text>  {timeAgo(c.createdAt, "ago")}</Text>
                     <Text style={s.body}>{c.body}</Text>
                     <View style={s.rowActions}>
                       {c.likeCount ? <Text style={s.small}>{c.likeCount} {c.likeCount === 1 ? "like" : "likes"}</Text> : null}

@@ -10,6 +10,9 @@ export interface ProviderTrack {
   durationSeconds: number | null;
   /** Provider metadata as given (genres, moods, themes, vocals, explicit…) — used for review, never trusted alone. */
   metadata: Record<string, unknown>;
+  /** Signed 128 kbps MP3 preview (about 1 hour). Passed to the member who searched, NEVER stored. */
+  previewUrl?: string | null;
+  explicit?: boolean | null;
 }
 
 export interface ProviderPreview {
@@ -34,9 +37,9 @@ export interface MusicProvider {
   configured(): boolean;
   health(): Promise<{ ok: boolean; detail?: string }>;
   credits(): Promise<Record<string, unknown>>;
-  search(params: { text?: string; genre?: string; mood?: string; theme?: string; artist?: string; page?: number; limit?: number }): Promise<{ tracks: ProviderTrack[]; raw: Record<string, unknown> }>;
+  search(params: { text?: string; genre?: string; mood?: string; theme?: string; artist?: string; vocals?: string; explicit?: boolean; page?: number; limit?: number }): Promise<{ tracks: ProviderTrack[]; total: number | null; raw: Record<string, unknown> }>;
   getTrack(providerTrackId: string): Promise<ProviderTrack | null>;
   getPreview(providerTrackId: string): Promise<ProviderPreview | null>;
-  /** Licensed sync for ONE piece of content. Only ever called after an approved track + confirmed rights + publish. */
+  /** Licensed sync for ONE piece of content — called only when a post with music is published. */
   requestSync(providerTrackId: string, opts: { externalExport: boolean }): Promise<ProviderSyncResult>;
 }

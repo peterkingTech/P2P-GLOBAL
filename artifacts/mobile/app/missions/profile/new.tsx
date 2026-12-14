@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Switch, ActivityIndicator } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Switch, ActivityIndicator, Image } from "react-native";
+import type { ImagePickerAsset } from "expo-image-picker";
+import { useAuth } from "@/contexts/AuthContext";
+import { pickSquareImage, uploadMissionLogo } from "@/lib/pictureUpload";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { AppButton } from "@/components/ui";
 import { MHeader, MField, MChoice, MSection, useMissionStyles } from "@/components/missions/ui";
 import { MISSION_CATEGORIES } from "@/lib/missionCategories";
-import { createAccount, getMyChurches, getMyAccounts, type AccountKind } from "@/lib/missionsNetApi";
+import { createAccount, updateAccount, getMyChurches, getMyAccounts, type AccountKind } from "@/lib/missionsNetApi";
 
 // Create a mission profile (brief "Mission profile creation and account linking"): choose the identity the mission
 // runs under — yourself, a church (link an existing P2P church you lead, or a new church mission profile), a
@@ -16,6 +19,8 @@ export default function NewMissionProfile() {
   const router = useRouter();
   const { then } = useLocalSearchParams<{ then?: string }>();
   const { colors, s } = useMissionStyles();
+  const { user } = useAuth();
+  const [logo, setLogo] = useState<ImagePickerAsset | null>(null);
   const [kind, setKind] = useState<AccountKind | null>(null);
   const [churchMode, setChurchMode] = useState<"link" | "new">("link");
   const [churches, setChurches] = useState<{ id: string; name: string; place: string; verified: boolean; alreadyLinked: boolean }[]>([]);
@@ -46,6 +51,10 @@ export default function NewMissionProfile() {
       const r = await createAccount({ kind, name: name.trim() || undefined, description: description.trim() || undefined, focus,
         countryCode: country.trim() || undefined, region: region.trim() || undefined, website: website.trim() || undefined,
         churchId: linking ? churchId! : undefined, allowCollabInvites: allowInvites });
+      // Profile picture chosen on this screen → uploaded now that the profile exists (a failed upload doesn't lose the profile).
+      if (logo && user) {
+        try { await updateAccount(r.id, { logoPath: await uploadMissionLogo(user.id, r.id, logo) }); } catch { /* can be added later in Settings */ }
+      }
       router.replace((typeof then === "string" && then.startsWith("/missions/") ? then : `/missions/manage/${r.id}`) as any);
     } catch (e: any) {
       setError(e?.message || "The profile couldn't be created.");
@@ -104,6 +113,21 @@ export default function NewMissionProfile() {
             <MField label="Region (optional)" value={region} onChangeText={setRegion} maxLength={80} placeholder="e.g. Lagos State" />
             {kind !== "individual" ? <MField label="Website (optional)" value={website} onChangeText={setWebsite} maxLength={200} autoCapitalize="none" keyboardType="url" placeholder="https://" /> : null}
           </>
+        ) : null}
+
+        {kind ? (
+          <MSection title="Profile picture">
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+              {logo ? <Image source={{ uri: logo.uri }} style={{ width: 72, height: 72, borderRadius: 36 }} /> : (
+                <View style={{ width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardBeige }}>
+                  <Ionicons name={kind === "church" ? "home" : kind === "organisation" ? "business" : "person"} size={28} color={colors.accentGreen} />
+                </View>
+              )}
+              <AppButton label={logo ? "Choose another" : "Choose a picture"} icon="image-outline" size="sm" variant="secondary"
+                onPress={async () => { try { const a = await pickSquareImage(); if (a) setLogo(a); } catch (e: any) { setError(e?.message ?? "Couldn't open your photos."); } }} />
+            </View>
+            <Text style={[s.help, { marginTop: 6 }]}>{linking ? "Optional — a logo or photo for this mission profile." : "A logo for a church or ministry, or your photo."}</Text>
+          </MSection>
         ) : null}
 
         {kind ? (

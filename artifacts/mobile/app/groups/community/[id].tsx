@@ -13,6 +13,8 @@ import PeoplePicker from "@/components/messages/PeoplePicker";
 import type { MailPerson } from "@/lib/mailApi";
 import { LeadershipLink, TitleBadges } from "@/components/leadership/LeadershipBits";
 import { addCommunityMembers, createLink, getCommunity, removeCommunityMember, deleteCommunity, setCommunityAdmin, updateCommunity, type CommunityDetail } from "@/lib/groupsApi";
+import { pickSquareImage, uploadGroupPicture } from "@/lib/pictureUpload";
+import { useAuth } from "@/contexts/AuthContext";
 
 // A Community: a private space holding several groups. Its members see the groups THEY belong to
 // (community membership never opens a group); administrators see all of them, create new ones and
@@ -28,6 +30,7 @@ export default function CommunityScreen() {
   const insets = useSafeAreaInsets();
   const { colors: c } = useTheme();
   const s = useMemo(() => makeStyles(c), [c]);
+  const { user } = useAuth();
   const [d, setD] = useState<CommunityDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -59,7 +62,17 @@ export default function CommunityScreen() {
         <Text style={s.headerTitle} numberOfLines={1}>Community</Text>
       </View>
       <View style={s.hero}>
-        <View style={s.heroIcon}><Ionicons name="albums-outline" size={30} color={c.primaryGreen} /></View>
+        {d.photoUrl ? <Avatar photoUrl={d.photoUrl} name={d.name} size={96} accessibilityLabel={`${d.name} picture`} />
+          : <View style={s.heroIcon}><Ionicons name="albums-outline" size={30} color={c.primaryGreen} /></View>}
+        {admin ? (
+          <TouchableOpacity accessibilityRole="button" style={{ minHeight: 36, justifyContent: "center" }} onPress={() => act(async () => {
+            const asset = await pickSquareImage(); if (!asset || !user) return;
+            const url = await uploadGroupPicture(user.id, "community", d.id, asset);
+            await updateCommunity(d.id, { photoUrl: url });
+          }, "Community picture updated.")}>
+            <Text style={[s.desc, { fontFamily: "Inter_600SemiBold" }]}>{d.photoUrl ? "Change picture" : "Add a community picture"}</Text>
+          </TouchableOpacity>
+        ) : null}
         <Text style={s.name}>{d.name}</Text>
         {d.description ? <Text style={s.desc}>{d.description}</Text> : null}
         <View style={s.badge}><Ionicons name="lock-closed" size={12} color={c.textMid} /><Text style={s.badgeText}>Private · {d.members.length} {d.members.length === 1 ? "member" : "members"}{d.archived ? " · Closed" : ""}</Text></View>
@@ -106,7 +119,9 @@ export default function CommunityScreen() {
         <Text style={s.cardTitle}>Members</Text>
         {d.members.map((m) => (
           <View key={m.id} style={s.member}>
-            <Avatar photoUrl={m.photoUrl} name={m.name} size={36} />
+            <TouchableOpacity disabled={!m.username} onPress={() => router.push(`/profile/${m.username}` as any)} accessibilityRole="button" accessibilityLabel={`${m.name} profile`}>
+              <Avatar photoUrl={m.photoUrl} name={m.name} size={36} />
+            </TouchableOpacity>
             <View style={{ flex: 1 }}>
               <Text style={s.memberName}>{m.name}</Text>
               {m.role !== "member" ? <Text style={s.role}>{m.role === "owner" ? "Owner" : "Administrator"}</Text> : null}

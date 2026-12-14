@@ -240,6 +240,7 @@ export function pathForNotification(
     const pid = missionId(data?.profileId);
     return pid ? `/missions/manage/${pid}` : "/missions/invitations";
   }
+  if (notificationType === "mission_new_post") { const id = missionId(data?.postId); return id ? `/missions/post/${id}` : "/(tabs)/more?section=missions"; }
   if (notificationType === "mission_collab_update") { const id = missionId(data?.postId); return id ? `/missions/post/${id}` : "/missions/invitations"; }
   if (notificationType === "mission_project_update") { const id = missionId(data?.projectId); return id ? `/missions/project/${id}` : "/missions/invitations"; }
   if (notificationType === "prayer_request_comment") {

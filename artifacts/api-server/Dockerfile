@@ -36,6 +36,8 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm --filter @workspace/api-server run build
 
 FROM node:22-slim AS runtime
+# ffmpeg + ffprobe: adds a member's chosen Gospel song to their Reel once, on publish (src/lib/music/mixer.ts).
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /repo/artifacts/api-server
 COPY --from=build /repo/artifacts/api-server/dist ./dist
 ENV NODE_ENV=production

@@ -18,6 +18,7 @@ import { processScheduledDeletions } from "./lib/accountDeletion";
 import { runStudioScheduler } from "./lib/studio/runtime";
 import { refreshYouVersionNames, syncYouVersion } from "./lib/bibleProviders/youversionSync";
 import { sweepLiveAudio } from "./lib/voices/synth";
+import { runMusicQueue } from "./lib/music/mixer";
 import { retryFailedTranslations } from "./lib/translationEngine";
 
 // Translation calls fail silently into an English fallback (see
@@ -66,6 +67,9 @@ if (process.env.YOUVERSION_AUTO_SYNC !== "off") {
 
 // Live-only voices (9jaLingo): delete delivered clips older than 20 minutes (timers do it too; this catches restarts).
 cron.schedule("41 * * * *", () => { void sweepLiveAudio(); });
+
+// Gospel music on Reels: add queued songs to published videos (no-op unless MUSIC_ENABLED=true + token).
+cron.schedule("*/1 * * * *", () => { void runMusicQueue(); });
 
 // Publishing Studio — runs scheduled publish/unpublish/archive jobs. No-op
 // unless STUDIO_SCHEDULER_ENABLED=true (set only after migration 188 is

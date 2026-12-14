@@ -6,7 +6,11 @@ import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "@/contexts/AuthContext";
 import { AppButton } from "@/components/ui";
 import { MHeader, MField, MChoice, MChips, MSection, useMissionStyles } from "@/components/missions/ui";
-import { MISSION_CATEGORIES } from "@/lib/missionCategories";
+import { CategoryDropdown } from "@/components/missions/CategoryDropdown";
+import { MusicSection } from "@/components/missions/MusicPicker";
+import { LocationField } from "@/components/missions/LocationPicker";
+import type { ChosenLocation } from "@/lib/missionsMapApi";
+import type { MusicChoice } from "@/lib/musicApi";
 import {
   getMyAccounts, getPostableProjects, searchAccounts, createPost, uploadPostMedia, ACCOUNT_KIND_LABEL, type MissionAccount,
 } from "@/lib/missionsNetApi";
@@ -14,7 +18,8 @@ import {
 // Create a mission post (briefs 2026-12-12): post AS yourself or an account you administer · Reel / Photos / Update
 // (no audio posts) · pick or record media · caption, category, project, approximate place, who can see it, comments
 // on/off · invite collaborator accounts (they appear only after they accept) · save as a private draft or publish.
-// Gospel music: not available until the music provider and rights are confirmed — the original sound is always kept.
+// Gospel music (owner 2026-12-14): pick any song from P2P's Gospel collections, like Instagram; the server adds it to
+// the video on publish. The original sound is kept at the volume the member chooses.
 
 type Kind = "reel" | "photo" | "update";
 type Picked = { uri: string; mimeType?: string | null; type?: string | null; width?: number; height?: number; duration?: number | null };
@@ -36,6 +41,8 @@ export default function NewMissionPost() {
   const [projectId, setProjectId] = useState<string | null>(typeof params.projectId === "string" ? params.projectId : null);
   const [country, setCountry] = useState("");
   const [place, setPlace] = useState("");
+  const [music, setMusic] = useState<MusicChoice | null>(null);
+  const [location, setLocation] = useState<ChosenLocation | null>(null);
   const [visibility, setVisibility] = useState<"public" | "followers" | "project" | "private">("public");
   const [commentsOn, setCommentsOn] = useState(true);
   const [collabQuery, setCollabQuery] = useState("");
@@ -94,7 +101,8 @@ export default function NewMissionPost() {
       }
       setBusy(publish ? "Publishing…" : "Saving draft…");
       const r = await createPost({ profileId: asId, kind, caption: caption.trim(), category, projectId, countryCode: country || null, placeLabel: place.trim(),
-        visibility, commentsEnabled: commentsOn, media: uploaded, publish, collaboratorIds: collabs.map((c) => c.id) });
+        visibility, commentsEnabled: commentsOn, media: uploaded, publish, collaboratorIds: collabs.map((c) => c.id), location,
+        music: kind !== "update" && music ? { trackId: music.track.id, startSeconds: music.startSeconds, musicVolume: music.musicVolume, originalVolume: music.originalVolume } : null });
       router.replace(`/missions/post/${r.id}` as any);
     } catch (e: any) {
       setError(e?.message || "That didn't save. Your post is still here — please try again.");
@@ -150,19 +158,15 @@ export default function NewMissionPost() {
           ) : null}
         </MSection>
 
-        {kind === "reel" ? (
-          <View style={[s.card, { marginTop: 16 }]}>
-            <Text style={s.strong}><Ionicons name="musical-notes-outline" size={14} color={colors.textMuted} /> Gospel music</Text>
-            <Text style={s.muted}>Adding approved Gospel music opens once P2P's music licensing is confirmed. Your video's original sound is kept.</Text>
-          </View>
-        ) : null}
+        {kind !== "update" ? <MusicSection value={music} onChange={setMusic} forPhotos={kind === "photo"} /> : null}
 
         <MField label="Caption" value={caption} onChangeText={setCaption} multiline maxLength={2200} placeholder="What happened? What is God doing?" />
-        <MSection title="Category"><MChips value={category} onChange={setCategory} options={MISSION_CATEGORIES.map((c) => ({ value: c.key, label: c.label }))} /></MSection>
+        <CategoryDropdown value={category} onChange={setCategory} />
         <MSection title="Project (optional)">
           {projects.length ? <MChips value={projectId} onChange={setProjectId} options={projects.map((p) => ({ value: p.id, label: p.title }))} /> : <Text style={s.muted}>No projects you can post into as this account.</Text>}
         </MSection>
-        <MField label="Place (optional, approximate)" value={place} onChangeText={setPlace} maxLength={80} placeholder="e.g. Ajegunle, Lagos" help="Never an exact address or where vulnerable people live." />
+        <MField label="Place (optional, approximate)" value={place} onChangeText={setPlace} maxLength={80} placeholder="Add a place, city or nation" help="Never an exact address or where vulnerable people live." />
+        <LocationField value={location} onChange={(v) => { setLocation(v); if (v?.countryCode && !country) setCountry(v.countryCode); if (v?.label && !place) setPlace(v.label.split(",").slice(0, 2).join(",").slice(0, 80)); }} category={category} />
         <MField label="Country code (optional)" value={country} onChangeText={(v) => setCountry(v.toUpperCase().slice(0, 2))} autoCapitalize="characters" maxLength={2} placeholder="NG" />
         <MChoice label="Who can see it" value={visibility} onChange={setVisibility} options={[
           { value: "public", label: "Everyone on P2P", icon: "earth-outline" },

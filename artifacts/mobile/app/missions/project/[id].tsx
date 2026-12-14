@@ -9,7 +9,7 @@ import CommentsSheet from "@/components/missions/CommentsSheet";
 import MissionShareSheet from "@/components/missions/MissionShareSheet";
 import { timeAgo } from "@/lib/timeFormat";
 import { useAuth } from "@/contexts/AuthContext";
-import { MISSION_CATEGORIES } from "@/lib/missionCategories";
+import { categoryLabel } from "@/lib/missionCategories";
 import {
   getProject, updateProject, inviteProjectMember, updateProjectMember, removeProjectMember, addJourneyEntry,
   ACCOUNT_KIND_LABEL, type SocialKind,
@@ -64,7 +64,7 @@ export default function MissionProjectScreen() {
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         <Text style={s.title}>{p.title}</Text>
         {d.account ? <Text style={s.muted} onPress={() => router.push(`/missions/profile/${d.account.id}` as any)}>by <Text style={s.strong}>{d.account.name}</Text> · {ACCOUNT_KIND_LABEL[d.account.kind as keyof typeof ACCOUNT_KIND_LABEL]}</Text> : null}
-        <Text style={[s.muted, { marginTop: 4 }]}>{[MISSION_CATEGORIES.find((c) => c.key === p.category)?.label, p.region, p.countryCode, p.status !== "active" ? p.status : null].filter(Boolean).join(" · ")}</Text>
+        <Text style={[s.muted, { marginTop: 4 }]}>{[categoryLabel(p.category), p.region, p.countryCode, p.status !== "active" ? p.status : null].filter(Boolean).join(" · ")}</Text>
         {role ? <Text style={[s.badge, { marginTop: 8 }]}>You: {ROLE_LABEL[role] ?? role}</Text> : null}
         {note ? <Text style={s.ok}>{note}</Text> : null}
         {error ? <Text style={s.error}>{error}</Text> : null}

@@ -17,6 +17,8 @@ import {
   addGroupMembers, createLink, decideRequest, getGroup, invite, joinRequests, listLinks, removeGroupMember, deleteGroup, revokeLink, setGroupAdmin, updateGroup,
   type GroupDetail, type InviteLink,
 } from "@/lib/groupsApi";
+import { pickSquareImage, uploadGroupPicture } from "@/lib/pictureUpload";
+import { useAuth } from "@/contexts/AuthContext";
 
 // Group info: members only (the server answers "not available" to anyone else). Administrators manage
 // members, administrators, invitations, invite links, join requests, posting and closing the group;
@@ -32,6 +34,7 @@ export default function GroupInfo() {
   const insets = useSafeAreaInsets();
   const { colors: c } = useTheme();
   const s = useMemo(() => makeStyles(c), [c]);
+  const { user } = useAuth();
   const [g, setG] = useState<GroupDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -74,7 +77,18 @@ export default function GroupInfo() {
         <Text style={s.headerTitle} numberOfLines={1}>Group info</Text>
       </View>
       <View style={s.hero}>
-        <View style={s.heroIcon}><Ionicons name={g.isAnnouncements ? "megaphone-outline" : "people"} size={30} color={c.primaryGreen} /></View>
+        {/* Group picture (owner 2026-12-12). Administrators can change it; it shows wherever the group appears. */}
+        {g.photoUrl ? <Avatar photoUrl={g.photoUrl} name={g.name} size={96} accessibilityLabel={`${g.name ?? "Group"} picture`} />
+          : <View style={s.heroIcon}><Ionicons name={g.isAnnouncements ? "megaphone-outline" : "people"} size={30} color={c.primaryGreen} /></View>}
+        {admin ? (
+          <TouchableOpacity accessibilityRole="button" onPress={() => act(async () => {
+            const asset = await pickSquareImage(); if (!asset || !user) return;
+            const url = await uploadGroupPicture(user.id, "group", g.id, asset);
+            await updateGroup(g.id, { photoUrl: url });
+          }, "Group picture updated.")} style={{ minHeight: 36, justifyContent: "center" }}>
+            <Text style={[s.desc, { fontFamily: "Inter_600SemiBold" }]}>{g.photoUrl ? "Change picture" : "Add a group picture"}</Text>
+          </TouchableOpacity>
+        ) : null}
         <Text style={s.name}>{g.name}</Text>
         {g.description ? <Text style={s.desc}>{g.description}</Text> : null}
         <View style={s.badges}>
@@ -151,7 +165,9 @@ export default function GroupInfo() {
         <Text style={s.cardTitle}>{g.members.length} {g.members.length === 1 ? "member" : "members"}</Text>
         {g.members.map((m) => (
           <View key={m.id} style={s.member}>
-            <Avatar photoUrl={m.photoUrl} name={m.name} size={38} />
+            <TouchableOpacity disabled={!m.username} onPress={() => router.push(`/profile/${m.username}` as any)} accessibilityRole="button" accessibilityLabel={`${m.name} profile`}>
+              <Avatar photoUrl={m.photoUrl} name={m.name} size={38} />
+            </TouchableOpacity>
             <View style={{ flex: 1 }}>
               <Text style={s.memberName}>{m.isMe ? `${m.name} (you)` : m.name}</Text>
               {m.role === "admin" ? <Text style={s.role}>Administrator</Text> : null}

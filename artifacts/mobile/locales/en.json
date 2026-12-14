@@ -509,6 +509,9 @@
       "share": "Share",
       "shareHeading": "Share this mission story",
       "shareNote": "Only the story’s title, summary and link are shared."
+    },
+    "map": {
+      "search": "Search a city, country, street or mission"
     }
   },
   "lesson": {

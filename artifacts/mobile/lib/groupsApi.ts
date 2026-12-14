@@ -13,7 +13,7 @@ export interface MyCommunity {
   id: string; kind: "community" | "family" | "church"; name: string; description: string | null; photoUrl: string | null;
   archived: boolean; myRole: string; groupIds: string[];
 }
-export interface GroupMember { id: string; role: string; name: string; photoUrl: string | null; isMe?: boolean; /** Leadership titles (display only). */ titles?: string[] }
+export interface GroupMember { id: string; role: string; name: string; photoUrl: string | null; username?: string | null; isMe?: boolean; /** Leadership titles (display only). */ titles?: string[] }
 export interface GroupDetail {
   id: string; name: string | null; description: string | null; photoUrl: string | null; createdAt: string; archived: boolean;
   posting: "everyone" | "admins"; isAnnouncements: boolean; community: { id: string; name: string } | null; myRole: "admin" | "member"; members: GroupMember[];
@@ -39,7 +39,7 @@ const typeQ = (type?: "group" | "community") => (type === "community" ? "?type=c
 export const myGroups = () => call<{ groups: MyGroup[]; communities: MyCommunity[] }>("");
 export const createGroup = (g: { name: string; description?: string; communityId?: string | null; memberIds?: string[]; posting?: "everyone" | "admins"; evaluationMode?: "leader" | "peer" }) => call<{ id: string }>("", send("POST", g));
 export const getGroup = (id: string) => call<GroupDetail>(`/${id}`);
-export const updateGroup = (id: string, p: { name?: string; description?: string; posting?: "everyone" | "admins"; archived?: boolean; evaluationMode?: "leader" | "peer" }) => call<{ saved: true }>(`/${id}`, send("PATCH", p));
+export const updateGroup = (id: string, p: { name?: string; description?: string; photoUrl?: string | null; posting?: "everyone" | "admins"; archived?: boolean; evaluationMode?: "leader" | "peer" }) => call<{ saved: true }>(`/${id}`, send("PATCH", p));
 export const addGroupMembers = (id: string, userIds: string[]) => call<{ added: number }>(`/${id}/members`, send("POST", { userIds }));
 /** Creator only: removes everyone and closes the group (history stays stored). */
 export const deleteGroup = (id: string) => call<{ deleted: true }>(`/${id}`, send("DELETE"));
@@ -57,7 +57,7 @@ export const joinRequests = (id: string, type?: "group" | "community") => call<{
 export const decideRequest = (id: string, requestId: string, approve: boolean, type?: "group" | "community") => call<{ status: string }>(`/${id}/requests/${requestId}${typeQ(type)}`, send("POST", { approve }));
 export const createCommunity = (c: { name: string; description?: string; memberIds?: string[]; announcements?: boolean }) => call<{ id: string }>("/communities", send("POST", c));
 export const getCommunity = (id: string) => call<CommunityDetail>(`/communities/${id}`);
-export const updateCommunity = (id: string, p: { name?: string; description?: string; archived?: boolean }) => call<{ saved: true }>(`/communities/${id}`, send("PATCH", p));
+export const updateCommunity = (id: string, p: { name?: string; description?: string; photoUrl?: string | null; archived?: boolean }) => call<{ saved: true }>(`/communities/${id}`, send("PATCH", p));
 export const addCommunityMembers = (id: string, userIds: string[]) => call<{ added: number }>(`/communities/${id}/members`, send("POST", { userIds }));
 /** Creator only: removes everyone (and from its groups) and closes the community. */
 export const deleteCommunity = (id: string) => call<{ deleted: true }>(`/communities/${id}`, send("DELETE"));

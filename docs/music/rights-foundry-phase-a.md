@@ -26,3 +26,12 @@ Access route (BETA code vs Foundation) and whether a free/BETA account can be us
 
 ## Environment variables (names only)
 `RIGHTS_FOUNDRY_API_TOKEN`, optional `RIGHTS_FOUNDRY_API_BASE`, `MUSIC_ENABLED`, `MUSIC_SYNC_ENABLED`. None are set. Setting any needs the owner's approval.
+
+## Phase B — free picking, like Instagram (owner decision 2026-12-14)
+- Owner: members pick and add songs freely, no admin approval. Admins (super_admin / admin_content) can still remove a song from the picker (two taps); it disappears from search and can't be added to new posts.
+- Key checked 2026-12-14 (free endpoints only): RIGHTS_FOUNDRY_API_TOKEN on Railway works; 50,000 API credits, expiring 2027-03-12; rate card: search first page 2, next page 1, track detail 1, sync 200, export sync 200, stream 6 (metered, not yet billed).
+- Coverage: only the publisher's editorial tags are reliably Christian — genre `gospelreligion` (244 root tracks) and `gospel hymns` (41). Theme worship / faith / church, analysed genre `gospel` and theme `religionspirituality` were sampled and were mostly secular, so they are not offered. Collections: Gospel and Worship, Hymns, Instrumental (gospelreligion + instrumental). Explicit tracks are never shown.
+- Cost guards: identical searches answered from memory for 10 minutes; 60 provider searches per member per day (MUSIC_DAILY_SEARCH_LIMIT); search runs on submit, not while typing; previews only on tap.
+- How a song gets into a Reel: on publish the server requests one standard in-app sync (200 credits; free again for the same song within the hour), ffmpeg mixes the WAV master (streamed, never stored) with the video's own sound at the member's chosen start point and volumes, uploads one MP4 next to the original in mission-media, and the post plays it. Viewers cost nothing. Original kept (music.originalPath). Failures retry 3 times, then the post keeps its original sound. State in p2p_mission_posts.music (no new migration). Server image now installs ffmpeg (Dockerfile).
+- Not covered: Export Sync (sharing the video FILE outside P2P) — sharing stays link-only. Music on photo posts — not built.
+- Licence: their free tier carries no commercial licence; church / ministry / organisation posts need their commercial terms. Owner to confirm with The Rights Foundry before switching MUSIC_ENABLED=true on Railway.
