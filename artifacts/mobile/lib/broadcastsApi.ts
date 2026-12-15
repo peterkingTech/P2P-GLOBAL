@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { apiRequest } from "@/lib/apiClient";
 
 // Official P2P announcements & broadcasts (server: api-server routes/broadcasts.ts; brief 2026-12-15).
@@ -21,6 +22,15 @@ export const STATUS_LABEL: Record<BroadcastStatus, string> = { draft: "Draft", s
 
 // Members
 export const getMyAnnouncements = () => apiRequest<{ ready: boolean; announcements: Broadcast[] }>("/broadcasts/mine");
+// The Messages-tab bell counts announcements published since the person last opened the announcements list
+// (kept on this device). It never counts ordinary messages or notifications.
+const SEEN_KEY = "p2p.announcements.seenAt";
+export async function unseenAnnouncementCount(): Promise<number> {
+  const [r, seen] = await Promise.all([getMyAnnouncements(), AsyncStorage.getItem(SEEN_KEY).catch(() => null)]);
+  const since = seen ? Date.parse(seen) : 0;
+  return r.announcements.filter((a) => a.status !== "withdrawn" && a.publishedAt && Date.parse(a.publishedAt) > since).length;
+}
+export const markAnnouncementsSeen = () => AsyncStorage.setItem(SEEN_KEY, new Date().toISOString()).catch(() => {});
 export const getAnnouncement = (id: string) => apiRequest<{ announcement: Broadcast & { status: BroadcastStatus } }>(`/broadcasts/${id}`);
 
 // Admin

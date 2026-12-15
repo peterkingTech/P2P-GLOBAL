@@ -76,7 +76,7 @@ const OWN_HEADER_ROUTES = [
   "church/create-cohort", "church/grove", "church/join", "church/member-profile", "church/register",
   "church/studies/index", "church/studies/[studyId]",
   "circles/create", "family/studies/[studyId]",
-  "missions/create", "missions/reels", "missions/feed", "missions/hub/[area]", "review/index", "announcement/[id]", "review/[id]", "missions/map", "missions/field/[slug]", "community-policy",
+  "missions/create", "missions/reels", "missions/feed", "missions/hub/[area]", "review/index", "announcement/[id]", "announcements", "review/[id]", "missions/map", "missions/field/[slug]", "community-policy",
   "missions/profile/new", "missions/profile/[id]", "missions/post/new", "missions/post/[id]", "missions/post/edit/[id]", "missions/project/new", "missions/project/[id]",
   "missions/manage/[id]", "missions/invitations", "missions/collection/[id]", "missions/focus/[focus]", "missions/go", "missions/learn", "missions/story/[id]",
   "prayer/availability", "prayer/build-confession", "prayer/discover", "prayer/gathering/[id]", "prayer/invitation/[id]",

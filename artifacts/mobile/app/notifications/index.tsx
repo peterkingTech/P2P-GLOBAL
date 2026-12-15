@@ -14,7 +14,6 @@ import { NotificationRow } from "@/components/notifications/NotificationRow";
 import { NOTIFICATION_PAGE_SIZE } from "@/lib/notificationModel";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
-import { getMyAnnouncements, type Broadcast } from "@/lib/broadcastsApi";
 
 
 // Every Study Together notification type shares this prefix — one rule
@@ -56,12 +55,6 @@ export default function NotificationsScreen() {
   // Decline buttons disappear immediately without waiting for a reload.
   const [respondedRequestIds, setRespondedRequestIds] = useState<Set<string>>(new Set());
   const hasUnread = notifications.some((n) => !n.isRead);
-  // Filters + pinned official announcements (brief 2026-12-15 §3). One Notifications Centre — the Messages bell opens it.
-  const [filter, setFilter] = useState<"all" | "unread" | "announcements">("all");
-  const [pinned, setPinned] = useState<Broadcast[]>([]);
-  useEffect(() => { getMyAnnouncements().then((r) => setPinned(r.announcements.filter((a) => a.pinned && a.status !== "withdrawn"))).catch(() => setPinned([])); }, []);
-  const isAnnouncement = (t: string | null | undefined) => t === "p2p_announcement" || t === "p2p_service_notice";
-  const shown = notifications.filter((n) => (filter === "unread" ? !n.isRead : filter === "announcements" ? isAnnouncement(n.notificationType) : true));
 
   async function handleConnectionRespond(n: AppNotification, response: "accepted" | "declined") {
     const requestId = n.data?.requestId as string | undefined;
@@ -140,7 +133,7 @@ export default function NotificationsScreen() {
     }
     // Family Circle join request / approval (invite links) — same
     // destination as tapping the push.
-    if (n.notificationType === "family_join_request" || n.notificationType === "family_join_approved" || n.notificationType === "assignment_reviewed" || n.notificationType === "prayer_request_comment" || (n.notificationType ?? "").startsWith("mission_") || (n.notificationType ?? "").startsWith("content_review_") || isAnnouncement(n.notificationType)) {
+    if (n.notificationType === "family_join_request" || n.notificationType === "family_join_approved" || n.notificationType === "assignment_reviewed" || n.notificationType === "prayer_request_comment" || (n.notificationType ?? "").startsWith("mission_") || (n.notificationType ?? "").startsWith("content_review_") || n.notificationType === "p2p_announcement" || n.notificationType === "p2p_service_notice") {
       const path = pathForNotification(n.notificationType, n.data);
       if (path !== "/notifications") router.push(path as any);
       return;
@@ -185,30 +178,12 @@ export default function NotificationsScreen() {
         </TouchableOpacity>
       )}
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}>
-        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }} accessibilityRole="tablist">
-          {([["all", "All"], ["unread", "Unread"], ["announcements", "Announcements"]] as const).map(([k, l]) => (
-            <TouchableOpacity key={k} onPress={() => setFilter(k)} accessibilityRole="tab" accessibilityState={{ selected: filter === k }}
-              style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: filter === k ? colors.accentGreen : colors.borderBeige, backgroundColor: filter === k ? colors.accentGreen : colors.card, justifyContent: "center" }}>
-              <Text style={{ fontSize: 13, fontFamily: "Inter_600SemiBold", color: filter === k ? "#FFFFFF" : colors.textMid }}>{l}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-        {pinned.length && filter !== "unread" ? pinned.map((a) => (
-          <TouchableOpacity key={a.id} onPress={() => router.push(`/announcement/${a.id}` as any)} accessibilityRole="button" style={[styles.row, { borderColor: colors.accentGreen, flexDirection: "row", gap: 12, alignItems: "center" }]}>
-            <Text style={{ fontSize: 18 }}>📌</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.categoryLabel}>P2P GLOBAL · PINNED</Text>
-              <Text style={styles.rowTitle} numberOfLines={2}>{a.title}</Text>
-              {a.summary || a.body ? <Text style={styles.rowMessage} numberOfLines={2}>{a.summary || a.body.replace(/[#*]/g, "")}</Text> : null}
-            </View>
-          </TouchableOpacity>
-        )) : null}
         {loading ? (
           <ActivityIndicator color={colors.accentGreen} style={{ marginTop: 30 }} />
-        ) : shown.length === 0 ? (
-          <Text style={styles.emptyText}>{filter === "unread" ? "You're all caught up." : filter === "announcements" ? "No announcements yet." : "No notifications yet."}</Text>
+        ) : notifications.length === 0 ? (
+          <Text style={styles.emptyText}>No notifications yet.</Text>
         ) : (
-          shown.map((n) => {
+          notifications.map((n) => {
             const category = categoryFor(n.notificationType);
             const requestId = n.data?.requestId as string | undefined;
             const showConnectionActions =
