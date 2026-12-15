@@ -97,6 +97,9 @@ export default function DailyWordScreen() {
             <AppButton label={t("dailyWord.playlist", { defaultValue: "Add to playlist" })} icon="list-outline" variant="secondary" style={s.grow}
               onPress={() => (passage ? setSheet([{ ref: passage, reference: entry.ref }]) : needTranslation())} />
             <AppButton label={t("dailyWord.share", { defaultValue: "Share" })} icon="share-outline" variant="secondary" style={s.grow} onPress={share} />
+            {/* Scripture image (brief 2026-12-15): made only from public translations; the generator picks one when needed. */}
+            {tg ? <AppButton label={t("dailyWord.shareImage", { defaultValue: "Share as image" })} icon="image-outline" variant="secondary" style={s.grow}
+              onPress={() => router.push({ pathname: "/verse-image", params: { book: tg.book, chapter: String(tg.chapter), v: String(tg.v ?? 1), ve: String(tg.ve ?? tg.v ?? 1), ...(translation ? { t: translation } : {}) } } as any)} /> : null}
             <AppButton label={t("dailyWord.listenToday", { defaultValue: "Listen to today's word" })} icon="headset-outline" variant="secondary" style={s.grow} onPress={listenToday} />
             {tg ? <AppButton label={t("dailyWord.listenChapter", { defaultValue: "Listen to the chapter" })} icon="book-outline" variant="secondary" style={s.grow}
               onPress={() => router.push(bibleRoute({ ...tg, translation, listen: true }) as any)} /> : null}

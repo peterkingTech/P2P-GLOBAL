@@ -823,6 +823,9 @@ export default function BibleReaderScreen() {
             <Action styles={styles} c={c} icon="headset-outline" label={listeningHere && listening!.content!.key === (data ? chapterListenKey(data) : "") ? "Listen here" : "Listen"} onPress={onListenSelection} />
             <Action styles={styles} c={c} icon="copy-outline" label="Copy" onPress={onCopy} />
             <Action styles={styles} c={c} icon={Platform.OS === "ios" ? "share-outline" : "share-social-outline"} label="Share" onPress={onShare} />
+            {/* Verse image (brief 2026-12-15): whole verses of the selection; public translations only (the generator decides). */}
+            <Action styles={styles} c={c} icon="image-outline" label="Share image" disabled={!selRef}
+              onPress={() => selRef && router.push({ pathname: "/verse-image", params: { book: selRef.bookCode, chapter: String(selRef.chapter), v: String(selRef.startVerse), ve: String(selRef.endVerse), t: selRef.translationCode } } as any)} />
             <Action styles={styles} c={c} icon="school-outline" label="Lessons" onPress={() => setSheet("related")} />
             {/* Deep Study opens on top; the reader (book, chapter, selection, translation) is untouched underneath. */}
             <Action styles={styles} c={c} icon="layers-outline" label="Deep Study" disabled={!selRef}
@@ -997,9 +1000,10 @@ function makeStyles(c: AppColors) {
     swatch: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
     swatchActive: { borderWidth: 2, borderColor: c.textDark },
     swatchClear: { borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.lightCream },
-    actions: { flexDirection: "row", justifyContent: "space-between", marginTop: 4 },
-    action: { flex: 1, alignItems: "center", gap: 3, minHeight: 52, justifyContent: "center" },
-    actionText: { fontSize: 11, color: c.textMid, fontFamily: "Inter_600SemiBold" },
+    // Two rows of five (10 actions no longer fit one row on a phone — 2026-12-15).
+    actions: { flexDirection: "row", flexWrap: "wrap", marginTop: 4, rowGap: 2 },
+    action: { width: "20%", alignItems: "center", gap: 3, minHeight: 52, justifyContent: "center" },
+    actionText: { fontSize: 11, color: c.textMid, fontFamily: "Inter_600SemiBold", textAlign: "center" },
     modeRow: { gap: 6, paddingVertical: 4 },
     modeChip: { minHeight: 32, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, borderColor: c.borderBeige, justifyContent: "center" },
     modeChipOn: { backgroundColor: c.accentGreen, borderColor: c.accentGreen },
