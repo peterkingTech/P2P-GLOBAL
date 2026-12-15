@@ -11,6 +11,10 @@ import { getAccount, followAccount, setPostNotifications, getCollections, update
 import { pickSquareImage, uploadMissionLogo } from "@/lib/pictureUpload";
 import { useAuth } from "@/contexts/AuthContext";
 import { MISSION_CATEGORIES } from "@/lib/missionCategories";
+import { getSpotlight, type SpotlightDetail } from "@/lib/missionSpotlightsApi";
+import SpotlightHeader from "@/components/missions/spotlight/SpotlightHeader";
+import SpotlightActions from "@/components/missions/spotlight/SpotlightActions";
+import SpotlightJourney from "@/components/missions/spotlight/SpotlightJourney";
 
 // A mission profile (individual, church, ministry/organisation, other). Type is always shown; the verified mark only
 // when P2P verified it. Posts include the ones this account collaborates on. People who manage it get "Manage".
@@ -27,16 +31,20 @@ export default function MissionProfileScreen() {
   const [items, setItems] = useState<FeedItem[]>([]);
   const [collections, setCollections] = useState<{ id: string; title: string; count: number }[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<"posts" | "projects" | "collections">("posts");
+  const [tab, setTab] = useState<"posts" | "journey" | "projects" | "collections">("posts");
   const [comments, setComments] = useState<{ kind: SocialKind; id: string } | null>(null);
   const [sharing, setSharing] = useState<FeedItem | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [spot, setSpot] = useState<SpotlightDetail | null>(null);
 
   const load = useCallback(async () => {
     try {
       const r = await getAccount(String(id));
       setData(r);
+      // Mission Spotlights (281): the Spotlight's own information + what this person may do (manage, claim, report).
+      if (r.profile.isSpotlight) setSpot(await getSpotlight(String(id)).catch(() => null));
+      else setSpot(null);
       setItems(r.posts.map((p) => ({ type: "post", post: p, likeCount: p.likeCount, iLike: p.iLike, commentCount: p.commentCount, saved: p.saved })));
       setCollections((await getCollections(String(id)).catch(() => ({ collections: [] as any[] }))).collections);
     } catch (e: any) { setError(e?.message || "This profile isn't available."); }
@@ -74,7 +82,13 @@ export default function MissionProfileScreen() {
           <Ionicons name="settings-outline" size={21} color={colors.textDark} />
         </TouchableOpacity>
       ) : null} />
-      <ScrollView contentContainerStyle={s.content}>
+      <ScrollView contentContainerStyle={[s.content, spot ? { maxWidth: 1100 } : null]}>
+        {spot ? (
+          <>
+            <SpotlightHeader s={spot.spotlight} />
+            <SpotlightActions detail={spot} onChanged={load} />
+          </>
+        ) : (<>
         <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
           {p.logoUrl ? <Image source={{ uri: p.logoUrl }} style={{ width: 76, height: 76, borderRadius: 38 }} /> : (
             <View style={{ width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", backgroundColor: colors.cardBeige }}>
@@ -104,6 +118,7 @@ export default function MissionProfileScreen() {
           {p.focus.length ? `${p.region || p.countryCode ? " · " : ""}${p.focus.map((f) => MISSION_CATEGORIES.find((c) => c.key === f)?.label ?? f).join(", ")}` : ""}
         </Text>
         {p.website ? <Text style={[s.muted, { color: colors.accentText ?? colors.accentGreen }]} onPress={() => Linking.openURL(p.website!)} accessibilityRole="link">{p.website}</Text> : null}
+        </>)}
         <View style={{ flexDirection: "row", gap: 10, marginTop: 16 }}>
           {manages ? <AppButton label="Manage account" icon="settings-outline" onPress={() => router.push(`/missions/manage/${p.id}` as any)} style={{ flex: 1 }} />
             : <AppButton label={p.isFollowing ? "Following" : "Follow"} icon={p.isFollowing ? "checkmark" : "person-add-outline"} variant={p.isFollowing ? "secondary" : "primary"} loading={busy} onPress={toggleFollow} style={{ flex: 1 }} />}
@@ -117,9 +132,9 @@ export default function MissionProfileScreen() {
         {notice ? <Text style={[s.muted, { marginTop: 8 }]}>{notice}</Text> : null}
 
         <View style={s.tabRow}>
-          {(["posts", "projects", "collections"] as const).map((k) => (
+          {(spot ? (["posts", "journey", "projects", "collections"] as const) : (["posts", "projects", "collections"] as const)).map((k) => (
             <TouchableOpacity key={k} onPress={() => setTab(k)} style={[s.chip, tab === k && s.chipOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}>
-              <Text style={[s.chipText, tab === k && s.chipTextOn]}>{k === "posts" ? "Posts" : k === "projects" ? "Projects" : "Collections"}</Text>
+              <Text style={[s.chipText, tab === k && s.chipTextOn]}>{k === "posts" ? "Posts" : k === "journey" ? "Mission Journey" : k === "projects" ? "Projects" : "Collections"}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -132,6 +147,8 @@ export default function MissionProfileScreen() {
                 onChange={(n) => setItems((list) => list.map((x) => (feedItemKey(x) === feedItemKey(n) ? n : x)))} />
             ))}</View> : <Text style={s.muted}>No posts yet.</Text>}
           </MSection>
+        ) : tab === "journey" && spot ? (
+          <SpotlightJourney profileId={spot.spotlight.id} posts={data.posts.map((p) => ({ id: p.id, caption: p.caption }))} />
         ) : tab === "projects" ? (
           <MSection title="Projects">
             {data.projects.length ? data.projects.map((pr) => (

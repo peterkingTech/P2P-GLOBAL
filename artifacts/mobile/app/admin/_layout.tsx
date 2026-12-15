@@ -80,6 +80,8 @@ const NAV_ITEMS = [
   { label: "Content", path: "/admin/content", icon: "library" as const, roles: ["peer_guide", "church_leader", "regional_admin", "super_admin", "admin_content"], section: "Content" },
   { label: "Kingdom Stories", path: "/admin/kingdom-stories", icon: "book" as const, roles: ["super_admin", "admin_content"], section: "Content" },
   { label: "Content Reviews", path: "/admin/content-reviews", icon: "clipboard" as const, roles: ["super_admin", "admin_content"], section: "Content" },
+  // Mission Spotlights (281) — same roles as the API (SPOTLIGHT_ADMIN_ROLES); verification itself needs admin_verification.
+  { label: "Mission Spotlights", path: "/admin/mission-spotlights", icon: "sparkles" as const, roles: ["super_admin", "admin_content", "admin_verification", "admin_moderation"], section: "Content" },
   { label: "Missions Map Reports", path: "/admin/mission-map", icon: "map" as const, roles: ["super_admin", "admin_content", "admin_moderation"], section: "Content" },
   // Official Kingdom Stories narration (P2P Voices, 2026-11-18): OWNER ONLY — the API requires super_admin on every action.
   { label: "Story Narration", path: "/admin/narrations", icon: "mic" as const, roles: ["super_admin"], section: "Content" },
@@ -91,6 +93,7 @@ const NAV_ITEMS = [
   { label: "Publishing Studio", path: "/admin/studio", icon: "megaphone" as const, roles: STUDIO_VIEW_ROLES, section: "Content" },
   { label: "Registrations", path: "/admin/registrations", icon: "people" as const, roles: ["church_leader", "regional_admin", "super_admin"], section: "People & Communities" },
   { label: "Help Requests", path: "/admin/help-requests", icon: "medkit" as const, roles: ["peer_guide", "church_leader", "regional_admin", "moderator", "super_admin", "admin_help"], section: "Help & Support" },
+  { label: "Announcements", path: "/admin/broadcasts", icon: "megaphone-outline" as const, roles: ["super_admin", "admin_marketing", "admin_help"], section: "Help & Support" },
   { label: "P2P Official Mail", path: "/admin/email-inbox", icon: "mail" as const, roles: ["admin_help", "admin_marketing", "super_admin"], section: "Help & Support" },
   { label: "Moderation", path: "/admin/moderation", icon: "flag" as const, roles: ["moderator", "church_leader", "regional_admin", "super_admin", "admin_moderation"], section: "People & Communities" },
   // Kingdom Wins review (held posts, P2P Impact, posting restrictions) — the API's IMPACT_REVIEWER_ROLES (display only; enforced server-side).

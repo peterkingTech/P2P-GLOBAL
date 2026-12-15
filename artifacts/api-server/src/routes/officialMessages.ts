@@ -125,7 +125,7 @@ async function findOfficialConversation(officialAccountId: string, targetUserId:
   return (targetMemberRows?.[0]?.conversation_id as string | undefined) ?? null;
 }
 
-async function findOrCreateOfficialConversation(officialAccountId: string, targetUserId: string): Promise<string> {
+export async function findOrCreateOfficialConversation(officialAccountId: string, targetUserId: string): Promise<string> {
   const existing = await findOfficialConversation(officialAccountId, targetUserId);
   if (existing) return existing;
 

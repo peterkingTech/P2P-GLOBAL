@@ -4,6 +4,13 @@ import { apiRequest } from "@/lib/apiClient";
 // like Instagram — search a Gospel collection, tap to preview, choose the part, add it to a Reel. The server adds the
 // song to the video once, on publish. Preview links last about an hour and are never saved on the phone.
 
+/**
+ * TEMPORARY OFF SWITCH (owner brief 2026-12-15): no music controls anywhere in the app — no Add music, catalogue,
+ * search, preview, start point or volumes, and no "switched on later" box. Reels keep their own sound. Songs already in
+ * published posts still play as part of those posts. Reactivate with the server's MUSIC_FEATURE_AVAILABLE.
+ */
+export const MUSIC_UI_ENABLED = false;
+
 export interface MusicCollection { key: string; label: string; about: string }
 export interface MusicStatus { enabled: boolean; collections: MusicCollection[]; dailySearchLimit: number; canRemoveSongs?: boolean }
 export interface MusicTrack { id: string; title: string; artist: string | null; durationSeconds: number | null; previewUrl: string | null; vocals: string | null }

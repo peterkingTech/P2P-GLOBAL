@@ -126,8 +126,10 @@ router.get("/profiles/search", async (req: Req, res) => {
   if (req.query.forCollab === "1") query = query.eq("allow_collab_invites", true);
   const { data, error } = await query;
   if (error) return fail(res, error);
-  const logos = await signPaths((data ?? []).map((p: any) => p.logo_path).filter(Boolean));
-  return res.json({ profiles: (data ?? []).map((p: any) => publicProfile(p, logos)) });
+  // Mission Spotlights (281): hidden Spotlights and unpublished P2P-curated ones never appear in search.
+  const shown = (data ?? []).filter((p: any) => !(p.is_spotlight && (p.spotlight_status === "hidden" || (p.management === "p2p_curated" && p.spotlight_status !== "published"))));
+  const logos = await signPaths(shown.map((p: any) => p.logo_path).filter(Boolean));
+  return res.json({ profiles: shown.map((p: any) => publicProfile(p, logos)) });
 });
 
 router.get("/profiles/:id", async (req: Req, res) => {
@@ -139,6 +141,8 @@ router.get("/profiles/:id", async (req: Req, res) => {
     if (error) return fail(res, error);
     if (!p || p.archived_at) return bad(res, "This profile isn't available.", 404);
     const role = await accountRole(me, id);
+    // Mission Spotlights (281): a Spotlight P2P hid, or a P2P-curated one not yet published, is only for its managers.
+    if (!role && p.is_spotlight && (p.spotlight_status === "hidden" || (p.management === "p2p_curated" && p.spotlight_status !== "published"))) return bad(res, "This profile isn't available.", 404);
     const logos = await signPaths(p.logo_path ? [p.logo_path] : []);
     const [{ count: followers }, follow, own, collab, projects] = await Promise.all([
       db.from("p2p_mission_follows").select("follower_id", { count: "exact", head: true }).eq("profile_id", id),
@@ -434,7 +438,7 @@ router.patch("/posts/:id", async (req: Req, res) => {
   let action = "post_edited";
   if (b.action === "publish" && p.status === "draft") {
     u.status = "published"; u.published_at = new Date().toISOString(); action = "post_published";
-    if (p.music?.status === "draft") u.music = { ...p.music, status: "queued" };
+    if (p.music?.status === "draft" && musicOn()) u.music = { ...p.music, status: "queued" }; // paused: published with its own sound
   }
   if (b.action === "archive" && p.status === "published") { u.status = "archived"; action = "post_archived"; }
   if (b.action === "unarchive" && p.status === "archived") { u.status = "published"; action = "post_restored"; }

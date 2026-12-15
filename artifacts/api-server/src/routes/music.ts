@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { supabaseServiceRole as db, verifyCaller } from "../lib/supabase";
 import { requireAdmin, requireRole } from "../middleware/adminAuth";
-import { COLLECTIONS, DAILY_SEARCH_LIMIT, MusicLimitError, blockedIds, musicEnabled as catalogueEnabled, provider, recordTrack, searchCatalogue, seenTrack } from "../lib/music/catalogue";
+import { COLLECTIONS, DAILY_SEARCH_LIMIT, MUSIC_FEATURE_AVAILABLE, MusicLimitError, blockedIds, musicEnabled as catalogueEnabled, provider, recordTrack, searchCatalogue, seenTrack } from "../lib/music/catalogue";
 
 // P2P Gospel Music API (owner brief 2026-12-12, parts 10–14). Mounted at /music. OFF by default.
 //
@@ -20,6 +20,10 @@ import { COLLECTIONS, DAILY_SEARCH_LIMIT, MusicLimitError, blockedIds, musicEnab
 
 const router = Router();
 const musicAdmin = [requireAdmin, requireRole("super_admin", "admin_content")] as const;
+// While music is paused (lib/music/catalogue.ts MUSIC_FEATURE_AVAILABLE) admins may only READ records: no provider
+// calls (they spend credits) and no catalogue decisions.
+const PAUSED = "Music is paused until licensing is confirmed. Records can be viewed but not changed.";
+const musicWritesAllowed = (_req: unknown, res: import("express").Response, next: () => void) => { if (!MUSIC_FEATURE_AVAILABLE) { res.status(503).json({ error: PAUSED }); return; } next(); };
 
 const tablesMissing = (e: any) => !!e && (e.code === "42P01" || /relation .* does not exist|Could not find the table/i.test(e.message ?? ""));
 
@@ -91,6 +95,7 @@ router.get("/admin/status", ...musicAdmin, async (_req, res) => {
   if (configured) { try { credits = await provider.credits(); } catch (e: any) { credits = { error: e.message }; } }
   const { data: row, error } = await db.from("p2p_music_providers").select("*").eq("key", provider.key).maybeSingle();
   return res.json({
+    paused: !MUSIC_FEATURE_AVAILABLE,
     provider: provider.name, configured, reachable: health.ok, credits,
     switches: { MUSIC_ENABLED: process.env.MUSIC_ENABLED === "true" },
     record: tablesMissing(error) ? null : row, migration275: !tablesMissing(error),
@@ -98,7 +103,7 @@ router.get("/admin/status", ...musicAdmin, async (_req, res) => {
 });
 
 // Admin-only provider search, for review. Each result is added as 'pending' (never visible to members until approved).
-router.post("/admin/catalogue/search", ...musicAdmin, async (req, res) => {
+router.post("/admin/catalogue/search", ...musicAdmin, musicWritesAllowed, async (req, res) => {
   if (!provider.configured()) return res.status(503).json({ error: "The Rights Foundry is not connected (no API token on the server)." });
   const { text, genre, mood, theme, artist, page, limit } = req.body ?? {};
   try {
@@ -125,7 +130,7 @@ router.get("/admin/tracks", ...musicAdmin, async (req, res) => {
 
 // Approve / reject / restrict / remove — every decision is logged with who and why. A track whose metadata only
 // "sounds" Christian is not approved automatically: an admin decides, with a note.
-router.post("/admin/tracks/:id/review", ...musicAdmin, async (req, res) => {
+router.post("/admin/tracks/:id/review", ...musicAdmin, musicWritesAllowed, async (req, res) => {
   const { status, note, categories, language } = req.body ?? {};
   if (!["approved", "rejected", "restricted", "removed", "pending"].includes(status)) return res.status(400).json({ error: "Unknown status." });
   if (status === "approved" && !(typeof note === "string" && note.trim().length >= 5)) return res.status(400).json({ error: "Write a short review note before approving." });
@@ -144,7 +149,7 @@ router.post("/admin/tracks/:id/review", ...musicAdmin, async (req, res) => {
 
 // Remove a song straight from the picker (super_admin / admin_content). It disappears from search for everyone and
 // can't be added to new posts; posts already published keep it. Undo: POST /admin/tracks/:id/review {status:"pending"}.
-router.post("/admin/remove-song", ...musicAdmin, async (req, res) => {
+router.post("/admin/remove-song", ...musicAdmin, musicWritesAllowed, async (req, res) => {
   const id = String(req.body?.trackId ?? "");
   if (!/^\d{1,12}$/.test(id)) return res.status(400).json({ error: "Unknown song." });
   const actor = (req as any).adminUserId ?? null;

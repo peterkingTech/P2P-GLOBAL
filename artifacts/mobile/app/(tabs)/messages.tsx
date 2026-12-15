@@ -173,6 +173,7 @@ function MessagesTab() {
     conversations, conversationsLoading, conversationsLoadError, loadConversations,
     pendingConnectionRequestCount, addToFavourites, removeFromFavourites,
     pinConversation, unpinConversation, removeChat,
+    unreadNotificationCount, refreshUnreadNotificationCount,
   } = useData();
   const { isTablet } = useLayout();
   // Desktop and tablet layouts get a visible ⋯ button; phones use long press or swipe left.
@@ -205,6 +206,7 @@ function MessagesTab() {
 
   useFocusEffect(React.useCallback(() => {
     loadConversations();
+    refreshUnreadNotificationCount?.();
     mailUnread().then((r) => setMailUnreadCount(r.unreadThreads)).catch(() => {});
   }, [loadConversations]));
 
@@ -281,6 +283,12 @@ function MessagesTab() {
       <View style={[{ flex: 1 }, centeredMaxWidth(contentMaxWidth)]}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>{t("tabs.messages")}</Text>
+        {/* One Notifications Centre (brief 2026-12-15): the bell opens it, with the unread count. */}
+        <View style={{ flex: 1 }} />
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Notifications${unreadNotificationCount ? `, ${unreadNotificationCount} unread` : ""}`} style={[styles.historyBtn, { marginRight: 8 }]} onPress={() => router.push("/notifications" as any)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Ionicons name={unreadNotificationCount ? "notifications" : "notifications-outline"} size={20} color={colors.accentGreen} />
+          {unreadNotificationCount > 0 ? <View style={{ position: "absolute", top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: "#E5484D", alignItems: "center", justifyContent: "center", paddingHorizontal: 4 }}><Text style={{ color: "#fff", fontSize: 10.5, fontFamily: "Inter_700Bold" }}>{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</Text></View> : null}
+        </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Call history" style={styles.historyBtn} onPress={() => router.push("/call/history" as any)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="time-outline" size={20} color={colors.accentGreen} />
         </TouchableOpacity>

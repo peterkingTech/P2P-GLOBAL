@@ -1,4 +1,5 @@
 import { supabaseServiceRole as db } from "./supabase";
+import { MUSIC_FEATURE_AVAILABLE } from "./music/catalogue";
 
 // Shared rules for the Missions network (migrations 274 + 277). Every permission is decided HERE, on the server.
 //   Account roles: 'owner' = the account creator (individual profile owner, or the creator of a church/organisation
@@ -117,6 +118,8 @@ export function publicProfile(p: any, logos: Map<string, string>) {
     region: p.region ?? null, website: p.website ?? null, verification: p.verification_status,
     verified: p.verification_status === "verified", logoUrl: p.logo_path ? logos.get(p.logo_path) ?? null : null,
     churchLinked: !!p.church_id, allowCollabInvites: p.allow_collab_invites !== false,
+    // Mission Spotlights (281) — absent before the migration, so always optional for the app.
+    isSpotlight: !!p.is_spotlight, curated: p.management === "p2p_curated",
   };
 }
 
@@ -172,7 +175,7 @@ export async function hydratePosts(userId: string, posts: any[]) {
       locationLabel: manages ? p.location_label ?? null : undefined,
       // Gospel music (lib/music/mixer.ts): everyone sees the song once it is in the video; the account's managers
       // also see "adding…" / "couldn't be added".
-      music: p.music && (p.music.status === "ready" || manages)
+      music: p.music && (p.music.status === "ready" || (manages && MUSIC_FEATURE_AVAILABLE))
         ? { title: p.music.title ?? null, artist: p.music.artist ?? null, status: p.music.status ?? null,
             // Photo posts: the one-minute song clip the app plays while the post is on screen.
             audioUrl: p.music.status === "ready" && p.music.audioPath ? signed.get(p.music.audioPath) ?? null : null,

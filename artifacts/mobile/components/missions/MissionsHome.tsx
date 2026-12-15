@@ -21,6 +21,8 @@ import FullFeed from "./FullFeed";
 import { MHeader } from "./ui";
 import CommentsSheet from "./CommentsSheet";
 import MissionShareSheet from "./MissionShareSheet";
+import SpotlightCard from "./spotlight/SpotlightCard";
+import { getSpotlights, type Spotlight } from "@/lib/missionSpotlightsApi";
 
 // Missions inside the More tab — Feed, Discover, Create, My Missions (owner briefs 2026-12-12). Instagram-style cards
 // with like / comment / share / save on the card itself. Feed "For You" mixes member posts and the existing mission
@@ -74,6 +76,8 @@ function MissionsHubBody({ topSlot, reselectKey = "more", standaloneArea }: { to
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [foundAccounts, setFoundAccounts] = useState<MissionAccount[]>([]);
+  // Mission Spotlights (281) in Discover — empty (section hidden) until the server has them.
+  const [spotlights, setSpotlights] = useState<Spotlight[]>([]);
   const [comments, setComments] = useState<{ kind: SocialKind; id: string } | null>(null);
   const [sharing, setSharing] = useState<FeedItem | null>(null);
 
@@ -98,6 +102,7 @@ function MissionsHubBody({ topSlot, reselectKey = "more", standaloneArea }: { to
       setItems([...feed.posts.map(postItem), ...storyItems].sort((a, b) => (feedItemDate(b) ?? "").localeCompare(feedItemDate(a) ?? "")));
       setFollowing(fol.posts.map(postItem));
       setAccounts(acc.accounts);
+      getSpotlights({ limit: 12 }).then((r) => setSpotlights(r.spotlights)).catch(() => setSpotlights([]));
       setInvites(inv ? inv.adminInvites.length + inv.collabInvites.length + inv.projectInvites.length : 0);
       // My Missions
       const [pub, drafts, saved, projects, collabs] = await Promise.all([
@@ -215,7 +220,7 @@ function MissionsHubBody({ topSlot, reselectKey = "more", standaloneArea }: { to
     ["create", t("missions.v2.create"), "add-circle-outline"], ["mine", t("missions.v2.myMissions"), "person-circle-outline"],
   ];
   const needAccount = accounts.length === 0;
-  const goCreate = (path: string) => router.push((needAccount && !path.startsWith("/missions/profile") ? "/missions/profile/new?then=" + encodeURIComponent(path) : path) as any);
+  const goCreate = (path: string) => router.push((needAccount && !path.startsWith("/missions/profile") && !path.startsWith("/missions/spotlight") ?"/missions/profile/new?then=" + encodeURIComponent(path) : path) as any);
 
   return (
     <View style={[s.container, { paddingTop: topPad }]}>
@@ -272,6 +277,28 @@ function MissionsHubBody({ topSlot, reselectKey = "more", standaloneArea }: { to
                   ))}
                 </>
               ) : null}
+              {spotlights.length ? (
+                <>
+                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                    <Text style={s.heading}>Mission Spotlights</Text>
+                    <TouchableOpacity onPress={() => router.push("/missions/spotlights" as any)} hitSlop={8} accessibilityRole="button" accessibilityLabel="See all Mission Spotlights">
+                      <Text style={s.linkText}>See all</Text>
+                    </TouchableOpacity>
+                  </View>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingBottom: 4 }}>
+                    {spotlights.map((sp) => <SpotlightCard key={sp.id} s={sp} width={Math.min(240, cardW * 0.72)} />)}
+                  </ScrollView>
+                </>
+              ) : (
+                <TouchableOpacity style={s.mapCard} onPress={() => router.push("/missions/spotlights" as any)} accessibilityRole="button">
+                  <Ionicons name="sparkles-outline" size={24} color={colors.accentGreen} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.rowTitle}>Mission Spotlights</Text>
+                    <Text style={s.rowMeta}>People and organisations advancing the Gospel.</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                </TouchableOpacity>
+              )}
               <TouchableOpacity style={s.mapCard} onPress={() => router.push("/missions/map" as any)} accessibilityRole="button">
                 <Ionicons name="map-outline" size={24} color={colors.accentGreen} />
                 <View style={{ flex: 1 }}>
@@ -299,6 +326,7 @@ function MissionsHubBody({ topSlot, reselectKey = "more", standaloneArea }: { to
                 ["newspaper-outline", t("missions.v2.createUpdate"), t("missions.v2.createUpdateText"), "/missions/post/new?kind=update"],
                 ["flag-outline", t("missions.v2.createProject"), t("missions.v2.createProjectText"), "/missions/project/new"],
                 ["id-card-outline", t("missions.v2.createProfile"), t("missions.v2.createProfileText"), "/missions/profile/new"],
+                ["sparkles-outline", "Mission Spotlight", "Showcase yourself, your church or ministry — or, for P2P administrators, someone not on P2P yet.", "/missions/spotlight/new"],
               ] as const).map(([icon, title, text, path]) => (
                 <TouchableOpacity key={path} style={s.createRow} onPress={() => goCreate(path)} accessibilityRole="button" accessibilityLabel={`${title}. ${text}`}>
                   <Ionicons name={icon} size={22} color={colors.accentGreen} />

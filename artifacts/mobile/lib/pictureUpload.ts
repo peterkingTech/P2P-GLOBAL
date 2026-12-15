@@ -16,6 +16,22 @@ export async function pickSquareImage(): Promise<ImagePicker.ImagePickerAsset | 
   return r.canceled || !r.assets?.[0] ? null : r.assets[0];
 }
 
+/** Wide picture (cover images, e.g. Mission Spotlights) — 16:9 crop. */
+export async function pickWideImage(): Promise<ImagePicker.ImagePickerAsset | null> {
+  const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (!perm.granted) throw new Error("P2P needs access to your photos to choose a picture.");
+  const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [16, 9], quality: 0.8 });
+  return r.canceled || !r.assets?.[0] ? null : r.assets[0];
+}
+
+/** Mission Spotlight cover → storage path in the private mission-media bucket (uploader's own folder, as logos). */
+export async function uploadMissionCover(userId: string, profileId: string, asset: ImagePicker.ImagePickerAsset): Promise<string> {
+  const { ext, contentType } = resolveMediaUpload(asset);
+  const path = `${userId}/profiles/${profileId}-cover-${Date.now()}.${ext}`;
+  await upload("mission-media", path, asset, contentType);
+  return path;
+}
+
 async function upload(bucket: "avatars" | "mission-media", path: string, asset: ImagePicker.ImagePickerAsset, contentType: string) {
   const buf = await (await fetch(asset.uri)).arrayBuffer();
   if (buf.byteLength > 10 * 1024 * 1024) throw new Error("That picture is too large (10 MB at most).");

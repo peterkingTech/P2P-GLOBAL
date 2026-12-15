@@ -4,11 +4,13 @@ import { supabase } from "@/contexts/AuthContext";
 // Missions network client (server: api-server/src/routes/missionsNetwork.ts + missionsSocial.ts; tables 274 + 277).
 // Every permission is checked on the server — this file only calls it.
 
-export type AccountKind = "individual" | "church" | "organisation" | "other";
+export type AccountKind = "individual" | "church" | "organisation" | "other" | "ministry" | "movement"; // ministry / movement: Mission Spotlights (281)
 export interface MissionAccount {
   id: string; kind: AccountKind; name: string; description: string | null; focus: string[]; countryCode: string | null; region: string | null;
   website: string | null; verification: "unverified" | "pending" | "verified" | "rejected"; verified: boolean; logoUrl: string | null;
   churchLinked: boolean; allowCollabInvites: boolean; role?: "owner" | "admin" | "editor";
+  /** Mission Spotlights (281): shown in Mission Spotlights · curated by P2P (nobody owns it yet). Absent on older servers. */
+  isSpotlight?: boolean; curated?: boolean;
 }
 export interface PostMedia { id: string; type: "image" | "video"; url: string | null; width: number | null; height: number | null; durationSeconds: number | null; trimStart?: number | null; trimEnd?: number | null }
 export interface MissionPost {
@@ -114,4 +116,4 @@ export async function uploadPostMedia(userId: string, asset: { uri: string; mime
     durationSeconds: typeof asset.duration === "number" ? (asset.duration > 1000 ? asset.duration / 1000 : asset.duration) : undefined };
 }
 
-export const ACCOUNT_KIND_LABEL: Record<AccountKind, string> = { individual: "Individual Missionary", church: "Church Mission", organisation: "Ministry / Organisation Mission", other: "Mission Entity" };
+export const ACCOUNT_KIND_LABEL: Record<AccountKind, string> = { individual: "Individual Missionary", church: "Church Mission", organisation: "Ministry / Organisation Mission", other: "Mission Entity", ministry: "Ministry", movement: "Mission Movement" };

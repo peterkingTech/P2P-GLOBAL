@@ -19,6 +19,7 @@ import { runStudioScheduler } from "./lib/studio/runtime";
 import { refreshYouVersionNames, syncYouVersion } from "./lib/bibleProviders/youversionSync";
 import { sweepLiveAudio } from "./lib/voices/synth";
 import { runMusicQueue } from "./lib/music/mixer";
+import { runBroadcasts } from "./lib/broadcastDispatch";
 import { retryFailedTranslations } from "./lib/translationEngine";
 
 // Translation calls fail silently into an English fallback (see
@@ -70,6 +71,9 @@ cron.schedule("41 * * * *", () => { void sweepLiveAudio(); });
 
 // Gospel music on Reels: add queued songs to published videos (no-op unless MUSIC_ENABLED=true + token).
 cron.schedule("*/1 * * * *", () => { void runMusicQueue(); });
+
+// Official announcements: scheduled ones go out when due; sending ones continue in batches (no-op before migration 282).
+cron.schedule("*/1 * * * *", () => { void runBroadcasts(); });
 
 // Publishing Studio — runs scheduled publish/unpublish/archive jobs. No-op
 // unless STUDIO_SCHEDULER_ENABLED=true (set only after migration 188 is

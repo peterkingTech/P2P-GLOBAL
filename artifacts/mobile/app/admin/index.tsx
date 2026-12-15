@@ -143,6 +143,7 @@ function MarketingAdminDashboard() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <DashboardHeader role="admin_marketing" />
+      <QueueLinkCard label="Announcement Centre" sub="Official P2P announcements to chosen audiences" path="/admin/broadcasts" icon="megaphone-outline" />
       <QueueLinkCard label="P2P Official Mail" sub="Contact P2P Global messages, plus Compose" path="/admin/email-inbox" icon="mail" />
       <Text style={styles.sectionTitle}>Growth</Text>
       <StatsRow stats={[{ label: "New users this week", value: newThisWeek ?? "…" }]} />
@@ -340,6 +341,8 @@ function SuperAdminDashboard() {
           {tab === "management" && (
             <ScrollView contentContainerStyle={styles.content}>
               <QueueLinkCard label="Kingdom Stories" sub="Create and publish curated editorial stories" path="/admin/kingdom-stories" icon="book" />
+              <QueueLinkCard label="Announcement Centre" sub="Official P2P announcements to chosen audiences" path="/admin/broadcasts" icon="megaphone-outline" />
+              <QueueLinkCard label="Mission Spotlights" sub="Curated Spotlights, claims, verification and reports" path="/admin/mission-spotlights" icon="sparkles" />
               {deptStats && (
                 <>
                   <Text style={styles.sectionTitle}>All Department Inboxes</Text>
@@ -410,11 +413,11 @@ export default function AdminHome() {
     case "admin_supervisor": return <SupervisorDashboard />;
     case "admin_zone": return <ZoneOrNationalAdminDashboard role="admin_zone" />;
     case "admin_national": return <ZoneOrNationalAdminDashboard role="admin_national" />;
-    case "admin_content": return <RoleQueueDashboard role="admin_content" queueLabel="Content Manager" queueSub="Curricula, modules, and lessons" queuePath="/admin/content" queueIcon="library" extraLinks={[{ label: "Content Reviews", sub: "Send lessons, modules or categories to reviewers and manage their feedback", path: "/admin/content-reviews", icon: "clipboard" }, { label: "Missions map reports", sub: "Reported mission locations — hide from the map, keep or dismiss", path: "/admin/mission-map", icon: "map" }, { label: "Kingdom Wins Review", sub: "P2P Impact submissions awaiting approval", path: "/admin/kingdom-wins-review", icon: "sparkles" }, { label: "Kingdom Stories", sub: "Create and publish curated editorial stories", path: "/admin/kingdom-stories", icon: "book" }]} />;
+    case "admin_content": return <RoleQueueDashboard role="admin_content" queueLabel="Content Manager" queueSub="Curricula, modules, and lessons" queuePath="/admin/content" queueIcon="library" extraLinks={[{ label: "Mission Spotlights", sub: "Curated Spotlights, claims, verification and reports", path: "/admin/mission-spotlights", icon: "sparkles" }, { label: "Content Reviews", sub: "Send lessons, modules or categories to reviewers and manage their feedback", path: "/admin/content-reviews", icon: "clipboard" }, { label: "Missions map reports", sub: "Reported mission locations — hide from the map, keep or dismiss", path: "/admin/mission-map", icon: "map" }, { label: "Kingdom Wins Review", sub: "P2P Impact submissions awaiting approval", path: "/admin/kingdom-wins-review", icon: "sparkles" }, { label: "Kingdom Stories", sub: "Create and publish curated editorial stories", path: "/admin/kingdom-stories", icon: "book" }]} />;
     case "admin_translation": return <RoleQueueDashboard role="admin_translation" queueLabel="Translations" queueSub="Coverage and pending translation work" queuePath="/admin/translations" queueIcon="language" />;
-    case "admin_moderation": return <RoleQueueDashboard role="admin_moderation" queueLabel="Flags Queue" queueSub="Flagged content and users" queuePath="/admin/moderation" queueIcon="flag" extraLinks={[{ label: "Missions map reports", sub: "Reported mission locations — hide from the map, keep or dismiss", path: "/admin/mission-map", icon: "map" }, { label: "Kingdom Wins Review", sub: "P2P Impact submissions awaiting approval", path: "/admin/kingdom-wins-review", icon: "sparkles" }]} />;
-    case "admin_verification": return <RoleQueueDashboard role="admin_verification" queueLabel="Verification Queue" queueSub="Pending identity verifications" queuePath="/admin/verification" queueIcon="shield-checkmark" />;
-    case "admin_help": return <RoleQueueDashboard role="admin_help" queueLabel="Help Requests" queueSub="Crisis and struggling-tier cases" queuePath="/admin/help-requests" queueIcon="medkit" extraLinks={[{ label: "P2P Official Mail", sub: "Contact P2P Global messages, plus Compose", path: "/admin/email-inbox", icon: "mail" }]} />;
+    case "admin_moderation": return <RoleQueueDashboard role="admin_moderation" queueLabel="Flags Queue" queueSub="Flagged content and users" queuePath="/admin/moderation" queueIcon="flag" extraLinks={[{ label: "Mission Spotlights", sub: "Curated Spotlights, claims, verification and reports", path: "/admin/mission-spotlights", icon: "sparkles" }, { label: "Missions map reports", sub: "Reported mission locations — hide from the map, keep or dismiss", path: "/admin/mission-map", icon: "map" }, { label: "Kingdom Wins Review", sub: "P2P Impact submissions awaiting approval", path: "/admin/kingdom-wins-review", icon: "sparkles" }]} />;
+    case "admin_verification": return <RoleQueueDashboard role="admin_verification" queueLabel="Verification Queue" queueSub="Pending identity verifications" queuePath="/admin/verification" queueIcon="shield-checkmark" extraLinks={[{ label: "Mission Spotlights", sub: "Curated Spotlights, claims, verification and reports", path: "/admin/mission-spotlights", icon: "sparkles" }]} />;
+    case "admin_help": return <RoleQueueDashboard role="admin_help" queueLabel="Help Requests" queueSub="Crisis and struggling-tier cases" queuePath="/admin/help-requests" queueIcon="medkit" extraLinks={[{ label: "P2P Official Mail", sub: "Contact P2P Global messages, plus Compose", path: "/admin/email-inbox", icon: "mail" }, { label: "Announcement Centre", sub: "Official P2P announcements (read only)", path: "/admin/broadcasts", icon: "megaphone-outline" }]} />;
     case "admin_username": return <RoleQueueDashboard role="admin_username" queueLabel="Usernames" queueSub="Reserved usernames and disputes" queuePath="/admin/usernames" queueIcon="at" />;
     case "admin_finance": return <FinanceAdminDashboard />;
     case "admin_marketing": return <MarketingAdminDashboard />;

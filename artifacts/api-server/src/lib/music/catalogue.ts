@@ -118,4 +118,13 @@ export async function recordTrack(t: ProviderTrack): Promise<string | null> {
   return data?.id ?? null;
 }
 
-export const musicEnabled = () => process.env.MUSIC_ENABLED === "true" && provider.configured();
+/**
+ * TEMPORARY OFF SWITCH (owner brief 2026-12-15 "Temporarily hide and disable the music feature"): music licensing,
+ * provider choice and rights are not settled, so ALL music is off — member search, previews, adding a song, mixing,
+ * new licences / master files, and admin catalogue calls to the provider — whatever MUSIC_ENABLED says on Railway.
+ * Nothing is deleted: code, provider settings, tracks, licences and usage records stay. To reactivate after licensing
+ * is approved: set this to true (and MUSIC_ENABLED=true on Railway), and MUSIC_UI_ENABLED in the app's lib/musicApi.ts.
+ */
+export const MUSIC_FEATURE_AVAILABLE = false;
+
+export const musicEnabled = () => MUSIC_FEATURE_AVAILABLE && process.env.MUSIC_ENABLED === "true" && provider.configured();

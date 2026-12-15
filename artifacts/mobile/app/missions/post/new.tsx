@@ -10,7 +10,7 @@ import { CategoryDropdown } from "@/components/missions/CategoryDropdown";
 import { MusicSection } from "@/components/missions/MusicPicker";
 import { LocationField } from "@/components/missions/LocationPicker";
 import type { ChosenLocation } from "@/lib/missionsMapApi";
-import type { MusicChoice } from "@/lib/musicApi";
+import { MUSIC_UI_ENABLED, type MusicChoice } from "@/lib/musicApi";
 import {
   getMyAccounts, getPostableProjects, searchAccounts, createPost, uploadPostMedia, ACCOUNT_KIND_LABEL, type MissionAccount,
 } from "@/lib/missionsNetApi";
@@ -102,7 +102,7 @@ export default function NewMissionPost() {
       setBusy(publish ? "Publishing…" : "Saving draft…");
       const r = await createPost({ profileId: asId, kind, caption: caption.trim(), category, projectId, countryCode: country || null, placeLabel: place.trim(),
         visibility, commentsEnabled: commentsOn, media: uploaded, publish, collaboratorIds: collabs.map((c) => c.id), location,
-        music: kind !== "update" && music ? { trackId: music.track.id, startSeconds: music.startSeconds, musicVolume: music.musicVolume, originalVolume: music.originalVolume } : null });
+        music: MUSIC_UI_ENABLED && kind !== "update" && music ? { trackId: music.track.id, startSeconds: music.startSeconds, musicVolume: music.musicVolume, originalVolume: music.originalVolume } : null });
       router.replace(`/missions/post/${r.id}` as any);
     } catch (e: any) {
       setError(e?.message || "That didn't save. Your post is still here — please try again.");
@@ -158,7 +158,7 @@ export default function NewMissionPost() {
           ) : null}
         </MSection>
 
-        {kind !== "update" ? <MusicSection value={music} onChange={setMusic} forPhotos={kind === "photo"} /> : null}
+        {MUSIC_UI_ENABLED && kind !== "update" ? <MusicSection value={music} onChange={setMusic} forPhotos={kind === "photo"} /> : null}
 
         <MField label="Caption" value={caption} onChangeText={setCaption} multiline maxLength={2200} placeholder="What happened? What is God doing?" />
         <CategoryDropdown value={category} onChange={setCategory} />

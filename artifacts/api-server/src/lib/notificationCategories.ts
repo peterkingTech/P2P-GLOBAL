@@ -45,6 +45,10 @@ const TYPE_CATEGORY: Record<string, PushCategory> = {
   // Messages
   new_message: "messages",
   official_message_received: "messages",
+  // Official P2P announcements (brief 2026-12-15): announcements follow the community switch; service notices are necessary
+  // account / security / service information and always come through.
+  p2p_announcement: "community",
+  p2p_service_notice: "always",
   contact_message_received: "messages",
   contact_message_replied: "messages",
 
