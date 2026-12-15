@@ -1,5 +1,4 @@
 -- APPLIED to production 2026-12-15 (owner approval; guarded apply 6/6 PASS, backup P2P-Backups/before-282-2026-12-15T20-32-51-161Z.json).
--- PROPOSED — NOT APPLIED. Needs the owner's explicit approval before it runs on production.
 -- 282 — Official P2P announcements & broadcasts with audience targeting (owner brief 2026-12-15).
 -- Additive only: four new tables. Delivery reuses what exists — p2p_notifications (+ push dispatcher) for
 -- notifications and the Official Mail conversations (p2p_conversations / p2p_messages, migrations 068/076) for
