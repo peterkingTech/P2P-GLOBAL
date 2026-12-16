@@ -11,6 +11,8 @@ export interface MissionAccount {
   churchLinked: boolean; allowCollabInvites: boolean; role?: "owner" | "admin" | "editor";
   /** Mission Spotlights (281): shown in Mission Spotlights · curated by P2P (nobody owns it yet). Absent on older servers. */
   isSpotlight?: boolean; curated?: boolean;
+  /** The official P2P Global Missions Team (283), run by P2P administrators. Absent on older servers. */
+  official?: boolean;
 }
 export interface PostMedia { id: string; type: "image" | "video"; url: string | null; width: number | null; height: number | null; durationSeconds: number | null; trimStart?: number | null; trimEnd?: number | null }
 export interface MissionPost {
@@ -34,7 +36,9 @@ const net = (p: string, init?: RequestInit) => apiRequest<any>(`/missions/net${p
 export const getMyAccounts = (): Promise<{ ready: boolean; accounts: MissionAccount[]; pendingAdminInvites: number }> => net("/me/accounts");
 export const getMyChurches = (): Promise<{ churches: { id: string; name: string; place: string; verified: boolean; alreadyLinked: boolean }[] }> => net("/me/churches");
 export const createAccount = (b: { kind: AccountKind; name?: string; description?: string; focus?: string[]; countryCode?: string; region?: string; website?: string; churchId?: string; allowCollabInvites?: boolean }) => net("/profiles", { method: "POST", ...j(b) }) as Promise<{ id: string }>;
-export const getAccount = (id: string): Promise<{ profile: MissionAccount & { myRole: string | null; isFollowing: boolean; followers: number; notifyPosts?: boolean; notifyReady?: boolean }; posts: MissionPost[]; projects: ProjectSummary[] }> => net(`/profiles/${id}`);
+/** before: the next page of older posts (the response's nextBefore; null/absent = no more). */
+export const getAccount = (id: string, before?: string | null): Promise<{ profile: MissionAccount & { myRole: string | null; isFollowing: boolean; followers: number; notifyPosts?: boolean; notifyReady?: boolean }; posts: MissionPost[]; projects: ProjectSummary[]; nextBefore?: string | null }> =>
+  net(`/profiles/${id}${before ? `?before=${encodeURIComponent(before)}` : ""}`);
 export const updateAccount = (id: string, b: Record<string, unknown>) => net(`/profiles/${id}`, { method: "PATCH", ...j(b) });
 export const requestVerification = (id: string) => net(`/profiles/${id}/request-verification`, { method: "POST" });
 export const followAccount = (id: string, on: boolean) => net(`/profiles/${id}/follow`, { method: "POST", ...j({ on }) });

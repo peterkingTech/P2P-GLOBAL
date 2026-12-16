@@ -1,5 +1,6 @@
 import { supabaseServiceRole as db } from "./supabase";
 import { MUSIC_FEATURE_AVAILABLE } from "./music/catalogue";
+import { officialProfileId, officialTeamRole } from "./missionsOfficial";
 
 // Shared rules for the Missions network (migrations 274 + 277). Every permission is decided HERE, on the server.
 //   Account roles: 'owner' = the account creator (individual profile owner, or the creator of a church/organisation
@@ -16,11 +17,16 @@ export const notReady = (e: any) => !!e && (e.code === "42P01" || e.code === "42
 
 export async function accountRole(userId: string, profileId: string): Promise<AccountRole | null> {
   if (!UUID.test(profileId)) return null;
-  const { data: p } = await db.from("p2p_mission_profiles").select("id,kind,owner_user_id,archived_at").eq("id", profileId).maybeSingle();
+  // "*" (not a column list) so this keeps working before migration 283 adds is_official.
+  const { data: p } = await db.from("p2p_mission_profiles").select("*").eq("id", profileId).maybeSingle();
   if (!p || p.archived_at) return null;
   if (p.kind === "individual" && p.owner_user_id === userId) return "owner";
+  // The official P2P Global Missions Team: operated by Admin Centre roles (lib/missionsOfficial.ts).
+  const official = p.is_official ? await officialTeamRole(userId) : null;
+  if (official === "owner") return "owner";
   const { data: m } = await db.from("p2p_mission_profile_managers").select("role,status").eq("profile_id", profileId).eq("user_id", userId).maybeSingle();
-  return m && m.status === "active" ? (m.role as AccountRole) : null;
+  const managed = m && m.status === "active" ? (m.role as AccountRole) : null;
+  return managed ?? official;
 }
 
 /** Every account the person may act as (their own + accounts they administer). */
@@ -30,6 +36,9 @@ export async function myAccounts(userId: string) {
   const roles = new Map<string, AccountRole>();
   for (const p of own ?? []) roles.set(p.id, "owner");
   for (const m of managed ?? []) if (!roles.has(m.profile_id) || m.role === "owner") roles.set(m.profile_id, m.role as AccountRole);
+  // The official team appears among the accounts of the admins who operate it.
+  const officialId = await officialProfileId();
+  if (officialId && !roles.has(officialId)) { const r = await officialTeamRole(userId); if (r) roles.set(officialId, r); }
   return roles;
 }
 
@@ -120,6 +129,8 @@ export function publicProfile(p: any, logos: Map<string, string>) {
     churchLinked: !!p.church_id, allowCollabInvites: p.allow_collab_invites !== false,
     // Mission Spotlights (281) — absent before the migration, so always optional for the app.
     isSpotlight: !!p.is_spotlight, curated: p.management === "p2p_curated",
+    // The official P2P Global Missions Team (283) — absent before the migration.
+    official: !!p.is_official,
   };
 }
 

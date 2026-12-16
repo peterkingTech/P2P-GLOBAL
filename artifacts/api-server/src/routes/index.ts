@@ -18,6 +18,7 @@ import contentReviewsRouter from "./contentReviews";
 import broadcastsRouter from "./broadcasts";
 import missionsNetworkRouter from "./missionsNetwork";
 import missionSpotlightsRouter from "./missionSpotlights";
+import missionsOfficialRouter from "./missionsOfficial";
 import kingdomWinsRouter from "./kingdomWins";
 import kingdomStoriesRouter from "./kingdomStories";
 import studioRouter from "./studio";
@@ -93,6 +94,7 @@ router.use("/prayer", prayerPathsRouter); // "Pray the Word" Stage 3 — Prayer 
 router.use("/prayer", prayerJournalRouter); // "Pray the Word" Stage 4 — Journal 2.0 additive API, live under /prayer/journal/* (paths differ, handled internally)
 router.use("/prayer", prayerLibraryRouter); // "Pray the Word" Stage 5 — Personal Prayer Library (saved items, recent, answered), live under /prayer/saved-*, /prayer/library/*, /prayer/recent, /prayer/activity
 router.use("/music", musicRouter); // P2P Gospel Music service (2026-12-12) — OFF unless MUSIC_ENABLED; approved tracks only; admin review super_admin/admin_content
+router.use("/missions/official", missionsOfficialRouter); // The official P2P Global Missions Team, run from the Admin Centre (283)
 router.use("/missions/spotlights", missionSpotlightsRouter); // Mission Spotlights — showcase profiles (members' own + P2P-curated), claims, reports, admin (281)
 router.use("/missions/net", missionsNetworkRouter); // Missions network: accounts + administrators, posts + collaborators, feed, projects + Mission Journey (274/277)
 router.use("/broadcasts", broadcastsRouter); // Official P2P announcements & broadcasts — audiences, notifications + P2P Mail (282)

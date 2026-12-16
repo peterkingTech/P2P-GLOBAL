@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useData, AdminActivityEntry, ContactDepartment, ContactDeptStats } from "@/contexts/DataContext";
 import { apiFetch } from "@/lib/apiClient";
 import PlatformOverview from "@/components/admin/PlatformOverview";
+import AdminLaunchpad from "@/components/admin/AdminLaunchpad";
 import NotificationSummary from "@/components/admin/NotificationSummary";
 import colors from "@/constants/colors";
 import { themedStyles } from "@/lib/themedStyles";
@@ -93,8 +94,9 @@ function RoleQueueDashboard({ role, queueLabel, queueSub, queuePath, queueIcon, 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <DashboardHeader role={role} zone={profile?.adminZone} country={profile?.adminCountry} />
-      <QueueLinkCard label={queueLabel} sub={queueSub} path={queuePath} icon={queueIcon} />
-      {extraLinks?.map((l) => <QueueLinkCard key={l.path} label={l.label} sub={l.sub} path={l.path} icon={l.icon} />)}
+      {/* Every page this role may open, grouped like the side menu, with what needs attention first (2026-12-16).
+          queueLabel / extraLinks are kept in the signature for the callers but the launchpad already lists them. */}
+      <AdminLaunchpad role={role} />
       <Text style={styles.sectionTitle}>My Stats This Week</Text>
       {adminStats ? (
         <StatsRow stats={[
@@ -143,15 +145,9 @@ function MarketingAdminDashboard() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <DashboardHeader role="admin_marketing" />
-      <QueueLinkCard label="Announcement Centre" sub="Official P2P announcements to chosen audiences" path="/admin/broadcasts" icon="megaphone-outline" />
-      <QueueLinkCard label="P2P Official Mail" sub="Contact P2P Global messages, plus Compose" path="/admin/email-inbox" icon="mail" />
+      <AdminLaunchpad role="admin_marketing" />
       <Text style={styles.sectionTitle}>Growth</Text>
       <StatsRow stats={[{ label: "New users this week", value: newThisWeek ?? "…" }]} />
-      <Text style={styles.sectionTitle}>Announcements</Text>
-      <View style={styles.emptyCard}>
-        <Ionicons name="megaphone-outline" size={28} color={colors.borderBeige} />
-        <Text style={styles.emptyText}>Announcement composer isn't built yet — official announcements currently go out via the p2pglobal_announcement account directly.</Text>
-      </View>
       <SubmitReportButton />
     </ScrollView>
   );
@@ -205,7 +201,7 @@ function ChurchAdminDashboard() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <DashboardHeader role="admin_church" />
-      <QueueLinkCard label="Church Portal Management" sub="All churches, verification queue, and platform stats" path="/admin/churches" icon="business" />
+      <AdminLaunchpad role="admin_church" />
       <SubmitReportButton />
     </ScrollView>
   );
@@ -252,7 +248,8 @@ const DEPARTMENT_LABELS: Record<ContactDepartment, string> = {
 
 function SuperAdminDashboard() {
   const router = useRouter();
-  const [tab, setTab] = useState<"overview" | "activity" | "monitor" | "stats" | "management">("overview");
+  // Four tabs (owner 2026-12-16 "everything in order"): Overview = every page grouped like the menu + inboxes + figures.
+  const [tab, setTab] = useState<"overview" | "activity" | "admins" | "stats">("overview");
   const [feed, setFeed] = useState<AdminActivityEntry[]>([]);
   const [admins, setAdmins] = useState<any[]>([]);
   const [deptStats, setDeptStats] = useState<Record<ContactDepartment, ContactDeptStats> | null>(null);
@@ -276,8 +273,8 @@ function SuperAdminDashboard() {
       {/* Scrolls sideways when the four tabs are wider than the screen (phones),
           instead of widening the page. */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScroll} contentContainerStyle={styles.tabsRow} accessibilityRole="tablist">
-        {(["overview", "activity", "monitor", "stats", "management"] as const).map((tb) => {
-          const label = tb === "overview" ? "Overview" : tb === "activity" ? "Live Activity" : tb === "monitor" ? "Admin Monitor" : tb === "stats" ? "Platform Stats" : "Management";
+        {(["overview", "activity", "admins", "stats"] as const).map((tb) => {
+          const label = tb === "overview" ? "Overview" : tb === "activity" ? "Live Activity" : tb === "admins" ? "Admins" : "Platform Stats";
           return (
             <TouchableOpacity
               key={tb}
@@ -296,7 +293,32 @@ function SuperAdminDashboard() {
         })}
       </ScrollView>
 
-      {tab === "overview" ? <PlatformOverview /> : loading ? <ActivityIndicator color={colors.accentGreen} style={{ marginTop: 20 }} /> : (
+      {tab === "overview" ? (
+        <ScrollView contentContainerStyle={[styles.content, { gap: 18, paddingBottom: 60 }]}>
+          <AdminLaunchpad role="super_admin" />
+          {deptStats ? (
+            <View style={{ gap: 8 }}>
+              <Text style={styles.sectionTitle}>Communication inboxes</Text>
+              {(Object.keys(DEPARTMENT_LABELS) as ContactDepartment[]).map((dept) => {
+                const s = deptStats[dept];
+                if (!s) return null;
+                return (
+                  <TouchableOpacity accessibilityRole="button" key={dept} style={styles.queueCard} onPress={() => router.push("/admin/email-inbox" as any)}>
+                    <View style={styles.queueIconWrap}><Ionicons name="mail" size={18} color={colors.accentGreen} /></View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.queueLabel}>{DEPARTMENT_LABELS[dept]}</Text>
+                      <Text style={styles.queueSub}>{s.totalUnread} unread · {s.totalOpen} open{s.overdue > 0 ? ` · ⚠️ ${s.overdue} overdue` : ""}</Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          ) : null}
+          <Text style={styles.sectionTitle}>Platform</Text>
+          <PlatformOverview compact />
+        </ScrollView>
+      ) : loading ? <ActivityIndicator color={colors.accentGreen} style={{ marginTop: 20 }} /> : (
         <>
           {tab === "activity" && (
             <FlatList
@@ -309,26 +331,6 @@ function SuperAdminDashboard() {
               renderItem={({ item }) => <ActivityFeedRow item={item} />}
             />
           )}
-          {tab === "monitor" && (
-            <FlatList
-              data={admins}
-              keyExtractor={(item) => item.id}
-              contentContainerStyle={{ padding: 16, gap: 8 }}
-              ListEmptyComponent={<Text style={styles.emptyText}>No admins appointed yet.</Text>}
-              renderItem={({ item }) => (
-                <View style={styles.adminRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.subAdminName}>@{item.username ?? item.fullName} · {ROLE_LABELS[item.role] ?? item.role}</Text>
-                    <Text style={styles.queueSub}>
-                      {item.adminIsActive ? "Active" : "Suspended"}
-                      {item.adminAppointedAt ? ` · Appointed ${new Date(item.adminAppointedAt).toLocaleDateString()}` : ""}
-                    </Text>
-                    <Text style={styles.queueSub}>This week: {item.casesThisWeek} cases · Rating: {item.avgRating ?? "—"}</Text>
-                  </View>
-                </View>
-              )}
-            />
-          )}
           {tab === "stats" && (
             <ScrollView contentContainerStyle={styles.content}>
               <StatsRow stats={[
@@ -338,32 +340,8 @@ function SuperAdminDashboard() {
               ]} />
             </ScrollView>
           )}
-          {tab === "management" && (
+          {tab === "admins" && (
             <ScrollView contentContainerStyle={styles.content}>
-              <QueueLinkCard label="Kingdom Stories" sub="Create and publish curated editorial stories" path="/admin/kingdom-stories" icon="book" />
-              <QueueLinkCard label="Announcement Centre" sub="Official P2P announcements to chosen audiences" path="/admin/broadcasts" icon="megaphone-outline" />
-              <QueueLinkCard label="Mission Spotlights" sub="Curated Spotlights, claims, verification and reports" path="/admin/mission-spotlights" icon="sparkles" />
-              {deptStats && (
-                <>
-                  <Text style={styles.sectionTitle}>All Department Inboxes</Text>
-                  {(Object.keys(DEPARTMENT_LABELS) as ContactDepartment[]).map((dept) => {
-                    const s = deptStats[dept];
-                    if (!s) return null;
-                    return (
-                      <TouchableOpacity accessibilityRole="button" key={dept} style={styles.queueCard} onPress={() => router.push("/admin/email-inbox" as any)}>
-                        <View style={styles.queueIconWrap}><Ionicons name="mail" size={18} color={colors.accentGreen} /></View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={styles.queueLabel}>{DEPARTMENT_LABELS[dept]}</Text>
-                          <Text style={styles.queueSub}>
-                            {s.totalUnread} unread · {s.totalOpen} open{s.overdue > 0 ? ` · ⚠️ ${s.overdue} overdue` : ""}
-                          </Text>
-                        </View>
-                        <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-                      </TouchableOpacity>
-                    );
-                  })}
-                </>
-              )}
               <Text style={styles.sectionTitle}>Admins</Text>
               <AppButton label="Add New Admin" onPress={() => router.push("/admin/appoint-admin" as any)} icon="person-add-outline" style={{ marginTop: 10 }} />
               {admins.map((item) => (
@@ -413,7 +391,7 @@ export default function AdminHome() {
     case "admin_supervisor": return <SupervisorDashboard />;
     case "admin_zone": return <ZoneOrNationalAdminDashboard role="admin_zone" />;
     case "admin_national": return <ZoneOrNationalAdminDashboard role="admin_national" />;
-    case "admin_content": return <RoleQueueDashboard role="admin_content" queueLabel="Content Manager" queueSub="Curricula, modules, and lessons" queuePath="/admin/content" queueIcon="library" extraLinks={[{ label: "Mission Spotlights", sub: "Curated Spotlights, claims, verification and reports", path: "/admin/mission-spotlights", icon: "sparkles" }, { label: "Content Reviews", sub: "Send lessons, modules or categories to reviewers and manage their feedback", path: "/admin/content-reviews", icon: "clipboard" }, { label: "Missions map reports", sub: "Reported mission locations — hide from the map, keep or dismiss", path: "/admin/mission-map", icon: "map" }, { label: "Kingdom Wins Review", sub: "P2P Impact submissions awaiting approval", path: "/admin/kingdom-wins-review", icon: "sparkles" }, { label: "Kingdom Stories", sub: "Create and publish curated editorial stories", path: "/admin/kingdom-stories", icon: "book" }]} />;
+    case "admin_content": return <RoleQueueDashboard role="admin_content" queueLabel="Content Manager" queueSub="Curricula, modules, and lessons" queuePath="/admin/content" queueIcon="library" extraLinks={[{ label: "P2P Missions Team", sub: "The official P2P Global Missions Team: post as the team and manage its profile", path: "/admin/missions-team", icon: "globe-outline" }, { label: "Mission Spotlights", sub: "Curated Spotlights, claims, verification and reports", path: "/admin/mission-spotlights", icon: "sparkles" }, { label: "Content Reviews", sub: "Send lessons, modules or categories to reviewers and manage their feedback", path: "/admin/content-reviews", icon: "clipboard" }, { label: "Missions map reports", sub: "Reported mission locations — hide from the map, keep or dismiss", path: "/admin/mission-map", icon: "map" }, { label: "Kingdom Wins Review", sub: "P2P Impact submissions awaiting approval", path: "/admin/kingdom-wins-review", icon: "sparkles" }, { label: "Kingdom Stories", sub: "Create and publish curated editorial stories", path: "/admin/kingdom-stories", icon: "book" }]} />;
     case "admin_translation": return <RoleQueueDashboard role="admin_translation" queueLabel="Translations" queueSub="Coverage and pending translation work" queuePath="/admin/translations" queueIcon="language" />;
     case "admin_moderation": return <RoleQueueDashboard role="admin_moderation" queueLabel="Flags Queue" queueSub="Flagged content and users" queuePath="/admin/moderation" queueIcon="flag" extraLinks={[{ label: "Mission Spotlights", sub: "Curated Spotlights, claims, verification and reports", path: "/admin/mission-spotlights", icon: "sparkles" }, { label: "Missions map reports", sub: "Reported mission locations — hide from the map, keep or dismiss", path: "/admin/mission-map", icon: "map" }, { label: "Kingdom Wins Review", sub: "P2P Impact submissions awaiting approval", path: "/admin/kingdom-wins-review", icon: "sparkles" }]} />;
     case "admin_verification": return <RoleQueueDashboard role="admin_verification" queueLabel="Verification Queue" queueSub="Pending identity verifications" queuePath="/admin/verification" queueIcon="shield-checkmark" extraLinks={[{ label: "Mission Spotlights", sub: "Curated Spotlights, claims, verification and reports", path: "/admin/mission-spotlights", icon: "sparkles" }]} />;

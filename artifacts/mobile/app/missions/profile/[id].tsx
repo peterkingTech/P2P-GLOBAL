@@ -15,6 +15,7 @@ import { getSpotlight, type SpotlightDetail } from "@/lib/missionSpotlightsApi";
 import SpotlightHeader from "@/components/missions/spotlight/SpotlightHeader";
 import SpotlightActions from "@/components/missions/spotlight/SpotlightActions";
 import SpotlightJourney from "@/components/missions/spotlight/SpotlightJourney";
+import ProfilePostGrid from "@/components/missions/ProfilePostGrid";
 
 // A mission profile (individual, church, ministry/organisation, other). Type is always shown; the verified mark only
 // when P2P verified it. Posts include the ones this account collaborates on. People who manage it get "Manage".
@@ -37,6 +38,10 @@ export default function MissionProfileScreen() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [spot, setSpot] = useState<SpotlightDetail | null>(null);
+  // Posts as an Instagram-style grid (default) or full cards; older posts load a page at a time (owner 2026-12-16).
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [nextBefore, setNextBefore] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -46,10 +51,25 @@ export default function MissionProfileScreen() {
       if (r.profile.isSpotlight) setSpot(await getSpotlight(String(id)).catch(() => null));
       else setSpot(null);
       setItems(r.posts.map((p) => ({ type: "post", post: p, likeCount: p.likeCount, iLike: p.iLike, commentCount: p.commentCount, saved: p.saved })));
+      setNextBefore(r.nextBefore ?? null);
       setCollections((await getCollections(String(id)).catch(() => ({ collections: [] as any[] }))).collections);
     } catch (e: any) { setError(e?.message || "This profile isn't available."); }
   }, [id]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+
+  async function loadMore() {
+    if (!nextBefore || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const r = await getAccount(String(id), nextBefore);
+      setItems((list) => {
+        const have = new Set(list.map(feedItemKey));
+        const more: FeedItem[] = r.posts.map((p) => ({ type: "post", post: p, likeCount: p.likeCount, iLike: p.iLike, commentCount: p.commentCount, saved: p.saved }));
+        return [...list, ...more.filter((x) => !have.has(feedItemKey(x)))];
+      });
+      setNextBefore(r.nextBefore ?? null);
+    } catch (e: any) { setNotice(e?.message || "More posts couldn't load."); } finally { setLoadingMore(false); }
+  }
 
   async function toggleFollow() {
     if (!data) return;
@@ -97,7 +117,7 @@ export default function MissionProfileScreen() {
           )}
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={s.title}>{p.name}{p.verified ? " " : ""}{p.verified ? <Ionicons name="checkmark-circle" size={18} color={colors.accentGreen} /> : null}</Text>
-            <Text style={s.badge}>{ACCOUNT_KIND_LABEL[p.kind]}</Text>
+            <Text style={s.badge}>{p.official ? "Official · P2P Global" : ACCOUNT_KIND_LABEL[p.kind]}</Text>
             {status ? <Text style={s.muted}>{status}</Text> : null}
           </View>
         </View>
@@ -140,12 +160,24 @@ export default function MissionProfileScreen() {
         </View>
 
         {tab === "posts" ? (
-          <MSection title="Posts">
-            {items.length ? <View style={{ gap: 16 }}>{items.map((i) => (
+          <MSection title="Posts" right={items.length ? (
+            <View style={{ flexDirection: "row", gap: 4 }} accessibilityRole="tablist">
+              {(["grid", "list"] as const).map((v) => (
+                <TouchableOpacity key={v} onPress={() => setView(v)} accessibilityRole="tab" accessibilityState={{ selected: view === v }} accessibilityLabel={v === "grid" ? "Grid view" : "List view"}
+                  style={{ width: 40, height: 36, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: view === v ? colors.card : "transparent" }}>
+                  <Ionicons name={v === "grid" ? "grid-outline" : "list-outline"} size={20} color={view === v ? colors.textDark : colors.textMuted} />
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : undefined}>
+            {!items.length ? <Text style={s.muted}>No posts yet.</Text> : view === "grid" ? (
+              <ProfilePostGrid posts={items.map((i) => (i as any).post).filter(Boolean)} width={cardW} onOpen={(p) => router.push(`/missions/post/${p.id}` as any)} />
+            ) : <View style={{ gap: 16 }}>{items.map((i) => (
               <MissionCard key={feedItemKey(i)} item={i} width={cardW} onComments={(k, pid) => setComments({ kind: k, id: pid })} onShare={setSharing}
                 onPlay={(it) => router.push(`/missions/reels?start=${feedItemKey(it)}` as any)}
                 onChange={(n) => setItems((list) => list.map((x) => (feedItemKey(x) === feedItemKey(n) ? n : x)))} />
-            ))}</View> : <Text style={s.muted}>No posts yet.</Text>}
+            ))}</View>}
+            {nextBefore ? <AppButton label={loadingMore ? "Loading…" : "Show more posts"} variant="secondary" onPress={loadMore} disabled={loadingMore} style={{ marginTop: 12, alignSelf: "center" }} /> : null}
           </MSection>
         ) : tab === "journey" && spot ? (
           <SpotlightJourney profileId={spot.spotlight.id} posts={data.posts.map((p) => ({ id: p.id, caption: p.caption }))} />

@@ -132,10 +132,12 @@ router.get("/profiles/search", async (req: Req, res) => {
   return res.json({ profiles: shown.map((p: any) => publicProfile(p, logos)) });
 });
 
+const PROFILE_PAGE = 60;
 router.get("/profiles/:id", async (req: Req, res) => {
   const me = req.me!;
   const id = req.params.id;
   if (!UUID.test(id)) return bad(res, "Not found.", 404);
+  const before = typeof req.query.before === "string" && !Number.isNaN(Date.parse(req.query.before)) ? new Date(req.query.before).toISOString() : null;
   try {
     const { data: p, error } = await db.from("p2p_mission_profiles").select("*").eq("id", id).maybeSingle();
     if (error) return fail(res, error);
@@ -147,14 +149,22 @@ router.get("/profiles/:id", async (req: Req, res) => {
     const [{ count: followers }, follow, own, collab, projects] = await Promise.all([
       db.from("p2p_mission_follows").select("follower_id", { count: "exact", head: true }).eq("profile_id", id),
       db.from("p2p_mission_follows").select("profile_id").eq("follower_id", me).eq("profile_id", id).maybeSingle(),
-      db.from("p2p_mission_posts").select("*").eq("profile_id", id).eq("status", "published").order("published_at", { ascending: false }).limit(60),
+      // All of an account's posts, a page at a time (owner 2026-12-16: "see all their posts like Instagram"): ?before=<published_at>.
+      (before ? db.from("p2p_mission_posts").select("*").eq("profile_id", id).eq("status", "published").lt("published_at", before) : db.from("p2p_mission_posts").select("*").eq("profile_id", id).eq("status", "published"))
+        .order("published_at", { ascending: false }).limit(PROFILE_PAGE),
       db.from("p2p_mission_post_collaborators").select("post_id").eq("profile_id", id).eq("status", "accepted"),
       db.from("p2p_mission_projects").select("id,title,category,region,country_code,status,visibility").eq("profile_id", id).neq("status", "archived").order("created_at", { ascending: false }),
     ]);
     const collabIds = (collab.data ?? []).map((c) => c.post_id);
-    const { data: collabPosts } = collabIds.length ? await db.from("p2p_mission_posts").select("*").in("id", collabIds).eq("status", "published") : { data: [] };
-    const all = [...(own.data ?? []), ...(collabPosts ?? [])].filter((x, i, a) => a.findIndex((y) => y.id === x.id) === i)
+    const { data: collabPosts } = collabIds.length
+      ? await (before ? db.from("p2p_mission_posts").select("*").in("id", collabIds).eq("status", "published").lt("published_at", before) : db.from("p2p_mission_posts").select("*").in("id", collabIds).eq("status", "published"))
+        .order("published_at", { ascending: false }).limit(PROFILE_PAGE)
+      : { data: [] };
+    const merged = [...(own.data ?? []), ...(collabPosts ?? [])].filter((x, i, a) => a.findIndex((y) => y.id === x.id) === i)
       .sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? ""));
+    const all = merged.slice(0, PROFILE_PAGE);
+    const morePosts = merged.length > PROFILE_PAGE || (own.data ?? []).length === PROFILE_PAGE || (collabPosts ?? []).length === PROFILE_PAGE;
+    const nextBefore = morePosts && all.length ? all[all.length - 1].published_at : null;
     const visible = [];
     for (const post of all) if (await canViewPost(me, post)) visible.push(post);
     const nf = await db.from("p2p_mission_follows").select("notify_posts").eq("follower_id", me).eq("profile_id", id).maybeSingle();
@@ -162,7 +172,7 @@ router.get("/profiles/:id", async (req: Req, res) => {
     for (const pr of projects.data ?? []) if (await canViewProject(me, { ...pr, profile_id: id })) visibleProjects.push(pr);
     return res.json({
       profile: { ...publicProfile(p, logos), myRole: role, isFollowing: !!follow.data, followers: followers ?? 0, notifyPosts: !nf.error && !!(nf.data as any)?.notify_posts, notifyReady: !nf.error },
-      posts: await hydratePosts(me, visible),
+      posts: await hydratePosts(me, visible), nextBefore,
       projects: visibleProjects.map((x: any) => ({ id: x.id, title: x.title, category: x.category, region: x.region, countryCode: x.country_code, status: x.status })),
     });
   } catch (e) { return fail(res, e); }

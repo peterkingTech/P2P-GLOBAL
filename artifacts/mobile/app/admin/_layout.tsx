@@ -15,8 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
 import { themedStyles } from "@/lib/themedStyles";
-import { STUDIO_VIEW_ROLES } from "@/lib/studioModel";
-import { IMPACT_REVIEWER_ROLES } from "@/lib/winsModerationModel";
+import { ADMIN_ROLES, ADMIN_SECTIONS, NAV_ITEMS } from "@/lib/adminNav";
 import { AppButton } from "@/components/ui";
 import { endAdminSession } from "@/lib/adminSession";
 import { useAdminNotificationSummary } from "@/lib/adminNotificationsApi";
@@ -53,67 +52,9 @@ const bellStyles = themedStyles(() => StyleSheet.create({
 }));
 import { ADMIN_WIDE as WIDE } from "@/lib/adminLayout";
 
-const ADMIN_ROLES = new Set([
-  "peer_guide",
-  "church_leader",
-  "regional_admin",
-  "moderator",
-  "super_admin",
-  // Admin hierarchy roles (migration 069) — additive; none of the six above
-  // are removed or renamed.
-  "admin_supervisor",
-  "admin_zone",
-  "admin_national",
-  "admin_content",
-  "admin_translation",
-  "admin_moderation",
-  "admin_verification",
-  "admin_help",
-  "admin_username",
-  "admin_finance",
-  "admin_marketing",
-  "admin_church",
-]);
 
-const NAV_ITEMS = [
-  { label: "Dashboard", path: "/admin", icon: "grid" as const, roles: Array.from(ADMIN_ROLES), section: "Overview" },
-  { label: "Content", path: "/admin/content", icon: "library" as const, roles: ["peer_guide", "church_leader", "regional_admin", "super_admin", "admin_content"], section: "Content" },
-  { label: "Kingdom Stories", path: "/admin/kingdom-stories", icon: "book" as const, roles: ["super_admin", "admin_content"], section: "Content" },
-  { label: "Content Reviews", path: "/admin/content-reviews", icon: "clipboard" as const, roles: ["super_admin", "admin_content"], section: "Content" },
-  // Mission Spotlights (281) — same roles as the API (SPOTLIGHT_ADMIN_ROLES); verification itself needs admin_verification.
-  { label: "Mission Spotlights", path: "/admin/mission-spotlights", icon: "sparkles" as const, roles: ["super_admin", "admin_content", "admin_verification", "admin_moderation"], section: "Content" },
-  { label: "Missions Map Reports", path: "/admin/mission-map", icon: "map" as const, roles: ["super_admin", "admin_content", "admin_moderation"], section: "Content" },
-  // Official Kingdom Stories narration (P2P Voices, 2026-11-18): OWNER ONLY — the API requires super_admin on every action.
-  { label: "Story Narration", path: "/admin/narrations", icon: "mic" as const, roles: ["super_admin"], section: "Content" },
-  // About P2P introduction videos (2026-11-26): language review — the API enforces review/publish roles (routes/introVideos).
-  { label: "About P2P Videos", path: "/admin/intro-videos", icon: "film" as const, roles: ["super_admin", "admin_content", "admin_translation"], section: "Content" },
-  // Bible licences (owner 2026-11-19): OWNER ONLY — the API requires super_admin (routes/bibleTranslationsAdmin).
-  { label: "Bible Licences", path: "/admin/bible-licences", icon: "shield-checkmark" as const, roles: ["super_admin"], section: "Content" },
-  // Publishing Studio — same role list as the API's STUDIO_VIEW_ROLES (display only; /api/studio enforces it).
-  { label: "Publishing Studio", path: "/admin/studio", icon: "megaphone" as const, roles: STUDIO_VIEW_ROLES, section: "Content" },
-  { label: "Registrations", path: "/admin/registrations", icon: "people" as const, roles: ["church_leader", "regional_admin", "super_admin"], section: "People & Communities" },
-  { label: "Help Requests", path: "/admin/help-requests", icon: "medkit" as const, roles: ["peer_guide", "church_leader", "regional_admin", "moderator", "super_admin", "admin_help"], section: "Help & Support" },
-  { label: "Announcements", path: "/admin/broadcasts", icon: "megaphone-outline" as const, roles: ["super_admin", "admin_marketing", "admin_help"], section: "Help & Support" },
-  { label: "P2P Official Mail", path: "/admin/email-inbox", icon: "mail" as const, roles: ["admin_help", "admin_marketing", "super_admin"], section: "Help & Support" },
-  { label: "Moderation", path: "/admin/moderation", icon: "flag" as const, roles: ["moderator", "church_leader", "regional_admin", "super_admin", "admin_moderation"], section: "People & Communities" },
-  // Kingdom Wins review (held posts, P2P Impact, posting restrictions) — the API's IMPACT_REVIEWER_ROLES (display only; enforced server-side).
-  { label: "Kingdom Wins", path: "/admin/kingdom-wins-review", icon: "sparkles" as const, roles: IMPACT_REVIEWER_ROLES, section: "People & Communities" },
-  { label: "Usernames", path: "/admin/usernames", icon: "at" as const, roles: ["moderator", "church_leader", "regional_admin", "super_admin", "admin_username"], section: "People & Communities" },
-  { label: "Verification", path: "/admin/verification", icon: "shield-checkmark" as const, roles: ["moderator", "church_leader", "regional_admin", "super_admin", "admin_verification"], section: "People & Communities" },
-  { label: "Translations", path: "/admin/translations", icon: "language" as const, roles: ["peer_guide", "church_leader", "regional_admin", "super_admin", "admin_translation"], section: "Content" },
-  // Discipleship & Learning: the growth milestones, relationship corrections, and Peer Evaluation oversight (all checked on the server).
-  { label: "Discipleship & Growth", path: "/admin/discipleship", icon: "leaf" as const, roles: ["super_admin", "admin_supervisor", "regional_admin", "admin_zone", "admin_national"], section: "Discipleship & Learning" },
-  { label: "Peer Evaluations", path: "/evaluation/admin", icon: "checkmark-done" as const, roles: ["super_admin", "admin_supervisor"], section: "Discipleship & Learning" },
-  // Platform: administrators, sessions, permissions and the append-only audit (migration 238).
-  { label: "Access & Audit", path: "/admin/access", icon: "key" as const, roles: ["super_admin", "admin_supervisor"], section: "Platform" },
-  { label: "Team", path: "/admin/team", icon: "people-circle" as const, roles: ["super_admin", "admin_supervisor"], section: "Platform" },
-  // Admin Recycle Bin (migration 214) — the roles whose admin screens delete content (Kingdom School,
-  // Kingdom Stories). The API lists only the types each role may restore and enforces it.
-  { label: "Recycle Bin", path: "/admin/recycle-bin", icon: "trash" as const, roles: ["peer_guide", "church_leader", "regional_admin", "super_admin", "admin_content"], section: "Content" },
-];
 
-// The six areas of the Admin Centre, in order. Groupings only — each screen keeps its own server-side checks.
-const SECTIONS = ["Overview", "People & Communities", "Discipleship & Learning", "Content", "Platform", "Help & Support"];
+const SECTIONS = ADMIN_SECTIONS;
 
 // RESPONSIVE ADMIN CENTRE (owner brief 2026-11-18 §10). One navigation, two layouts:
 //   • desktop / wide tablet (≥ 1024 px): a fixed sidebar grouped by the six areas, the page beside it;
