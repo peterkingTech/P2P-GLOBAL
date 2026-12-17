@@ -357,7 +357,7 @@ export interface OfficialMailThread {
 }
 
 export type ModerationFlagStatus = "open" | "dismissed" | "warned" | "removed" | "escalated";
-export type ModerationContentType = "prayer_post" | "prayer_comment" | "message" | "profile" | "prayer_testimony" | "mission_story" | "kingdom_win";
+export type ModerationContentType = "prayer_post" | "prayer_comment" | "message" | "profile" | "prayer_testimony" | "mission_story" | "kingdom_win" | "mission_post" | "mission_comment";
 
 export interface ModerationPosterIdentity {
   id: string;

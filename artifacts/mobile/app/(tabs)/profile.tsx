@@ -34,6 +34,7 @@ const ROW_HUE: Record<string, Hue> = {
 };
 import { AppColors } from "@/constants/themes";
 import { HelpButton } from "@/components/HelpButton";
+import { CRISIS_RESPONSE_ENABLED } from "@/lib/crisisResponse";
 import { shareInviteLink } from "@/lib/sharing";
 import { QrShareSheet } from "@/components/qr/QrShareSheet";
 import { appQr, profileQr, type QrSpec } from "@/lib/qrLinks";
@@ -614,6 +615,8 @@ function ProfileScreen() {
           ))}
         </View>
 
+        {/* "I'm struggling" promises a counselor follow-up: hidden with crisis response until a care team exists (lib/crisisResponse.ts). */}
+        {CRISIS_RESPONSE_ENABLED ? (<>
         <Text style={styles.sectionTitle}>{t("profile.support")}</Text>
         <TouchableOpacity accessibilityRole="button" style={styles.reachOutBtn} onPress={openReachOut} activeOpacity={0.85}>
           <Ionicons name="hand-left-outline" size={18} color={colors.accentGreen} />
@@ -623,6 +626,7 @@ function ProfileScreen() {
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.borderBeige} />
         </TouchableOpacity>
+        </>) : null}
 
         <AppButton label={t("profile.signOut")} onPress={handleSignOut} variant="outline" icon="log-out-outline" />
       </ScrollView>

@@ -8,6 +8,8 @@ import type { AppColors } from "@/constants/themes";
 import { withAlpha } from "@/lib/colorUtils";
 import { timeAgo } from "@/lib/timeFormat";
 import { getSocial, comment, removeComment, likeComment, type SocialKind, type SocialComment } from "@/lib/missionsNetApi";
+import { reportMissionContent } from "@/lib/missionReports";
+import { confirmAction, showAlert } from "@/lib/alerts";
 
 // Comments, Instagram-style (owner 2026-12-12: "when you click the button it should open all comments and you can see
 // all other people's comments too"). A sheet with every comment (name, photo, time, likes), a heart on each comment,
@@ -92,6 +94,13 @@ export default function CommentsSheet({ target, onClose, onCountChange }: {
                       {c.likeCount ? <Text style={s.small}>{c.likeCount} {c.likeCount === 1 ? "like" : "likes"}</Text> : null}
                       {c.canRemove ? (
                         <TouchableOpacity onPress={() => remove(c)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Delete comment"><Text style={s.small}>Delete</Text></TouchableOpacity>
+                      ) : null}
+                      {!c.isMine ? (
+                        <TouchableOpacity hitSlop={8} accessibilityRole="button" accessibilityLabel="Report comment"
+                          onPress={() => confirmAction("Report this comment?", "P2P's moderators will review it.", async () => {
+                            const err = await reportMissionContent("mission_comment", c.id, "inappropriate");
+                            showAlert(err ? "Couldn't send report" : "Reported", err ?? "Thank you. P2P's moderators will review this comment.");
+                          }, { confirmLabel: "Report", destructive: true })}><Text style={s.small}>Report</Text></TouchableOpacity>
                       ) : null}
                     </View>
                   </View>

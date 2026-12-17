@@ -106,6 +106,10 @@ export function updateFamilyMemberRole(familyId: string, userId: string, role: F
 export function deleteFamily(familyId: string): Promise<{ deleted: true }> {
   return authedFetch(`/family/${familyId}`, { method: "DELETE" });
 }
+/** The Family Shepherd hands the Family Circle to an adult or Co-Shepherd; the previous Shepherd becomes a Co-Shepherd. */
+export function transferFamilyShepherd(familyId: string, newShepherdId: string): Promise<{ ok: true; shepherdId: string }> {
+  return authedFetch(`/family/${familyId}/transfer-shepherd`, { method: "PUT", body: JSON.stringify({ newShepherdId }) });
+}
 export function removeFamilyMember(familyId: string, userId: string) {
   return authedFetch(`/family/${familyId}/members/${userId}`, { method: "DELETE" });
 }

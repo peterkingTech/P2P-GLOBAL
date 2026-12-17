@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CommentsSheet from "@/components/missions/CommentsSheet";
+import { reportMissionContent, MISSION_REPORT_REASONS } from "@/lib/missionReports";
 import MissionShareSheet from "@/components/missions/MissionShareSheet";
 import { InlineVideo, PhotoMusic, MuteButton, stageFor, mediaRatioOf, Backdrop, FitImage, fitFor } from "@/components/missions/PostMedia";
 import { musicLine } from "@/lib/musicApi";
@@ -63,6 +64,7 @@ export default function MissionPostScreen() {
   const [post, setPost] = useState<MissionPost | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [myIds, setMyIds] = useState<Set<string>>(new Set());
   const [menu, setMenu] = useState(false);
@@ -168,9 +170,8 @@ export default function MissionPostScreen() {
         <View style={{ flex: 1, alignItems: "center" }}>
           {post.status !== "published" ? <Text style={st.badge}>{post.status === "draft" ? "Draft" : "Archived"}</Text> : null}
         </View>
-        {post.canManage || myCollab ? (
-          <TouchableOpacity onPress={() => setMenu(true)} style={st.topBtn} accessibilityRole="button" accessibilityLabel="More options"><Ionicons name="ellipsis-horizontal" size={22} color={OVER} /></TouchableOpacity>
-        ) : <View style={{ width: 44 }} />}
+        {/* Everyone gets the menu: managers edit/remove, everyone else can report (App Store 1.2). */}
+        <TouchableOpacity onPress={() => { setReporting(false); setMenu(true); }} style={st.topBtn} accessibilityRole="button" accessibilityLabel="More options"><Ionicons name="ellipsis-horizontal" size={22} color={OVER} /></TouchableOpacity>
       </View>
 
       {/* Side actions */}
@@ -230,7 +231,21 @@ export default function MissionPostScreen() {
           ) : myCollab ? (
             <MenuRow icon="exit-outline" label="Leave this collaboration" onPress={() => { setMenu(false); confirm("Leave this collaboration?", "Your account will no longer appear on this post. The post stays.", () => act(() => removeCollaborator(post.id, myCollab.id), "You left the collaboration.")); }} />
           ) : null}
-          <MenuRow icon="close" label="Cancel" onPress={() => setMenu(false)} />
+          {!post.canManage ? (reporting ? (
+            <>
+              <Text style={{ color: "#fff", fontFamily: "Inter_700Bold", fontSize: 15, paddingHorizontal: 16, paddingVertical: 8 }}>Why are you reporting this post?</Text>
+              {MISSION_REPORT_REASONS.map(([label, code]) => (
+                <MenuRow key={code} icon="flag-outline" label={label} onPress={async () => {
+                  setMenu(false); setReporting(false); setError(null);
+                  const err = await reportMissionContent("mission_post", post.id, code);
+                  if (err) setError(err); else setNote("Thank you. P2P's moderators will review this post.");
+                }} />
+              ))}
+            </>
+          ) : (
+            <MenuRow icon="flag-outline" label="Report post" danger onPress={() => setReporting(true)} />
+          )) : null}
+          <MenuRow icon="close" label="Cancel" onPress={() => { setReporting(false); setMenu(false); }} />
         </View>
       </Modal>
 

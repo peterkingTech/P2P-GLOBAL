@@ -163,9 +163,10 @@ router.post("/reactivate", async (req, res) => {
 
 const BLOCKER_MESSAGES: Record<string, string> = {
   staff_account: "Official and admin accounts can't be deleted here. Please speak with another admin.",
-  leads_family: "You're the Shepherd of a family that others are part of. Please hand over leadership, or contact P2P Support, before deleting your account.",
-  leads_circle: "You're leading a circle that others are part of. Please hand over leadership, or contact P2P Support, before deleting your account.",
+  leads_family: "You're the Shepherd of a Family Circle that others are part of. Open the Family Circle → People → \"Hand over as Family Shepherd\" first, or delete the Family Circle.",
+  leads_circle: "You're leading a circle that others are part of. Transfer leadership to another member in the circle first, or delete the circle.",
 };
+// Since migration 284 only the three blockers above exist; this covers an older database.
 const DEFAULT_BLOCKER_MESSAGE = "Your account is connected to records other people rely on (such as mentoring, study sessions or evaluations). Please contact P2P Support and we'll help you delete it.";
 
 const REASON_CODES = new Set([

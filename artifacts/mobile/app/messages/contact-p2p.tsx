@@ -19,12 +19,17 @@ import TC from "@/constants/colors";
 interface DeptInfo {
   key: ContactDepartment; label: string; icon: string; description: string; estimatedResponse: string;
 }
-const DEPARTMENTS: DeptInfo[] = [
+import { CRISIS_RESPONSE_ENABLED } from "@/lib/crisisResponse";
+
+const ALL_DEPARTMENTS: DeptInfo[] = [
   { key: "help_request", label: "Help Request Department", icon: "🆘", description: "For personal help and support needs", estimatedResponse: "within 24 to 48 hours" },
   { key: "crisis_response", label: "Crisis Response Department", icon: "🛡️", description: "For urgent pastoral needs", estimatedResponse: "as soon as possible" },
   { key: "p2p_support", label: "P2P Support Department", icon: "💬", description: "For app issues and technical questions", estimatedResponse: "within 24 to 48 hours" },
   { key: "marketing", label: "Marketing Department", icon: "📢", description: "For partnerships, feedback, and suggestions", estimatedResponse: "within 3 to 5 business days" },
 ];
+
+// Crisis Response stays defined but is hidden until a crisis team exists (lib/crisisResponse.ts).
+const DEPARTMENTS: DeptInfo[] = ALL_DEPARTMENTS.filter((d) => CRISIS_RESPONSE_ENABLED || d.key !== "crisis_response");
 
 const THANK_YOU_MESSAGES: Record<ContactDepartment, string> = {
   help_request: "Thank you for reaching out to the Help Request Department. A member of our pastoral team will respond to you as soon as possible.",

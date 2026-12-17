@@ -1,0 +1,157 @@
+P2P GLOBAL - STORE SUBMISSION TEXTS (draft 2026-12-17)
+Paste-ready. Items in [brackets] need the owner's answer before submitting.
+Must match the published privacy policy. App: P2P Global 1.0.0, bundle/package com.amentech.p2pglobaldiscipleshipnetwork
+(the Android package may change - see the Play section).
+
+
+==================================================================
+1. APP REVIEW NOTES (App Store Connect > App Review Information > Notes;
+   Play Console > App content > App access > instructions)
+==================================================================
+
+Sign-in for review:
+Username: appreview@p2pglobal.internal
+Password: in P2P-Backups/apple-review-account.txt (owner pastes it into the store form; it is not written here)
+
+P2P Global is a free Bible discipleship app. There are no ads, no in-app purchases and no subscriptions.
+
+How to explore:
+1. Home: the Daily Word and your growth stage.
+2. Learning: open any lesson in Foundations, read it and answer the questions.
+3. Peer evaluation: when a member submits a lesson, another member who already passed that same lesson is invited to review it. Reviews are always done by people, never by AI. The review account has no submissions waiting, so the Evaluations screens show their empty states.
+4. Bible: tap a verse, then "Share image" to make a verse picture. Only public-domain or openly licensed translations can be shared as images; licensed translations are display-only.
+5. More > Prayer: post a prayer request. You can choose who sees it, or post it anonymously.
+6. Messages: one-to-one and group chats, P2P Mail, and P2P announcements (the bell).
+7. More > Missions: mission posts, Reels and a map of mission work.
+
+User-generated content and safety (Guideline 1.2):
+- Report: every mission post and Reel (the "..." menu > Report post), mission comments ("Report"), messages (press and hold > Report message), prayer requests, testimonies, Kingdom Wins and profiles.
+- Block: any profile > Block. Settings > Blocked Users to undo.
+- Reports go to P2P moderators, who review them within [24 hours] and can remove content or suspend accounts.
+- Kingdom Wins posts are checked automatically before they appear.
+
+Account deletion (Guideline 5.1.1(v)): Settings > Account > Delete account. The account closes at once and is permanently deleted after 14 days. Family Shepherds first hand over their Family Circle (Family > People > Hand over as Family Shepherd).
+
+Permissions: camera and microphone for calls, voice notes and mission posts; photos to choose images; location only if the member chooses to show a mission post on the map or verify their country; notifications for messages and reminders.
+
+Contact for the review team: [support email], [phone].
+
+
+==================================================================
+2. APP STORE LISTING (Apple)
+==================================================================
+
+Name (30): P2P Global
+Subtitle (30): Grow in Christ, together
+Category: Primary: Reference [or Lifestyle]; Secondary: Education  (Apple has no "Religion" category; most Bible apps use Reference or Lifestyle)
+Keywords (100): bible,discipleship,bible study,prayer,christian,devotional,church,faith,scripture,mentor,missions
+Support URL: [https://p2p-global.netlify.app/support]
+Marketing URL (optional): https://p2p-global.netlify.app
+Privacy Policy URL: [https://p2p-global.netlify.app/privacy]
+Copyright: 2026 [Amen Kingdom Tech Ministry]
+Price: Free. No in-app purchases.
+
+Promotional text (170):
+Study the Bible with people who walk the road with you. Lessons, prayer, mission stories and peer guidance - free, with no ads.
+
+Description:
+P2P Global is a free Bible discipleship network. You learn, pray and grow with other believers - one step ahead of someone, one step behind another.
+
+LEARN
+- Step-by-step lessons from Foundations onward, with questions that help you think and apply.
+- Kingdom Stories: illustrated stories from the Bible and church history.
+- Bible study plans for yourself, your family, your church or a group.
+
+GROW TOGETHER
+- Peer evaluation: someone who has already completed a lesson reviews your answers and encourages you. Later, you do the same for the person behind you.
+- Watch your growth stage rise as you learn and serve.
+
+READ AND LISTEN
+- Many Bible translations in many languages, with read-aloud voices.
+- Deep Study: commentaries, word studies and a Bible dictionary.
+- Share verses as beautiful images.
+
+PRAY
+- Share prayer requests with the people you choose, or anonymously.
+- Pray the Word with Scripture prayers by topic.
+
+CONNECT
+- Messages, group chats, calls and Family Circles.
+- Missions: stories, Reels and a map of what God is doing around the world.
+
+No ads. No selling your data. Your private prayers and reflections stay private.
+
+What's New (first release):
+The first public release of P2P Global.
+
+Screenshots needed (owner or me to capture from the app): 6.9-inch iPhone (1320 x 2868) and 13-inch iPad (2064 x 2752), 3 to 10 each. Suggested set: Home, a lesson, peer evaluation, Bible + verse image, Prayer, Missions Reels, Messages.
+
+
+==================================================================
+3. AGE RATING
+==================================================================
+
+Apple questionnaire (2025 system):
+- Violence, sexual content, profanity, horror, drugs, gambling, contests: None (Bible narratives are presented without graphic detail) [confirm after checking Kingdom Stories covers]
+- Medical or treatment information: No
+- User-generated content: Yes
+- Messaging and chat: Yes
+- Advertising: No
+- Unrestricted web access: No
+- Age assurance / parental controls: No
+Expected result: 13+. Recommended to set 16+ to match the privacy policy's minimum age of 16 [owner decides with L9].
+
+Google Play (IARC questionnaire): category "Reference, News or Educational"; violence: none beyond mild Bible narrative [confirm]; users can interact: Yes; shares location: Yes (optional); digital purchases: No.
+Target audience (Play > App content > Target audience): 16 and over [or 13+ if L9 allows 13-15 with parental consent; choosing under-13 triggers the Families policy - avoid].
+
+
+==================================================================
+4. APPLE APP PRIVACY ("NUTRITION LABEL")
+==================================================================
+
+Tracking: No. The app does not track users across other companies' apps or websites.
+
+Data Linked to You (all: App Functionality; none used for tracking or ads):
+- Contact Info: Name, Email Address
+- User Content: Emails or Text Messages, Photos or Videos, Audio Data, Other User Content (prayer requests, reflections, posts, lesson answers)
+- Identifiers: User ID, Device ID (app install ID)
+- Location: Coarse Location (optional)
+- Sensitive Info: Yes (religious beliefs shown through prayers and faith activity)
+- Usage Data: Product Interaction - purposes: App Functionality, Analytics (first-party only)
+- Diagnostics: [No, until crash reporting is added - then Crash Data, Performance Data: App Functionality]
+
+Data Not Collected: Health, Financial, Contacts, Browsing History, Search History (outside the app), Purchases.
+
+
+==================================================================
+5. GOOGLE PLAY DATA SAFETY
+==================================================================
+
+Does the app collect or share required user data types? Yes.
+Is all data encrypted in transit? Yes.
+Can users request data deletion? Yes - in the app (Settings > Account > Delete account) and at [https://p2p-global.netlify.app/delete-account].
+Data shared with third parties: No (service providers acting for P2P are not "sharing" under Play's definition).
+
+Collected (all: App functionality, Account management where relevant; none for advertising; none sold):
+- Personal info: Name, Email address, User IDs; Religious beliefs (optional, from prayer and faith content)
+- Location: Approximate location (optional)
+- Messages: Other in-app messages
+- Photos and videos: Photos, Videos (optional)
+- Audio: Voice or sound recordings (optional voice notes)
+- App activity: App interactions, Other user-generated content
+- Device or other IDs: Device or other IDs (install ID, push token)
+- App info and performance: [Crash logs, Diagnostics - only once crash reporting is added]
+Collection required or optional: Name, email, user IDs and app interactions are required; everything else is optional.
+
+
+==================================================================
+6. GOOGLE PLAY LISTING
+==================================================================
+
+App name (30): P2P Global: Bible Discipleship
+Short description (80): Learn the Bible, pray and grow together with peers. Free, no ads.
+Full description: same as the App Store description above.
+Category: Education [or Books & Reference]
+Contact email: [support email]   Website: https://p2p-global.netlify.app   Privacy policy: [URL]
+Graphics: icon 512 x 512, feature graphic 1024 x 500, 2 to 8 phone screenshots.
+Package name: [owner checking whether the existing Play account owns com.amentech.p2pglobaldiscipleshipnetwork]

@@ -513,10 +513,39 @@ router.put("/:familyId/members/:userId/role", async (req, res) => {
   return ok(res, { ok: true, role });
 });
 
+// PUT /family/:familyId/transfer-shepherd — { newShepherdId }. The Family Shepherd hands the Family Circle to another
+// active adult or Co-Shepherd (2026-12-17, needed so a Shepherd can leave or delete their account without orphaning
+// the family). The new Shepherd's membership becomes "shepherd"; the previous Shepherd stays as a Co-Shepherd.
+router.put("/:familyId/transfer-shepherd", async (req, res) => {
+  const callerId = await verifyCaller(req);
+  if (!callerId) return err(res, "Unauthorized", 401);
+  const { familyId } = req.params;
+  const { newShepherdId } = (req.body ?? {}) as { newShepherdId?: string };
+  if (!newShepherdId) return err(res, "newShepherdId is required");
+  const { data: family } = await db.from("p2p_families").select("id,name,shepherd_id").eq("id", familyId).is("deleted_at", null).maybeSingle();
+  if (!family) return err(res, "Family not found", 404);
+  if (family.shepherd_id !== callerId) return err(res, "Only the Family Shepherd can hand over the Family Circle", 403);
+  if (newShepherdId === callerId) return err(res, "You are already the Family Shepherd");
+  const target = await getMembership(newShepherdId, familyId);
+  if (!target) return err(res, "The new Shepherd must be an active member of this Family Circle");
+  if (target.role !== "adult" && target.role !== "co_shepherd") return err(res, "Only an adult or a Co-Shepherd can become the Family Shepherd");
+
+  const { error } = await db.from("p2p_families").update({ shepherd_id: newShepherdId }).eq("id", familyId).eq("shepherd_id", callerId).is("deleted_at", null);
+  if (error) return err(res, error.message, 500);
+  await db.from("p2p_family_members").update({ role: "shepherd" }).eq("family_id", familyId).eq("user_id", newShepherdId).eq("status", "active");
+  await db.from("p2p_family_members").update({ role: "co_shepherd" }).eq("family_id", familyId).eq("user_id", callerId).eq("status", "active");
+  const name = familyCircleDisplayName(family.name as string | null);
+  await db.from("p2p_notifications").insert({
+    user_id: newShepherdId, title: `You're now the Shepherd of ${name}`, message: "The previous Shepherd handed the Family Circle to you.",
+    notification_type: "family_shepherd_transfer",
+  });
+  return ok(res, { ok: true, shepherdId: newShepherdId });
+});
+
 // DELETE /family/:familyId/members/:userId — a member leaves on their own,
 // or the Shepherd/Co-Shepherd removes someone. The Shepherd can't remove
-// themselves this way (no transfer-shepherd flow exists yet, so that would
-// orphan the family).
+// themselves this way (that would orphan the family) — they hand over first
+// with PUT /:familyId/transfer-shepherd.
 // DELETE /family/:familyId — only the Family Shepherd (its creator) can delete the Family Circle (owner 2026-12-10;
 // migration 270). Soft delete: marked deleted, every member (the Shepherd too) marked "removed" — the membership trigger
 // takes them out of the family chat — pending invitations, invite links and join requests closed, and members told.

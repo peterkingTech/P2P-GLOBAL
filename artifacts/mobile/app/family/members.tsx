@@ -5,7 +5,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import type { AppColors } from "@/constants/themes";
 import { supabase, useAuth } from "@/contexts/AuthContext";
 import { startPeerCall, buildCallRouteParams } from "@/lib/callStart";
-import { getFamilyDetail, inviteToFamily, removeFamilyMember, type FamilyDetailResponse, type FamilyMember } from "@/lib/familyApi";
+import { getFamilyDetail, inviteToFamily, removeFamilyMember, transferFamilyShepherd, type FamilyDetailResponse, type FamilyMember } from "@/lib/familyApi";
 import { FamilyMemberList } from "@/components/family/FamilyMemberList";
 import { FamilyInvitePanel } from "@/components/family/FamilyInvitePanel";
 import { AppButton } from "@/components/ui";
@@ -94,6 +94,19 @@ export default function FamilyMembersScreen() {
         }, { confirmLabel: "Remove", destructive: true });
   }
 
+  // Only the Shepherd sees this. Needed before a Shepherd can leave or delete their account.
+  const handoverCandidates = data?.myRole === "shepherd"
+    ? (data.members ?? []).filter((m) => m.userId !== profile?.id && (m.role === "adult" || m.role === "co_shepherd"))
+    : [];
+
+  function handleHandover(m: FamilyMember) {
+    if (!familyId) return;
+    confirmAction(`Make ${m.name} the Family Shepherd?`, "They will lead this Family Circle. You stay in it as a Co-Shepherd.", async () => {
+      try { await transferFamilyShepherd(familyId, m.userId); await load(); showAlert("Done", `${m.name} is now the Family Shepherd.`); }
+      catch (e: any) { showAlert("Couldn't hand over", e.message ?? "Please try again."); }
+    }, { confirmLabel: "Hand over" });
+  }
+
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ title: "People" }} />
@@ -138,6 +151,23 @@ export default function FamilyMembersScreen() {
           </View>
         ) : null}
 
+        {data?.myRole === "shepherd" ? (
+          <View style={styles.inviteCard}>
+            <Text style={styles.inviteTitle}>Hand over as Family Shepherd</Text>
+            <Text style={styles.handoverNote}>
+              {handoverCandidates.length
+                ? "Choose an adult or Co-Shepherd to lead this Family Circle. You stay in it as a Co-Shepherd."
+                : "Invite another adult first. Only an adult or Co-Shepherd can become the Family Shepherd."}
+            </Text>
+            {handoverCandidates.map((m) => (
+              <TouchableOpacity key={m.userId} accessibilityRole="button" style={styles.handoverRow} onPress={() => handleHandover(m)}>
+                <Text style={styles.handoverName}>{m.name}</Text>
+                <Text style={styles.handoverAction}>Make Shepherd</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
+
         {data?.canManage && familyId ? (
           <FamilyInvitePanel
             familyId={familyId}
@@ -161,5 +191,9 @@ function makeStyles(c: AppColors) {
       paddingHorizontal: 14, minHeight: 44, fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular", marginTop: 10,
     },
     inviteRow: { flexDirection: "row", gap: 8, alignItems: "center" },
+    handoverNote: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular", marginBottom: 6 },
+    handoverRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 12, borderTopWidth: 1, borderTopColor: c.borderBeige },
+    handoverName: { fontSize: 14, color: c.textDark, fontFamily: "Inter_500Medium" },
+    handoverAction: { fontSize: 13, color: c.primaryGreen, fontFamily: "Inter_700Bold" },
   });
 }

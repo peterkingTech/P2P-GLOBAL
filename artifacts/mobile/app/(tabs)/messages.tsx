@@ -1,3 +1,4 @@
+import { CRISIS_RESPONSE_ENABLED } from "@/lib/crisisResponse";
 import { withAlpha } from "@/lib/colorUtils";
 import React, { useMemo, useState } from "react";
 import {
@@ -325,7 +326,7 @@ function MessagesTab() {
             </View>
             <View>
               <Text style={styles.contactP2PTitle}>Contact P2P Global</Text>
-              <Text style={styles.contactP2PSubtitle}>Message our support, help, or crisis team</Text>
+              <Text style={styles.contactP2PSubtitle}>{CRISIS_RESPONSE_ENABLED ? "Message our support, help, or crisis team" : "Message our support or help team"}</Text>
             </View>
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />

@@ -30,6 +30,8 @@ const CONTENT_TYPE_LABELS: Record<string, string> = {
   prayer_testimony: "Testimony",
   mission_story: "Mission Story",
   kingdom_win: "Kingdom Win",
+  mission_post: "Mission post / Reel",
+  mission_comment: "Mission comment",
 };
 
 

@@ -39,7 +39,9 @@ async function caller(req: Request, res: Response): Promise<string | null> {
   if (!id) { err(res, "Please sign in.", 401); return null; }
   return id;
 }
-async function names(userIds: string[]): Promise<Map<string, { name: string; photoUrl: string | null }>> {
+async function names(rawIds: (string | null)[]): Promise<Map<string, { name: string; photoUrl: string | null }>> {
+  // A deleted account leaves sender_id null (migration 284) — skip it; callers fall back to a neutral name.
+  const userIds = rawIds.filter((id): id is string => !!id);
   if (!userIds.length) return new Map();
   const rows = must(await db.from("p2p_profiles").select("id,full_name,photo_url").in("id", userIds)) as { id: string; full_name: string | null; photo_url: string | null }[];
   return new Map(rows.map((r) => [r.id, { name: r.full_name || "P2P participant", photoUrl: r.photo_url }]));

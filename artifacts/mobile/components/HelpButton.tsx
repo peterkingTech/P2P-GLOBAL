@@ -6,6 +6,7 @@ import * as Haptics from "expo-haptics";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/DataContext";
 import { showAlert } from "@/lib/alerts";
+import { CRISIS_RESPONSE_ENABLED } from "@/lib/crisisResponse";
 
 
 // "You Are Not Alone" (a modal listing crisis-line phone numbers) has been
@@ -23,7 +24,8 @@ export function HelpButton({ variant = "fab" }: { variant?: "fab" | "inline" }) 
   const { isAuthenticated } = useAuth();
   const { submitHelpRequest } = useData();
 
-  if (!isAuthenticated) return null;
+  // Hidden until a crisis team exists (lib/crisisResponse.ts).
+  if (!CRISIS_RESPONSE_ENABLED || !isAuthenticated) return null;
 
   async function handlePress() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);

@@ -187,3 +187,12 @@ Migration 240 closes every evaluation still **waiting** when it runs (queued or 
 - `migrations/tests/240_universal_peer_evaluation.db.test.mjs`: 54 checks on a restored copy.
 - API: `peerEvaluation.test.mjs`.
 - App: `peerEvaluation.test.mjs`.
+
+## Closest ahead first (migration 286, applied 2026-12-17)
+
+Owner decision: the person closest ahead evaluates the person behind, with language and location also important; if nobody close is free, someone further ahead is invited. First learners on a lesson (nobody has passed it yet) are evaluated by Peer Guides and admins.
+
+- Qualification is unchanged: only people who passed that exact lesson, plus every safety check.
+- The stage bonus is replaced by **closeness** = lessons the evaluator has passed minus lessons the learner has passed: up to 3 ahead +10, 4–10 +7, 11–25 +4, 26–60 +2, further +0.5.
+- Language unchanged (+8 content language, +4 app language). Location raised: within 50 km +6, same city +5.5, same region +4.5, same country +3, time zone within 3 h +1.5.
+- `bootstrap_roles` = peer_guide, super_admin, admin_content, regional_admin. System accounts are never invited.
