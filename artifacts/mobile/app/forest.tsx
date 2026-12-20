@@ -11,6 +11,8 @@ import colors from "@/constants/colors";
 import { themedStyles } from "@/lib/themedStyles";
 import { STAGES, getStageFromPoints } from "@/constants/stages";
 import { getContinent, getFlagEmoji, CONTINENT_LABELS, type Continent } from "@/lib/countryGeo";
+import { countryCodeFromName } from "@/lib/countryNames";
+import { WORLD_DOTS, WORLD_COLS, WORLD_ROWS, COUNTRY_POINTS, toGrid } from "@/lib/worldMap";
 import { Avatar } from "@/components/Avatar";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import { AppButton } from "@/components/ui";
@@ -237,21 +239,52 @@ function PersonChip({ person, onPress }: { person: ForestPerson; onPress: () => 
 
 // ── Global: Forest of Nations ───────────────────────────────────────────────
 
-// Stylised continent shapes (no map library; relative position only) and where "you" sits on each.
-const CONTINENTS: { key: Continent; d: string; pin: [number, number] }[] = [
-  { key: "north_america", d: "M22,26 C12,48 22,78 46,86 C64,90 78,72 74,48 C70,28 52,14 22,26 Z", pin: [46, 54] },
-  { key: "south_america", d: "M58,98 C46,118 52,150 64,160 C76,166 82,140 78,116 C76,102 68,94 58,98 Z", pin: [66, 128] },
-  { key: "europe", d: "M136,22 C128,34 136,48 152,48 C168,48 176,32 166,22 C156,14 144,14 136,22 Z", pin: [152, 32] },
-  { key: "africa", d: "M138,56 C124,80 130,116 148,130 C166,138 180,108 174,76 C170,56 154,48 138,56 Z", pin: [154, 92] },
-  { key: "asia", d: "M180,20 C170,44 186,72 216,80 C246,86 270,64 266,36 C262,16 230,6 180,20 Z", pin: [222, 46] },
-  { key: "oceania", d: "M222,116 C214,130 226,146 244,146 C262,144 266,126 254,114 C244,106 230,108 222,116 Z", pin: [240, 128] },
-];
+// "Your reach" world map: Natural Earth land as a dot grid (lib/worldMap.ts, public domain) with a pin for each
+// nation in your lineage at its real place, and a curve from your home nation to each. Drawn locally — no map
+// service, nothing leaves the phone. Same data as before: your lineage's countries and your own country.
+function placeOf(country: string | null | undefined): [number, number] | null {
+  const code = countryCodeFromName(country ?? null);
+  const pt = code ? COUNTRY_POINTS[code] : null;
+  return pt ? toGrid(pt[0], pt[1]) : null;
+}
+
+function ReachMap({ countries, home }: { countries: string[]; home: string | null }) {
+  const homeAt = placeOf(home);
+  const pins = countries
+    .map((c) => ({ c, at: placeOf(c) }))
+    .filter((p): p is { c: string; at: [number, number] } => !!p.at && !(homeAt && p.at[0] === homeAt[0] && p.at[1] === homeAt[1]));
+  const arc = (from: [number, number], to: [number, number]) => {
+    const [x1, y1] = from, [x2, y2] = to;
+    const lift = Math.min(14, Math.hypot(x2 - x1, y2 - y1) * 0.28);
+    return `M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 - lift} ${x2} ${y2}`;
+  };
+  return (
+    <View style={s.mapBox}>
+      <Svg width="100%" height="100%" viewBox={`0 0 ${WORLD_COLS} ${WORLD_ROWS}`} preserveAspectRatio="xMidYMid meet">
+        <Path d={WORLD_DOTS} stroke={colors.textMuted} strokeOpacity={0.5} strokeWidth={0.72} strokeLinecap="round" fill="none" />
+        {homeAt ? pins.map((p) => (
+          <Path key={`arc-${p.c}`} d={arc(homeAt, p.at)} stroke={colors.accentGreen} strokeOpacity={0.7} strokeWidth={0.32} strokeDasharray="1 0.6" fill="none" />
+        )) : null}
+        {pins.map((p) => (
+          <React.Fragment key={p.c}>
+            <Circle cx={p.at[0]} cy={p.at[1]} r={2.2} fill={colors.accentGreen} opacity={0.22} />
+            <Circle cx={p.at[0]} cy={p.at[1]} r={1.05} fill={colors.accentGreen} />
+          </React.Fragment>
+        ))}
+        {homeAt ? (
+          <>
+            <Circle cx={homeAt[0]} cy={homeAt[1]} r={3} fill={colors.primaryGreen} opacity={0.25} />
+            <Circle cx={homeAt[0]} cy={homeAt[1]} r={1.5} fill="#fff" stroke={colors.primaryGreen} strokeWidth={0.7} />
+          </>
+        ) : null}
+      </Svg>
+    </View>
+  );
+}
 
 function GlobalForest({ collective, failed, mine }: { collective: Collective | null; failed: boolean; mine: GenerationalForestData | null }) {
   const myCountries = mine?.stats.countriesRepresented ?? [];
   const lit = new Set(myCountries.map((c) => getContinent(c)).filter((c): c is Continent => !!c));
-  const home = getContinent(mine?.self.country ?? null);
-  const homePin = CONTINENTS.find((z) => z.key === home)?.pin;
   const total = collective ? collective.stages.reduce((n, x) => n + (x.people ?? 0), 0) : 0;
   const months = collective?.relationshipsBegun ?? [];
   const peak = Math.max(1, ...months.map((m) => m.relationships ?? 0));
@@ -309,18 +342,13 @@ function GlobalForest({ collective, failed, mine }: { collective: Collective | n
       <View style={s.card}>
         <Text style={s.cardTitle} accessibilityRole="header">Your reach</Text>
         <Text style={s.meta}>{myCountries.length ? `Your lineage spans ${myCountries.length} nation${myCountries.length === 1 ? "" : "s"}.` : "Your first connection across the nations is one conversation away."}</Text>
-        <View accessible accessibilityLabel={`Continents in your lineage: ${[...lit].map((k) => CONTINENT_LABELS[k]).join(", ") || "none yet"}`}>
-          <Svg width="100%" height={170} viewBox="0 0 280 170">
-            {CONTINENTS.map((z) => {
-              const isHome = z.key === home, on = lit.has(z.key);
-              return <Path key={z.key} d={z.d} fill={isHome ? colors.primaryGreen : on ? colors.accentGreen : colors.borderBeige} opacity={isHome ? 0.95 : on ? 0.55 : 0.45} />;
-            })}
-            {homePin ? <Circle cx={homePin[0]} cy={homePin[1]} r={5} fill="#fff" stroke={colors.primaryGreen} strokeWidth={2} /> : null}
-          </Svg>
+        <View accessible accessibilityLabel={`World map of your lineage. Nations: ${myCountries.join(", ") || "none yet"}. Continents: ${[...lit].map((k) => CONTINENT_LABELS[k]).join(", ") || "none yet"}.`}>
+          <ReachMap countries={myCountries} home={mine?.self.country ?? null} />
         </View>
+        {lit.size ? <Text style={s.meta}>{lit.size} continent{lit.size === 1 ? "" : "s"}: {[...lit].map((k) => CONTINENT_LABELS[k]).join(" · ")}</Text> : null}
         <View style={s.legend}>
           <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: colors.primaryGreen }]} /><Text style={s.meta}>You</Text></View>
-          <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: colors.accentGreen, opacity: 0.6 }]} /><Text style={s.meta}>Your lineage</Text></View>
+          <View style={s.legendItem}><View style={[s.legendDot, { backgroundColor: colors.accentGreen, opacity: 0.6 }]} /><Text style={s.meta}>Nations in your lineage</Text></View>
         </View>
         {myCountries.length ? (
           <View style={s.flags}>
@@ -401,6 +429,7 @@ const s = themedStyles(() => StyleSheet.create({
   sparkCol: { flex: 1, alignItems: "center", gap: 4 },
   sparkBar: { width: "70%", borderRadius: 6, backgroundColor: colors.accentGreen },
   sparkLabel: { fontSize: 10, color: colors.textMuted, fontFamily: "Inter_400Regular" },
+  mapBox: { width: "100%", aspectRatio: WORLD_COLS / WORLD_ROWS, borderRadius: 14, backgroundColor: colors.lightCream, overflow: "hidden", padding: 4 },
   legend: { flexDirection: "row", gap: 14 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   legendDot: { width: 10, height: 10, borderRadius: 5 },
