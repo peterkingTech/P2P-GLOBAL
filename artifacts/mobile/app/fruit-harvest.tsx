@@ -113,7 +113,6 @@ export default function FruitHarvestScreen() {
                   : "When someone you have helped goes on to help others, it shows here."}
               </Text>
               {seeds.map((x) => <Text key={x.ref} style={s.meta}>• First verified help to someone else: {x.firstHelpedOthersOn ?? "date not recorded"}</Text>)}
-              <AppButton label="My genealogy" icon="git-network-outline" variant="secondary" size="sm" onPress={() => router.push("/lineage" as any)} />
             </View>
             <Text style={s.small}>{d.note} {d.disclaimer}</Text>
           </>

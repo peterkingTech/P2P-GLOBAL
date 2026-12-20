@@ -34,7 +34,7 @@ function GrowthHub() {
       <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: insets.bottom + 40 }]}>
         <Text style={s.eyebrow}>Learning</Text>
         <Text style={s.title}>My Growth</Text>
-        <Text style={s.subtitle}>See how you're growing — your tree, your forest, the people you disciple and your progress.</Text>
+        <Text style={s.subtitle}>See how you're growing — your journey, your tree, your generational forest and your walk with others.</Text>
         {stage ? <Text style={s.stage}>Your growth stage: {stage}</Text> : null}
         <View style={{ height: 16 }} />
         <LearningHub colors={c} destinations={GROWTH_DESTINATIONS} columns={wide ? 4 : 2} />

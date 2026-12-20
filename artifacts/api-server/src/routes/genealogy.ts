@@ -32,8 +32,8 @@ import { stageInfo } from "../lib/growthStages";
 const router = Router();
 const PAGE = 50;
 
-type Person = { id: string; full_name: string | null; username: string | null; photo_url: string | null; country: string | null; profile_visibility: string | null; show_real_name_publicly: boolean | null; show_progress_publicly: boolean | null };
-const PERSON_COLS = "id,full_name,username,photo_url,country,profile_visibility,show_real_name_publicly,show_progress_publicly";
+type Person = { id: string; full_name: string | null; username: string | null; photo_url: string | null; country: string | null; profile_visibility: string | null; show_real_name_publicly: boolean | null; show_progress_publicly: boolean | null; show_country_on_profile: boolean | null };
+const PERSON_COLS = "id,full_name,username,photo_url,country,profile_visibility,show_real_name_publicly,show_progress_publicly,show_country_on_profile";
 
 async function people(ids: string[]): Promise<Map<string, Person>> {
   const out = new Map<string, Person>();
@@ -73,6 +73,8 @@ function card(id: string, p: Person | undefined, stage: number | undefined, dire
     photoUrl: hidden ? null : p?.photo_url ?? null,
     private: hidden,
     stage: s ? { number: s.stage, name: s.name, emoji: s.emoji } : null,
+    // Country only when the person shows it on their profile (their own setting, for everyone).
+    country: !hidden && p?.show_country_on_profile && p.country ? p.country : null,
     ...extra,
   };
 }

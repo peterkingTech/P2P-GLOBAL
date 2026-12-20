@@ -21,7 +21,7 @@ import { audit } from "../lib/adminIdentity";
 import { introLangs, introTiming, introLang, introVoice, introVoices, splitUnit, type AssetKind, type AssetStatus } from "../lib/introVideos";
 
 const router = Router();
-const VIDEO = /^(0[1-9]|1[01])$/;
+const VIDEO = /^(0[1-9]|1[0-2])$/;   // 12 = the App Manual (2026-12-19)
 const LANG = /^[a-z]{2,3}(-[A-Z]{2})?$/;
 const KINDS: AssetKind[] = ["subtitles", "overlays", "audio"];
 const STATUSES: AssetStatus[] = ["not_started", "translated", "audio_generated", "awaiting_review", "approved", "published", "withdrawn"];

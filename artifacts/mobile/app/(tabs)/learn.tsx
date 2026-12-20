@@ -103,7 +103,10 @@ function LearnTab() {
     bible: bibleAt,
     storyCovers,
   }), [modules, stories, studies, bible, storyCovers]);
-  const [lead, ...more] = items;
+  // Home already shows "Continue your Kingdom School journey", so the Learning tab lists everything else
+  // (stories, studies, Bible) — owner 2026-12-19: no repeats.
+  const schoolOnHome = items.some((i) => i.kind === "school");
+  const [lead, ...more] = items.filter((i) => i.kind !== "school");
   const { modulesCompleted, totalModules } = getModuleProgressCounts(modules);
   const storiesUnderWay = (stories?.continueLearning ?? []).filter(isStoryInProgress).length;
   const go = (r: ContinueItem["route"]) => router.push(r as any);
@@ -125,8 +128,7 @@ function LearnTab() {
   const hub: LearningHubDetails = {
     school: { status: totalModules ? `${modulesCompleted} of ${totalModules} modules complete` : null },
     stories: { status: storiesUnderWay ? `${storiesUnderWay} ${storiesUnderWay === 1 ? "story" : "stories"} in progress` : null },
-    centre: { status: toDo ? `${toDo} ${COMPREHENSIVE_CHECKS} to do` : null },
-    evaluations: { status: pendingEvaluations.length ? `${pendingEvaluations.length} waiting for you` : null },
+    evaluations: { status: [toDo ? `${toDo} ${COMPREHENSIVE_CHECKS} to do` : null, pendingEvaluations.length ? `${pendingEvaluations.length} waiting for you` : null].filter(Boolean).join(" · ") || null },
   };
 
   return (
@@ -151,7 +153,9 @@ function LearnTab() {
           : (
             <View style={s.empty}>
               <Ionicons name="compass-outline" size={22} color={colors.accentGreen} />
-              <Text style={[s.meta, { flex: 1 }]}>Nothing in progress yet. Choose where to begin below — Kingdom School's Foundations or the first Kingdom Story are good places to start.</Text>
+              <Text style={[s.meta, { flex: 1 }]}>{schoolOnHome
+                ? "Your next Kingdom School lesson is on Home. Stories, studies and Bible reading you start will appear here."
+                : "Nothing in progress yet. Choose where to begin below — Kingdom School's Foundations or the first Kingdom Story are good places to start."}</Text>
             </View>
           )}
         {more.length > 0 && (

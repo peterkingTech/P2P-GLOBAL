@@ -96,10 +96,9 @@ export default function PrayerTab({ topSlot, reselectKey = "more" }: { topSlot?:
           <View style={s.section}>
             <Text style={s.kicker} accessibilityRole="header">{t("prayer.v2.momentTitle")}</Text>
             <View style={s.moment}>
-              <Text style={s.momentLabel}>{t("prayer.v2.todaysScripture")}</Text>
-              <Text style={s.momentRef}>{today.ref}</Text>
-              <Text style={s.momentTheme}>{today.theme}</Text>
-              <Text style={s.momentText} numberOfLines={3}>{today.reflect[0]}</Text>
+              {/* The verse of the day is shown once, on Home (Daily Word). Here: a guided prayer through Scripture —
+                  the passage appears inside it (owner 2026-12-19). */}
+              <Text style={s.momentText}>Take a few quiet minutes with God, guided step by step through Scripture.</Text>
               <AppButton label={t("prayer.v2.beginPrayer")} icon="hand-left-outline" fullWidth onPress={() => router.push(`/prayer/word/${today.id}?moment=1` as any)} />
             </View>
             <View style={s.pair}>
@@ -109,7 +108,7 @@ export default function PrayerTab({ topSlot, reselectKey = "more" }: { topSlot?:
                 <Text style={s.pairTitle}>{t("prayer.v2.prayTheWord")}</Text>
                 <Text style={s.pairSub}>{t("prayer.v2.prayTheWordSub")}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={s.pairItem} onPress={() => router.push("/prayer/journal" as any)} accessibilityRole="button"
+              <TouchableOpacity style={s.pairItem} onPress={() => router.push("/my-discipleship/journal?filter=prayer" as any)} accessibilityRole="button"
                 accessibilityLabel={`${t("prayer.v2.myPrayers")}. ${t("prayer.v2.myPrayersSub")}`}>
                 <Ionicons name="create-outline" size={20} color={p.accent} />
                 <Text style={s.pairTitle}>{t("prayer.v2.myPrayers")}</Text>

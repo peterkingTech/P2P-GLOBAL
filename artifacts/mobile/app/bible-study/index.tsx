@@ -61,11 +61,10 @@ export function BibleStudyHome({ asTab = false }: { asTab?: boolean }) {
   const book = pos ? bookByCode(pos.book)?.name ?? pos.book : null;
   const tools = [
     { icon: "book-outline", title: "Bible Reader", sub: "Books, chapters and translations", route: "/bible" },
-    { icon: "search-outline", title: "Search Scripture", sub: "Words, phrases or a reference", route: "/bible/search" },
-    { icon: "document-text-outline", title: "Notes", sub: "Your private notes", route: "/notes" },
-    { icon: "bookmark-outline", title: "Highlights", sub: "Saved passages and quotes", route: "/highlights" },
+    // Owner 2026-12-19: one search (the "Search and study anything" box below also searches Scripture), notes and
+    // highlights in My Journal (one home for reflections, notes, highlights and prayers), Study Together in Learning.
+    { icon: "journal-outline", title: "My Journal", sub: "Your notes, highlights, reflections and prayers", route: "/my-discipleship/journal" },
     { icon: "headset-outline", title: "My Scripture Library", sub: "Playlists, collections, saved Scriptures and favourites", route: "/library" },
-    { icon: "people-outline", title: "Study Together", sub: "Shared studies with your people", route: "/study-together" },
   ] as const;
 
   return (

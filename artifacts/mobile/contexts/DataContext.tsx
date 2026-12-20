@@ -3423,7 +3423,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     }));
     const prayerRows = (prayerRes.data ?? []) as { id: string; prayer_text: string; category: string | null; created_at: string }[];
     const prayerEntries: JournalTimelineEntry[] = prayerRows.map((p) => ({
-      type: "prayer", id: p.id, title: p.category ?? "Prayer Request", preview: p.prayer_text, at: p.created_at,
+      type: "prayer", id: p.id, title: p.category ?? "Prayer", preview: p.prayer_text, at: p.created_at,
     }));
 
     // One timeline entry per reflection CHAIN (its latest update, or the

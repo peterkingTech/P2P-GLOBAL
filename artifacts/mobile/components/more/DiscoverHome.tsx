@@ -13,7 +13,6 @@ import { useAuth, supabase } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { AppColors } from "@/constants/themes";
 import { getApiUrl } from "@/lib/apiUrl";
-import { InviteCard } from "@/components/InviteCard";
 import { CircleCard } from "@/components/CircleCard";
 import { AppButton } from "@/components/ui";
 import { apiFetch } from "@/lib/apiClient";
@@ -124,7 +123,7 @@ export default function DiscoverTab({ topSlot, reselectKey = "more" }: { topSlot
   useScrollToTopOnTabReselect(reselectKey, tabScrollRef);
   const router = useRouter();
   const { profile } = useAuth();
-  const { getDiscoverablePeers, getGroups, forestStats, missions, userChurch } = useData();
+  const { getDiscoverablePeers, getGroups, missions, userChurch } = useData();
   const { colors } = useTheme();
   const styles = makeStyles(colors);
   const { contentMaxWidth } = useLayout();
@@ -225,11 +224,11 @@ export default function DiscoverTab({ topSlot, reselectKey = "more" }: { topSlot
     { key: "groups", icon: "people-circle-outline" as const, title: t("discover.peerGroups"), count: groupCount, sub: t("discover.peerGroupsSub"), route: "/connect/groups" as const },
     { key: "smart-match", icon: "sparkles-outline" as const, title: t("discover.smartMatch"), count: null, sub: t("discover.smartMatchSub"), route: "/connect/smart-match" as const },
     // Every way to find a study partner lives here (the old /connect hub redirects to this tab).
-    { key: "someone-i-know", icon: "person-circle-outline" as const, title: "Choose Someone I Know", count: null, sub: "Send a Peer Guide request to someone you trust", route: "/connect/by-username?type=peer_guide" as const },
     { key: "invite", icon: "mail-outline" as const, title: "Invite a Peer", count: null, sub: "Send a study invitation to someone you know", route: "/connect/invite" as const },
-    { key: "username", icon: "at-outline" as const, title: "Find by Username", count: null, sub: "Already know their @username? Connect directly", route: "/connect/by-username" as const },
+    // Owner 2026-12-19: "Choose Someone I Know" + "Find by Username" are one card — that screen also asks them to be your Peer Guide.
+    { key: "username", icon: "at-outline" as const, title: "Someone I Know", count: null, sub: "Find them by @username: connect, or ask them to be your Peer Guide", route: "/connect/by-username" as const },
     { key: "connections", icon: "checkmark-done-circle-outline" as const, title: "P2P Connections", count: null, sub: "Incoming, sent and accepted connections", route: "/connections" as const },
-    { key: "countries", icon: "earth-outline" as const, title: t("discover.countriesReached"), count: forestStats.countriesReached.length, sub: t("discover.countriesReachedSub"), route: "/living-tree" as const },
+    // "Countries Reached" lives once, in My Growth → Generational Forest (owner 2026-12-19).
     // Owner 2026-12-12: Missions moved to the More tab's top switch (Prayer | Discover | Missions); About P2P — the 11
     // introduction films — takes its place here (it still opens full screen in More).
     { key: "about", icon: "play-circle-outline" as const, title: t("introVideos.aboutP2P", "About P2P"), count: null, sub: t("missions.v2.aboutSub"), route: "/(tabs)/more?section=about" as const },
@@ -397,7 +396,7 @@ export default function DiscoverTab({ topSlot, reselectKey = "more" }: { topSlot
           )}
           {/* Your own church is opened from the community overview (app/community.tsx). */}
 
-          <InviteCard label="🌾 Plant a grain — invite someone to P2P Global" buttonText="Share your invite link" />
+          {/* Inviting is the "Invite a Peer" card above (same invite link) — owner 2026-12-19: no repeats. */}
         </ScrollView>
       )}
       </View>

@@ -144,14 +144,7 @@ function PlansHome() {
               <Text style={s.small}>{t("p2pPlans.learningPlansHint")}</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={[s.card, s.learning]} onPress={() => router.push("/study-together" as any)} accessibilityRole="button" accessibilityLabel={`${t("p2pPlans.home.togetherTitle")}. ${t("p2pPlans.home.togetherHint")}`}>
-              <View style={s.rowBetween}>
-                <Ionicons name="people-outline" size={20} color={c.amber} />
-                <Text style={[s.cardTitle, { flex: 1 }]}>{t("p2pPlans.home.togetherTitle")}</Text>
-                <Ionicons name="chevron-forward" size={18} color={c.textMid} />
-              </View>
-              <Text style={s.small}>{t("p2pPlans.home.togetherHint")}</Text>
-            </TouchableOpacity>
+            {/* Study Together is on the Learning tab (owner 2026-12-19: one place). */}
 
             <Text style={s.section} accessibilityRole="header">{t("p2pPlans.myPlans")}</Text>
             <ChipRow accessibilityLabel={t("p2pPlans.myPlans")} single>

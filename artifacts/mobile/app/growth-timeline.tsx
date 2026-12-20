@@ -83,11 +83,7 @@ export default function GrowthTimelineScreen() {
                 </View>
               );
             })}
-            <View style={s.links}>
-              <AppButton label="Fruit Harvest" icon="nutrition-outline" variant="secondary" size="sm" onPress={() => router.push("/fruit-harvest" as any)} />
-              <AppButton label="My genealogy" icon="git-network-outline" variant="secondary" size="sm" onPress={() => router.push("/lineage" as any)} />
-              <AppButton label={t("myGrowth.title")} icon="leaf-outline" variant="secondary" size="sm" onPress={() => router.push("/my-growth" as any)} />
-            </View>
+            {/* Fruit Harvest, the forest and the tree details each open from one place (owner 2026-12-19). */}
             <Text style={s.small}>{d.disclaimer}</Text>
           </>
         )}

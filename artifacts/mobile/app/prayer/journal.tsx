@@ -33,7 +33,7 @@ export default function PrayerJournalScreen() {
   const sheetWidth = useSheetWidth();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { compose } = useLocalSearchParams<{ compose?: string }>();
+  const { compose, tab: tabParam } = useLocalSearchParams<{ compose?: string; tab?: string }>();
   const { profile } = useAuth();
   const { colors } = useTheme();
   const styles = makeStyles(colors);
@@ -44,7 +44,7 @@ export default function PrayerJournalScreen() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [search, setSearch] = useState("");
-  const [tab, setTab] = useState<Tab>("journal");
+  const [tab, setTab] = useState<Tab>(tabParam === "confessions" ? "confessions" : "journal");
   const [confession, setConfession] = useState<ConfessionSummary | null>(null);
   const [confessionLoaded, setConfessionLoaded] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);

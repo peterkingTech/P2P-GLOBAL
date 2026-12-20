@@ -16,6 +16,7 @@ import { VerificationBadge } from "@/components/VerificationBadge";
 import { AppButton } from "@/components/ui";
 import { showAlert } from "@/lib/alerts";
 import { getCollective, type Collective } from "@/lib/genealogyApi";
+import LineageContent, { CountryToggle } from "@/components/growth/LineageContent";
 
 // MY GENERATIONAL FOREST.
 //   • My Forest — your place in discipleship: who walked with you (above),
@@ -56,6 +57,7 @@ export default function ForestScreen() {
 
   const [tab, setTab] = useState<Tab>("mine");
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [collective, setCollective] = useState<Collective | null>(null);
   const [collectiveError, setCollectiveError] = useState(false);
   const reveal = useRef(new Animated.Value(isReveal ? 0 : 1)).current;
@@ -87,10 +89,8 @@ export default function ForestScreen() {
         <TouchableOpacity accessibilityLabel="Back" accessibilityRole="button" onPress={() => router.back()} hitSlop={10} style={s.headerBtn}>
           <Ionicons name="chevron-back" size={22} color={colors.primaryGreen} />
         </TouchableOpacity>
-        <Text style={s.headerTitle} accessibilityRole="header">My Generational Forest</Text>
-        <TouchableOpacity accessibilityLabel="My discipleship lineage" accessibilityRole="button" onPress={() => router.push("/lineage" as any)} hitSlop={10} style={s.headerBtn}>
-          <Ionicons name="git-network-outline" size={20} color={colors.primaryGreen} />
-        </TouchableOpacity>
+        <Text style={s.headerTitle} accessibilityRole="header">Generational Forest</Text>
+        <View style={s.headerBtn} />
       </View>
 
       <View style={s.segment} accessibilityRole="tablist">
@@ -104,13 +104,15 @@ export default function ForestScreen() {
       </View>
 
       <ScrollView contentContainerStyle={[s.content, { paddingBottom: insets.bottom + 80 }]}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.accentGreen} />}>
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); setRefreshKey((k) => k + 1); await load(); setRefreshing(false); }} tintColor={colors.accentGreen} />}>
+        {/* My Forest = the discipleship lineage (owner 2026-12-19): generations picture, guides, people I guide. */}
         {tab === "mine" ? (
-          forestDataLoading && !forestData ? <ActivityIndicator color={colors.accentGreen} style={{ marginTop: 40 }} accessibilityLabel="Loading your forest" />
-            : !forestData ? <Text style={s.empty}>Couldn't load your forest. Pull down to try again.</Text>
-            : <MyForest data={forestData} reveal={reveal} onPerson={openPerson} onLineage={() => router.push("/lineage" as any)} onRelationships={() => router.push("/relationships" as any)} />
+          <LineageContent refreshKey={refreshKey} />
         ) : (
-          <GlobalForest collective={collective} failed={collectiveError} mine={forestData} />
+          <>
+            <GlobalForest collective={collective} failed={collectiveError} mine={forestData} />
+            <CountryToggle />
+          </>
         )}
       </ScrollView>
     </View>

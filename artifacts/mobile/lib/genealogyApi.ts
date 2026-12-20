@@ -9,6 +9,7 @@ import { apiRequest } from "@/lib/apiClient";
 export interface LineagePerson {
   id: string | null; name: string; username: string | null; photoUrl: string | null; private: boolean;
   stage: { number: number; name: string; emoji: string } | null;
+  country?: string | null; // only when they show their country on their profile
   isPrimary?: boolean; status?: string; since?: string | null; disciples?: number; generation?: number; generationsAbove?: number;
 }
 export interface MyLineage {

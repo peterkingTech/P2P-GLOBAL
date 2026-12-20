@@ -229,7 +229,6 @@ function HowMyTreeGrowsScreen() {
           <Text style={s.reqLabel}>{e.kind === "learning" ? t("treeGrows.story.unitsEvent", { count: e.units }) : e.kind === "botany" ? t("treeGrows.story.kind.botany") : e.title}{e.detail ? ` · ${e.detail}` : ""}</Text>
         </View>
       ))}
-      <AppButton label={t("treeGrows.story.open")} icon="time-outline" size="sm" variant="secondary" style={{ alignSelf: "flex-start" }} onPress={() => router.push("/growth-timeline" as any)} />
     </View>
   );
 

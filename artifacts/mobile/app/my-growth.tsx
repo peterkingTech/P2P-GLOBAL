@@ -61,7 +61,6 @@ function MyGrowthScreen() {
   const heroHeight = wide ? 520 : Math.min(width * 1.0, 420);
 
   // ── The official stage card (Growth Matrix) ──
-  const verificationLabel = tree?.stage.verification === "legacy_unverified" ? t("myGrowth.stage.legacy") : tree?.stage.verification === "exception" ? t("myGrowth.stage.exception") : t("myGrowth.stage.verified");
   const reqs = journey?.next ? journey.next.dimensions.filter((d) => d.required).flatMap((d) => d.items) : [];
   const dimensionsFor = (filter?: GrowthDimension["dimension"]) => (journey?.next?.dimensions ?? []).filter((d) => !filter || d.dimension === filter);
   const DimensionBlock = ({ d }: { d: GrowthDimension }) => (
@@ -80,28 +79,6 @@ function MyGrowthScreen() {
           {!i.met && i.missing ? <Text style={s.small}>{i.missing}</Text> : null}
         </View>
       ))}
-    </View>
-  );
-
-  const stageCard = (
-    <View style={s.card}>
-      <Text style={s.kicker}>{t("myGrowth.stage.kicker")}</Text>
-      <Text style={s.stageName} accessibilityRole="header">{tree?.stage.name ?? stage.name}</Text>
-      <Text style={s.body}>{tree?.stage.description ?? stage.description}</Text>
-      {tree ? <Text style={s.meta}>{t("myGrowth.stage.since", { date: fmt(tree.stage.since) })} · {verificationLabel}</Text> : null}
-      {journey?.next ? (
-        <>
-          <Text style={s.subhead}>{t("myGrowth.stage.toward", { name: journey.next.name })}</Text>
-          <Text style={s.meta}>{t("myGrowth.stage.requirementsMet", { met: reqs.filter((i) => i.met).length, total: reqs.length })}</Text>
-          {journey.milestones !== "approved" || !journey.promotionsEnabled ? <Text style={s.note}>{t("myGrowth.stage.draftNote")}</Text> : null}
-          {dimensionsFor().map((d) => <DimensionBlock key={d.dimension} d={d} />)}
-        </>
-      ) : journey ? <Text style={s.note}>{t("myGrowth.stage.top")}</Text> : null}
-      <Text style={s.subhead}>{t("myGrowth.stage.history")}</Text>
-      {tree?.history.length ? tree.history.map((h) => (
-        <Text key={h.stage} style={s.meta}>{fmt(h.achievedAt)} · {t("myGrowth.stage.became", { name: h.name })}{h.kind === "legacy_import" ? ` (${t("myGrowth.stage.legacy")})` : ""}</Text>
-      )) : <Text style={s.meta}>{t("myGrowth.stage.historyEmpty")}</Text>}
-      <Text style={s.small}>{t("myGrowth.stage.looksNote")}</Text>
     </View>
   );
 
@@ -257,19 +234,21 @@ function MyGrowthScreen() {
   const journeySection = (
     <View style={{ gap: 12 }}>
       <Text style={s.body}>{t("myGrowth.journey.intro")}</Text>
-      <AppButton label={t("myGrowth.journey.story")} icon="time-outline" onPress={() => router.push("/growth-timeline" as any)} />
-      <View style={s.card}>
-        <Text style={s.cardTitle}>{t("myGrowth.journey.history")}</Text>
-        <Text style={s.meta}>{t("myGrowth.journey.historyText")}</Text>
-        <View style={s.buttons}>
-          <AppButton label={t("myGrowth.journey.history")} icon="people-outline" size="sm" variant="secondary" onPress={() => router.push({ pathname: "/development-history", params: { personId: "me" } } as any)} />
-          <AppButton label={t("myGrowth.journey.lineage")} icon="git-network-outline" size="sm" variant="secondary" onPress={() => router.push("/lineage" as any)} />
-        </View>
-      </View>
+      {/* Growth Story is on the Living Tree; development history in Growth journey and Generational Forest (owner 2026-12-19). */}
+      <AppButton label="Open Growth journey" icon="chevron-forward" iconPosition="trailing" variant="secondary" onPress={() => router.push("/stages" as any)} />
     </View>
   );
 
-  const content = section === "tree" ? <View style={{ gap: 12 }}><TreePartsPanel tree={tree} onOpenSection={setSection} />{stageCard}</View>
+  // The full stage checklist lives once, in Growth journey (owner 2026-12-19).
+  const stageLink = (
+    <View style={s.card}>
+      <Text style={s.kicker}>{t("myGrowth.stage.kicker")}</Text>
+      <Text style={s.stageName} accessibilityRole="header">{tree?.stage.name ?? stage.name}</Text>
+      {journey?.next ? <Text style={s.meta}>{t("myGrowth.stage.toward", { name: journey.next.name })} · {t("myGrowth.stage.requirementsMet", { met: reqs.filter((i) => i.met).length, total: reqs.length })}</Text> : null}
+      <AppButton label="See what's next" icon="chevron-forward" iconPosition="trailing" size="sm" variant="secondary" style={{ alignSelf: "flex-start", marginTop: 4 }} onPress={() => router.push("/stages" as any)} />
+    </View>
+  );
+  const content = section === "tree" ? <View style={{ gap: 12 }}><TreePartsPanel tree={tree} onOpenSection={setSection} />{stageLink}</View>
     : section === "roots" ? rootsSection : section === "application" ? applicationSection
     : section === "contributions" ? contributionsSection : section === "consistency" ? consistencySection : journeySection;
 
@@ -288,7 +267,7 @@ function MyGrowthScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <View style={s.header}>
         <IconButton icon="chevron-back" accessibilityLabel={t("myGrowth.back")} onPress={() => router.back()} color={c.textDark} />
-        <Text style={s.title} accessibilityRole="header">{t("myGrowth.title")}</Text>
+        <Text style={s.title} accessibilityRole="header">{t("myGrowth.treeDetails", { defaultValue: "My tree in detail" })}</Text>
       </View>
       <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: insets.bottom + 40 }]}>
         <Text style={s.vision}>{t("myGrowth.vision")}</Text>

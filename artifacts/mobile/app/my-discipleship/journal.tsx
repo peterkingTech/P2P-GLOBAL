@@ -1,7 +1,7 @@
 import { withAlpha } from "@/lib/colorUtils";
 import React, { useCallback, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Modal } from "react-native";
-import { Stack, useRouter, useFocusEffect } from "expo-router";
+import { Stack, useRouter, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useData, JournalReflection, JournalTimelineEntry } from "@/contexts/DataContext";
@@ -27,7 +27,7 @@ const TYPE_ICON: Record<JournalTimelineEntry["type"], string> = {
   reflection: "💭", prayer: "🙏", highlight: "⭐", note: "📝", lesson_reflection: "📖",
 };
 const TYPE_LABEL: Record<JournalTimelineEntry["type"], string> = {
-  reflection: "Reflection", prayer: "Prayer Request", highlight: "Highlight", note: "Personal Note", lesson_reflection: "Personal Reflection",
+  reflection: "Reflection", prayer: "Prayer", highlight: "Highlight", note: "Personal Note", lesson_reflection: "Personal Reflection",
 };
 
 // "Reflections" shows every reflection — written here, in Family / Church lessons,
@@ -58,7 +58,9 @@ export default function MyDiscipleshipJournalScreen() {
   const [loading, setLoading] = useState(true);
   const [timeline, setTimeline] = useState<JournalTimelineEntry[]>([]);
   const [reflections, setReflections] = useState<JournalReflection[]>([]);
-  const [filter, setFilter] = useState<Filter>("all");
+  // ?filter=prayer|note|highlight opens the Journal on that kind (Prayer → My Prayers, owner 2026-12-19: one journal).
+  const params = useLocalSearchParams<{ filter?: string }>();
+  const [filter, setFilter] = useState<Filter>(FILTERS.some((f) => f.key === params.filter) ? (params.filter as Filter) : "all");
   const [newEntryOpen, setNewEntryOpen] = useState(false);
   const [revisitDismissed, setRevisitDismissed] = useState(false);
 
@@ -153,6 +155,12 @@ export default function MyDiscipleshipJournalScreen() {
           </ScrollView>
 
           <Text style={s.sectionHeader}>{filter === "all" ? "Recent Entries" : FILTERS.find((f) => f.key === filter)?.label}</Text>
+          {filter === "prayer" ? (
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+              <AppButton label="Write a prayer" icon="create-outline" size="sm" onPress={() => router.push("/prayer/journal?compose=true" as any)} />
+              <AppButton label="My confessions" icon="sparkles-outline" size="sm" variant="secondary" onPress={() => router.push("/prayer/journal?tab=confessions" as any)} />
+            </View>
+          ) : null}
           {filtered.length === 0 ? (
             <View style={s.emptyCard}>
               {timeline.length === 0 ? (
@@ -163,7 +171,7 @@ export default function MyDiscipleshipJournalScreen() {
                 </>
               ) : (
                 <Text style={s.emptyCardText}>
-                  {filter === "reflection" ? "No reflections yet." : filter === "lesson_reflection" ? "Your answers to Personal Reflections in Kingdom School and Kingdom Stories will appear here." : filter === "prayer" ? "No active prayer requests." : filter === "highlight" ? "No highlights yet." : "No notes yet."}
+                  {filter === "reflection" ? "No reflections yet." : filter === "lesson_reflection" ? "Your answers to Personal Reflections in Kingdom School and Kingdom Stories will appear here." : filter === "prayer" ? "No prayers written yet." : filter === "highlight" ? "No highlights yet." : "No notes yet."}
                 </Text>
               )}
             </View>

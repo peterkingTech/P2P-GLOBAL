@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Platform,
-  ActivityIndicator,
   useWindowDimensions,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -14,16 +13,16 @@ import { Stack, useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
-import { useData, ForestNode } from "@/contexts/DataContext";
+import { useData } from "@/contexts/DataContext";
 import colors from "@/constants/colors";
 import { themedStyles } from "@/lib/themedStyles";
-import { VerificationBadge } from "@/components/VerificationBadge";
 import { STAGES, PERSONAL_STAGE_COUNT } from "@/constants/stages";
 import { getWatchGrowthPlan } from "@/constants/growthVideo";
 import { GrowthVideoModal } from "@/components/GrowthVideoModal";
 import { ForestTransition } from "@/components/ForestTransition";
 import LivingTreeView from "@/components/growth/LivingTreeView";
 import BotanicalModelView from "@/components/growth/BotanicalModelView";
+import TreePartsPanel from "@/components/growth/TreePartsPanel";
 import { useGrowthTree } from "@/hooks/useGrowthTree";
 import { botanicalDevelopment } from "@/lib/botanicalDevelopment";
 import { useGrowthStage, nextRequirementsMet } from "@/hooks/useGrowthStage";
@@ -33,78 +32,13 @@ import ReadInBibleLink from "@/components/bible/ReadInBibleLink";
 import { AppButton, IconButton } from "@/components/ui";
 import { useTranslation } from "react-i18next";
 
-const ROLE_COLORS: Record<string, string> = {
-  super_admin: colors.brightYellow,
-  moderator: colors.brightYellow,
-  regional_admin: colors.accentGreen,
-  church_leader: colors.accentGreen,
-  peer_guide: colors.lightGreen,
-  student: colors.borderBeige,
-};
-
-function NodeCard({ node, depth = 0 }: { node: ForestNode; depth?: number }) {
-  const router = useRouter();
-  const [expanded, setExpanded] = useState(depth === 0);
-  const hasChildren = node.children.length > 0;
-  const roleColor = ROLE_COLORS[node.role] ?? colors.borderBeige;
-
-  return (
-    <View style={[styles.nodeWrapper, { marginLeft: depth * 20 }]}>
-      <View style={styles.nodeRow}>
-        {hasChildren && (
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={expanded ? "Collapse" : "Expand"} accessibilityState={{ expanded: !!expanded }} hitSlop={10} onPress={() => setExpanded((e) => !e)} style={styles.expandBtn}>
-            <Ionicons name={expanded ? "chevron-down" : "chevron-forward"} size={14} color={colors.textMuted} />
-          </TouchableOpacity>
-        )}
-        {!hasChildren && <View style={{ width: 24 }} />}
-
-        <TouchableOpacity accessibilityRole="button"
-          style={[styles.nodeCard, depth === 0 && styles.rootNode]}
-          activeOpacity={depth > 0 && node.username ? 0.7 : 1}
-          onPress={() => { if (depth > 0 && node.username) router.push(`/profile/${node.username}` as any); }}
-        >
-          <View style={[styles.avatarCircle, { borderColor: roleColor }]}>
-            <Text style={styles.avatarInitial}>{node.name.charAt(0).toUpperCase()}</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <Text style={[styles.nodeName, depth === 0 && styles.rootNodeName]}>
-                {node.username ? `@${node.username}` : node.name} {depth === 0 ? "(You)" : ""}
-              </Text>
-              <VerificationBadge isVerified={!!node.isVerified} username={node.username} size="small" />
-            </View>
-            {node.username && <Text style={styles.nodeRealName}>{node.name}</Text>}
-            <View style={styles.nodeMeta}>
-              <View style={[styles.rolePill, { backgroundColor: `${roleColor}22` }]}>
-                <Text style={[styles.roleText, { color: roleColor }]}>{node.role}</Text>
-              </View>
-              {node.country && <Text style={styles.nodeCountry}>{node.country}</Text>}
-            </View>
-          </View>
-        </TouchableOpacity>
-      </View>
-
-      {expanded && hasChildren && (
-        <View style={styles.children}>
-          <View style={styles.branchLine} />
-          <View style={{ flex: 1 }}>
-            {node.children.map((child) => (
-              <NodeCard key={child.id} node={child} depth={depth + 1} />
-            ))}
-          </View>
-        </View>
-      )}
-    </View>
-  );
-}
-
 export default function LivingTreeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
   const { contentMaxWidth } = useLayout();
   const { profile } = useAuth();
-  const { forestNodes, forestStats, isLoading } = useData();
+  const { forestStats } = useData();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ prevStage?: string; tab?: string }>();
   const [tab, setTab] = useState<"tree" | "forest">(params.tab === "forest" ? "forest" : "tree");
@@ -163,10 +97,6 @@ export default function LivingTreeScreen() {
     ...(myTree.roots.activeWeeks > 0 ? [{ icon: "calendar-outline" as const, label: `${myTree.roots.activeWeeks} active ${myTree.roots.activeWeeks === 1 ? "week" : "weeks"}` }] : []),
   ] : [];
 
-  const totalNodes = forestNodes.reduce((acc, n) => acc + 1 + countDescendants(n), 0);
-  function countDescendants(node: ForestNode): number {
-    return node.children.reduce((a, c) => a + 1 + countDescendants(c), 0);
-  }
   const isForestBuilder = stageIndex === 4;
   const isForestOfNations = stageIndex >= 5;
   const heroHeight = Math.min(screenWidth * 1.1, 400);
@@ -176,7 +106,7 @@ export default function LivingTreeScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <TouchableOpacity accessibilityRole="button" style={styles.back} onPress={() => router.back()}>
         <Ionicons name="chevron-back" size={20} color={colors.primaryGreen} />
-        <Text style={styles.backLabel}>Home</Text>
+        <Text style={styles.backLabel}>Back</Text>
       </TouchableOpacity>
 
       <View style={styles.segmentRow}>
@@ -232,11 +162,10 @@ export default function LivingTreeScreen() {
             opens never count.
           </Text>
 
-          {/* My Growth: explore the roots, application, contributions and consistency behind this tree. */}
-          <View style={styles.treeSceneCard}>
-            <Text style={styles.treeStageName}>{t("myGrowth.title")}</Text>
-            <Text style={styles.treeStageDesc}>{t("myGrowth.intro")}</Text>
-            <AppButton label={t("myGrowth.title")} icon="leaf-outline" onPress={() => router.push("/my-growth" as any)} style={{ alignSelf: "flex-start", marginTop: 6 }} />
+          {/* Parts of my tree (owner 2026-12-19: replaces the separate "My Growth" card). Each part opens its
+              verified records in the tree detail screen. */}
+          <View style={{ marginBottom: 16 }}>
+            <TreePartsPanel tree={myTree} onOpenSection={(sec) => router.push({ pathname: "/my-growth", params: { section: sec } } as any)} />
           </View>
 
           {/* Botanical development — kept apart from the Growth Stage: how the tree looks, never a rank */}
@@ -255,29 +184,7 @@ export default function LivingTreeScreen() {
               onPress={() => router.push("/botanical" as any)} />
           </View>
 
-          {/* Vertical stat rows */}
-          <View style={styles.statRowsCard}>
-            <View style={styles.statRow}>
-              <Text style={styles.statRowLabel}>Your Growth Stage</Text>
-              <Text style={styles.statRowValue}>{stage.name}</Text>
-            </View>
-            <View style={styles.statRowDivider} />
-            <View style={styles.statRow}>
-              <Text style={styles.statRowLabel}>Connected</Text>
-              <Text style={styles.statRowValue}>{totalNodes}</Text>
-            </View>
-            <View style={styles.statRowDivider} />
-            <View style={styles.statRow}>
-              <Text style={styles.statRowLabel}>Disciples</Text>
-              <Text style={styles.statRowValue}>{forestStats.totalDisciples}</Text>
-            </View>
-            <View style={styles.statRowDivider} />
-            <View style={styles.statRow}>
-              <Text style={styles.statRowLabel}>Countries Reached</Text>
-              <Text style={styles.statRowValue}>{countriesCount}</Text>
-            </View>
-          </View>
-
+          {/* Lineage numbers (connected, disciples, countries) live once, in Discipleship lineage (owner 2026-12-19). */}
           <View style={styles.stageCard}>
             <View style={styles.stageTopRow}>
               <Text style={styles.stageOf}>STAGE {stageIndex + 1} OF {PERSONAL_STAGE_COUNT}</Text>
@@ -301,6 +208,7 @@ export default function LivingTreeScreen() {
                 <Text style={styles.pointsHint}>{requirements ? `${requirements.met} of ${requirements.total} requirements met for ${nextStage.name}.` : "See what the next milestone asks for in your growth journey."}</Text>
               </View>
             )}
+            <AppButton label="See what's next" onPress={() => router.push("/stages")} variant="secondary" size="sm" icon="chevron-forward" iconPosition="trailing" style={{ alignSelf: "flex-start", marginTop: 10 }} />
           </View>
 
           <View style={styles.descSection}>
@@ -325,9 +233,6 @@ export default function LivingTreeScreen() {
             </View>
           )}
 
-          <AppButton label="View My Forest" onPress={() => setTab("forest")} variant="secondary" icon="chevron-forward" iconPosition="trailing" style={{ marginBottom: 8 }} />
-
-          <AppButton label="Your growth journey" onPress={() => router.push("/stages")} variant="secondary" icon="chevron-forward" iconPosition="trailing" style={{ marginBottom: 8 }} />
           {/* From the verified ledger: each fruit one contribution; the story from recorded events only. */}
           <AppButton label="Fruit Harvest" onPress={() => router.push("/fruit-harvest" as any)} variant="secondary" icon="nutrition-outline" style={{ marginBottom: 8 }} />
           <AppButton label="Growth Story" onPress={() => router.push("/growth-timeline" as any)} variant="secondary" icon="time-outline" style={{ marginBottom: 8 }} />
@@ -358,30 +263,10 @@ export default function LivingTreeScreen() {
             )}
           </View>
 
-          {isLoading ? (
-            <View style={styles.loading}><ActivityIndicator color={colors.accentGreen} /></View>
-          ) : forestNodes.length === 0 ? (
-            <View style={styles.empty}>
-              <Ionicons name="git-branch-outline" size={48} color={colors.borderBeige} />
-              <Text style={styles.emptyTitle}>Your forest is waiting</Text>
-              <Text style={styles.emptyText}>Connect with a study partner to plant your first branch.</Text>
-            </View>
-          ) : (
-            <ScrollView
-              contentContainerStyle={[
-                styles.list,
-                { paddingBottom: insets.bottom + 100 },
-                centeredMaxWidth(contentMaxWidth),
-              ]}
-              showsVerticalScrollIndicator={false}
-            >
-              {forestNodes.map((node) => (
-                <NodeCard key={node.id} node={node} depth={0} />
-              ))}
-              <AppButton label="View Full Forest" onPress={() => router.push("/forest" as any)} icon="chevron-forward" iconPosition="trailing" style={{ marginTop: 8 }} />
-              <AppButton label="My discipleship lineage" onPress={() => router.push("/lineage" as any)} variant="secondary" icon="git-network-outline" style={{ marginTop: 8 }} />
-            </ScrollView>
-          )}
+          {/* The people growing from you are shown once, in Generational Forest (owner 2026-12-19). */}
+          <View style={[styles.list, centeredMaxWidth(contentMaxWidth)]}>
+            <AppButton label="Generational Forest" onPress={() => router.push("/forest" as any)} icon="git-network-outline" />
+          </View>
         </View>
       )}
 

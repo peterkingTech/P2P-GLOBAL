@@ -94,6 +94,11 @@ export default function GetStartedScreen() {
 
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]} showsVerticalScrollIndicator={false}>
         <Text style={styles.intro}>{t("guide.intro", { defaultValue: "Everyone is learning from someone and helping someone grow. Here is how P2P helps you do both." })}</Text>
+        {/* The complete App Manual (About P2P film 12, owner 2026-12-19): every part of the app, step by step. */}
+        {!introMode ? (
+          <AppButton label={t("guide.watchManual", { defaultValue: "Watch the App Manual" })} icon="play-circle-outline" variant="secondary"
+            onPress={() => router.push("/about-p2p?play=12" as any)} style={{ marginBottom: 12 }} />
+        ) : null}
         {introMode ? <Text style={styles.intro}>{t("guide.introHint", { defaultValue: "Open each step to see what it does — you can come back to this guide any time from your profile." })}</Text> : null}
         {newSteps.size ? <Text style={styles.newNote} accessibilityLiveRegion="polite">{t("guide.whatsNewNote", { defaultValue: "New in P2P — the steps marked New explain features added since you last looked." })}</Text> : null}
 

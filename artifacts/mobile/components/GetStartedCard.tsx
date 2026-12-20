@@ -7,15 +7,23 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { AppColors } from "@/constants/themes";
 import { useGetStartedProgress } from "@/hooks/useGetStartedProgress";
 
-// Home entry to the "How to use P2P" guide. Hidden once every step is done;
-// the guide stays reachable from Profile after that.
+// Profile entry to the "How to use P2P" guide (the only one — owner 2026-12-19). Once every step is done it
+// becomes a plain "How to use P2P" link, so the guide always stays reachable.
 export function GetStartedCard() {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = makeStyles(colors);
   const { completedCount, total } = useGetStartedProgress();
 
-  if (completedCount >= total) return null;
+  if (completedCount >= total) {
+    return (
+      <TouchableOpacity style={styles.card} activeOpacity={0.85} onPress={() => router.push("/get-started" as any)} accessibilityRole="button" accessibilityLabel="How to use P2P">
+        <View style={styles.icon}><Ionicons name="map-outline" size={20} color={colors.accentGreen} /></View>
+        <Text style={[styles.title, { flex: 1 }]}>How to use P2P</Text>
+        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+      </TouchableOpacity>
+    );
+  }
 
   return (
     <TouchableOpacity

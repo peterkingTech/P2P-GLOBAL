@@ -52,15 +52,7 @@ export default function MyDiscipleshipHubScreen() {
           </View>
         </TouchableOpacity>
 
-        <TouchableOpacity accessibilityRole="button" style={s.hubCard} activeOpacity={0.85} onPress={() => router.push("/study-together" as any)}>
-          <Text style={s.hubCardEmoji}>🤝</Text>
-          <Text style={s.hubCardTitle}>Study Together</Text>
-          <Text style={s.hubCardSub}>Invitations and the stories and lessons you're studying with others.</Text>
-          <View style={s.hubCardBtn}>
-            <Text style={s.hubCardBtnText}>Open Study Together</Text>
-            <Ionicons name="arrow-forward" size={14} color={colors.primaryGreen} />
-          </View>
-        </TouchableOpacity>
+        {/* Study Together removed here (owner 2026-12-19) — it stays in Bible Study, Plans, Family and Church. */}
       </ScrollView>
     </View>
   );

@@ -406,19 +406,15 @@ function ProfileScreen() {
 
         {/* Stats */}
         <View style={styles.statsCard}>
+          {/* Growth stage replaces the old point-style "Growth Level" and "Service Score" (owner 2026-12-19). */}
           <View style={styles.statItem}>
-            <Text style={styles.statNum}>{profile?.growthLevel ?? 0}</Text>
-            <Text style={styles.statLabel}>{t("profile.growthLevel")}</Text>
+            <Text style={styles.statNum}>{STAGES[growthStage]?.name ?? "Seed"}</Text>
+            <Text style={styles.statLabel}>Growth stage</Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
             <Text style={styles.statNum}>{profile?.gifts?.length ?? 0}</Text>
             <Text style={styles.statLabel}>{t("profile.gifts")}</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statNum}>{profile?.serviceScore ?? 0}</Text>
-            <Text style={styles.statLabel}>{t("profile.servantScore")}</Text>
           </View>
           {!!profile?.grainCount && (
             <>
@@ -455,20 +451,6 @@ function ProfileScreen() {
             )}
           </View>
         )}
-
-        {/* Invite Someone */}
-        <TouchableOpacity accessibilityRole="button" style={styles.inviteRow} activeOpacity={0.85} onPress={handleShareInvite} disabled={invitingBusy}>
-          <View style={styles.inviteIconWrap}>
-            <Text style={{ fontSize: 20 }}>🌾</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.inviteTitle}>Invite Someone</Text>
-            <Text style={styles.inviteSub}>
-              {profile?.grainCount ? `${profile.grainCount} ${profile.grainCount === 1 ? "person" : "people"} invited so far` : "Share Kingdom School with a friend"}
-            </Text>
-          </View>
-          {invitingBusy ? <ActivityIndicator size="small" color={colors.accentGreen} /> : <Ionicons name="share-social-outline" size={20} color={colors.accentGreen} />}
-        </TouchableOpacity>
 
         {/* QR codes: my profile, scan someone else's, share the app */}
         <View style={styles.qrRow}>
@@ -512,27 +494,10 @@ function ProfileScreen() {
           <AppButton label={t("profile.add")} onPress={() => setSkillsOpen(true)} variant="outline" size="sm" icon="add" />
         </View>
 
-        {/* Be an Electronic Evangelist — stage-aware, with its own snooze (moved from Home). */}
-        <InviteEncouragementCard modulesCompleted={modulesCompleted} />
+        {/* Inviting lives in the QR row above and "Invite a Peer" under Account (owner 2026-12-19: no repeats). */}
 
-        {/* My space — personal tools and saved things. */}
-        <Text style={styles.sectionTitle}>My space</Text>
-        <View style={styles.settingsList}>
-          {[
-            { icon: "grid-outline", label: "My P2P", route: "/my-p2p" },
-            { icon: "journal-outline", label: "My Journal", route: "/my-discipleship/journal" },
-            { icon: "headset-outline", label: "My Scripture Library", route: "/library" },
-            { icon: "document-text-outline", label: "My notes", route: "/notes" },
-            { icon: "color-wand-outline", label: "My highlights", route: "/highlights" },
-            ...(reviewCount ? [{ icon: "clipboard-outline", label: `Content reviews (${reviewCount})`, route: "/review" }] : []),
-          ].map((item) => (
-            <TouchableOpacity accessibilityRole="button" key={item.route} style={styles.settingsRow} activeOpacity={0.8} onPress={() => router.push(item.route as any)}>
-              <Ionicons name={item.icon as any} size={20} color={hueTile(ROW_HUE[item.route] ?? "sky", colors)?.fg ?? colors.textMid} />
-              <Text style={styles.settingsLabel}>{item.label}</Text>
-              <Ionicons name="chevron-forward" size={16} color={colors.borderBeige} />
-            </TouchableOpacity>
-          ))}
-        </View>
+        {/* "My space" removed (owner 2026-12-19): My Journal is in My Growth → My Discipleship, the Scripture Library,
+            notes and highlights are in the Bible tab, and My P2P only repeated other screens. */}
 
         {/* "How to use P2P" progress — hides itself once every step is done (moved from Home). */}
         <GetStartedCard />
@@ -603,9 +568,8 @@ function ProfileScreen() {
             { icon: "notifications-outline", label: t("profile.notifications"), route: "/settings/notifications" },
             { icon: "language-outline", label: t("profile.language"), route: "/settings/language" },
             { icon: "shield-outline", label: t("profile.privacy"), route: "/settings/privacy" },
-            // Always reachable here, even after the Home card hides itself.
-            { icon: "map-outline", label: "How to use P2P", route: "/get-started" },
             { icon: "person-add-outline", label: "Invite a Peer", route: "/connect/invite" },
+            ...(reviewCount ? [{ icon: "clipboard-outline", label: `Content reviews (${reviewCount})`, route: "/review" }] : []),
           ].map((item) => (
             <TouchableOpacity accessibilityRole="button" key={item.label} style={styles.settingsRow} activeOpacity={0.8} onPress={() => router.push(item.route as any)}>
               <Ionicons name={item.icon as any} size={20} color={hueTile(ROW_HUE[item.route] ?? "sky", colors)?.fg ?? colors.textMid} />

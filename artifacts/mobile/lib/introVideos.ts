@@ -19,8 +19,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { apiFetch, apiRequest } from "@/lib/apiClient";
 
-export type IntroVideoId = "01" | "02" | "03" | "04" | "05" | "06" | "07" | "08" | "09" | "10" | "11";
-export const INTRO_VIDEO_IDS: IntroVideoId[] = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"];
+export type IntroVideoId = "01" | "02" | "03" | "04" | "05" | "06" | "07" | "08" | "09" | "10" | "11" | "12";
+export const INTRO_VIDEO_IDS: IntroVideoId[] = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
 
 /** Accounts created on or after this date watch each introduction in full the first time. */
 export const INTRO_REQUIRED_FROM = "2026-11-26T00:00:00Z";
@@ -32,6 +32,8 @@ export const LIBRARY_GROUPS: { key: string; titleKey: string; title: string; ids
   { key: "vision", titleKey: "introVideos.groupVision", title: "Our Vision", ids: ["01", "02", "03"] },
   { key: "together", titleKey: "introVideos.groupTogether", title: "Growing Together", ids: ["04", "05", "08"] },
   { key: "living", titleKey: "introVideos.groupLiving", title: "Learning and Living", ids: ["06", "07", "09", "10", "11"] },
+  // 12 = the complete App Manual (owner 2026-12-19) — in the library only, never opened automatically.
+  { key: "manual", titleKey: "introVideos.groupManual", title: "Using the App", ids: ["12"] },
 ];
 
 export interface IntroLanguage {

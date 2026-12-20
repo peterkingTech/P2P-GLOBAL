@@ -291,45 +291,10 @@ export default function MyDiscipleshipJourneyScreen() {
           </View>
         ) : (
           <>
-            {/* ── My Peer Guide ── */}
-            <Text style={s.sectionHeader}>My Peer Guide</Text>
-            {myPeerGuide ? (
-              <MyPeerGuideCard guide={myPeerGuide} s={s} c={colors} />
-            ) : (
-              <View style={s.emptyCard}>
-                <Text style={s.emptyCardText}>You don't have a Peer Guide yet. You don't have to walk alone — choose someone to walk with you.</Text>
-                <View style={s.emptyCardActions}>
-                  <AppButton label="Find a Peer Guide" onPress={() => router.push("/connect/smart-match" as any)} style={{ alignSelf: "flex-start" }} />
-                  <AppButton label="Choose Someone I Know" onPress={() => router.push("/connect/by-username?type=peer_guide" as any)} variant="outline" style={{ alignSelf: "flex-start" }} />
-                </View>
-              </View>
-            )}
-
-            {/* ── My Disciples ── */}
-            <Text style={s.sectionHeader}>My Disciples</Text>
-            <Text style={s.sectionSub}>People you're walking with.</Text>
-            {myDisciples.length > 0 ? (
-              <MyDisciplesSection disciples={myDisciples} s={s} c={colors} />
-            ) : (
-              <View style={s.emptyCard}>
-                <Text style={s.emptyCardText}>Your discipleship journey is beginning.</Text>
-                <AppButton label="Walk With Someone" onPress={() => router.push("/connect/smart-match" as any)} style={{ alignSelf: "flex-start" }} />
-              </View>
-            )}
-
+            {/* My Peer Guide, My Disciples and Pending Requests live in My Growth → Generational Forest → My Forest
+                (owner 2026-12-19: no repeats). */}
             {/* ── My Relationships: requests/confirmations/letters ── */}
             <Text style={s.sectionHeader}>My Relationships</Text>
-            <TouchableOpacity accessibilityRole="button" style={s.linkRow} onPress={() => router.push("/peer-guide-requests" as any)}>
-              <Ionicons name="people-circle-outline" size={20} color={colors.primaryGreen} />
-              <View style={{ flex: 1 }}>
-                <Text style={s.linkRowTitle}>Pending Requests</Text>
-                <Text style={s.linkRowSub}>{pendingRequestCount > 0 ? "People who want you to guide them." : "No requests right now."}</Text>
-              </View>
-              {pendingRequestCount > 0 && (
-                <View style={s.linkRowBadge}><Text style={s.linkRowBadgeText}>{pendingRequestCount}</Text></View>
-              )}
-              <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-            </TouchableOpacity>
 
             <TouchableOpacity accessibilityRole="button" style={s.linkRow} onPress={() => router.push("/confirmations" as any)}>
               <Ionicons name="checkmark-done-circle-outline" size={20} color={colors.primaryGreen} />

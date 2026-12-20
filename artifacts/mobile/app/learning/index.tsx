@@ -67,9 +67,20 @@ export default function LearningCentreScreen() {
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-      <Stack.Screen options={{ title: "Learning Centre" }} />
-      <Text style={s.title} accessibilityRole="header">Learning Centre</Text>
+      {/* Learning Centre + My Evaluations are one tile, "My Evaluations" (owner 2026-12-19). The evaluation engine's own
+          screen (invitations, countdowns, evaluations I'm serving in) opens from the card below. */}
+      <Stack.Screen options={{ title: "My Evaluations" }} />
+      <Text style={s.title} accessibilityRole="header">My Evaluations</Text>
       <Text style={s.meta}>Your {COMPREHENSIVE_CHECKS} from Kingdom School, Kingdom Stories, Family Circle and Church in one place. Tap one to open it where you answer it.</Text>
+      <TouchableOpacity style={s.card} onPress={() => router.push("/evaluation" as any)} accessibilityRole="button"
+        accessibilityLabel="Evaluations: the reviews of your submissions, and invitations and evaluations you are serving in">
+        <View style={s.row}>
+          <Ionicons name="checkmark-done-circle-outline" size={20} color={c.accentGreen} />
+          <Text style={[s.cardTitle, { flex: 1 }]}>Evaluations</Text>
+          <Ionicons name="chevron-forward" size={16} color={c.accentGreen} />
+        </View>
+        <Text style={s.meta}>Who is reviewing your work, and the invitations and evaluations you are serving in.</Text>
+      </TouchableOpacity>
       <LearningDashboard overview={data} failed={!!error} colors={c} />
       {error ? (
         <View style={s.card}>

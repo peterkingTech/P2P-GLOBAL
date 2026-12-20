@@ -162,3 +162,25 @@ narrate_giggy,narrate_naija}.*`, `_APP/` (masters, media, voice samples, local s
 3. Create the bucket, upload `_APP/media`, set `INTRO_VIDEOS_MEDIA_URL` on Railway.
 4. App build (EAS).
 5. Keep Giggy credits topped up (films are recorded once; P2P Voices uses credits as people listen).
+
+## 11. Film 12 — the complete App Manual (2026-12-19)
+
+The 18-chapter App Manual (31:42) joined the library as film **12**, group **manual** ("Using the App"), at the
+owner's request ("add the new App Video Manual in the App and website … make the video in different languages like
+the others"). It is never opened automatically: library only, plus a "Watch the App Manual" button in How to use P2P
+(`/about-p2p?play=12`). The website shows it once, in the Getting Started chapter (`TopicFilm id="12"`).
+
+- **Picture:** text-free master (`P2P-GLOBAL-VIDEO-LIBRARY/13-APP-MANUAL/_REC/render_manual.py`, `CLEAN=1`): the
+  recordings in a phone frame, the logo and the network's name only. Every chapter title, label, caption, "Step x of
+  y" and card text is an on-screen text item drawn by the app (roles `card-*`, `panel-*`, `label`, `caption`, `step`).
+- **Text:** `13-APP-MANUAL/_REC/build_film12.py` writes `timing.json` (video 12: 156 narration units + the on-screen
+  items, merged where the same text stays on screen) and `lang/en.json`; `apply_lang12.py <codes>` writes the 36 film
+  languages from `13-APP-MANUAL/_I18N/<code>.tsv` (ids k001–k242 from `source_en.tsv`; "CHAPTER {n}" and
+  "Step {a} of {b}" are templates). All translations: AI-assisted, status `awaiting_review` — publish per language
+  in Admin Centre → About P2P Videos after a fluent review, as for the other films.
+- **Voice:** English = ElevenLabs Jon (the manual's own narration). Other-language voice-overs are **not recorded** —
+  they need paid TTS credits (≈ 19,500 characters per language) and the owner's go-ahead; until then other languages
+  get subtitles + on-screen text over the English voice.
+- **Known gap:** the manual was filmed before the 2026-12-19 simplification, so chapters 4, 6, 13, 14 and 15 still
+  show/describe screens that changed (separate Learning Centre tile, Search Scripture tile, Find by Username,
+  Profile "My Space", the old My Growth list). Re-film those chapters after the next app build.

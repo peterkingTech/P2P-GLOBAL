@@ -15,14 +15,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import colors from "@/constants/colors";
 import { themedStyles } from "@/lib/themedStyles";
-import { STAGES, PERSONAL_STAGE_COUNT, COLLECTIVE_STAGE_INDEX, getStageFromPoints } from "@/constants/stages";
+import { STAGES, PERSONAL_STAGE_COUNT, getStageFromPoints } from "@/constants/stages";
 import LivingTreeView from "@/components/growth/LivingTreeView";
-import BotanicalModelView from "@/components/growth/BotanicalModelView";
 import ReadableText from "@/components/ReadableText";
 import { AppButton } from "@/components/ui";
 import { confirmAction } from "@/lib/alerts";
 import {
-  MILESTONE_DISCLAIMER, MILESTONE_EXPLANATION, endGrowthPause, getGrowthJourney, localDate, percentOf, progressText, setShareCountryInCollective,
+  MILESTONE_DISCLAIMER, MILESTONE_EXPLANATION, endGrowthPause, getGrowthJourney, localDate, percentOf, progressText,
   startGrowthPause, timeInStage, type GrowthJourney,
 } from "@/lib/growthApi";
 
@@ -74,7 +73,6 @@ export default function StagesScreen() {
 
   // Until the journey loads (or offline): the stage from the profile, never Forest of Nations.
   const stageIndex = journey ? journey.stage.stage - 1 : getStageFromPoints(profile?.growthLevel ?? 0);
-  const collective = STAGES[COLLECTIVE_STAGE_INDEX];
 
   return (
     <ScrollView
@@ -83,9 +81,9 @@ export default function StagesScreen() {
       showsVerticalScrollIndicator={false}
     >
       <Stack.Screen options={{ headerShown: false }} />
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to the Living Tree" style={styles.back} onPress={() => router.back()}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.back} onPress={() => router.back()}>
         <Ionicons name="chevron-back" size={20} color={colors.primaryGreen} />
-        <Text style={styles.backLabel}>Living Tree</Text>
+        <Text style={styles.backLabel}>Back</Text>
       </TouchableOpacity>
 
       <Text style={styles.sectionLabel}>YOUR GROWTH MILESTONES</Text>
@@ -135,28 +133,6 @@ export default function StagesScreen() {
       {!journey && !error ? <ActivityIndicator color={colors.accentGreen} style={{ marginTop: 18 }} accessibilityLabel="Loading your growth journey" /> : null}
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
       {notice ? <Text style={styles.noticeText} accessibilityLiveRegion="polite">{notice}</Text> : null}
-
-      {/* What has been verified so far — counts, never content */}
-      {v ? (
-        <View style={styles.nextCard}>
-          <Text style={styles.nextTitle} accessibilityRole="header">Verified so far</Text>
-          <View style={styles.tiles}>
-            {[
-              { n: v.activeWeeks, label: v.activeWeeks === 1 ? "active week" : "active weeks" },
-              { n: v.learningUnits, label: v.learningUnits === 1 ? "learning unit passed" : "learning units passed" },
-              { n: v.practicalActions, label: v.practicalActions === 1 ? "practical action" : "practical actions" },
-              { n: v.contributions, label: v.contributions === 1 ? "contribution to others" : "contributions to others" },
-            ].map((x) => (
-              <View key={x.label} style={styles.tile} accessible accessibilityLabel={`${x.n} ${x.label}`}>
-                <Text style={styles.tileN}>{x.n}</Text>
-                <Text style={styles.tileLabel}>{x.label}</Text>
-              </View>
-            ))}
-          </View>
-          {v.pendingReview ? <Text style={styles.meta}>{v.pendingReview} record{v.pendingReview === 1 ? " is" : "s are"} waiting for review.</Text> : null}
-          <Text style={styles.meta}>Only verified evidence counts: a lesson counts when its assessment is passed and reviewed by a peer; opening or reading content, and attending alone, do not.</Text>
-        </View>
-      ) : null}
 
       {/* Kingdom School Foundations (Core Foundations Curriculum: every Kingdom School curriculum) — visible from Seed, needed in full for Forest Builder */}
       {v ? (
@@ -283,26 +259,7 @@ export default function StagesScreen() {
         })}
       </View>
 
-      {/* Together: Forest of Nations */}
-      <View style={styles.collectiveCard}>
-        <Text style={styles.collectiveLabel}>TOGETHER</Text>
-        <Text style={styles.collectiveTitle} accessibilityRole="header">{collective.name}</Text>
-        <Text style={styles.desc}>{collective.description}</Text>
-        <ReadableText style={styles.verse}>{collective.verse} — {collective.verseRef}</ReadableText>
-        <Text style={styles.meta}>Not a personal stage: it is what P2P Global&apos;s participants build together, shown only as totals — never names or rankings.</Text>
-        {/* The collective Forest of Nations in 3D (owner's Meshy globe, 2026-11-14) — never a personal stage, never
-            the 2D picture. Until it is hosted the card says it isn't available yet. */}
-        <BotanicalModelView assetId="forest-of-nations-3d-landscape" compact background={colors.card} style={styles.collectiveGlobe}
-          onPress={() => router.push({ pathname: "/tree-3d", params: { forest: "1" } } as any)} accessibilityHint="Opens the Forest of Nations in 3D" />
-        {journey ? (
-          <TouchableOpacity accessibilityRole="switch" accessibilityState={{ checked: !!journey.shareCountryInCollective }} style={styles.toggleRow}
-            onPress={() => act(() => setShareCountryInCollective(!journey.shareCountryInCollective), journey.shareCountryInCollective ? "Your country is no longer counted." : "Your country is now counted in the totals.")}>
-            <Ionicons name={journey.shareCountryInCollective ? "checkbox" : "square-outline"} size={20} color={colors.primaryGreen} />
-            <Text style={[styles.itemText, { flex: 1 }]}>Count my country in the Forest of Nations totals (only shown for countries with at least 5 people)</Text>
-          </TouchableOpacity>
-        ) : null}
-        <AppButton label="My discipleship lineage" onPress={() => router.push("/lineage" as any)} variant="secondary" icon="git-network-outline" style={{ marginTop: 10 }} />
-      </View>
+      {/* Forest of Nations (and "count my country") now lives once, in Discipleship lineage (owner 2026-12-19). */}
     </ScrollView>
   );
 }

@@ -21,22 +21,21 @@ export const LEARNING_DESTINATIONS = [
   // P2P Plans (2026-11-14): one plan system organising Bible, Kingdom School, Kingdom Stories and Deep Study.
   { key: "plans", icon: "calendar", title: "P2P Plans", route: "/plans", tint: "green", hue: "blue" },
   { key: "together", icon: "people", title: "Study Together", route: "/study-together", tint: "amber", hue: "purple" },
-  { key: "centre", icon: "clipboard", title: "Learning Centre", route: "/learning", tint: "earth", hue: "teal" },
-  { key: "evaluations", icon: "checkmark-done-circle", title: "My Evaluations", route: "/evaluation", tint: "gold", hue: "rose" },
+  // Learning Centre + My Evaluations are one tile (owner 2026-12-19); the evaluation screen opens from inside it.
+  { key: "evaluations", icon: "checkmark-done-circle", title: "My Evaluations", route: "/learning", tint: "gold", hue: "rose" },
   // My Growth (owner 2026-12-09): the growth journey, forest, tree, discipleship, relationships, lineage and progress.
   { key: "growth", icon: "leaf", title: "My Growth", route: "/growth", tint: "green", hue: "lime" },
 ] as const;
 
 // "My Growth" on the Learning tab (owner 2026-12-09): everything from Profile → My growth, in one place beside the
 // learning it grows from. The same screens — nothing copied. (Profile keeps its list too.)
+// Owner 2026-12-19: four tiles, no duplicates. Discipleship lineage + My relationships are inside Generational
+// Forest (My Forest tab); My Progress is in Learning (Kingdom School, Plans). The old screens stay for existing links.
 export const GROWTH_DESTINATIONS = [
   { key: "journey", icon: "leaf", title: "Growth journey", route: "/stages", tint: "green", hue: "green" },
-  { key: "forest", icon: "git-network", title: "Generational Forest", route: "/forest", tint: "green", hue: "teal" },
   { key: "tree", icon: "flower", title: "My Living Tree", route: "/living-tree", tint: "amber", hue: "lime" },
+  { key: "forest", icon: "git-network", title: "Generational Forest", route: "/forest", tint: "green", hue: "teal" },
   { key: "discipleship", icon: "people-circle", title: "My Discipleship", route: "/my-discipleship", tint: "amber", hue: "purple" },
-  { key: "relationships", icon: "people", title: "My relationships", route: "/relationships", tint: "earth", hue: "rose" },
-  { key: "lineage", icon: "git-branch", title: "Discipleship lineage", route: "/lineage", tint: "earth", hue: "sky" },
-  { key: "progress", icon: "stats-chart", title: "My Progress", route: "/progress", tint: "gold", hue: "gold" },
 ] as const;
 
 type Destination = { key: string; icon: string; title: string; route: string; tint: "green" | "amber" | "gold" | "earth"; hue?: Hue };
