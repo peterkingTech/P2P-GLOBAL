@@ -8,6 +8,7 @@
 //   9jaLingo            NAIJALINGO_API_KEY                                Igbo, Hausa, Pidgin, Yoruba — LIVE ONLY (no copies)
 //   Naija Speech        P2P_Global_Igbo_Voice + VOICES_NAIJASPEECH_LICENCE=confirmed   Igbo, Hausa, Yoruba — LIVE ONLY
 //   Giggy               GIGGY_API_TTS_KEY (VOICES_GIGGY=off to switch off)               Naija Pidgin, Igbo, Twi
+//   Speechify           SPEECHIFY_API_KEY or "P2P-Global-Production-TTS" (VOICES_SPEECHIFY=off)   ~50 languages — LIVE ONLY
 import { characteristicsFrom, describeLocale, fetchWithTimeout, isChildVoice, ProviderError, type ProviderPolicy, type Voice, type VoiceProvider } from "./types";
 
 const now = () => new Date().toISOString();
@@ -332,7 +333,76 @@ export const giggy: VoiceProvider = {
   },
 };
 
-export const PROVIDERS: VoiceProvider[] = [azure, google, elevenlabs, spitch, naijalingo, naijaspeech, giggy];
+// ── Speechify (speechify.ai) — everyday content in ~50 languages (owner added the key 2026-12-21; free plan) ──────
+// API (docs.speechify.ai, read 2026-12-21): base https://api.speechify.ai/v1, Authorization: Bearer <key>;
+// GET /v1/voices?limit=200&cursor= → { voices, has_more, next_cursor } (keep following the cursor — a short page is not
+// the end); POST /v1/audio/speech { input ≤ 2,000 spoken characters, voice_id, model: "simba-3.5", language,
+// audio_format: "mp3" } → JSON { audio_data (base64), billable_characters_count }. Free plan: 500,000 characters a
+// month (333,000 of Simba 3.5), 1 request/second, 3 at once; it pauses when used up (402).
+// TERMS (speechify.com/terms + /terms-ai-voice-api, read 2026-12-21): end users may use and download the output, and
+// every use must say clearly the voice is AI-generated (P2P labels P2P Voices as synthetic + privacy policy). Storing,
+// caching and offline replay of API output are NOT addressed, and the Business Terms limit copying/storing → owner's
+// rule (unknown = no): LIVE ONLY, like 9jaLingo. Previews are Speechify's own sample links (no characters used).
+// Key: SPEECHIFY_API_KEY, or the owner's Railway name "P2P-Global-Production-TTS". VOICES_SPEECHIFY=off switches it off.
+const SF_BASE = "https://api.speechify.ai/v1";
+const SF_MODEL = "simba-3.5";
+const sfKey = () => process.env.SPEECHIFY_API_KEY || process.env["P2P-Global-Production-TTS"] || "";
+interface SfVoice { id?: string; display_name?: string; gender?: string; locale?: string; type?: string; tags?: string[] | null; preview_audio?: string | null;
+  models?: { name?: string; languages?: { locale?: string; preview_audio?: string | null }[] }[] }
+export const speechify: VoiceProvider = {
+  id: "speechify", name: "Speechify", role: "Everyday content (Daily Word, lessons, plans, stories) in about 50 languages",
+  policy: { cacheAllowed: false, offlineAllowed: false, retentionDays: 0,
+    note: "Speechify's terms require AI voices to be disclosed (P2P labels them) but say nothing clear about storing audio, so P2P plays these voices live only: no copies are kept on the server or on phones." },
+  status() {
+    if (!sfKey()) return { enabled: false, reason: "Not connected: no Speechify key on the server." };
+    if (process.env.VOICES_SPEECHIFY === "off") return { enabled: false, reason: "Switched off (VOICES_SPEECHIFY=off)." };
+    return { enabled: true, reason: null };
+  },
+  async listVoices(signal) {
+    const at = now();
+    const out: Voice[] = [];
+    let cursor: string | null = null;
+    for (let page = 0; page < 30; page++) {
+      const qs = new URLSearchParams({ limit: "200", ...(cursor ? { cursor } : {}) });
+      const r = await fetchWithTimeout(`${SF_BASE}/voices?${qs}`, { provider: "speechify", signal, headers: { Authorization: `Bearer ${sfKey()}`, Accept: "application/json" }, timeoutMs: 20_000 });
+      const j = (await r.json()) as { voices?: SfVoice[]; has_more?: boolean; next_cursor?: string | null };
+      if (!Array.isArray(j.voices)) throw new ProviderError("speechify", "bad_response", "Speechify returned an unexpected voice list.");
+      for (const v of j.voices) {
+        if (!v?.id || !/^[\w.-]{1,80}$/.test(v.id) || !v.display_name) continue;
+        const tags = v.tags ?? [];
+        if (isChildVoice(tags.map((t) => t.replace(/^[a-z-]+:/, "")))) continue;
+        const m = (v.models ?? []).find((x) => x.name === SF_MODEL);
+        if (!m) continue;
+        for (const l of (m.languages ?? []).slice(0, 3)) {
+          if (!l?.locale) continue;
+          const loc = describeLocale(l.locale);
+          const preview = l.preview_audio || v.preview_audio;
+          out.push({ id: `speechify:${v.id}${(m.languages ?? []).length > 1 ? `@${loc.locale}` : ""}`, provider: "speechify", providerVoiceId: v.id, name: v.display_name, ...loc,
+            presentation: v.gender === "female" || v.gender === "male" ? v.gender : null,
+            characteristics: characteristicsFrom(tags.map((t) => t.replace(/^[a-z-]+:/, "").replace(/-/g, " "))), model: SF_MODEL,
+            preview: preview && /^https:\/\//.test(preview) ? { kind: "url", url: preview } : { kind: "generate" }, canSynthesize: true, status: "available",
+            source: "Speechify voice list for P2P's account", refreshedAt: at });
+        }
+      }
+      if (!j.has_more || !j.next_cursor) break;
+      cursor = j.next_cursor;
+    }
+    return [...new Map(out.map((v) => [v.id, v])).values()];
+  },
+  async synthesize(text, voice, signal) {
+    if (text.length > 2000) throw new ProviderError("speechify", "bad_response", "That passage is longer than Speechify reads at once.");
+    const r = await fetchWithTimeout(`${SF_BASE}/audio/speech`, { provider: "speechify", signal, method: "POST", timeoutMs: 45_000,
+      headers: { Authorization: `Bearer ${sfKey()}`, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ input: text, voice_id: voice.providerVoiceId, model: SF_MODEL, language: voice.locale, audio_format: "mp3" }) });
+    const j = (await r.json()) as { audio_data?: string; billable_characters_count?: number };
+    if (!j.audio_data) throw new ProviderError("speechify", "bad_response", "Speechify returned no audio.");
+    const audio = Buffer.from(j.audio_data, "base64");
+    if (audio.length < 100) throw new ProviderError("speechify", "bad_response", "Speechify returned no audio.");
+    return { audio, contentType: "audio/mpeg", characters: j.billable_characters_count ?? text.length };
+  },
+};
+
+export const PROVIDERS: VoiceProvider[] = [azure, google, elevenlabs, spitch, naijalingo, naijaspeech, giggy, speechify];
 /** Advertised candidates that have NO adapter yet (not shown to anyone but admins). */
 export const CANDIDATES = [
   { id: "orinode", name: "Orinode", languages: ["ig"], advertisedVoices: ["Chiamaka (female)", "Obi (male)"],

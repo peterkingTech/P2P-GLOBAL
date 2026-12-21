@@ -56,6 +56,9 @@ async function load(p: VoiceProvider, force = false): Promise<Entry> {
   return job;
 }
 
+/** The provider's last catalogue check failed (e.g. its key is rejected) — its voices are listed from the last verified list. */
+export const providerFailing = (id: ProviderId) => !!cache.get(id)?.stale;
+
 export function providerStatuses(): ProviderStatus[] {
   return providers().map((p) => ({ id: p.id, name: p.name, role: p.role, ...p.status(), policy: p.policy }));
 }
@@ -125,8 +128,13 @@ export async function catalogue(cq: CatalogueQuery) {
 // a narrator voice, female first (the brief's example), a synthesis-capable provider.
 const MAIN_LOCALE: Record<string, string> = { en: "en-GB", fr: "fr-FR", de: "de-DE", es: "es-ES", pt: "pt-BR", sw: "sw-KE", ar: "ar-SA", hi: "hi-IN", yo: "yo-NG", ha: "ha-NG", ig: "ig-NG", am: "am-ET", zu: "zu-ZA", af: "af-ZA" };
 export async function defaultVoices(honoursPolicy = false): Promise<Record<string, Voice>> {
-  const { voices } = await allVoices();
-  const usable = forClient(voices, honoursPolicy).filter((v) => v.status === "available" && v.canSynthesize);
+  const { voices, providers: ps } = await allVoices();
+  // A provider whose last check failed (e.g. its key was rejected) still lists its last verified voices, but is not
+  // picked as a DEFAULT while another provider can speak the same language (2026-12-21: Azure keys rejected).
+  const failing = new Set(ps.filter((p) => p.stale).map((p) => p.id));
+  const all = forClient(voices, honoursPolicy).filter((v) => v.status === "available" && v.canSynthesize);
+  const healthyLangs = new Set(all.filter((v) => !failing.has(v.provider)).map((v) => v.language));
+  const usable = all.filter((v) => !failing.has(v.provider) || !healthyLangs.has(v.language));
   let overrides: Record<string, string> = {};
   try { overrides = JSON.parse(process.env.VOICES_DEFAULTS ?? "{}"); } catch { overrides = {}; }
   const out: Record<string, Voice> = {};

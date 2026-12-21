@@ -18,7 +18,7 @@ import os from "node:os";
 import path from "node:path";
 import { supabaseServiceRole as db } from "../supabase";
 import { logger } from "../logger";
-import { voiceById, providers } from "./catalogue";
+import { voiceById, providers, providerFailing, defaultVoices } from "./catalogue";
 import { ProviderError, type Voice } from "./types";
 import { syntheticSpeechAllowed, type TranslationRow } from "../bibleLicence";
 import { licensedTranslations } from "../bibleReader";
@@ -169,9 +169,35 @@ export const generationCount = () => generations;
 
 export interface SpeakRequest { userId: string; voiceId: string; contentKind: string; contentKey: string; contentVersion?: string; language: string; text: string; baseUrl: string; translation?: string;
   /** The app keeps no copy of a live-only voice's audio (new builds send it; older builds keep every clip). */
-  honoursPolicy?: boolean }
-/** One chunk of eligible content in a P2P Voice: the cached recording, or a new one (once). */
-export async function speak(r: SpeakRequest): Promise<{ url: string; expiresAt: string; cached: boolean; voice: { id: string; name: string; provider: string; synthetic: true }; offlineAllowed: boolean }> {
+  honoursPolicy?: boolean;
+  /** Internal: this request is already the stand-in voice (never chain stand-ins). */
+  standIn?: boolean }
+type SpeakResult = { url: string; expiresAt: string; cached: boolean; voice: { id: string; name: string; provider: string; synthetic: true }; offlineAllowed: boolean };
+
+/** The language's working default from ANOTHER provider, when the listener's voice can't be recorded right now. */
+async function standInFor(voice: Voice, honoursPolicy: boolean): Promise<Voice | null> {
+  try {
+    const d = (await defaultVoices(honoursPolicy))[voice.language];
+    return d && d.provider !== voice.provider && !providerFailing(d.provider) ? d : null;
+  } catch { return null; }
+}
+
+/** One chunk of eligible content in a P2P Voice: the cached recording, or a new one (once). If the listener's chosen
+ *  voice has no recording of this sentence yet and its provider is failing (2026-12-21: Azure keys rejected), the
+ *  sentence is read by the language's working default voice instead of stopping the listener (owner: "fix all of
+ *  these"). The reply names the voice actually used and that voice's offline rule. */
+export async function speak(r: SpeakRequest): Promise<SpeakResult> {
+  try { return await speakOnce(r); } catch (e) {
+    if (r.standIn || !(e instanceof VoicesError) || e.code !== "provider_failed") throw e;
+    const voice = await voiceById(r.voiceId);
+    const alt = voice ? await standInFor(voice, !!r.honoursPolicy) : null;
+    if (!alt) throw e;
+    logger.info({ from: voice!.provider, to: alt.provider }, "voices: chosen voice unavailable — read with the language's default voice");
+    return speakOnce({ ...r, voiceId: alt.id, standIn: true });
+  }
+}
+
+async function speakOnce(r: SpeakRequest): Promise<SpeakResult> {
   if (!isEligible(r.contentKind)) throw new VoicesError(400, "P2P Voice can't read this yet.", "not_eligible");
   const translation = String(r.translation ?? "").trim();
   if (SCRIPTURE_KINDS.includes(r.contentKind) && !translation) throw new VoicesError(400, NOT_PUBLIC_DOMAIN, "translation_required");
@@ -230,6 +256,6 @@ export async function preview(userId: string, voiceId: string, baseUrl: string, 
   const sample = PREVIEW_SAMPLES[voice.language];
   if (!sample || voice.preview?.kind !== "generate") throw new VoicesError(404, "There's no preview for this voice yet.", "no_preview");
   if (!underLimit(userId, "preview")) throw new VoicesError(429, "Please wait a little before previewing more voices.", "rate_limited");
-  const r = await speak({ userId, voiceId, contentKind: "general", contentKey: "p2p:voice-preview", contentVersion: "1", language: voice.language, text: sample, baseUrl, honoursPolicy });
+  const r = await speak({ userId, voiceId, contentKind: "general", contentKey: "p2p:voice-preview", contentVersion: "1", language: voice.language, text: sample, baseUrl, honoursPolicy, standIn: true }); // a preview is always the voice itself
   return { url: r.url, kind: "sample" };
 }
