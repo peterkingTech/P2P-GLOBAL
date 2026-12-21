@@ -41,6 +41,8 @@ export const NAV_ITEMS = [
   { label: "Translations", path: "/admin/translations", icon: "language" as const, roles: ["peer_guide", "church_leader", "regional_admin", "super_admin", "admin_translation"], section: "Learning & Content" },
   // Official Kingdom Stories narration (P2P Voices, 2026-11-18): OWNER ONLY — the API requires super_admin on every action.
   { label: "Story Narration", path: "/admin/narrations", icon: "mic" as const, roles: ["super_admin"], section: "Learning & Content" },
+  // P2P Voices usage (owner 2026-12-21): Speechify's monthly allowance + every provider's use — owner only (display; API requires an admin).
+  { label: "P2P Voices Usage", path: "/admin/voices", icon: "pulse" as const, roles: ["super_admin"], section: "Learning & Content" },
   // About P2P introduction videos (2026-11-26): language review — the API enforces review/publish roles (routes/introVideos).
   { label: "About P2P Videos", path: "/admin/intro-videos", icon: "film" as const, roles: ["super_admin", "admin_content", "admin_translation"], section: "Learning & Content" },
   // Bible licences (owner 2026-11-19): OWNER ONLY — the API requires super_admin (routes/bibleTranslationsAdmin).
