@@ -468,7 +468,7 @@ export default function KingdomSchoolScreen() {
         <Stack.Screen options={{ headerShown: false }} />
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 }}>
           <TouchableOpacity hitSlop={10} onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/learn" as any))} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
-            accessibilityRole="button" accessibilityLabel="Back to Learning Centre">
+            accessibilityRole="button" accessibilityLabel="Back to Learning">
             <Ionicons name="arrow-back" size={22} color={colors.textDark} />
           </TouchableOpacity>
           <Text style={{ flex: 1, fontSize: 22, lineHeight: 28, color: colors.textDark, fontFamily: "Inter_700Bold" }} accessibilityRole="header">Kingdom School</Text>
@@ -481,13 +481,13 @@ export default function KingdomSchoolScreen() {
             onPress={() => router.push("/learning" as any)}
             style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.borderBeige, backgroundColor: colors.card }}
             accessibilityRole="button"
-            accessibilityLabel="Assigned work and Comprehensive Checks"
+            accessibilityLabel="My Evaluations: assigned work and Comprehensive Checks"
             activeOpacity={0.7}
           >
             <Ionicons name="checkmark-done-outline" size={18} color={colors.accentGreen} />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 14, color: colors.textDark, fontFamily: "Inter_700Bold" }}>Assigned Work & Comprehensive Checks</Text>
-              <Text style={{ fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" }}>What to do, awaiting review, and feedback</Text>
+              <Text style={{ fontSize: 14, color: colors.textDark, fontFamily: "Inter_700Bold" }}>My Evaluations</Text>
+              <Text style={{ fontSize: 12, color: colors.textMuted, fontFamily: "Inter_400Regular" }}>Assigned work and Comprehensive Checks: to do, awaiting review, feedback</Text>
             </View>
             <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
           </TouchableOpacity>

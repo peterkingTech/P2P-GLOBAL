@@ -10,8 +10,13 @@ import { getMyFamilies, FAMILY_ROLE_LABELS, type MyFamiliesResponse } from "@/li
 import { AppButton, IconButton } from "@/components/ui";
 import StudyTogetherLink from "@/components/learning/StudyTogetherLink";
 import { useLayout, centeredMaxWidth } from "@/hooks/useLayout";
+import { useDisclosure } from "@/lib/disclosure";
 
-// My Community — one overview of the communities a person belongs to: their
+// MY GROUPS (simplification 2026-12-21, was "My Community"): the ONE place for every kind of group — Family Circles,
+// church, peer groups and circles, live rooms and shared studies. Discover → Groups opens it. Every section still
+// points into the existing screens; nothing about membership or data changed.
+//
+// Earlier note — My Community — one overview of the communities a person belongs to: their
 // Family Circles, their church, where Gatherings happen and each community's
 // Learning. It only points into the existing screens (family hub, church hub,
 // Gatherings, community Learning, Study Together); membership, permissions,
@@ -24,6 +29,7 @@ export default function MyCommunityScreen() {
   const s = useMemo(() => makeStyles(c), [c]);
   const { contentMaxWidth } = useLayout();
   const { userChurch } = useData();
+  const shown = useDisclosure();
   const [families, setFamilies] = useState<MyFamiliesResponse | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -41,9 +47,9 @@ export default function MyCommunityScreen() {
       <ScrollView contentContainerStyle={[{ paddingHorizontal: 16, paddingBottom: insets.bottom + 40 }, centeredMaxWidth(contentMaxWidth)]}>
         <View style={s.header}>
           <IconButton icon="arrow-back" onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)" as any))} accessibilityLabel="Back" color={c.textDark} />
-          <Text style={s.title} accessibilityRole="header">My Community</Text>
+          <Text style={s.title} accessibilityRole="header">My Groups</Text>
         </View>
-        <Text style={s.subtitle}>Your Family Circles and church — gatherings, learning and studies together.</Text>
+        <Text style={s.subtitle}>Every group you belong to — family, church, peer groups and circles — and the studies you share.</Text>
 
         {/* My Families */}
         <View style={s.sectionRow}>
@@ -110,8 +116,27 @@ export default function MyCommunityScreen() {
           </View>
         )}
 
-        {/* Community Learning */}
-        <Text style={[s.section, { marginTop: 22 }]} accessibilityRole="header">Community Learning</Text>
+        {/* Peer groups and circles — the study groups and Bible-study circles (screens unchanged). */}
+        <Text style={[s.section, { marginTop: 22 }]} accessibilityRole="header">Peer groups and circles</Text>
+        <View style={s.card}>
+          <TouchableOpacity style={s.cardHead} onPress={go("/connect/groups")} accessibilityRole="button" accessibilityLabel="Peer groups. Study groups you belong to or can join">
+            <Ionicons name="people-outline" size={20} color={c.accentGreen} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.cardTitle}>Peer groups</Text>
+              <Text style={s.meta}>Study groups you belong to or can join</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={c.textMuted} />
+          </TouchableOpacity>
+          <View style={s.actions}>
+            <AppButton label="Find a circle" onPress={go("/circles/discover")} variant="secondary" size="sm" icon="search" />
+            {/* Leading tools appear as people grow (lib/disclosure.ts): Sprout on, or anyone who already leads. */}
+            {shown("startCircle") ? <AppButton label="Start a circle" onPress={go("/circles/create")} variant="secondary" size="sm" icon="add-circle-outline" /> : null}
+            {shown("startLiveRoom") ? <AppButton label="Start a live room" onPress={go("/call/create-room")} variant="tertiary" size="sm" icon="radio-outline" /> : null}
+          </View>
+        </View>
+
+        {/* Studies together */}
+        <Text style={[s.section, { marginTop: 22 }]} accessibilityRole="header">Studies together</Text>
         <StudyTogetherLink note="Studies shared in your families, church and with others" />
       </ScrollView>
     </View>

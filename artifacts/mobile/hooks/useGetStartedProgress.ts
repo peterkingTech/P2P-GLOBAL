@@ -3,7 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, getModuleProgressCounts } from "@/contexts/DataContext";
 import {
-  GET_STARTED_STEPS, type GetStartedStepId, loadCompletedSteps, markStepComplete, inferCompletedSteps,
+  GET_STARTED_STEPS, type GetStartedStepId, loadCompletedSteps, markStepComplete, inferCompletedSteps, completedFromEarlier,
 } from "@/lib/getStarted";
 import { loadReminderState, hasInvitedSomeone } from "@/lib/inviteEncouragement";
 
@@ -34,6 +34,7 @@ export function useGetStartedProgress() {
   const { modulesStarted } = getModuleProgressCounts(modules);
   const completed = new Set<GetStartedStepId>([
     ...explicit,
+    ...completedFromEarlier(explicit),
     ...inferCompletedSteps({ modulesStarted, hasInvited }),
   ]);
 

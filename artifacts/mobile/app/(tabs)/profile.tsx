@@ -407,15 +407,12 @@ function ProfileScreen() {
         {/* Stats */}
         <View style={styles.statsCard}>
           {/* Growth stage replaces the old point-style "Growth Level" and "Service Score" (owner 2026-12-19). */}
-          <View style={styles.statItem}>
+          {/* Simplification 2026-12-21: the growth stage opens the one My Growth hub; the gifts count moved with the
+              gifts themselves into Account → Spiritual gifts. */}
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Growth stage: ${STAGES[growthStage]?.name ?? "Seed"}. Open My Growth`} style={styles.statItem} onPress={() => router.push("/growth" as any)} activeOpacity={0.7}>
             <Text style={styles.statNum}>{STAGES[growthStage]?.name ?? "Seed"}</Text>
-            <Text style={styles.statLabel}>Growth stage</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statNum}>{profile?.gifts?.length ?? 0}</Text>
-            <Text style={styles.statLabel}>{t("profile.gifts")}</Text>
-          </View>
+            <Text style={styles.statLabel}>Growth stage · My Growth ›</Text>
+          </TouchableOpacity>
           {!!profile?.grainCount && (
             <>
               <View style={styles.statDivider} />
@@ -472,29 +469,8 @@ function ProfileScreen() {
             ? (s) => <Image source={APP_LOGO} style={{ width: s, height: s, borderRadius: s / 2 }} resizeMode="contain" accessibilityIgnoresInvertColors />
             : qrSpec?.kind === "profile" ? (s) => <Avatar photoUrl={profile?.avatarUrl} name={profile?.displayName} size={s} /> : undefined} />
 
-        {/* Spiritual Gifts */}
-        <Text style={styles.sectionTitle}>{t("profile.spiritualGifts")}</Text>
-        <View style={styles.giftsRow}>
-          {(profile?.gifts ?? []).map((gift) => (
-            <View key={gift} style={styles.giftChip}>
-              <Text style={styles.giftChipText}>{GIFT_LABELS[gift] ?? gift}</Text>
-            </View>
-          ))}
-          <AppButton label={t("profile.add")} onPress={openGiftsModal} variant="outline" size="sm" icon="add" />
-        </View>
-
-        {/* Skills */}
-        <Text style={styles.sectionTitle}>Skills</Text>
-        <View style={styles.giftsRow}>
-          {(profile?.skills ?? []).map((skill) => (
-            <View key={skill} style={styles.giftChip}>
-              <Text style={styles.giftChipText}>{skillLabel(skill)}</Text>
-            </View>
-          ))}
-          <AppButton label={t("profile.add")} onPress={() => setSkillsOpen(true)} variant="outline" size="sm" icon="add" />
-        </View>
-
-        {/* Inviting lives in the QR row above and "Invite a Peer" under Account (owner 2026-12-19: no repeats). */}
+        {/* Simplification 2026-12-21: Spiritual gifts and Skills moved into Account (same sheets, same data).
+            Inviting: "Share P2P Global" above, and Discover → Find people → Invite a peer (no repeats). */}
 
         {/* "My space" removed (owner 2026-12-19): My Journal is in My Growth → My Discipleship, the Scripture Library,
             notes and highlights are in the Bible tab, and My P2P only repeated other screens. */}
@@ -568,12 +544,18 @@ function ProfileScreen() {
             { icon: "notifications-outline", label: t("profile.notifications"), route: "/settings/notifications" },
             { icon: "language-outline", label: t("profile.language"), route: "/settings/language" },
             { icon: "shield-outline", label: t("profile.privacy"), route: "/settings/privacy" },
-            { icon: "person-add-outline", label: "Invite a Peer", route: "/connect/invite" },
+            // Gifts and skills (moved here 2026-12-21): open the same sheets as before; the row shows what is chosen.
+            { icon: "gift-outline", label: t("profile.spiritualGifts"), route: "#gifts", detail: (profile?.gifts ?? []).map((g) => GIFT_LABELS[g] ?? g).join(", ") },
+            { icon: "construct-outline", label: "Skills", route: "#skills", detail: (profile?.skills ?? []).map(skillLabel).join(", ") },
             ...(reviewCount ? [{ icon: "clipboard-outline", label: `Content reviews (${reviewCount})`, route: "/review" }] : []),
-          ].map((item) => (
-            <TouchableOpacity accessibilityRole="button" key={item.label} style={styles.settingsRow} activeOpacity={0.8} onPress={() => router.push(item.route as any)}>
+          ].map((item: { icon: string; label: string; route: string; detail?: string }) => (
+            <TouchableOpacity accessibilityRole="button" key={item.label} style={styles.settingsRow} activeOpacity={0.8}
+              onPress={() => (item.route === "#gifts" ? openGiftsModal() : item.route === "#skills" ? setSkillsOpen(true) : router.push(item.route as any))}>
               <Ionicons name={item.icon as any} size={20} color={hueTile(ROW_HUE[item.route] ?? "sky", colors)?.fg ?? colors.textMid} />
-              <Text style={styles.settingsLabel}>{item.label}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.settingsLabel}>{item.label}</Text>
+                {item.detail ? <Text style={styles.dashboardSub} numberOfLines={1}>{item.detail}</Text> : null}
+              </View>
               <Ionicons name="chevron-forward" size={16} color={colors.borderBeige} />
             </TouchableOpacity>
           ))}

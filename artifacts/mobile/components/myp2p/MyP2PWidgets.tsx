@@ -324,7 +324,7 @@ function CommunitiesWidget() {
         <Ionicons name="people-circle-outline" size={18} color={c.textMid} /><Text style={[s.line, { flex: 1 }]}>My Circles</Text><Ionicons name="chevron-forward" size={16} color={c.textMuted} />
       </TouchableOpacity>
       <TouchableOpacity style={s.listRow} onPress={() => router.push("/community" as any)} accessibilityRole="button">
-        <Ionicons name="grid-outline" size={18} color={c.accentGreen} /><Text style={[s.line, { flex: 1 }]}>All of My Community</Text><Ionicons name="chevron-forward" size={16} color={c.textMuted} />
+        <Ionicons name="grid-outline" size={18} color={c.accentGreen} /><Text style={[s.line, { flex: 1 }]}>All my groups</Text><Ionicons name="chevron-forward" size={16} color={c.textMuted} />
       </TouchableOpacity>
     </Card>
   );
@@ -402,7 +402,7 @@ function LearningWidget({ refreshKey }: { refreshKey: number }) {
         </>
       )}
       <View style={s.row}>
-        <Btn label="Open Learning Centre" primary icon="school-outline" onPress={() => router.push("/learning" as any)} s={s} c={c} />
+        <Btn label="Open My Evaluations" primary icon="school-outline" onPress={() => router.push("/learning" as any)} s={s} c={c} />
       </View>
     </Card>
   );

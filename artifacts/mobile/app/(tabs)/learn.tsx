@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Platform, ActivityIndicator, FlatList, InteractionManager } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Platform, ActivityIndicator, FlatList, InteractionManager, Pressable } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -103,20 +103,16 @@ function LearnTab() {
     bible: bibleAt,
     storyCovers,
   }), [modules, stories, studies, bible, storyCovers]);
-  // Home already shows "Continue your Kingdom School journey", so the Learning tab lists everything else
-  // (stories, studies, Bible) — owner 2026-12-19: no repeats.
-  const schoolOnHome = items.some((i) => i.kind === "school");
-  const [lead, ...more] = items.filter((i) => i.kind !== "school");
+  // Simplification 2026-12-21: Continue Learning shows the real next step, Kingdom School included, instead of
+  // pointing to Home ("Your next lesson is on Home" confused people).
+  const [lead, ...more] = items;
   const { modulesCompleted, totalModules } = getModuleProgressCounts(modules);
   const storiesUnderWay = (stories?.continueLearning ?? []).filter(isStoryInProgress).length;
   const go = (r: ContinueItem["route"]) => router.push(r as any);
   const topPad = insets.top + capsuleTopInset + (Platform.OS === "web" ? 67 : 0);
   const wide = isTablet;
 
-  // Header: the person's name and what's actually under way (nothing invented).
-  const firstName = profile?.displayName?.split(" ")[0] ?? "";
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  // Header: what's actually under way (nothing invented).
   const underWay = items.filter((i) => i.progress === null || i.progress > 0).length;
   const toDo = overview?.toDo.length ?? 0;
   const summary = [
@@ -137,11 +133,9 @@ function LearnTab() {
     <View style={[s.screen, { paddingTop: topPad }]}>
       <ScrollView ref={scrollRef} contentContainerStyle={[s.scroll, wide && { paddingHorizontal: isLargeTablet ? 32 : 24 }, { paddingBottom: insets.bottom + 100 }, centeredMaxWidth(contentMaxWidth)]} showsVerticalScrollIndicator={false}>
         {/* Header — personal, compact, so the learning content gets the space */}
+        {/* Screen standard (2026-12-21): one title from the word list — the greeting stays on Home only. */}
         <View style={s.header}>
-          <Text style={s.eyebrow}>Learning</Text>
-          <Text style={[s.title, wide && { fontSize: 34, lineHeight: 40 }]} accessibilityRole="header">
-            {firstName ? `${greeting}, ${firstName}` : "Your learning"}
-          </Text>
+          <Text style={[s.title, wide && { fontSize: 34, lineHeight: 40 }]} accessibilityRole="header">Learning</Text>
           <Text style={s.subtitle}>{summary}</Text>
         </View>
 
@@ -153,9 +147,7 @@ function LearnTab() {
           : (
             <View style={s.empty}>
               <Ionicons name="compass-outline" size={22} color={colors.accentGreen} />
-              <Text style={[s.meta, { flex: 1 }]}>{schoolOnHome
-                ? "Your next Kingdom School lesson is on Home. Stories, studies and Bible reading you start will appear here."
-                : "Nothing in progress yet. Choose where to begin below — Kingdom School's Foundations or the first Kingdom Story are good places to start."}</Text>
+              <Text style={[s.meta, { flex: 1 }]}>Nothing in progress yet. Choose where to begin below — Kingdom School's Foundations or the first Kingdom Story are good places to start.</Text>
             </View>
           )}
         {more.length > 0 && (
@@ -163,6 +155,19 @@ function LearnTab() {
             style={s.rail} contentContainerStyle={[{ gap: 10, paddingTop: 12 }, s.railContent]}
             renderItem={({ item }) => <CompactLearningCard item={featured(item)} colors={colors} onPress={() => go(item.route)} />} />
         )}
+
+        {/* To do — only when a check or a review is actually waiting (My Evaluations = the Learning Centre, /learning). */}
+        {hub.evaluations?.status ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={`To do. ${hub.evaluations.status}`} onPress={() => router.push("/learning" as any)}
+            style={({ pressed }) => [s.todo, pressed && { opacity: 0.85 }]}>
+            <Ionicons name="checkmark-done-circle" size={22} color={colors.accentGreen} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.todoTitle}>My Evaluations — to do</Text>
+              <Text style={s.meta}>{hub.evaluations.status}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
+        ) : null}
 
         {/* Explore Learning */}
         <SectionHeading s={s} title="Explore Learning" />
@@ -206,6 +211,8 @@ function makeStyles(c: AppColors) {
     rail: { marginHorizontal: -16 },
     railContent: { paddingHorizontal: 16 },
     empty: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16, borderRadius: 18, backgroundColor: c.card },
+    todo: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, marginTop: 14, borderRadius: 18, backgroundColor: c.card, borderWidth: 1, borderColor: c.borderBeige },
+    todoTitle: { fontSize: 15, lineHeight: 20, color: c.textDark, fontFamily: "Inter_700Bold" },
   });
 }
 

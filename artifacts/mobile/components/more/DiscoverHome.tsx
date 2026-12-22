@@ -5,7 +5,6 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useScrollToTopOnTabReselect, useTabCapsuleTopInset } from "@/components/IPadTabCapsule";
 import { useLayout, centeredMaxWidth } from "@/hooks/useLayout";
-import { ResponsiveGrid } from "@/components/ResponsiveGrid";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { useData } from "@/contexts/DataContext";
@@ -13,18 +12,8 @@ import { useAuth, supabase } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { AppColors } from "@/constants/themes";
 import { getApiUrl } from "@/lib/apiUrl";
-import { CircleCard } from "@/components/CircleCard";
 import { AppButton } from "@/components/ui";
 import { apiFetch } from "@/lib/apiClient";
-
-interface DiscoverCircleSummary {
-  id: string;
-  name: string;
-  memberCount: number;
-  maxMembers: number;
-  leaderName: string;
-  isFeatured: boolean;
-}
 
 interface LiveRoomSummary {
   id: string;
@@ -112,6 +101,13 @@ function makeStyles(c: AppColors) {
     circleCardName: { fontSize: 14, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
     circleCardMeta: { fontSize: 12, color: c.textMuted, fontFamily: "Inter_400Regular", marginTop: 3 },
     circlesActionsRow: { flexDirection: "row", gap: 10, marginBottom: 14 },
+    section: { backgroundColor: c.card, borderRadius: 18, borderWidth: 1, borderColor: c.borderBeige, padding: 14, gap: 12 },
+    sectionMain: { flexDirection: "row", alignItems: "center", gap: 12 },
+    sectionTitle: { fontSize: 17, fontWeight: "700", color: c.textDark, fontFamily: "Inter_700Bold" },
+    linkRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    linkChip: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: withAlpha(c.accentGreen, 0.1) },
+    linkText: { fontSize: 13, fontWeight: "600", color: c.accentText!, fontFamily: "Inter_600SemiBold" },
+    aboutLink: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10, justifyContent: "center" },
   });
 }
 
@@ -131,7 +127,6 @@ export default function DiscoverTab({ topSlot, reselectKey = "more" }: { topSlot
   const [loading, setLoading] = useState(true);
   const [peerCount, setPeerCount] = useState(0);
   const [groupCount, setGroupCount] = useState(0);
-  const [circles, setCircles] = useState<DiscoverCircleSummary[]>([]);
   const [liveRooms, setLiveRooms] = useState<LiveRoomSummary[]>([]);
   const [showAllRooms, setShowAllRooms] = useState(false);
   const [joiningRoomId, setJoiningRoomId] = useState<string | null>(null);
@@ -187,14 +182,6 @@ export default function DiscoverTab({ topSlot, reselectKey = "more" }: { topSlot
     ]);
     setPeerCount(peers.length);
     setGroupCount(groups.length);
-    try {
-      const res = await fetch(`${getApiUrl()}/circles?status=forming,active`);
-      const data = (await res.json()) as DiscoverCircleSummary[];
-      const sorted = Array.isArray(data) ? [...data].sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured)) : [];
-      setCircles(sorted.slice(0, 4));
-    } catch {
-      setCircles([]);
-    }
     setLoading(false);
   }, [getDiscoverablePeers, getGroups, loadLiveRooms]);
 
@@ -219,19 +206,34 @@ export default function DiscoverTab({ topSlot, reselectKey = "more" }: { topSlot
 
   const topPad = insets.top + capsuleTopInset + (Platform.OS === "web" ? 67 : 0);
 
-  const cards = [
-    { key: "peers", icon: "people-outline" as const, title: t("discover.discoverablePeers"), count: peerCount, sub: t("discover.discoverablePeersSub"), route: "/connect/discover" as const },
-    { key: "groups", icon: "people-circle-outline" as const, title: t("discover.peerGroups"), count: groupCount, sub: t("discover.peerGroupsSub"), route: "/connect/groups" as const },
-    { key: "smart-match", icon: "sparkles-outline" as const, title: t("discover.smartMatch"), count: null, sub: t("discover.smartMatchSub"), route: "/connect/smart-match" as const },
-    // Every way to find a study partner lives here (the old /connect hub redirects to this tab).
-    { key: "invite", icon: "mail-outline" as const, title: "Invite a Peer", count: null, sub: "Send a study invitation to someone you know", route: "/connect/invite" as const },
-    // Owner 2026-12-19: "Choose Someone I Know" + "Find by Username" are one card — that screen also asks them to be your Peer Guide.
-    { key: "username", icon: "at-outline" as const, title: "Someone I Know", count: null, sub: "Find them by @username: connect, or ask them to be your Peer Guide", route: "/connect/by-username" as const },
-    { key: "connections", icon: "checkmark-done-circle-outline" as const, title: "P2P Connections", count: null, sub: "Incoming, sent and accepted connections", route: "/connections" as const },
-    // "Countries Reached" lives once, in My Growth → Generational Forest (owner 2026-12-19).
-    // Owner 2026-12-12: Missions moved to the More tab's top switch (Prayer | Discover | Missions); About P2P — the 11
-    // introduction films — takes its place here (it still opens full screen in More).
-    { key: "about", icon: "play-circle-outline" as const, title: t("introVideos.aboutP2P", "About P2P"), count: null, sub: t("missions.v2.aboutSub"), route: "/(tabs)/more?section=about" as const },
+  // Simplification 2026-12-21 (owner: "build phase 1, 2 and 3"): Discover's ten separate entries become THREE cards —
+  // Find people, Groups, Church. Nothing is removed: every earlier entry is a quick link inside its card, and every
+  // route is unchanged. "Live now" only appears while a room is actually live; featured circles are one tap deeper
+  // (Find a circle). Search stays at the top.
+  type Link = { key: string; label: string; route: string; icon: keyof typeof Ionicons.glyphMap };
+  const sections: { key: string; icon: keyof typeof Ionicons.glyphMap; tint: string; title: string; sub: string; count: number | null; countLabel?: string; route: string; links: Link[] }[] = [
+    { key: "people", icon: "people-outline", tint: colors.accentGreen, title: t("discover.findPeople", "Find people"),
+      sub: t("discover.findPeopleSub", "Believers ready to connect, someone you know, or a study partner"), count: peerCount,
+      countLabel: t("discover.readyToConnect", "ready"), route: "/connect/discover",
+      links: [
+        { key: "smart-match", label: t("discover.smartMatch"), route: "/connect/smart-match", icon: "sparkles-outline" },
+        // Owner 2026-12-19: "Someone I Know" also asks them to be your Peer Guide.
+        { key: "username", label: t("discover.someoneIKnow", "Someone I know"), route: "/connect/by-username", icon: "at-outline" },
+        { key: "invite", label: t("discover.invite", "Invite a peer"), route: "/connect/invite", icon: "mail-outline" },
+        { key: "connections", label: t("discover.myConnections", "My connections"), route: "/connections", icon: "checkmark-done-circle-outline" },
+      ] },
+    { key: "groups", icon: "people-circle-outline", tint: "#E8873A", title: t("discover.groups", "My Groups"),
+      sub: t("discover.groupsSub", "Your family circles, peer groups, circles and live rooms"), count: groupCount,
+      countLabel: t("discover.groupsCount", "groups"), route: "/community",
+      // The card opens My Groups (/community), which holds family, church, peer groups, circles and live rooms.
+      links: [
+        { key: "find-circle", label: t("discover.findCircle", "Find a circle"), route: "/circles/discover", icon: "search" },
+        { key: "peer-groups", label: t("discover.peerGroups"), route: "/connect/groups", icon: "people-outline" },
+      ] },
+    { key: "church", icon: "business-outline", tint: "#7C6FE0", title: t("discover.church", "Church"),
+      sub: userChurch ? t("discover.churchMine", "Your church community on P2P") : t("discover.churchSub", "Join your church on P2P with its invite code"), count: null,
+      route: userChurch ? "/community" : "/church/join",
+      links: profile?.isMinistryLeader && !userChurch ? [{ key: "register", label: t("discover.registerChurch", "Register your church — free"), route: "/church/register", icon: "add-circle-outline" }] : [] },
   ];
 
   return (
@@ -297,31 +299,12 @@ export default function DiscoverTab({ topSlot, reselectKey = "more" }: { topSlot
         </View>
       ) : (
         <ScrollView ref={tabScrollRef} contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 100 }]} showsVerticalScrollIndicator={false}>
-          {/* My Community — one way into the person's Family Circles, church,
-              gatherings and community learning (moved here from Home). */}
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="My Community. Your Family Circles, church, gatherings and learning" style={[styles.card, { marginBottom: 16 }]} activeOpacity={0.85} onPress={() => router.push("/community" as any)}>
-            <View style={[styles.iconWrap, { backgroundColor: "rgba(232,135,58,0.15)" }]}>
-              <Ionicons name="home" size={22} color="#E8873A" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.cardTitle}>My Community</Text>
-              <Text style={styles.cardSub}>Your Family Circles, church, gatherings and learning</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={16} color={colors.borderBeige} />
-          </TouchableOpacity>
-
-          <View style={styles.liveSectionHeaderRow}>
-            <Text style={styles.liveSectionHeading}>🔴 LIVE NOW</Text>
-            <TouchableOpacity accessibilityRole="button" onPress={() => router.push("/call/create-room" as any)}>
-              <Text style={styles.liveSectionAction}>+ Start a Room</Text>
-            </TouchableOpacity>
-          </View>
-          {liveRooms.length === 0 ? (
-            <View style={styles.liveEmptyCard}>
-              <Text style={styles.liveEmptyText}>No rooms are live right now — be the first to start one.</Text>
-            </View>
-          ) : (
+          {/* LIVE NOW — only while a room is actually live (starting a room is a quick link in Groups). */}
+          {liveRooms.length > 0 ? (
             <>
+              <View style={styles.liveSectionHeaderRow}>
+                <Text style={styles.liveSectionHeading}>🔴 {t("discover.liveNow", "LIVE NOW")}</Text>
+              </View>
               {(showAllRooms ? liveRooms : liveRooms.slice(0, 3)).map((r) => (
                 <View key={r.id} style={styles.liveRoomCard}>
                   <View style={{ flex: 1 }}>
@@ -346,57 +329,43 @@ export default function DiscoverTab({ topSlot, reselectKey = "more" }: { topSlot
                 </TouchableOpacity>
               )}
             </>
-          )}
+          ) : null}
 
-          <ResponsiveGrid minItemWidth={340} maxColumns={3} gap={12}>
-          {cards.map((c) => (
-            <TouchableOpacity accessibilityRole="button" key={c.key} style={styles.card} activeOpacity={0.85} onPress={() => router.push(c.route as any)}>
-              <View style={styles.iconWrap}>
-                <Ionicons name={c.icon} size={22} color={colors.accentGreen} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.cardTitle}>{c.title}</Text>
-                <Text style={styles.cardSub}>{c.sub}</Text>
-              </View>
-              {c.count !== null && (
-                <View style={styles.countPill}>
-                  <Text style={styles.countText}>{c.count}</Text>
+          {sections.map((sec) => (
+            <View key={sec.key} style={styles.section}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${sec.title}. ${sec.sub}`} style={styles.sectionMain} activeOpacity={0.85} onPress={() => router.push(sec.route as any)}>
+                <View style={[styles.iconWrap, { backgroundColor: withAlpha(sec.tint, 0.15) }]}>
+                  <Ionicons name={sec.icon} size={24} color={sec.tint} />
                 </View>
-              )}
-              <Ionicons name="chevron-forward" size={16} color={colors.borderBeige} />
-            </TouchableOpacity>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.sectionTitle}>{sec.title}</Text>
+                  <Text style={styles.cardSub}>{sec.sub}</Text>
+                </View>
+                {sec.count ? (
+                  <View style={styles.countPill}>
+                    <Text style={styles.countText}>{sec.count}</Text>
+                  </View>
+                ) : null}
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              </TouchableOpacity>
+              {sec.links.length ? (
+                <View style={styles.linkRow}>
+                  {sec.links.map((l) => (
+                    <TouchableOpacity key={l.key} accessibilityRole="button" style={styles.linkChip} activeOpacity={0.8} onPress={() => router.push(l.route as any)}>
+                      <Ionicons name={l.icon} size={14} color={colors.accentText!} />
+                      <Text style={styles.linkText}>{l.label}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              ) : null}
+            </View>
           ))}
-          </ResponsiveGrid>
 
-          <Text style={styles.sectionHeading}>Peer Circles</Text>
-          <View style={styles.circlesActionsRow}>
-            <AppButton label="Start a Circle" onPress={() => router.push("/circles/create" as any)} icon="add-circle-outline" style={{ flex: 1 }} />
-            <AppButton label="Find a Circle" onPress={() => router.push("/circles/discover" as any)} variant="outline" icon="search" style={{ flex: 1 }} />
-          </View>
-          {circles.map((c) => (
-            <CircleCard
-              key={c.id}
-              name={c.name}
-              leaderName={c.leaderName}
-              memberCount={c.memberCount}
-              maxMembers={c.maxMembers}
-              onPress={() => router.push(`/circles/${c.id}` as any)}
-            />
-          ))}
-
-          <Text style={styles.sectionHeading}>⛪ Churches on P2P Global</Text>
-          {profile?.isMinistryLeader && !userChurch && (
-            <AppButton label="Register Your Church — Free" onPress={() => router.push("/church/register" as any)} icon="add-circle-outline" style={{ flex: 1 }} />
-          )}
-          {!userChurch && (
-            <TouchableOpacity accessibilityRole="button" style={styles.circleCard} activeOpacity={0.85} onPress={() => router.push("/church/join" as any)}>
-              <Text style={styles.circleCardName}>Join Your Church Community</Text>
-              <Text style={styles.circleCardMeta}>Has your church registered on P2P Global? Join with their invite code.</Text>
-            </TouchableOpacity>
-          )}
-          {/* Your own church is opened from the community overview (app/community.tsx). */}
-
-          {/* Inviting is the "Invite a Peer" card above (same invite link) — owner 2026-12-19: no repeats. */}
+          {/* About P2P — the introduction films (owner 2026-12-12), now a quiet link at the end. */}
+          <TouchableOpacity accessibilityRole="button" style={styles.aboutLink} onPress={() => router.push("/(tabs)/more?section=about" as any)}>
+            <Ionicons name="play-circle-outline" size={18} color={colors.accentText!} />
+            <Text style={styles.linkText}>{t("introVideos.aboutP2P", "About P2P")} — {t("missions.v2.aboutSub")}</Text>
+          </TouchableOpacity>
         </ScrollView>
       )}
       </View>

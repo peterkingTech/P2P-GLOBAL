@@ -416,7 +416,24 @@
     "missions": "Missions",
     "missionsSub": "Unreached peoples to pray for",
     "kingdomStories": "Kingdom Stories",
-    "kingdomStoriesSub": "Christian history, revival, and what God is doing today"
+    "kingdomStoriesSub": "Christian history, revival, and what God is doing today",
+    "findPeople": "Find people",
+    "findPeopleSub": "Believers ready to connect, someone you know, or a study partner",
+    "readyToConnect": "ready",
+    "someoneIKnow": "Someone I know",
+    "invite": "Invite a peer",
+    "myConnections": "My connections",
+    "groups": "My Groups",
+    "groupsSub": "Your family circles, peer groups, circles and live rooms",
+    "groupsCount": "groups",
+    "findCircle": "Find a circle",
+    "startCircle": "Start a circle",
+    "startRoom": "Start a live room",
+    "church": "Church",
+    "churchMine": "Your church community on P2P",
+    "churchSub": "Join your church on P2P with its invite code",
+    "registerChurch": "Register your church — free",
+    "liveNow": "LIVE NOW"
   },
   "missions": {
     "title": "Missions",
@@ -2332,6 +2349,28 @@
           "1": "Missions — stories, mission fields and ways to pray — now live inside Discover."
         },
         "actionLabel": "Open Discover"
+      },
+      "learn": {
+        "title": "Learn and grow",
+        "summary": "Everyone is learning from someone and helping someone grow. Start with Kingdom School and the Bible.",
+        "actionLabel": "Open Kingdom School",
+        "points": {
+          "0": "Kingdom School walks you through the Bible step by step, at your own pace. Your reflections stay private.",
+          "1": "The Bible tab: read, listen, compare translations and study deeper.",
+          "2": "P2P Plans organise what you want to study — pausing never loses your place.",
+          "3": "Your growth stage moves forward through verified learning, application and service — never by points. My Growth shows what is next."
+        }
+      },
+      "together": {
+        "title": "Grow together",
+        "summary": "Find people to grow with, pray together, and help someone else grow.",
+        "actionLabel": "Open Discover",
+        "points": {
+          "0": "Discover (in More) helps you find peers, groups and your church.",
+          "1": "Messages keeps your conversations; you can call from any chat.",
+          "2": "Prayer (in More): bring requests, pray for others and share what God has done.",
+          "3": "Invite someone who could grow with you — your phone can help someone grow."
+        }
       }
     }
   },

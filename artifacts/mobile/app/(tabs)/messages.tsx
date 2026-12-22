@@ -174,7 +174,7 @@ function MessagesTab() {
   const {
     conversations, conversationsLoading, conversationsLoadError, loadConversations,
     pendingConnectionRequestCount, addToFavourites, removeFromFavourites,
-    pinConversation, unpinConversation, removeChat,
+    pinConversation, unpinConversation, removeChat, unreadNotificationCount,
   } = useData();
   // The bell is for official P2P Global announcements only (owner 2026-12-15) — not messages or other notifications.
   const [announcementCount, setAnnouncementCount] = React.useState(0);
@@ -315,6 +315,18 @@ function MessagesTab() {
           );
         })}
       </View>
+
+      {/* One inbox (simplification 2026-12-21): your notifications are found here too — a slim row whenever some are
+          unread, and always under P2P Mail. Same Notification Center screen as Settings opens (/notifications). The bell
+          above stays for official P2P Global announcements only (owner 2026-12-15). */}
+      {unreadNotificationCount > 0 || section === "mail" ? (
+        <TouchableOpacity accessibilityRole="button" style={styles.myContactMessagesRow} onPress={() => router.push("/notifications" as any)}
+          accessibilityLabel={`Notifications${unreadNotificationCount ? `, ${unreadNotificationCount} new` : ""}`}>
+          <Ionicons name="notifications-circle-outline" size={18} color={colors.accentGreen} />
+          <Text style={[styles.myContactMessagesText, { flex: 1 }]}>Notifications{unreadNotificationCount ? ` · ${unreadNotificationCount > 99 ? "99+" : unreadNotificationCount} new` : ""}</Text>
+          <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+        </TouchableOpacity>
+      ) : null}
 
       {/* P2P Mail holds all formal correspondence, so Contact P2P Global (support, help and crisis team)
           lives here too — the same screens as before, just found in one place. */}

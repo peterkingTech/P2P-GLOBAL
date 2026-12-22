@@ -1,5 +1,5 @@
-// MY GROWTH hub (owner 2026-12-09) — opened from the "My Growth" tile in Learning → Explore Learning, like Kingdom
-// School or Kingdom Stories. One place for everything about how the person is growing: their growth journey, forest,
+// MY GROWTH hub (owner 2026-12-09) — since the simplification of 2026-12-21 the ONE way into growth: Home ("My Growth"
+// under the tree) and Profile (the growth stage) open it; it is no longer a Learning tile. One place for everything about how the person is growing: their growth journey, forest,
 // living tree, discipleship, relationships, lineage and progress. Each tile opens that feature's own existing screen
 // (nothing is copied). The detailed verified-growth view (/my-growth) is one of the screens behind these.
 import React, { useMemo } from "react";
@@ -28,12 +28,10 @@ function GrowthHub() {
     <View style={[s.screen, { paddingTop: insets.top + 4 }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={s.header}>
-        <IconButton icon="chevron-back" accessibilityLabel="Back" onPress={() => router.back()} color={c.textDark} />
-        <Text style={s.headerTitle} accessibilityRole="header">My Growth</Text>
+        <IconButton icon="chevron-back" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)" as any))} color={c.textDark} />
       </View>
       <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: insets.bottom + 40 }]}>
-        <Text style={s.eyebrow}>Learning</Text>
-        <Text style={s.title}>My Growth</Text>
+        <Text style={s.title} accessibilityRole="header">My Growth</Text>
         <Text style={s.subtitle}>See how you're growing — your journey, your tree, your generational forest and your walk with others.</Text>
         {stage ? <Text style={s.stage}>Your growth stage: {stage}</Text> : null}
         <View style={{ height: 16 }} />

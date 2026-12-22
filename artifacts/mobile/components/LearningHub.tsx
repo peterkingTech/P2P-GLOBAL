@@ -21,10 +21,9 @@ export const LEARNING_DESTINATIONS = [
   // P2P Plans (2026-11-14): one plan system organising Bible, Kingdom School, Kingdom Stories and Deep Study.
   { key: "plans", icon: "calendar", title: "P2P Plans", route: "/plans", tint: "green", hue: "blue" },
   { key: "together", icon: "people", title: "Study Together", route: "/study-together", tint: "amber", hue: "purple" },
-  // Learning Centre + My Evaluations are one tile (owner 2026-12-19); the evaluation screen opens from inside it.
-  { key: "evaluations", icon: "checkmark-done-circle", title: "My Evaluations", route: "/learning", tint: "gold", hue: "rose" },
-  // My Growth (owner 2026-12-09): the growth journey, forest, tree, discipleship, relationships, lineage and progress.
-  { key: "growth", icon: "leaf", title: "My Growth", route: "/growth", tint: "green", hue: "lime" },
+  // Simplification 2026-12-21 (owner: "build phase 1, 2 and 3"): four tiles. My Evaluations is no longer a tile — the
+  // Learning tab shows a "To do" card whenever something waits, and Kingdom School links to it (/learning). My Growth
+  // left Learning: Home's "Your growth journey" and Profile open the My Growth hub (/growth). Both screens unchanged.
 ] as const;
 
 // "My Growth" on the Learning tab (owner 2026-12-09): everything from Profile → My growth, in one place beside the
@@ -40,7 +39,7 @@ export const GROWTH_DESTINATIONS = [
 
 type Destination = { key: string; icon: string; title: string; route: string; tint: "green" | "amber" | "gold" | "earth"; hue?: Hue };
 export type LearningDestinationKey = (typeof LEARNING_DESTINATIONS)[number]["key"];
-export type LearningHubDetails = Partial<Record<LearningDestinationKey, { status?: string | null }>>;
+export type LearningHubDetails = Partial<Record<LearningDestinationKey | "evaluations", { status?: string | null }>>;
 
 // Restrained tints from the P2P palette (alpha over the card colour, so both themes work).
 function tintOf(tint: Destination["tint"], c: AppColors, hue?: Hue): { bg: string; fg: string } {

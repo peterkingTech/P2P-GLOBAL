@@ -529,8 +529,9 @@ function HomeTab() {
               <Text style={styles.progressHint}>{requirements.met} of {requirements.total} requirements met for {nextStage?.name}.</Text>
             </>
           ) : null}
-          <TouchableOpacity style={styles.forestLinkRow} onPress={go("/stages")} activeOpacity={0.85} accessibilityRole="button">
-            <Text style={styles.forestLinkText}>Your growth journey</Text>
+          {/* Simplification 2026-12-21: opens the one My Growth hub (journey, tree, forest, discipleship). */}
+          <TouchableOpacity style={styles.forestLinkRow} onPress={go("/growth")} activeOpacity={0.85} accessibilityRole="button">
+            <Text style={styles.forestLinkText}>My Growth</Text>
             <Ionicons name="chevron-forward" size={15} color={colors.primaryGreen} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.forestLinkRow} onPress={go("/forest")} activeOpacity={0.85} accessibilityRole="button">
