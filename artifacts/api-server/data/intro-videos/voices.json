@@ -94,10 +94,6 @@
   "11": {
    "name": "Sara",
    "gender": "female"
-  },
-  "12": {
-   "name": "Sara",
-   "gender": "female"
   }
  },
  "bn": {
@@ -142,6 +138,10 @@
    "gender": "male"
   },
   "11": {
+   "name": "সুবর্ণ",
+   "gender": "male"
+  },
+  "12": {
    "name": "সুবর্ণ",
    "gender": "male"
   }
@@ -436,10 +436,6 @@
   "11": {
    "name": "Isabel",
    "gender": "female"
-  },
-  "12": {
-   "name": "Isabel",
-   "gender": "female"
   }
  },
  "fa": {
@@ -534,10 +530,6 @@
    "gender": "female"
   },
   "11": {
-   "name": "نوشین",
-   "gender": "female"
-  },
-  "12": {
    "name": "نوشین",
    "gender": "female"
   }
@@ -636,10 +628,6 @@
   "11": {
    "name": "Marceline",
    "gender": "female"
-  },
-  "12": {
-   "name": "Claude-Marie",
-   "gender": "female"
   }
  },
  "ha": {
@@ -736,10 +724,6 @@
   "11": {
    "name": "Zainab",
    "gender": "female"
-  },
-  "12": {
-   "name": "Zainab",
-   "gender": "female"
   }
  },
  "he": {
@@ -786,6 +770,10 @@
   "11": {
    "name": "אליעזר",
    "gender": "male"
+  },
+  "12": {
+   "name": "אליעזר",
+   "gender": "male"
   }
  },
  "hi": {
@@ -830,6 +818,10 @@
    "gender": "male"
   },
   "11": {
+   "name": "राजेंद्र",
+   "gender": "male"
+  },
+  "12": {
    "name": "राजेंद्र",
    "gender": "male"
   }
@@ -1022,10 +1014,6 @@
    "gender": "female"
   },
   "11": {
-   "name": "Ngozi",
-   "gender": "female"
-  },
-  "12": {
    "name": "Ngozi",
    "gender": "female"
   }
@@ -1374,10 +1362,6 @@
   "11": {
    "name": "Nkem",
    "gender": "female"
-  },
-  "12": {
-   "name": "Nkem",
-   "gender": "female"
   }
  },
  "pl": {
@@ -1569,6 +1553,10 @@
   },
   "11": {
    "name": "Mihai",
+   "gender": "male"
+  },
+  "12": {
+   "name": "Ionut",
    "gender": "male"
   }
  },
@@ -2062,10 +2050,6 @@
   "11": {
    "name": "Kofi",
    "gender": "male"
-  },
-  "12": {
-   "name": "Kofi",
-   "gender": "male"
   }
  },
  "uk": {
@@ -2212,6 +2196,10 @@
   "11": {
    "name": "Trần",
    "gender": "male"
+  },
+  "12": {
+   "name": "Trần",
+   "gender": "male"
   }
  },
  "yo": {
@@ -2256,6 +2244,10 @@
    "gender": "male"
   },
   "11": {
+   "name": "Temitayo",
+   "gender": "male"
+  },
+  "12": {
    "name": "Temitayo",
    "gender": "male"
   }
@@ -2400,10 +2392,6 @@
   "11": {
    "name": "李琳",
    "gender": "female"
-  },
-  "12": {
-   "name": "李琳",
-   "gender": "female"
   }
  },
  "zh-TW": {
@@ -2544,6 +2532,10 @@
    "gender": "male"
   },
   "11": {
+   "name": "Mthunzi",
+   "gender": "male"
+  },
+  "12": {
    "name": "Mthunzi",
    "gender": "male"
   }
