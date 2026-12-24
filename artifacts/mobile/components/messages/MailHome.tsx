@@ -9,7 +9,7 @@ import { AppButton } from "@/components/ui";
 import { timeAgo } from "@/lib/timeFormat";
 import { deleteDraft, listDrafts, listMail, type MailDraft, type MailFolder, type MailThreadSummary } from "@/lib/mailApi";
 
-// P2P Mail: formal correspondence inside P2P Global — Inbox, Sent, Drafts, Archived and Search. It is a
+// P2P Mail: letters between members and the P2P Global team (owner 2026-12-22: not peer to peer) — Inbox, Sent, Drafts, Archived and Search. It is a
 // separate system from Chats (nothing here is a chat message). `withUser` narrows it to one person
 // (opened from a chat's "P2P Mail" button).
 type Folder = MailFolder | "drafts";
@@ -91,7 +91,7 @@ export default function MailHome({ withUser, bottomPad = 90, onUnreadChange }: {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
           ListEmptyComponent={<Empty s={s} c={c} icon={folder === "sent" ? "paper-plane-outline" : folder === "archived" ? "archive-outline" : "mail-open-outline"}
             title={q ? "No mail found" : folder === "inbox" ? "Your inbox is empty" : folder === "sent" ? "Nothing sent yet" : "Nothing archived"}
-            sub={q ? `Nothing in ${folder} matches “${q}”.` : folder === "inbox" ? "Formal letters from other participants and official P2P correspondence arrive here." : folder === "sent" ? "Letters you write appear here." : "Archive a letter to keep your inbox tidy."} />}
+            sub={q ? `Nothing in ${folder} matches “${q}”.` : folder === "inbox" ? "Replies from the P2P Global team and official P2P correspondence arrive here." : folder === "sent" ? "Letters you write appear here." : "Archive a letter to keep your inbox tidy."} />}
           renderItem={({ item: t }) => {
             const unread = t.unread > 0;
             const other = t.with[0];

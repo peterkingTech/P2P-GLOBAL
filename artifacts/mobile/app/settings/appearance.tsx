@@ -8,11 +8,11 @@ import { AppColors } from "@/constants/themes";
 import { AppStyle, AppStyleCategory, APP_STYLES, getStylesByCategory, isCatalogStyle, resolveAppStyleColors } from "@/constants/appStyles";
 import ThemeMiniPreview from "@/components/ThemeMiniPreview";
 import StylePreviewModal from "@/components/StylePreviewModal";
-import { FilterChip, IconButton, SegmentedControl } from "@/components/ui";
+import { IconButton, SegmentedControl } from "@/components/ui";
 
 // Appearance — one screen for everything about how the app looks. THEMES (owner brief 2026-12-10): the 15 themes as
-// miniature screens; tap one to preview it, then Apply Theme. Someone still on an earlier App Style keeps it (never
-// overwritten) — those styles stay under "Earlier styles", with Light / Dark / System for the ones that have both.
+// miniature screens; tap one to preview it, then Apply Theme. Owner 2026-12-22: no collapsed "Earlier styles" row — every style
+// group (Original, Fruits, Nature, P2P Global, Seasonal) is shown openly as preview cards under the 15 themes, one heading each.
 // Everything saves through ThemeContext exactly as before (this device + the person's profile, for other devices).
 
 const MODES: { value: AppearanceMode; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
@@ -58,7 +58,7 @@ function AppearancePills({ theme, selected, onPick, colors }: {
   );
 }
 
-// Every style — the 15 themes and the earlier App Styles — is shown the same way (owner 2026-12-10): a miniature
+// Every theme is shown the same way (owner 2026-12-10): a miniature
 // screen in that style's colours, its name, a short description, tap to preview, then Apply.
 function ThemeCard({ appStyle, isActive, onPress, colors, previewMode, isFavorite, onToggleFavorite, footer }: {
   appStyle: AppStyle; isActive: boolean; onPress: () => void; colors: AppColors; previewMode?: "light" | "dark";
@@ -96,36 +96,15 @@ function ThemeCard({ appStyle, isActive, onPress, colors, previewMode, isFavorit
 export default function AppearanceScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { colors, style, styleId, mode, setMode, resolvedMode, setStyle, favorites, toggleFavorite, illustrationLevel, setIllustrationLevel, themeAppearance, setThemeAppearance } = useTheme();
+  const { colors, style, styleId, mode, setMode, resolvedMode, setStyle, illustrationLevel, setIllustrationLevel, themeAppearance, setThemeAppearance } = useTheme();
   const styles = makeStyles(colors);
-  const [categoryFilter, setCategoryFilter] = useState<AppStyleCategory | "all">("all");
   const [previewing, setPreviewing] = useState<AppStyle | null>(null);
   const { width } = useWindowDimensions();
   const themeColumns = width >= 900 ? 4 : width >= 600 ? 3 : 2;
   const themes = useMemo(() => APP_STYLES.filter(isCatalogStyle), []);
   const onEarlierStyle = !isCatalogStyle(style);
-  const [showEarlier, setShowEarlier] = useState(onEarlierStyle);
-
+  // Light / Dark / System for a style group that has both (the 15 themes have their own Sun / Moon pills).
   const modeLocked = style.isExisting || isCatalogStyle(style);
-  const favoriteStyles = useMemo(() => APP_STYLES.filter((s) => favorites.includes(s.id)), [favorites]);
-  const visibleCategories = categoryFilter === "all" ? CATEGORY_META : CATEGORY_META.filter((c) => c.id === categoryFilter);
-
-  function renderSection(label: string, items: AppStyle[]) {
-    if (items.length === 0) return null;
-    return (
-      <View key={label} style={styles.styleSection}>
-        <Text style={styles.subLabel}>{label}</Text>
-        <View style={styles.grid}>
-          {items.map((s) => (
-            <View key={s.id} style={[styles.gridItem, { width: `${100 / themeColumns}%` as any }]}>
-              <ThemeCard appStyle={s} isActive={s.id === styleId} onPress={() => setPreviewing(s)} colors={colors}
-                previewMode={resolvedMode} isFavorite={favorites.includes(s.id)} onToggleFavorite={() => toggleFavorite(s.id)} />
-            </View>
-          ))}
-        </View>
-      </View>
-    );
-  }
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === "web" ? 67 : 0) }]}>
@@ -142,7 +121,7 @@ export default function AppearanceScreen() {
         {onEarlierStyle ? (
           <View style={styles.notice}>
             <Ionicons name="information-circle-outline" size={18} color={colors.accentText} />
-            <Text style={styles.noticeText}>You're using an earlier style, {style.name}. It stays exactly as it is until you choose one of these themes.</Text>
+            <Text style={styles.noticeText}>You're using {style.name}. It stays exactly as it is until you choose another theme or style.</Text>
           </View>
         ) : null}
         <View style={styles.grid}>
@@ -173,33 +152,30 @@ export default function AppearanceScreen() {
           </TouchableOpacity>
         ) : null}
 
-        {/* 2. Earlier styles — kept for everyone who chose one; collapsed by default */}
-        <TouchableOpacity style={[styles.row, { marginTop: 18 }]} onPress={() => setShowEarlier((v) => !v)} activeOpacity={0.85}
-          accessibilityRole="button" accessibilityState={{ expanded: showEarlier }} accessibilityLabel="Earlier styles">
-          <View style={{ flex: 1 }}>
-            <Text style={styles.rowTitle}>Earlier styles</Text>
-            <Text style={styles.rowDesc}>The previous App Styles (Original, Fruits, Nature, P2P Global, Seasonal).</Text>
-          </View>
-          <Ionicons name={showEarlier ? "chevron-up" : "chevron-down"} size={20} color={colors.textMuted} />
-        </TouchableOpacity>
-        {showEarlier ? (
+        {/* 2. Every style group, shown openly as previews (owner 2026-12-22) */}
+        {!modeLocked ? (
           <>
-            {!modeLocked ? (
-              <>
-                <Text style={[styles.sectionLabel, { marginTop: 8 }]} accessibilityRole="header">LIGHT OR DARK</Text>
-                <SegmentedControl options={MODES} value={mode} onChange={setMode} accessibilityLabel="Light or dark for this style" />
-              </>
-            ) : null}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chipRow, { marginTop: 12 }]} style={{ flexGrow: 0 }}>
-              <FilterChip label="All" selection="single" selected={categoryFilter === "all"} onPress={() => setCategoryFilter("all")} />
-              {CATEGORY_META.map((c) => (
-                <FilterChip key={c.id} label={c.label} selection="single" selected={categoryFilter === c.id} onPress={() => setCategoryFilter(c.id)} />
-              ))}
-            </ScrollView>
-            {categoryFilter === "all" && renderSection("Favorites", favoriteStyles.filter((f) => !isCatalogStyle(f)))}
-            {visibleCategories.map((c) => renderSection(c.label, getStylesByCategory(c.id)))}
+            <Text style={[styles.sectionLabel, { marginTop: 22 }]} accessibilityRole="header">LIGHT OR DARK</Text>
+            <SegmentedControl options={MODES} value={mode} onChange={setMode} accessibilityLabel={`Light or dark for ${style.name}`} />
           </>
         ) : null}
+        {CATEGORY_META.map((cat) => {
+          const items = getStylesByCategory(cat.id);
+          if (!items.length) return null;
+          return (
+            <View key={cat.id} style={styles.styleSection}>
+              <Text style={[styles.sectionLabel, { marginTop: 10 }]} accessibilityRole="header">{cat.label.toUpperCase()}</Text>
+              <View style={styles.grid}>
+                {items.map((st) => (
+                  <View key={st.id} style={[styles.gridItem, { width: `${100 / themeColumns}%` as any }]}>
+                    <ThemeCard appStyle={st} isActive={st.id === styleId} onPress={() => setPreviewing(st)} colors={colors}
+                      previewMode={resolvedMode} />
+                  </View>
+                ))}
+              </View>
+            </View>
+          );
+        })}
 
         {/* 3. Decoration level (was "Style Details") */}
         <Text style={[styles.sectionLabel, { marginTop: 28 }]} accessibilityRole="header">DECORATION</Text>

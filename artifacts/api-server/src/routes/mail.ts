@@ -5,6 +5,9 @@
 //   church — an active leader (LEADERSHIP_ROLES) of THAT church, only to its active members;
 //   family — THAT family's shepherd, only to its active members.
 // Nothing is ever written to p2p_messages (chat) and nothing is sent outside P2P Global.
+// Owner 2026-12-22: P2P Mail is members → P2P Global team, not peer to peer. A member's letter (new, or forwarded) goes
+// to every OFFICIAL_P2P_ROLES account; members reply only in threads the team (or an official scope) takes part in.
+// P2P Global administration may still write to anyone.
 //
 //   GET  /mail?folder=inbox|sent|archived&q=&with=<userId>   threads (newest first)
 //   GET  /mail/unread                                          unread thread count (inbox)
@@ -80,6 +83,21 @@ export async function officialScopes(userId: string): Promise<Scope[]> {
   return out;
 }
 
+// ── Who members may write to (owner 2026-12-22: "P2P Mail is only for users to admin and not peers to peers") ──
+// A member's letter always goes to the P2P Global team (every OFFICIAL_P2P_ROLES account). P2P Global administration may
+// write to anyone; church/family leaders keep official mail to their own members. Peers talk to each other in Chats.
+export async function isP2PAdmin(userId: string): Promise<boolean> {
+  const prof = must(await db.from("p2p_profiles").select("role").eq("id", userId).maybeSingle()) as { role: string } | null;
+  return !!prof && OFFICIAL_P2P_ROLES.includes(String(prof.role));
+}
+async function teamIds(exclude: string): Promise<string[]> {
+  const rows = must(await db.from("p2p_profiles").select("id").in("role", OFFICIAL_P2P_ROLES)) as { id: string }[];
+  const out = rows.map((r) => r.id).filter((id) => id !== exclude);
+  if (!out.length) throw new MailError("The P2P Global team can't receive mail right now. Please use Contact P2P Global.", 503);
+  return out;
+}
+const PEER_MAIL_OFF = "P2P Mail is for writing to the P2P Global team. To talk with other members, use Chats.";
+
 // ── Notifications (open the thread; subject only, never the letter) ──────────
 async function notify(userIds: string[], threadId: string, messageId: string, senderName: string, subject: string, official: string | null) {
   if (!userIds.length) return;
@@ -151,7 +169,11 @@ router.get("/unread", async (req, res) => {
 
 router.get("/official-scopes", async (req, res) => {
   const userId = await caller(req, res); if (!userId) return;
-  try { return ok(res, { scopes: (await officialScopes(userId)).map(({ members, ...s }) => ({ ...s, memberCount: members ? members.filter((m) => m !== userId).length : null })) }); }
+  try {
+    const [scopes, admin] = await Promise.all([officialScopes(userId), isP2PAdmin(userId)]);
+    // canWriteMembers false → the composer is addressed to the P2P Global team only.
+    return ok(res, { scopes: scopes.map(({ members, ...s }) => ({ ...s, memberCount: members ? members.filter((m) => m !== userId).length : null })), canWriteMembers: admin });
+  }
   catch (e) { return fail(res, e); }
 });
 
@@ -160,8 +182,15 @@ router.get("/recipients", async (req, res) => {
   try {
     const q = text(req.query.q, 60).replace(/[%,()]/g, " ").trim();
     if (q.length < 2) return ok(res, { people: [] });
-    const rows = must(await db.from("p2p_profiles").select("id,full_name,username,photo_url").or(`full_name.ilike.%${q}%,username.ilike.%${q}%`).neq("id", userId).limit(20)) as
+    // Members write to the P2P Global team only; a church/family leader can still pick their own members for official mail.
+    let onlyIds: Set<string> | null = null;
+    if (!(await isP2PAdmin(userId))) {
+      onlyIds = new Set((await officialScopes(userId)).flatMap((s) => s.members ?? []));
+      if (!onlyIds.size) return ok(res, { people: [] });
+    }
+    const rows0 = must(await db.from("p2p_profiles").select("id,full_name,username,photo_url").or(`full_name.ilike.%${q}%,username.ilike.%${q}%`).neq("id", userId).limit(20)) as
       { id: string; full_name: string | null; username: string | null; photo_url: string | null }[];
+    const rows = onlyIds ? rows0.filter((r) => onlyIds!.has(r.id)) : rows0;
     const blocks = must(await db.from("p2p_user_blocks").select("blocker_id,blocked_id").or(`blocker_id.eq.${userId},blocked_id.eq.${userId}`)) as { blocker_id: string; blocked_id: string }[];
     const hidden = new Set(blocks.map((b) => (b.blocker_id === userId ? b.blocked_id : b.blocker_id)));
     return ok(res, { people: rows.filter((r) => !hidden.has(r.id)).map((r) => ({ id: r.id, name: r.full_name || "P2P participant", username: r.username, photoUrl: r.photo_url })) });
@@ -238,7 +267,8 @@ router.post("/", async (req, res) => {
     if (!subject) throw new MailError("Add a subject.");
     if (!body) throw new MailError("Write your letter.");
     const official = await resolveOfficial(userId, b.official);
-    const to = official?.members && b.official?.toAll === true ? official.members.filter((m) => m !== userId) : ids(b.to);
+    const toTeam = !official && !(await isP2PAdmin(userId));
+    const to = toTeam ? await teamIds(userId) : official?.members && b.official?.toAll === true ? official.members.filter((m) => m !== userId) : ids(b.to);
     const recipients = await allowedRecipients(userId, to, official);
     if (!official) {
       const since = new Date(Date.now() - 86_400_000).toISOString();
@@ -291,6 +321,13 @@ router.post("/:id/reply", async (req, res) => {
     const body = typeof req.body?.body === "string" ? req.body.body.trim().slice(0, 20000) : "";
     if (!body) throw new MailError("Write your reply.");
     const thread = must(await db.from("p2p_mail_threads").select("subject,is_official,official_scope,official_scope_id,created_by").eq("id", req.params.id).single()) as Record<string, any>;
+    // An older letter between members stays readable, but the conversation continues only where the P2P Global team
+    // (or an official church/family scope) takes part.
+    if (!thread.is_official && !(await isP2PAdmin(userId))) {
+      const parts = must(await db.from("p2p_mail_participants").select("user_id").eq("thread_id", req.params.id).is("removed_at", null).neq("user_id", userId)) as { user_id: string }[];
+      const admins = parts.length ? (must(await db.from("p2p_profiles").select("id").in("id", parts.map((x) => x.user_id)).in("role", OFFICIAL_P2P_ROLES)) as { id: string }[]) : [];
+      if (!admins.length) throw new MailError(PEER_MAIL_OFF, 403);
+    }
     const last = must(await db.from("p2p_mail_messages").select("id").eq("thread_id", req.params.id).order("sent_at", { ascending: false }).limit(1)) as { id: string }[];
     // Replying stays in the thread; an official thread's reply is official only from someone authorised for that scope.
     let official = false;
@@ -316,7 +353,7 @@ router.post("/:id/forward", async (req, res) => {
     const original = messageId ? (must(await db.from("p2p_mail_messages").select("id,sender_id,body,sent_at,thread_id").eq("id", messageId).eq("thread_id", req.params.id).maybeSingle()) as Record<string, any> | null) : null;
     if (!original) throw new MailError("Choose the letter to forward.");
     const thread = must(await db.from("p2p_mail_threads").select("subject").eq("id", req.params.id).single()) as { subject: string };
-    const recipients = await allowedRecipients(userId, ids(req.body?.to), null);
+    const recipients = await allowedRecipients(userId, (await isP2PAdmin(userId)) ? ids(req.body?.to) : await teamIds(userId), null);
     const note = typeof req.body?.note === "string" ? req.body.note.trim().slice(0, 5000) : "";
     const from = (await names([original.sender_id])).get(original.sender_id)?.name ?? "P2P participant";
     const quoted = `---------- Forwarded P2P Mail ----------\nFrom: ${from}\nDate: ${new Date(original.sent_at).toUTCString()}\nSubject: ${thread.subject}\n\n${original.body}`;

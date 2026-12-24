@@ -34,7 +34,13 @@ export default function ComposeMail() {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
-  useEffect(() => { if (!forwarding) officialScopes().then((r) => setScopes(r.scopes)).catch(() => setScopes([])); }, [forwarding]);
+  // Owner 2026-12-22: members write P2P Mail to the P2P Global team only (the server enforces it too).
+  // null while loading: the "To" field waits, so a member never sees the people search flash up first.
+  const [teamOnly, setTeamOnly] = useState<boolean | null>(null);
+  useEffect(() => {
+    officialScopes().then((r) => { if (!forwarding) setScopes(r.scopes); setTeamOnly(r.canWriteMembers === false); })
+      .catch(() => { setScopes([]); setTeamOnly(false); });
+  }, [forwarding]);
   useEffect(() => {
     if (!p.draft) return;
     listDrafts().then((r) => {
@@ -45,7 +51,8 @@ export default function ComposeMail() {
   }, [p.draft]);
 
   const everyone = !!asScope && asScope.scope !== "p2p" && toAll;
-  const canSend = !!subject.trim() && !!body.trim() && (everyone || to.length > 0) || (forwarding && to.length > 0);
+  const toTeam = teamOnly === true && !asScope; // addressed to the P2P Global team; no recipient to choose
+  const canSend = !!subject.trim() && !!body.trim() && (everyone || toTeam || to.length > 0) || (forwarding && (toTeam || to.length > 0));
   const send = async () => {
     setError(null); setBusy("send");
     try {
@@ -102,7 +109,16 @@ export default function ComposeMail() {
           </View>
         ) : null}
 
-        {!everyone ? (
+        {toTeam ? (
+          <View style={{ gap: 8 }}>
+            <Text style={s.label}>To</Text>
+            <View style={s.team} accessibilityLabel="To: the P2P Global team">
+              <Ionicons name="shield-checkmark-outline" size={18} color={c.accentGreen} />
+              <Text style={s.teamText}>The P2P Global team</Text>
+            </View>
+            <Text style={s.hint}>P2P Mail is for writing to the P2P Global team. To talk with other members, use Chats.</Text>
+          </View>
+        ) : !everyone && teamOnly !== null ? (
           <View style={{ gap: 8 }}>
             <Text style={s.label}>To</Text>
             <PeoplePicker value={to} onChange={setTo} />
@@ -144,6 +160,8 @@ function makeStyles(c: AppColors) {
     scopeText: { fontSize: 13, color: c.textMid, fontFamily: "Inter_600SemiBold", flexShrink: 1 },
     scopeTextOn: { color: "#fff" },
     toAll: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 40 },
+    team: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 46, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: c.borderBeige, backgroundColor: c.card },
+    teamText: { fontSize: 15.5, color: c.textDark, fontFamily: "Inter_600SemiBold" },
     toAllText: { flex: 1, fontSize: 14, color: c.textDark, fontFamily: "Inter_500Medium" },
     hint: { fontSize: 12.5, color: c.textMuted, fontFamily: "Inter_400Regular", lineHeight: 18 },
     error: { fontSize: 13, color: TC.error!, fontFamily: "Inter_500Medium" },

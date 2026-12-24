@@ -37,7 +37,8 @@ export const sendMail = (m: { to: string[]; subject: string; body: string; offic
   call<{ threadId: string; recipients: number }>("", post(m));
 export const replyMail = (threadId: string, body: string) => call<{ messageId: string }>(`/${threadId}/reply`, post({ body }));
 export const forwardMail = (threadId: string, messageId: string, to: string[], note?: string) => call<{ threadId: string }>(`/${threadId}/forward`, post({ messageId, to, note }));
-export const officialScopes = () => call<{ scopes: OfficialScope[] }>("/official-scopes");
+// canWriteMembers false (owner 2026-12-22): a member writes to the P2P Global team only. Older servers omit it.
+export const officialScopes = () => call<{ scopes: OfficialScope[]; canWriteMembers?: boolean }>("/official-scopes");
 export const searchRecipients = (q: string) => call<{ people: (MailPerson & { username: string | null })[] }>(`/recipients?q=${encodeURIComponent(q)}`);
 export const listDrafts = () => call<{ drafts: MailDraft[] }>("/drafts");
 export const saveDraft = (d: { id?: string | null; to: string[]; subject: string; body: string; official?: { scope: string; scopeId?: string | null } | null }) => call<{ id: string }>("/drafts", post(d));

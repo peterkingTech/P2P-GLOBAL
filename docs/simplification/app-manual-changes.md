@@ -13,3 +13,20 @@ changed. Re-recording narration or screen footage needs the owner's approval (vo
 | Profile | Spiritual gifts and Skills moved into Account; growth stage opens My Growth; Invite a peer now in Discover → Find people | The shorter Profile |
 | Messages | A Notifications row (when there are new ones, and always under P2P Mail); the bell stays for announcements | Where notifications are found |
 | Kingdom School | Its link to evaluations is called "My Evaluations" | The renamed link |
+
+## 2026-12-22: re-recorded (owner: "go ahead and rerecord for manual film")
+
+Done in P2P-GLOBAL-VIDEO-LIBRARY/13-APP-MANUAL (script `_REC/rec_update_1222.mjs`, joins `_REC/splice_1222.py`; originals kept in
+each folder's `_before-2026-12-22`):
+
+- Re-filmed: 03a, 03d, 04a, 04e, 09c, 09d, 10e, 13a, 14a, 15a, 15c; new openings for 10a, 13b, 13c.
+- 14 narration lines re-recorded with Jon (c03_s03_l0, c04_s00_l1, c04_s04_l0, c09_s02_l1, c09_s02_l2, c09_s03_l0, c09_s03_l1,
+  c10_s00_l0, c10_s04_l0, c13_s00_l1, c13_s02_l0, c14_s00_l0, c15_s00_l0, c15_s00_l1).
+- Subtitles: new keys k258–k271 in all 36 `_I18N/*.tsv`.
+
+Also covered in the same pass:
+
+| App change (2026-12-22) | Film |
+|---|---|
+| P2P Mail is members → P2P Global team only (owner); server enforces it; the chat's mail button is for admins only | 09c/09d re-filmed (letter written, not sent); narration says mail goes to the team |
+| Appearance: "Earlier styles" removed, only the 15 theme previews | 15c re-filmed |

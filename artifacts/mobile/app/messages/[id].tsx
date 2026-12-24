@@ -1306,11 +1306,14 @@ export default function ChatScreen() {
           </TouchableOpacity>
           {isDirect && otherUserId && !otherUserOfficialType && (
             <View style={styles.headerCallBtns}>
-              {/* Formal correspondence with this person lives in P2P Mail, separate from this chat. */}
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel={`P2P Mail with ${title}`}
-                onPress={() => router.push({ pathname: "/mail", params: { with: otherUserId, name: title } } as any)} style={styles.headerIconBtn}>
-                <Ionicons name="mail-outline" size={21} color={colors.accentGreen} />
-              </TouchableOpacity>
+              {/* P2P Mail with this person — only for P2P Global administration (owner 2026-12-22: members write P2P Mail
+                  to the P2P Global team only; members talk to each other here in the chat). */}
+              {["super_admin", "admin_supervisor", "admin_help"].includes(String((profile as any)?.role ?? "")) ? (
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={`P2P Mail with ${title}`}
+                  onPress={() => router.push({ pathname: "/mail", params: { with: otherUserId, name: title } } as any)} style={styles.headerIconBtn}>
+                  <Ionicons name="mail-outline" size={21} color={colors.accentGreen} />
+                </TouchableOpacity>
+              ) : null}
               <TouchableOpacity accessibilityRole="button" onPress={() => initiateCall("audio")} disabled={!!callingType} style={styles.headerIconBtn}>
                 {callingType === "audio" ? <ActivityIndicator size="small" color={colors.accentGreen} /> : <Ionicons name="call-outline" size={20} color={colors.accentGreen} />}
               </TouchableOpacity>
