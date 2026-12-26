@@ -1,3 +1,6 @@
+import { apiRequest } from "@/lib/apiClient";
+import { loadCached } from "@/lib/query";
+
 // P2P pictures for Scripture image backgrounds (owner request 2026-12-15: "use either the images from the app, or
 // upload yours"). These are P2P Global's own Creative Studios pictures — the symbolic, faceless Learning collection
 // images the owner approved on 2026-12-02/03 — served from the public curriculum-media bucket. Nothing new is stored.
@@ -60,3 +63,18 @@ const PICS: [label: string, file: string][] = [
   ["Sports ministry", "kingdom_influence_sports_part8-2026-12-03.jpg"],
 ];
 export const VERSE_BACKGROUNDS = PICS.map(([label, file]) => ({ key: file, label, uri: BASE + file }));
+
+// 2026-12-25 (owner: "add all the good images we have ... every time we make new images, always add it"): the full
+// list now comes from the server (GET /verse-backgrounds) — every published P2P Global | Creative Studios picture
+// (collections, journeys, plans, modules), so new pictures appear without an app update. The 52 above stay as the
+// offline fallback and lead the list.
+export type VerseBackground = { key: string; label: string; uri: string };
+export async function loadVerseBackgrounds(): Promise<VerseBackground[]> {
+  try {
+    const r = await loadCached(["verse-backgrounds"], () => apiRequest<{ pictures: VerseBackground[] }>("/verse-backgrounds"), { maxAgeMs: 10 * 60 * 1000 });
+    const seen = new Set(VERSE_BACKGROUNDS.map((b) => b.uri));
+    return [...VERSE_BACKGROUNDS, ...(r?.pictures ?? []).filter((p) => p?.uri && !seen.has(p.uri))];
+  } catch {
+    return VERSE_BACKGROUNDS;
+  }
+}

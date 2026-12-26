@@ -17,6 +17,8 @@ import { loadCached, peekCached, qk } from "@/lib/query";
 type SavedDetail = { ok: boolean; status: number; body: PlanCategory | null };
 const savedCategory = (id?: string) => (id ? peekCached<SavedDetail>(qk.planCategory(id))?.body ?? null : null);
 import { PreviewBanner } from "@/components/learning/PreviewBanner";
+import ContentImage from "@/components/media/ContentImage";
+import { useCardPhotoWidth } from "@/hooks/useLayout";
 
 type PlanCategory = {
   id: string;
@@ -27,6 +29,8 @@ type PlanCategory = {
   displayOrder: number | null;
   planCount: number;
   totalLessons: number;
+  /** The collection's picture (shown behind the header, and beside each sub-category). */
+  coverImage?: string | null;
   /** Sub-categories (Kingdom Influence → Religion, Family, Education, …), each opening its own plans. */
   subcategories?: PlanCategory[];
   /** Set when this is a sub-category. */
@@ -85,6 +89,8 @@ export default function CategoryDetailScreen() {
   const { getCategoryPlans } = useData();
   const { colors } = useTheme();
   const styles = makeStyles(colors);
+  // Plan pictures sit on the right of each card, like Kingdom School's journeys (owner 2026-12-24).
+  const photoWidth = useCardPhotoWidth(120);
 
   // Instant screens (2026-12-08): the last copy of this collection shows at once, then refreshes.
   const [category, setCategory] = useState<PlanCategory | null>(() => savedCategory(categoryId));
@@ -189,6 +195,13 @@ export default function CategoryDetailScreen() {
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={[styles.header, { backgroundColor: category.colorTheme }]}>
+        {/* The collection's picture behind the overview, darkened so the white text stays readable. */}
+        {category.coverImage ? (
+          <>
+            <ContentImage uri={category.coverImage} color={category.colorTheme} style={StyleSheet.absoluteFill} fallbackStyle={StyleSheet.absoluteFill} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.55)" }]} pointerEvents="none" />
+          </>
+        ) : null}
         <View style={styles.headerTopRow}>
           <TouchableOpacity accessibilityLabel="Back" accessibilityRole="button" onPress={() => router.back()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Ionicons name="arrow-back" size={22} color="#fff" />
@@ -230,6 +243,7 @@ export default function CategoryDetailScreen() {
             accessibilityLabel={`${s.title}. ${s.planCount} plan${s.planCount === 1 ? "" : "s"}.`}
             style={[styles.subCard, { borderLeftColor: s.colorTheme || category.colorTheme }]}
             onPress={() => router.push(`/plans/category/${s.id}` as any)}>
+            {s.coverImage ? <ContentImage uri={s.coverImage} color={s.colorTheme || category.colorTheme} style={styles.subPhoto} fallbackStyle={styles.subPhoto} /> : null}
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={styles.subTitle}>{s.title}</Text>
               {s.description ? <Text style={styles.planDesc} numberOfLines={2}>{s.description}</Text> : null}
@@ -259,6 +273,7 @@ export default function CategoryDetailScreen() {
                 activeOpacity={0.88}
                 onPress={() => (p.locked ? undefined : router.push(`/plan/${p.id}` as any))}
               >
+                <View style={styles.planCardBody}>
                 <View style={styles.planCardTopRow}>
                   {p.topicNumber ? (
                     <View style={[styles.topicBadge, { borderColor: p.locked ? colors.textMuted : category.colorTheme }]}>
@@ -315,6 +330,12 @@ export default function CategoryDetailScreen() {
                     <Text style={styles.actionBtnText}>{preview ? (p.status && p.status !== "published" ? "Preview Plan · Draft" : "View Plan") : isCompleted ? "Do Again" : isInProgress ? "Continue" : "Start Plan"}</Text>
                   </TouchableOpacity>
                 )}
+                </View>
+                {p.coverImageUrl ? (
+                  <View style={[styles.planPhotoWrap, { width: photoWidth }]} accessibilityElementsHidden importantForAccessibility="no">
+                    <ContentImage uri={p.coverImageUrl} color={category.colorTheme} style={[StyleSheet.absoluteFill, p.locked ? { opacity: 0.45 } : null]} fallbackStyle={StyleSheet.absoluteFill} />
+                  </View>
+                ) : null}
               </TouchableOpacity>
             );
           })
@@ -329,7 +350,7 @@ function makeStyles(c: AppColors) {
     root: { flex: 1, backgroundColor: c.lightCream },
     errorText: { fontSize: 15, color: c.textMuted, fontFamily: "Inter_400Regular" },
 
-    header: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 20, gap: 8 },
+    header: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 20, gap: 8, overflow: "hidden" },
     headerTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     headerTitle: { fontSize: 22, fontWeight: "700", color: "#fff", fontFamily: "Inter_700Bold", marginTop: 10 },
     headerDescription: { fontSize: 13, color: "rgba(255,255,255,0.88)", fontFamily: "Inter_400Regular", lineHeight: 19 },
@@ -347,7 +368,11 @@ function makeStyles(c: AppColors) {
     emptyState: { alignItems: "center", paddingVertical: 40, gap: 10 },
     emptyStateText: { fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" },
 
-    planCard: { backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.borderBeige, padding: 16, marginBottom: 14 },
+    planCard: { flexDirection: "row", backgroundColor: c.card, borderRadius: 16, borderWidth: 1, borderColor: c.borderBeige, marginBottom: 14, overflow: "hidden" },
+    planCardBody: { flex: 1, padding: 16 },
+    // Absolute-filled picture in a stretched column: the card's height comes from the text, never from the image.
+    planPhotoWrap: { alignSelf: "stretch", minHeight: 140 },
+    subPhoto: { width: 64, height: 64, borderRadius: 12, overflow: "hidden" },
     planCardLocked: { backgroundColor: c.cardBeige, opacity: 0.85 },
     planCardTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     topicBadge: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },

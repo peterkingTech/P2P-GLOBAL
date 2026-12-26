@@ -40,6 +40,7 @@ import introVideosRouter from "./introVideos";
 import clientErrorsRouter from "./clientErrors";
 import adminNotificationsRouter from "./adminNotifications";
 import scriptureCollectionsRouter from "./scriptureCollections";
+import verseBackgroundsRouter from "./verseBackgrounds";
 import scriptureLibraryRouter from "./scriptureLibrary";
 import peerEvaluationRouter from "./peerEvaluation";
 import growthRouter from "./growth";
@@ -109,6 +110,7 @@ router.use("/study-workspace", studyWorkspaceRouter); // Scripture emphasis, Dee
 router.use("/plan-discovery", planDiscoveryRouter); // P2P Plans resource discovery — subjects → published resources, direct / supporting / further (2026-11-14)
 router.use("/study-plans", studyPlansRouter); // P2P Plans — one plan system organising existing resources (proposal 249); Together reuses Study Together
 router.use("/scripture-collections", scriptureCollectionsRouter); // Scripture collections + playlists: private by default, shared with peers / groups / studies (migration 220)
+router.use(verseBackgroundsRouter); // GET /verse-backgrounds — every published P2P picture as a Scripture image background (2026-12-25)
 router.use("/scripture-library", scriptureLibraryRouter); // Scripture Listening Library: owner-only favourites, listening history, resume, multi-destination save (migration 227)
 router.use("/evaluation", peerEvaluationRouter); // Peer Evaluation Engine: invitations, 48-hour deadline, automatic reassignment, oversight (migration 229)
 router.use("/admin-centre", adminCentreRouter); // Admin Centre overview (real totals), growth matrix approval, relationship corrections — permission-gated + audited

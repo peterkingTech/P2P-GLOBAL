@@ -788,6 +788,8 @@ router.get("/plans/categories/:categoryId/plans", async (req, res) => {
         title: p.title,
         description: p.description ?? null,
         subtitle: p.subtitle ?? null,
+        // The plan's picture on its card, as Kingdom School shows its journeys (owner 2026-12-24).
+        coverImageUrl: (p.cover_image as string | null) ?? null,
         topicNumber: p.topic_number ?? null,
         moduleCount: counts.moduleCountByPlan.get(p.id as string) ?? 0,
         lessonCount: counts.lessonCountByPlan.get(p.id as string) ?? 0,

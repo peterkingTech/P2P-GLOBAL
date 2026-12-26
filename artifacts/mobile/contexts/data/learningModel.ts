@@ -114,6 +114,8 @@ export interface PlanWithLockStatus {
   locked: boolean;
   unlockMessage: string | null;
   progressPercent: number;
+  /** The plan's picture (newer servers only), shown on its card. */
+  coverImageUrl?: string | null;
 }
 
 export interface PlanSearchResult {

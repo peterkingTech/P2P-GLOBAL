@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { PanResponder } from "react-native";
-import { Share, View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Platform, PixelRatio, useWindowDimensions, StyleSheet, Image } from "react-native";
+import { Share, View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Platform, PixelRatio, useWindowDimensions, StyleSheet, Image, FlatList, TextInput } from "react-native";
 import * as ImagePicker from "expo-image-picker";
-import { VERSE_BACKGROUNDS } from "@/lib/verseBackgrounds";
+import { VERSE_BACKGROUNDS, loadVerseBackgrounds, type VerseBackground } from "@/lib/verseBackgrounds";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { captureRef } from "react-native-view-shot";
@@ -80,6 +80,14 @@ export default function VerseImageScreen() {
   const [bg, setBg] = useState<"design" | "p2p" | "mine">("design");
   const [p2pPhoto, setP2pPhoto] = useState<string>(VERSE_BACKGROUNDS[0].uri);
   const [myPhoto, setMyPhoto] = useState<string | null>(null);
+  // Every P2P picture (loaded from the server; the first 52 work offline) + a search by topic.
+  const [pictures, setPictures] = useState<VerseBackground[]>(VERSE_BACKGROUNDS);
+  const [picQuery, setPicQuery] = useState("");
+  useEffect(() => { let off = false; loadVerseBackgrounds().then((l) => { if (!off) setPictures(l); }); return () => { off = true; }; }, []);
+  const shownPictures = useMemo(() => {
+    const q = picQuery.trim().toLowerCase();
+    return q ? pictures.filter((b) => b.label.toLowerCase().includes(q)) : pictures;
+  }, [pictures, picQuery]);
   const [shade, setShade] = useState(0.45);
   const [busy, setBusy] = useState<null | "save" | "share">(null);
   const [note, setNote] = useState<string | null>(null);
@@ -258,13 +266,31 @@ export default function VerseImageScreen() {
           {bg === "mine" && myPhoto ? chip(false, "Choose another", pickMine) : null}
         </View>
         {bg === "p2p" ? (
-          <View style={st.row}>
-            {VERSE_BACKGROUNDS.map((b) => (
-              <TouchableOpacity key={b.key} onPress={() => setP2pPhoto(b.uri)} accessibilityRole="button" accessibilityLabel={b.label} accessibilityState={{ selected: p2pPhoto === b.uri }} style={{ alignItems: "center", gap: 4, width: 64 }}>
-                <Image source={{ uri: b.uri }} style={{ width: 56, height: 56, borderRadius: 12, borderWidth: p2pPhoto === b.uri ? 3 : 1, borderColor: p2pPhoto === b.uri ? c.accentGreen : c.borderBeige }} />
-                <Text style={{ fontSize: 11, color: c.textMid, fontFamily: "Inter_500Medium" }} numberOfLines={1}>{b.label}</Text>
-              </TouchableOpacity>
-            ))}
+          <View style={{ gap: 8 }}>
+            <TextInput
+              value={picQuery}
+              onChangeText={setPicQuery}
+              placeholder={`Search ${pictures.length} P2P pictures (e.g. prayer, hope)`}
+              placeholderTextColor={c.textMuted}
+              accessibilityLabel="Search P2P pictures"
+              style={{ borderWidth: 1, borderColor: c.borderBeige, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, color: c.textDark, fontFamily: "Inter_400Regular" }}
+            />
+            <FlatList
+              horizontal
+              data={shownPictures}
+              keyExtractor={(b) => b.uri}
+              initialNumToRender={8}
+              windowSize={5}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8 }}
+              ListEmptyComponent={<Text style={{ fontSize: 13, color: c.textMuted, fontFamily: "Inter_400Regular" }}>No picture matches that word.</Text>}
+              renderItem={({ item: b }) => (
+                <TouchableOpacity onPress={() => setP2pPhoto(b.uri)} accessibilityRole="button" accessibilityLabel={b.label} accessibilityState={{ selected: p2pPhoto === b.uri }} style={{ alignItems: "center", gap: 4, width: 72 }}>
+                  <Image source={{ uri: b.uri }} style={{ width: 64, height: 64, borderRadius: 12, borderWidth: p2pPhoto === b.uri ? 3 : 1, borderColor: p2pPhoto === b.uri ? c.accentGreen : c.borderBeige }} />
+                  <Text style={{ fontSize: 11, color: c.textMid, fontFamily: "Inter_500Medium" }} numberOfLines={1}>{b.label}</Text>
+                </TouchableOpacity>
+              )}
+            />
           </View>
         ) : null}
         {bg !== "design" ? (
