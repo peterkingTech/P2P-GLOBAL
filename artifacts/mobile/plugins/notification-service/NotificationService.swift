@@ -297,11 +297,12 @@ class NotificationService: UNNotificationServiceExtension {
     return url
   }
 
-  /// Voice links only from our own public voice-messages storage.
+  /// Voice links only from our own voice-messages storage (signed links since migration 287).
   private static func trustedVoiceURL(_ raw: Any?) -> URL? {
     guard let url = httpsURL(raw), let host = config("P2PTrustedMediaHost"), url.host == host,
           url.user == nil, url.password == nil,
-          url.path.hasPrefix("/storage/v1/object/public/voice-messages/"), !url.path.contains("..") else { return nil }
+          url.path.hasPrefix("/storage/v1/object/sign/voice-messages/") || url.path.hasPrefix("/storage/v1/object/public/voice-messages/"),
+          !url.path.contains("..") else { return nil }
     return url
   }
 }

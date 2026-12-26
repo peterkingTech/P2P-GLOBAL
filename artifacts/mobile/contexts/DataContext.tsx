@@ -505,7 +505,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     setPlansLoading(true);
     try {
       const apiUrl = getApiUrl();
-      const res = await fetch(`${apiUrl}/plans`);
+      // ?fields=card: short descriptions for list cards (the plan screen loads its own full copy).
+      const res = await fetch(`${apiUrl}/plans?fields=card`);
       const data = await res.json();
       let builtPlans: Plan[] = Array.isArray(data)
         ? data.map((p: Record<string, unknown>) => ({

@@ -167,7 +167,7 @@ router.post("/me/read-all", async (req, res) => {
 //   conversation; the recipient is still a member; the message still exists
 //   in that conversation and isn't deleted; the recipient's CURRENT level is
 //   "Name and message" ('full') or "Name, reveal message on hold" ('hold');
-//   for voice, the link is our own public voice-messages storage.
+//   for voice, the link is our own voice-messages storage (returned signed).
 // `display` tells the iPhone where it may show the text: "banner" ('full')
 // or only the press-and-hold view, "hold" ('hold') — decided from the
 // CURRENT level on every fetch, so a change of mind applies immediately.
@@ -213,11 +213,19 @@ router.post("/preview", async (req, res) => {
     res.set("Cache-Control", "no-store");
     if (msg.message_type === "voice") {
       const d = Number(msg.media_duration_seconds);
+      // Voice storage is private (migration 287): hand the iPhone a short-lived signed link.
+      const trusted = trustedVoiceUrl(msg.media_url, SUPABASE_PUBLIC_URL);
+      let voiceUrl: string | null = null;
+      if (trusted) {
+        const path = decodeURIComponent(new URL(trusted).pathname.slice("/storage/v1/object/public/voice-messages/".length));
+        const { data: signed } = await supabase.storage.from("voice-messages").createSignedUrl(path, 15 * 60);
+        voiceUrl = signed?.signedUrl ?? null;
+      }
       return res.json({
         kind: "voice",
         display,
         voice: {
-          url: trustedVoiceUrl(msg.media_url, SUPABASE_PUBLIC_URL),
+          url: voiceUrl,
           durationSeconds: Number.isFinite(d) && d > 0 && d < 24 * 3600 ? Math.round(d) : null,
         },
       });

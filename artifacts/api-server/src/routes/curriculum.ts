@@ -400,28 +400,45 @@ function mapPlanLesson(row: Record<string, unknown>) {
 }
 
 // GET /plans — list all published plans
-router.get("/plans", async (_req, res) => {
-  const { data: plans, error } = await supabaseRead
-    .from("p2p_curriculums")
-    .select("*")
-    .eq("type", "plan")
-    .eq("status", "published")
-    .order("is_featured", { ascending: false })
-    .order("display_order", { ascending: true, nullsFirst: false })
-    .order("created_at", { ascending: true });
-  if (error) return res.status(500).json({ error: error.message });
-
-  // Counts and the first module's image (fallback cover) come from the shared plan index.
-  const { moduleCountByPlan, lessonCountByPlan, fallbackImageByPlan } = await getPlanModuleLessonCounts((plans ?? []).map((p) => p.id as string));
-
-  return res.json(
-    (plans ?? []).map((p) => mapPlan(
-      p as Record<string, unknown>,
-      moduleCountByPlan.get(p.id as string) ?? 0,
-      lessonCountByPlan.get(p.id as string) ?? 0,
-      fallbackImageByPlan.get(p.id as string) ?? null
-    ))
-  );
+// Speed 2026-12-26: the published plan list (~550 plans) is built once a minute, not on every app start, and
+// ?fields=card (the app's start-up list) shortens each description to what a two-line card shows — the plan
+// screen loads its own full copy from /plans/:id. Without ?fields the full list is returned as before.
+let plansListCache: { at: number; list: Record<string, unknown>[] } | null = null;
+const PLANS_LIST_TTL_MS = 60_000;
+const cardText = (t: unknown, max = 240): unknown => {
+  if (typeof t !== "string" || t.length <= max) return t;
+  const cut = t.slice(0, max); const sp = cut.lastIndexOf(" ");
+  return `${(sp > max * 0.6 ? cut.slice(0, sp) : cut).trimEnd()}…`;
+};
+router.get("/plans", async (req, res) => {
+  let list = plansListCache && Date.now() - plansListCache.at < PLANS_LIST_TTL_MS ? plansListCache.list : null;
+  if (!list) {
+    const { data: plans, error } = await supabaseRead
+      .from("p2p_curriculums")
+      .select("*")
+      .eq("type", "plan")
+      .eq("status", "published")
+      .order("is_featured", { ascending: false })
+      .order("display_order", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: true });
+    if (error) {
+      if (plansListCache) list = plansListCache.list;   // a stale list beats an error
+      else return res.status(500).json({ error: error.message });
+    } else {
+      // Counts and the first module's image (fallback cover) come from the shared plan index.
+      const { moduleCountByPlan, lessonCountByPlan, fallbackImageByPlan } = await getPlanModuleLessonCounts((plans ?? []).map((p) => p.id as string));
+      list = (plans ?? []).map((p) => mapPlan(
+        p as Record<string, unknown>,
+        moduleCountByPlan.get(p.id as string) ?? 0,
+        lessonCountByPlan.get(p.id as string) ?? 0,
+        fallbackImageByPlan.get(p.id as string) ?? null
+      ) as unknown as Record<string, unknown>);
+      plansListCache = { at: Date.now(), list };
+    }
+  }
+  res.set("Cache-Control", "public, max-age=60");
+  if (req.query.fields === "card") return res.json(list.map((p) => ({ ...p, description: cardText(p.description) })));
+  return res.json(list);
 });
 
 // ── Plan Categories ──────────────────────────────────────────────────────────

@@ -135,10 +135,21 @@ export async function loadIntroViews(userId: string | null | undefined): Promise
     const r = await apiRequest<{ stored: boolean; views: (IntroView & { videoId: IntroVideoId })[] }>("/intro-videos/progress");
     if (!r.stored) return { views: local, reliable: true, stored: false };   // migration 260 not applied: the phone decides
     const merged: IntroViews = { ...local };
+    const server = new Map(r.views.map((s) => [s.videoId, s]));
     for (const s of r.views) merged[s.videoId] = mergeView(local[s.videoId], { ...s, pending: false });
-    // Anything the phone has that the server lacks (offline at the time) is sent again.
-    for (const id of INTRO_VIDEO_IDS) if (local[id]?.pending) pushView(userId, id, merged[id]!).catch(() => {});
+    // Already on the account (the server has at least what the phone has): nothing to send again.
+    const covered = (l: IntroView, s?: IntroView) => !!s && s.maxWatched >= l.maxWatched && (!l.completedAt || !!s.completedAt)
+      && (!l.autoIntroOff || s.autoIntroOff) && (!l.skippedAt || !!s.skippedAt);
+    for (const id of INTRO_VIDEO_IDS) if (merged[id]?.pending && covered(local[id]!, server.get(id))) merged[id]!.pending = false;
     await writeLocal(userId, merged);
+    // Anything the phone has that the server lacks (offline at the time) is sent again, once: cleared when it lands.
+    for (const id of INTRO_VIDEO_IDS) if (merged[id]?.pending) {
+      pushView(userId, id, merged[id]!).then(async (ok) => {
+        if (!ok) return;
+        const cur = await readLocal(userId);
+        if (cur[id]) { cur[id]!.pending = false; await writeLocal(userId, cur); }
+      }).catch(() => {});
+    }
     return { views: merged, reliable: true, stored: true };
   } catch {
     return { views: local, reliable: false, stored: false };

@@ -9,6 +9,8 @@ import {
   SKIP_SECONDS, type VoicePlayerLike, type VoiceState,
 } from "@/lib/voicePlayback";
 import { AppButton, IconButton } from "@/components/ui";
+import { useAuth } from "@/contexts/AuthContext";
+import { signedVoiceUrl, voicePath } from "@/lib/voiceUrl";
 
 interface Props {
   mediaUrl: string;
@@ -21,19 +23,28 @@ interface Props {
 // messages for the listening session, with a one-tap return to 1×). Every
 // control drives the real expo-audio player through lib/voicePlayback.ts.
 //
-// The voice-messages bucket is public (migration 070), so this plays
-// mediaUrl directly. The player is still created lazily on first use — a
+// Voice messages are private to the chat (migration 287): the stored link is
+// swapped for a short-lived signed link (lib/voiceUrl.ts) before playing. The player is still created lazily on first use — a
 // chat can show many of these at once. Audio mode / Agora are not touched.
 export function VoiceMessageBubble({ mediaUrl, durationSeconds, mine }: Props) {
   const [state, setState] = useState<VoiceState>({
     phase: "idle", position: 0, duration: durationSeconds && durationSeconds > 0 ? durationSeconds : 0, rate: sessionRate(), buffering: false,
   });
+  const { supabase } = useAuth();
+  const [uri, setUri] = useState<string | null>(() => (voicePath(mediaUrl) ? null : mediaUrl));
+  useEffect(() => {
+    let live = true;
+    if (!voicePath(mediaUrl)) { setUri(mediaUrl); return; }
+    setUri(null);
+    signedVoiceUrl(supabase, mediaUrl).then((u) => { if (live) setUri(u); }).catch(() => { if (live) setUri(mediaUrl); });
+    return () => { live = false; };
+  }, [mediaUrl, supabase]);
   const controller = useMemo(() => createVoiceController({
-    uri: mediaUrl,
+    uri: uri ?? mediaUrl,
     initialDuration: durationSeconds,
     createPlayer: (uri) => createAudioPlayer({ uri }) as unknown as VoicePlayerLike,
     onChange: setState,
-  }), [mediaUrl, durationSeconds]);
+  }), [uri, mediaUrl, durationSeconds]);
 
   useEffect(() => () => controller.dispose(), [controller]);
   useEffect(() => onSessionRateChange(() => controller.syncRate()), [controller]);

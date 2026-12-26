@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, Modal, ScrollView, ActivityIndicator, Pressable, Image, Switch, Platform, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -17,6 +17,7 @@ import ReadAlongText from "./ReadAlongText";
 import LanguageFlag from "@/components/language/LanguageFlag";
 import PlaylistControls from "./PlaylistControls";
 import VoicesLibrary from "./VoicesLibrary";
+import { markVoiceAsked, shouldAskVoice } from "@/lib/listen/firstListen";
 import { PROVIDER_LABEL, chosenVoiceFor, useReadingSource, useVoicePrefs } from "@/lib/voices";
 import { listenTime, playbackTiming, progressLine } from "@/lib/listen/timing";
 import TC from "@/constants/colors";
@@ -160,7 +161,30 @@ function ListenScreen({ st, c, s, dark }: { st: ListenState; c: AppColors; s: St
   const text = statusLine(st);
   const mainLabel = playing ? "Pause listening" : finished ? "Listen again" : "Resume listening";
   const mainDisabled = !!err && err.kind !== "speech";
-  const close = () => { setSettingsOpen(false); listen.dismiss(); };
+  const close = () => { setSettingsOpen(false); setAskVoice(false); listen.dismiss(); };
+  // First listen in a language with no chosen voice: pause, show the voice list, then carry on (lib/listen/firstListen).
+  const [askVoice, setAskVoice] = useState(false);
+  const askChecked = useRef("");
+  useEffect(() => {
+    if (st.status !== "playing" || askChecked.current === content.key) return;
+    askChecked.current = content.key;
+    let live = true;
+    shouldAskVoice(content).then((ask) => {
+      if (!live || !ask) return;
+      listen.pause(); listen.present();
+      setAskVoice(true); setSettingsOpen(true);
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [st.status, content]);
+  // Carried on another way (the main play button): counts as answered, so it isn't asked again.
+  useEffect(() => {
+    if (askVoice && st.status === "playing") { void markVoiceAsked(content.language); setAskVoice(false); }
+  }, [askVoice, st.status, content.language]);
+  const continueAfterVoice = () => {
+    void markVoiceAsked(content.language);
+    setAskVoice(false); setSettingsOpen(false);
+    listen.resume();
+  };
   const mode: ListenMode = ui.mode;
   const reading = mode !== "audio";
   const timing = playbackTiming(st);
@@ -289,6 +313,13 @@ function ListenScreen({ st, c, s, dark }: { st: ListenState; c: AppColors; s: St
 
   const settings = settingsOpen && (
     <View style={s.panel}>
+      {askVoice && (
+        <View style={{ gap: 8, paddingBottom: 4 }} accessibilityLiveRegion="polite">
+          <Text style={s.label}>Choose your P2P Voice</Text>
+          <Text style={s.note}>{`This is your first time listening in ${langName(content.language)}. Tap the play button on a voice to hear it, choose the one you like, then continue. You can change it here any time.`}</Text>
+          <AppButton label={currentVoice ? `Continue with ${currentVoice.name}` : "Continue listening"} icon="play" size="sm" onPress={continueAfterVoice} />
+        </View>
+      )}
       {away && <AppButton label="Go to the text" icon="document-text-outline" size="sm" variant="secondary" onPress={() => { close(); router.navigate(content.route as any); }} />}
       <Text style={s.label}>Speed</Text>
       <SegmentedControl accessibilityLabel="Speaking speed" value={String(st.rate)} onChange={(v) => listen.setRate(Number(v))}
